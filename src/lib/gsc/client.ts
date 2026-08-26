@@ -1,0 +1,45 @@
+import { GoogleAuth } from "google-auth-library";
+import { getGscSiteUrl, parseServiceAccount } from "./config";
+
+const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+
+export async function getGscAccessToken(): Promise<string | null> {
+  const credentials = parseServiceAccount();
+  if (!credentials) return null;
+
+  const auth = new GoogleAuth({
+    credentials,
+    scopes: [GSC_SCOPE],
+  });
+  const client = await auth.getClient();
+  const token = await client.getAccessToken();
+  return token.token ?? null;
+}
+
+export async function gscFetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const token = await getGscAccessToken();
+  if (!token) {
+    throw new Error("GSC not configured — set GOOGLE_SERVICE_ACCOUNT_JSON");
+  }
+
+  const site = encodeURIComponent(getGscSiteUrl());
+  const url = `https://www.googleapis.com/webmasters/v3/sites/${site}${path}`;
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`GSC API ${res.status}: ${body.slice(0, 300)}`);
+  }
+
+  return res.json() as Promise<T>;
+}

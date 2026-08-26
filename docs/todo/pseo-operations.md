@@ -4,11 +4,10 @@
 
 ## P1 — Monitoring & pilot gate
 
-- [ ] Set `GOOGLE_SERVICE_ACCOUNT_JSON` and wire live GSC indexation rates in `/dashboard/pseo`
-- [ ] Run pilot gate (`scripts/pseo/pilot-gate.mjs`) against real GSC data (≥70% indexation target)
+- [ ] Set `GOOGLE_SERVICE_ACCOUNT_JSON` + add service account to GSC (code wired at `/dashboard/pseo`)
+- [ ] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data (≥70% indexation target)
 - [ ] Schedule `pseo:gsc` in CI or cron (weekly)
 - [ ] IndexNow production key + post-deploy ping workflow
-- [ ] Connect CTR/impression baselines per segment in dashboard
 
 ## P1 — Content freshness
 

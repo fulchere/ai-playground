@@ -2,12 +2,36 @@
  * Send a test email via Resend.
  *
  * Usage:
- *   RESEND_API_KEY=re_xxx EMAIL_TO=you@example.com node scripts/test-resend.mjs
+ *   EMAIL_TO=you@example.com npm run email:test
  *
- * Before domain verification, use Resend's sandbox from address:
- *   EMAIL_FROM="ForgeKit <onboarding@resend.dev>"
+ * Loads .env.local automatically. Before domain verification:
+ *   EMAIL_FROM="ForgeKit <onboarding@resend.dev>" npm run email:test
  */
+import { existsSync, readFileSync } from "fs";
+import { resolve } from "path";
 import { Resend } from "resend";
+
+function loadEnvLocal() {
+  const path = resolve(process.cwd(), ".env.local");
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) process.env[key] = val;
+  }
+}
+
+loadEnvLocal();
 
 const apiKey = process.env.RESEND_API_KEY?.trim();
 const to = process.env.EMAIL_TO?.trim();
@@ -15,11 +39,11 @@ const from =
   process.env.EMAIL_FROM?.trim() ?? "ForgeKit <hello@useforgekit.dev>";
 
 if (!apiKey) {
-  console.error("Missing RESEND_API_KEY");
+  console.error("Missing RESEND_API_KEY (set in .env.local or shell env)");
   process.exit(1);
 }
 if (!to) {
-  console.error("Missing EMAIL_TO (recipient address for test send)");
+  console.error("Missing EMAIL_TO (recipient), e.g.: EMAIL_TO=you@gmail.com npm run email:test");
   process.exit(1);
 }
 

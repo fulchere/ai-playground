@@ -28,8 +28,19 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files (never commit secrets)
+.env
 .env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# local secrets & GCP / API credential files
+/secrets/
+**/*-service-account.json
+**/gsc-service-account.json
+**/service-account*.json
+**/credentials.json
 
 # vercel
 .vercel
