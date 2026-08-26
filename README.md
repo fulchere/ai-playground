@@ -1,1 +1,94 @@
-# ai-playground
+# ForgeKit
+
+Developer utility API platform for humans and AI agents — screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.
+
+## Features
+
+- **6 utility APIs** under one credit pool
+- **Web tools** with interactive ToolShell playground
+- **REST API** (`/api/v1/*`) with API key auth, rate limiting, usage metering
+- **MCP server** (`/mcp`) for AI agent discovery
+- **x402 payments** on QR + OG endpoints (USDC on Base)
+- **Agent discovery**: `llms.txt`, `agent.json`, OpenAPI 3.1
+- **Hybrid billing**: Stripe subscriptions + credit-weighted meters
+
+## Stack
+
+- Next.js 16.3 + React 19.2 + Tailwind v4
+- Supabase (GitHub OAuth, profiles, API keys, usage tracking)
+- Stripe Billing + Meters
+- Vercel Analytics + Speed Insights
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+### Environment variables
+
+See [`.env.example`](.env.example). Required for full functionality:
+
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs from setup script
+- `BROWSERLESS_URL` + `BROWSERLESS_TOKEN` (optional, for screenshot/PDF in production)
+
+### Supabase setup
+
+```bash
+# Apply migration
+supabase db push
+# Enable GitHub OAuth in Supabase Dashboard → Authentication → Providers
+```
+
+### Stripe setup
+
+```bash
+STRIPE_SECRET_KEY=sk_test_... npx tsx scripts/setup-stripe-catalog.ts
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
+## API endpoints
+
+| Endpoint | Method | Credits |
+|----------|--------|---------|
+| `/api/v1/screenshot` | POST | 1.0 (async) |
+| `/api/v1/pdf` | POST | 2.5 (async) |
+| `/api/v1/og` | GET/POST | 0.5 |
+| `/api/v1/qr` | GET/POST | 0.25 |
+| `/api/v1/link-preview` | GET/POST | 0.5 |
+| `/api/v1/json/validate` | POST | 0.5 |
+
+Auth: `Authorization: Bearer fk_live_...`
+
+## Deploy to Vercel
+
+```bash
+vercel
+```
+
+Set all env vars from `.env.example` in the Vercel dashboard. `vercel.json` includes CORS headers for API routes.
+
+## Project structure
+
+```
+src/
+  app/
+    api/v1/          # REST API endpoints
+    tools/           # Web UI tool pages
+    mcp/             # MCP server
+    llms.txt/        # Agent discovery
+    .well-known/     # agent.json, mcp.json
+  components/
+    tools/ToolShell  # Interactive API playground
+    pricing/         # Calculator + tier cards
+  lib/
+    api/             # Auth, middleware, rate limits, usage
+    pricing.ts       # Tier definitions
+    stripe/          # Billing + meters
+    supabase/        # SSR clients
+supabase/migrations/
+scripts/setup-stripe-catalog.ts
+```

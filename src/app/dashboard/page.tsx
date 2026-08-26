@@ -1,0 +1,174 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+type ApiKey = {
+  id: string;
+  name: string;
+  key_prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+};
+
+type UsageData = {
+  tierName: string;
+  creditsUsed: number;
+  includedCredits: number;
+  usagePercent: number;
+  alert: string | null;
+  recentUsage: Array<{ operation: string; credits: number; created_at: string }>;
+};
+
+export default function DashboardPage() {
+  const [keys, setKeys] = useState<ApiKey[]>([]);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [keyName, setKeyName] = useState("Default");
+  const [usage, setUsage] = useState<UsageData | null>(null);
+  const [portalLoading, setPortalLoading] = useState(false);
+
+  const loadData = useCallback(async () => {
+    const [keysRes, usageRes] = await Promise.all([
+      fetch("/api/keys"),
+      fetch("/api/dashboard/usage"),
+    ]);
+    if (keysRes.ok) {
+      const data = await keysRes.json();
+      setKeys(data.keys ?? []);
+    }
+    if (usageRes.ok) {
+      setUsage(await usageRes.json());
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  async function createKey() {
+    const res = await fetch("/api/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: keyName }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setNewKey(data.key);
+      loadData();
+    }
+  }
+
+  async function revokeKey(id: string) {
+    await fetch(`/api/keys/${id}`, { method: "DELETE" });
+    loadData();
+  }
+
+  async function openBillingPortal() {
+    setPortalLoading(true);
+    try {
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+    } finally {
+      setPortalLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <form action="/auth/signout" method="POST">
+          <Button type="submit" variant="ghost" size="sm">
+            Sign out
+          </Button>
+        </form>
+      </div>
+
+      {usage && (
+        <div className="mt-8 rounded-xl border border-border bg-card p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted">Current plan</p>
+              <p className="text-xl font-semibold">{usage.tierName}</p>
+            </div>
+            <Link href="/#pricing">
+              <Button variant="outline" size="sm">Upgrade</Button>
+            </Link>
+          </div>
+          <div className="mt-4">
+            <div className="flex justify-between text-sm">
+              <span>Credits used</span>
+              <span className="font-mono">
+                {usage.creditsUsed.toFixed(1)} / {usage.includedCredits}
+              </span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
+              <div
+                className={`h-full transition-all ${
+                  usage.usagePercent >= 90 ? "bg-red-500" : usage.usagePercent >= 75 ? "bg-yellow-500" : "bg-accent"
+                }`}
+                style={{ width: `${Math.min(usage.usagePercent, 100)}%` }}
+              />
+            </div>
+            {usage.alert && (
+              <p className="mt-2 text-sm text-yellow-400">
+                {usage.alert === "limit_reached"
+                  ? "Credit limit reached. Upgrade to continue."
+                  : usage.alert === "90_percent"
+                    ? "90% of credits used — consider upgrading."
+                    : "75% of credits used."}
+              </p>
+            )}
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4"
+            onClick={openBillingPortal}
+            disabled={portalLoading}
+          >
+            {portalLoading ? "Loading…" : "Manage billing"}
+          </Button>
+        </div>
+      )}
+
+      <div className="mt-8 rounded-xl border border-border bg-card p-6">
+        <h2 className="font-semibold">API Keys</h2>
+        <div className="mt-4 flex gap-2">
+          <Input
+            placeholder="Key name"
+            value={keyName}
+            onChange={(e) => setKeyName(e.target.value)}
+          />
+          <Button onClick={createKey}>Create key</Button>
+        </div>
+        {newKey && (
+          <div className="mt-4 rounded-lg border border-accent/30 bg-accent-muted/30 p-4">
+            <p className="text-sm font-medium text-accent">Save this key — it won&apos;t be shown again</p>
+            <code className="mt-2 block break-all font-mono text-sm">{newKey}</code>
+          </div>
+        )}
+        <ul className="mt-6 space-y-3">
+          {keys.map((key) => (
+            <li
+              key={key.id}
+              className="flex items-center justify-between rounded-lg border border-border px-4 py-3"
+            >
+              <div>
+                <p className="font-medium">{key.name}</p>
+                <p className="font-mono text-xs text-muted">{key.key_prefix}…</p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => revokeKey(key.id)}>
+                Revoke
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

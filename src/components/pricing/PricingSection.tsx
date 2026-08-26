@@ -1,0 +1,230 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
+import {
+  getDisplayPrice,
+  getPerUnitEquivalents,
+  PAID_TIERS,
+  PRICING_TIERS,
+  type BillingInterval,
+  type TierId,
+} from "@/lib/pricing";
+import { UsageCalculator } from "@/components/pricing/UsageCalculator";
+import { EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion";
+
+const FEATURE_ROWS = [
+  { label: "All APIs", key: "apis" as const },
+  { label: "Watermark-free", key: "watermark" as const },
+  { label: "Rate limit", key: "rate" as const },
+  { label: "MCP access", key: "mcp" as const },
+  { label: "Priority queue + SLA", key: "priority" as const },
+];
+
+export function PricingSection() {
+  const [interval, setInterval] = useState<BillingInterval>("monthly");
+  const [loadingTier, setLoadingTier] = useState<TierId | null>(null);
+
+  async function handleCheckout(tierId: TierId) {
+    if (tierId === "developer") {
+      window.location.href = "/signup";
+      return;
+    }
+
+    setLoadingTier(tierId);
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tierId, interval }),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert(data.error ?? "Checkout unavailable. Configure Stripe env vars.");
+      }
+    } catch {
+      alert("Checkout failed. Try again later.");
+    } finally {
+      setLoadingTier(null);
+    }
+  }
+
+  return (
+    <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.3, ease: EASE_OUT }}
+        className="max-w-xl"
+      >
+        <h2 className="text-3xl font-bold tracking-tight">Pricing</h2>
+        <p className="mt-3 text-muted">
+          One credit pool for all tools. Overage billed per credit on paid plans.
+        </p>
+      </motion.div>
+
+      <div className="mt-10">
+        <UsageCalculator interval={interval} onIntervalChange={setInterval} />
+      </div>
+
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-40px" }}
+        className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-4"
+      >
+        {PRICING_TIERS.map((tier) => {
+          const price = getDisplayPrice(tier, interval);
+          const perUnit = getPerUnitEquivalents(tier);
+          const isPopular = tier.badge === "most-popular";
+
+          return (
+            <motion.div
+              key={tier.id}
+              variants={staggerItem}
+              className={`flex flex-col bg-background p-6 ${
+                isPopular ? "ring-1 ring-inset ring-accent/40" : ""
+              }`}
+            >
+              {isPopular && (
+                <span className="mb-3 w-fit font-mono text-[10px] uppercase tracking-wider text-accent">
+                  Recommended
+                </span>
+              )}
+
+              <h3 className="text-lg font-semibold">{tier.name}</h3>
+              <p className="mt-1 text-sm text-muted">{tier.description}</p>
+
+              <div className="mt-6">
+                <span className="text-4xl font-bold tabular-nums">${price}</span>
+                {tier.monthlyPrice > 0 && (
+                  <span className="text-muted">
+                    /mo{interval === "annual" ? ", billed annually" : ""}
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-2 font-mono text-sm tabular-nums text-muted">
+                {tier.creditsPerMonth.toLocaleString()} credits/mo
+              </p>
+
+              {perUnit && (
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  ≈ {perUnit.screenshot}/screenshot · {perUnit.pdf}/PDF ·{" "}
+                  {perUnit.og}/OG · {perUnit.qr}/QR
+                </p>
+              )}
+
+              {tier.overagePerCredit && (
+                <p className="mt-1 text-xs text-muted">
+                  Overage: ${tier.overagePerCredit}/credit
+                </p>
+              )}
+
+              <ul className="mt-6 flex-1 space-y-2 text-sm">
+                <li>{tier.rateLimitPerMin} req/min</li>
+                <li>{tier.watermark ? "Watermark on outputs" : "No watermark"}</li>
+                {tier.mcpAccess && <li>MCP + webhooks</li>}
+                {tier.priorityQueue && <li>Priority queue · {tier.sla} SLA</li>}
+              </ul>
+
+              <motion.button
+                type="button"
+                onClick={() => handleCheckout(tier.id)}
+                disabled={loadingTier === tier.id}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                className={`mt-6 w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50 ${
+                  isPopular
+                    ? "bg-accent text-white hover:bg-accent-hover"
+                    : "border border-border hover:border-accent/60 hover:text-accent"
+                }`}
+              >
+                {loadingTier === tier.id
+                  ? "Loading…"
+                  : tier.monthlyPrice === 0
+                    ? "Start free"
+                    : "Subscribe"}
+              </motion.button>
+            </motion.div>
+          );
+        })}
+      </motion.div>
+
+      <p className="mt-8 text-sm text-muted">
+        12,000 renders for $49 vs $79 at ScreenshotOne — same volume, all APIs included.
+      </p>
+
+      <FeatureComparison />
+
+      <div className="mt-8">
+        <p className="text-sm text-muted">
+          Need SSO, invoicing, or custom SLAs?{" "}
+          <a
+            href="mailto:hello@forgekit.dev?subject=Enterprise"
+            className="text-accent hover:underline"
+          >
+            Contact us from $499/mo
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function FeatureComparison() {
+  const tiers = PRICING_TIERS;
+
+  function cellValue(
+    tier: (typeof tiers)[number],
+    key: (typeof FEATURE_ROWS)[number]["key"],
+  ): string {
+    switch (key) {
+      case "apis":
+        return "✓";
+      case "watermark":
+        return tier.watermark ? "—" : "✓";
+      case "rate":
+        return `${tier.rateLimitPerMin}/min`;
+      case "mcp":
+        return tier.mcpAccess ? "✓" : "—";
+      case "priority":
+        return tier.priorityQueue ? tier.sla ?? "✓" : "—";
+    }
+  }
+
+  return (
+    <div className="mt-16 overflow-x-auto border border-border">
+      <table className="w-full min-w-[640px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-border bg-card">
+            <th className="px-4 py-3 font-medium text-muted">Feature</th>
+            {tiers.map((t) => (
+              <th key={t.id} className="px-4 py-3 font-medium">
+                {t.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {FEATURE_ROWS.map((row) => (
+            <tr key={row.key} className="border-b border-border/60">
+              <td className="px-4 py-3 text-muted">{row.label}</td>
+              {tiers.map((t) => (
+                <td key={t.id} className="px-4 py-3">
+                  {cellValue(t, row.key)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export { PAID_TIERS };

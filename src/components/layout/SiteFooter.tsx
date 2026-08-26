@@ -1,0 +1,39 @@
+import Link from "next/link";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 border-t border-border py-12">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:flex-row sm:justify-between sm:px-6">
+        <div>
+          <p className="font-semibold">ForgeKit</p>
+          <p className="mt-1 max-w-xs text-sm text-muted">
+            Developer utility APIs for screenshots, PDFs, OG images, and QR codes.
+          </p>
+        </div>
+        <div className="flex gap-12 text-sm">
+          <div className="flex flex-col gap-2">
+            <span className="font-medium text-foreground">Product</span>
+            <Link href="#pricing" className="text-muted hover:text-foreground">
+              Pricing
+            </Link>
+            <Link href="/docs" className="text-muted hover:text-foreground">
+              Documentation
+            </Link>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="font-medium text-foreground">Company</span>
+            <a
+              href="mailto:hello@forgekit.dev"
+              className="text-muted hover:text-foreground"
+            >
+              Contact
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto mt-8 max-w-6xl px-4 text-xs text-muted sm:px-6">
+        © 2026 ForgeKit. All rights reserved.
+      </div>
+    </footer>
+  );
+}

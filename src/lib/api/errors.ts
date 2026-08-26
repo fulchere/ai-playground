@@ -1,0 +1,94 @@
+import { NextResponse } from "next/server";
+
+export type ProblemDetails = {
+  type: string;
+  title: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  code?: string;
+  retryAfter?: number;
+};
+
+export function problemResponse(
+  problem: ProblemDetails,
+  headers?: HeadersInit,
+): NextResponse {
+  const h = new Headers(headers);
+  h.set("Content-Type", "application/problem+json");
+  if (problem.retryAfter) {
+    h.set("Retry-After", String(problem.retryAfter));
+  }
+  return NextResponse.json(problem, { status: problem.status, headers: h });
+}
+
+export const errors = {
+  unauthorized: (detail = "Invalid or missing API key") =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/unauthorized",
+      title: "Unauthorized",
+      status: 401,
+      detail,
+      code: "UNAUTHORIZED",
+    }),
+  forbidden: (detail: string) =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/forbidden",
+      title: "Forbidden",
+      status: 403,
+      detail,
+      code: "FORBIDDEN",
+    }),
+  badRequest: (detail: string) =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/bad-request",
+      title: "Bad Request",
+      status: 400,
+      detail,
+      code: "BAD_REQUEST",
+    }),
+  rateLimited: (retryAfter: number) =>
+    problemResponse(
+      {
+        type: "https://forgekit.dev/errors/rate-limited",
+        title: "Rate Limit Exceeded",
+        status: 429,
+        detail: "Too many requests. Retry after the Retry-After header.",
+        code: "RATE_LIMITED",
+        retryAfter,
+      },
+      { "Retry-After": String(retryAfter) },
+    ),
+  quotaExceeded: () =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/quota-exceeded",
+      title: "Quota Exceeded",
+      status: 429,
+      detail: "Monthly credit limit reached. Upgrade your plan.",
+      code: "QUOTA_EXCEEDED",
+    }),
+  notFound: (detail: string) =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/not-found",
+      title: "Not Found",
+      status: 404,
+      detail,
+      code: "NOT_FOUND",
+    }),
+  paymentRequired: (detail: string) =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/payment-required",
+      title: "Payment Required",
+      status: 402,
+      detail,
+      code: "PAYMENT_REQUIRED",
+    }),
+  internal: (detail = "An unexpected error occurred") =>
+    problemResponse({
+      type: "https://forgekit.dev/errors/internal",
+      title: "Internal Server Error",
+      status: 500,
+      detail,
+      code: "INTERNAL_ERROR",
+    }),
+};
