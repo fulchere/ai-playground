@@ -8,6 +8,14 @@
     {
       "path": "/api/cron/email",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/pseo-gsc",
+      "schedule": "0 8 * * 1"
+    },
+    {
+      "path": "/api/cron/pseo-refresh",
+      "schedule": "0 6 * * 0"
     }
   ],
   "headers": [

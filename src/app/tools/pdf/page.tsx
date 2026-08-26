@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { ToolContentShell } from "@/components/tools/ToolContentShell";
+import { ToolShellLazy } from "@/components/tools/ToolShellLazy";
 import { getPdfLinks } from "@/lib/pseo/links";
-
-const ToolShell = dynamic(
-  () => import("@/components/tools/ToolShell").then((m) => m.ToolShell),
-  { loading: () => <div className="p-8 text-center text-muted">Loading tool…</div> },
-);
 
 export const metadata: Metadata = buildMetadata({
   title: "HTML to PDF API",
@@ -46,7 +41,7 @@ export default function PdfToolPage() {
       ]}
     >
       <div className="mt-8">
-        <ToolShell title="" description="" endpoint="/api/v1/pdf" toolName="pdf" asyncJob fields={[
+        <ToolShellLazy title="" description="" endpoint="/api/v1/pdf" toolName="pdf" asyncJob fields={[
           { name: "url", label: "URL", placeholder: "https://example.com" },
           { name: "html", label: "HTML (optional)", placeholder: "<html>...</html>" },
         ]} />

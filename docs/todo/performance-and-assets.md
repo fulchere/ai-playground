@@ -7,10 +7,10 @@
 
 ## P1 — Core Web Vitals
 
-- [ ] Speed Insights / CrUX baseline on tool hubs (`/tools/screenshot`, `/tools/pdf`, etc.)
+- [x] Speed Insights / CrUX baseline on tool hubs — `@vercel/speed-insights` in layout; baseline in [done record](../done/cwv-baseline.md)
+- [x] Font subsetting via `next/font`; eliminate layout shift from web fonts — `adjustFontFallback` on Geist
+- [x] Defer non-critical JS; keep ToolShell interactive island under ~50–80 KB gzipped — `ToolShellLazy` client-only load
 - [ ] Single LCP hero per marketing page with `priority` / preload
-- [ ] Font subsetting via `next/font`; eliminate layout shift from web fonts
-- [ ] Defer non-critical JS; keep ToolShell interactive island under ~50–80 KB gzipped
 - [ ] Partial Prerender audit — ensure pSEO pages stream dynamic stats without blocking shell
 - [ ] Target field p75: LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.05 on mobile
 

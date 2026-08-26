@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { ScreenshotPreview } from "@/components/pseo/ScreenshotPreview";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
@@ -105,6 +106,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
           {target.name} ({target.domain}) is a {target.category} site. ForgeKit captures pixel-perfect
           screenshots with configurable viewports, wait conditions, and ad blocking.
         </p>
+        <ScreenshotPreview domain={target.domain} alt={`Screenshot preview of ${target.domain}`} />
       </section>
 
       <section className="mt-8">

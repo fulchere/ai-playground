@@ -5,15 +5,10 @@ import {
 } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/send";
 import { grantEscrowedReferrals } from "@/lib/referral";
-
-function authorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) return process.env.NODE_ENV === "development";
-  return request.headers.get("authorization") === `Bearer ${secret}`;
-}
+import { isCronAuthorized } from "@/lib/cron/auth";
 
 export async function GET(request: Request) {
-  if (!authorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

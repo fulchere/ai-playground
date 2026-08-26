@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { ToolContentShell } from "@/components/tools/ToolContentShell";
-
-const ToolShell = dynamic(() => import("@/components/tools/ToolShell").then((m) => m.ToolShell));
+import { ToolShellLazy } from "@/components/tools/ToolShellLazy";
 
 export const metadata: Metadata = buildMetadata({
   title: "Link Preview API",
@@ -35,7 +33,7 @@ export default function LinkPreviewToolPage() {
       ]}
     >
       <div className="mt-8">
-        <ToolShell title="" description="" endpoint="/api/v1/link-preview" fields={[
+        <ToolShellLazy title="" description="" endpoint="/api/v1/link-preview" fields={[
           { name: "url", label: "URL", placeholder: "https://example.com", defaultValue: "https://example.com" },
         ]} />
       </div>

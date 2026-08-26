@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "pseo:validate": "node scripts/pseo/quality-gates.mjs",
     "pseo:indexnow": "npx tsx scripts/pseo/indexnow.ts",
+    "pseo:setup-vercel-env": "node scripts/setup-vercel-env.mjs",
     "pseo:orphan-check": "node scripts/pseo/orphan-check.mjs",
     "pseo:gsc": "npx tsx scripts/pseo/gsc-monitor.ts",
     "pseo:refresh-benchmarks": "node scripts/pseo/refresh-benchmarks.mjs",

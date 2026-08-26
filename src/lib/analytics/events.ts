@@ -11,7 +11,9 @@ export type GrowthEvent =
   | "referral_link_copied"
   | "signup_completed"
   | "first_api_call"
-  | "upgrade_started";
+  | "upgrade_started"
+  | "comparison_cta_view"
+  | "comparison_cta_click";
 
 export function trackGrowthEvent(
   name: GrowthEvent,

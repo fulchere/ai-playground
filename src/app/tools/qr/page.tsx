@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { ToolContentShell } from "@/components/tools/ToolContentShell";
+import { ToolShellLazy } from "@/components/tools/ToolShellLazy";
 import { getQrLinks } from "@/lib/pseo/links";
-
-const ToolShell = dynamic(() => import("@/components/tools/ToolShell").then((m) => m.ToolShell));
 
 export const metadata: Metadata = buildMetadata({
   title: "QR Code Generator API",
@@ -37,7 +35,7 @@ export default function QrToolPage() {
       ]}
     >
       <div className="mt-8">
-        <ToolShell title="" description="" endpoint="/api/v1/qr" fields={[
+        <ToolShellLazy title="" description="" endpoint="/api/v1/qr" fields={[
           { name: "data", label: "Data", placeholder: "https://example.com", defaultValue: "https://example.com" },
           { name: "size", label: "Size", type: "number", defaultValue: "512" },
         ]} />

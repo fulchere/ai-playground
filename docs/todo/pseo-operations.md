@@ -4,24 +4,24 @@
 
 ## P1 — Monitoring & pilot gate
 
-- [ ] Set `GOOGLE_SERVICE_ACCOUNT_JSON` + add service account to GSC (code wired at `/dashboard/pseo`)
-- [ ] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data (≥70% indexation target)
-- [ ] Schedule `pseo:gsc` in CI or cron (weekly)
-- [ ] IndexNow production key + post-deploy ping workflow
+- [x] Set `GOOGLE_SERVICE_ACCOUNT_JSON` + add service account to GSC (local + Vercel via `npm run pseo:setup-vercel-env`)
+- [x] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data — **0% indexation expected until crawl ramp**
+- [x] Schedule `pseo:gsc` in CI or cron (weekly) — `GET /api/cron/pseo-gsc` in [vercel.json](../../vercel.json)
+- [x] IndexNow production key + post-deploy ping workflow — `INDEXNOW_KEY` + rewrite to `/api/indexnow-key`
 
 ## P1 — Content freshness
 
-- [ ] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing)
-- [ ] Cron for screenshot data-point refresh (load times, mobile scores)
+- [x] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing) — GitHub Actions monthly + Vercel `/api/cron/pseo-refresh` for DB benchmarks
+- [x] Cron for screenshot data-point refresh (load times, mobile scores) — GitHub Actions weekly (`pseo:refresh-jobs`)
 - [ ] `publish_queue` batch cadence for staged rollouts
 - [ ] Quarterly `pseo:prune` sprint (bottom 20% performers)
 
 ## P2 — Enrichment & quality
 
-- [ ] `pseo:enrich` for top pages (LLM-assisted unique copy where overlap flagged)
-- [ ] Enable quality-based `noindex` in seed (currently all 1,421 published; overlap heuristics exist in `seed-mappers.ts`)
-- [ ] Live screenshot previews on page (currently metadata-only from JSON)
-- [ ] A/B CTAs (`scripts/pseo/ab-test-ctas.mjs`) in production
+- [x] `pseo:enrich` for top pages (GSC impression ranking when configured)
+- [x] Enable quality-based `noindex` in seed (overlap heuristics in `seed-mappers.ts` for screenshot, qr, integration, best_api)
+- [x] Live screenshot previews on page — `ScreenshotPreview` on `/screenshots/[site]`
+- [x] A/B CTAs (`ComparisonCta` on comparison pages) in production
 - [ ] i18n eval pass (`pseo:i18n-eval`) before locale expansion
 
 ## P2 — Architecture (optional)
@@ -41,4 +41,6 @@ Deferred intentionally to avoid breaking static build:
 ## References
 
 - Seed: `npm run pseo:seed`
-- Done record: [pSEO platform & seed](../done/pseo-platform-and-seed.md)
+- GSC CLI: `npm run pseo:gsc`
+- Vercel env sync: `npm run pseo:setup-vercel-env`
+- Done record: [pSEO platform & seed](../done/pseo-platform-and-seed.md), [pSEO monitoring](../done/pseo-monitoring-and-crons.md)

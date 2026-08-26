@@ -39,7 +39,7 @@ export function ToolContentShell({
           { name: toolName, path: `/tools/${toolSlug}` },
         ]}
       />
-      <h1 className="text-3xl font-bold">{toolName}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{toolName}</h1>
       <p className="mt-2 text-lg text-muted">{description}</p>
       <p className="mt-4 rounded-lg border border-border bg-card p-4 text-muted">
         <strong className="text-foreground">TL;DR: </strong>{tldr}

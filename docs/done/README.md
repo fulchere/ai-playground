@@ -5,6 +5,9 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | Record | Summary |
 |--------|---------|
 | [pSEO platform & database seed](./pseo-platform-and-seed.md) | Static pSEO corpus, Supabase schema, seed pipeline, dashboard, CI scripts |
+| [Growth & conversion](./growth-and-conversion.md) | Badges, alerts, email, referrals, widgets, shareable results |
+| [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
+| [CWV baseline](./cwv-baseline.md) | Tool hub Lighthouse baseline + P1 fixes applied |
 
 ## Verification commands (pSEO)
 

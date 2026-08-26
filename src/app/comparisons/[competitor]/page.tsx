@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { ComparisonCta } from "@/components/pseo/ComparisonCta";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { comparisonPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
@@ -156,6 +157,7 @@ export default async function ComparisonPage({ params }: Props) {
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Compare output with ForgeKit" />}
     >
+      <ComparisonCta competitor={competitor.name} placement="above_fold" />
       <section>
         <h2>Feature comparison</h2>
         <table className="mt-4 w-full border-collapse text-sm">
@@ -235,6 +237,7 @@ export default async function ComparisonPage({ params }: Props) {
       )}
 
       <section className="mt-8">
+        <ComparisonCta competitor={competitor.name} placement="below_table" />
         <p><Link href="/signup" className="text-accent hover:underline">Sign up free</Link> — 250 credits included.</p>
         <p className="mt-2">
           <Link href={`/alternatives/${slug}`} className="text-accent hover:underline">

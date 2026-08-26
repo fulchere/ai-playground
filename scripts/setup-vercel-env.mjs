@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+/**
+ * Push production env vars to Vercel from .env.local + secrets/gsc-service-account.json.
+ * Usage: npx vercel login && node scripts/setup-vercel-env.mjs
+ */
+import { readFileSync, existsSync } from "fs";
+import { resolve } from "path";
+import { execSync } from "child_process";
+import { randomBytes } from "crypto";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const ENV_LOCAL = resolve(ROOT, ".env.local");
+const GSC_JSON = resolve(ROOT, "secrets/gsc-service-account.json");
+
+function parseEnvFile(path) {
+  const vars = {};
+  if (!existsSync(path)) return vars;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    let val = trimmed.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    vars[key] = val;
+  }
+  return vars;
+}
+
+function setVercelEnv(name, value, environment = "production") {
+  if (!value) {
+    console.log(`  skip ${name} (empty)`);
+    return;
+  }
+  console.log(`  set ${name} → ${environment}`);
+  execSync(`npx vercel env add ${name} ${environment} --force`, {
+    input: value,
+    stdio: ["pipe", "inherit", "inherit"],
+    cwd: ROOT,
+  });
+}
+
+const local = parseEnvFile(ENV_LOCAL);
+
+if (!local.CRON_SECRET) {
+  local.CRON_SECRET = randomBytes(32).toString("hex");
+  console.log(`Generated CRON_SECRET: ${local.CRON_SECRET}`);
+  console.log("Add to .env.local: CRON_SECRET=" + local.CRON_SECRET);
+}
+
+if (!local.INDEXNOW_KEY) {
+  local.INDEXNOW_KEY = randomBytes(16).toString("hex");
+  console.log(`Generated INDEXNOW_KEY: ${local.INDEXNOW_KEY}`);
+  console.log("Add to .env.local: INDEXNOW_KEY=" + local.INDEXNOW_KEY);
+}
+
+let gscJson = local.GOOGLE_SERVICE_ACCOUNT_JSON;
+if (gscJson && !gscJson.startsWith("{") && existsSync(resolve(ROOT, gscJson))) {
+  gscJson = readFileSync(resolve(ROOT, gscJson), "utf8");
+}
+
+const toSync = {
+  NEXT_PUBLIC_APP_URL: local.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev",
+  NEXT_PUBLIC_SUPABASE_URL: local.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY:
+    local.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? local.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SERVICE_ROLE_KEY: local.SUPABASE_SERVICE_ROLE_KEY,
+  RESEND_API_KEY: local.RESEND_API_KEY,
+  EMAIL_FROM: local.EMAIL_FROM,
+  CRON_SECRET: local.CRON_SECRET,
+  INDEXNOW_KEY: local.INDEXNOW_KEY,
+  GOOGLE_SERVICE_ACCOUNT_JSON: gscJson?.startsWith("{") ? gscJson : undefined,
+  GSC_SITE_URL: local.GSC_SITE_URL ?? "sc-domain:useforgekit.dev",
+};
+
+console.log("\nSyncing to Vercel Production…");
+console.log("(Requires: npx vercel login && vercel link)\n");
+
+try {
+  execSync("npx vercel whoami", { stdio: "pipe", cwd: ROOT });
+} catch {
+  console.error("Not logged in. Run: npx vercel login");
+  process.exit(1);
+}
+
+for (const [name, value] of Object.entries(toSync)) {
+  setVercelEnv(name, value);
+}
+
+console.log("\nDone. Redeploy production: npx vercel --prod");
+console.log("Verify GSC: curl -H 'Authorization: Bearer $CRON_SECRET' https://useforgekit.dev/api/cron/pseo-gsc");

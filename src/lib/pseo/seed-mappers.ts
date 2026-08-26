@@ -216,8 +216,9 @@ export function mapQrPage(q: QrUseCase, siblingTexts: string[]): PageRow {
   };
 }
 
-export function mapIntegrationPage(i: Integration): PageRow {
+export function mapIntegrationPage(i: Integration, siblingTexts: string[]): PageRow {
   const attributes = { path: `/integrations/${i.slug}`, starterRepo: i.starterRepo };
+  const bodyText = `${i.name} ${i.description} ${i.category} ${i.tags.join(" ")}`;
   return {
     slug: i.slug,
     template: "integration",
@@ -227,7 +228,7 @@ export function mapIntegrationPage(i: Integration): PageRow {
     meta_description: i.description,
     attributes,
     tags: i.tags,
-    status: "published",
+    status: resolveStatus(bodyText, siblingTexts),
     content_hash: contentHash(JSON.stringify({ i })),
     word_count: 850,
     data_point_count: 8,
@@ -235,8 +236,9 @@ export function mapIntegrationPage(i: Integration): PageRow {
   };
 }
 
-export function mapBestApiPage(e: BestApiEntry): PageRow {
+export function mapBestApiPage(e: BestApiEntry, siblingTexts: string[]): PageRow {
   const attributes = { path: `/best-api/${e.utility}/${e.language}`, utility: e.utility, language: e.language };
+  const bodyText = `${e.title} ${e.description} ${e.utility} ${e.language}`;
   return {
     slug: e.slug,
     template: "best_api",
@@ -246,7 +248,7 @@ export function mapBestApiPage(e: BestApiEntry): PageRow {
     meta_description: e.description,
     attributes,
     tags: e.tags,
-    status: "published",
+    status: resolveStatus(bodyText, siblingTexts),
     content_hash: contentHash(JSON.stringify({ e })),
     word_count: 850,
     data_point_count: 8,
@@ -306,8 +308,21 @@ export function buildSeedBundle(data: {
     pages.push(mapQrPage(q, siblings));
   }
 
-  for (const i of data.integrations) pages.push(mapIntegrationPage(i));
-  for (const e of data.bestApi) pages.push(mapBestApiPage(e));
+  for (const i of data.integrations) {
+    const siblings = data.integrations
+      .filter((x) => x.slug !== i.slug)
+      .map((x) => `${x.name} ${x.description}`)
+      .slice(0, 5);
+    pages.push(mapIntegrationPage(i, siblings));
+  }
+
+  for (const e of data.bestApi) {
+    const siblings = data.bestApi
+      .filter((x) => x.slug !== e.slug)
+      .map((x) => x.title)
+      .slice(0, 5);
+    pages.push(mapBestApiPage(e, siblings));
+  }
 
   return { competitors, pages, dataPoints };
 }
