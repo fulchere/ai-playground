@@ -30,7 +30,7 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Company</span>
-            <a href="mailto:hello@forgekit.dev" className="text-muted hover:text-foreground">Contact</a>
+            <a href="mailto:hello@useforgekit.dev" className="text-muted hover:text-foreground">Contact</a>
           </div>
         </div>
       </div>

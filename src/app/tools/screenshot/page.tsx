@@ -28,7 +28,7 @@ export default function ScreenshotToolPage() {
       tldr="POST a URL, get a PNG. ForgeKit handles headless Chrome, scaling, and retries."
       relatedLinks={relatedLinks}
       codeExamples={{
-        node: `const res = await fetch("https://forgekit.dev/api/v1/screenshot", {
+        node: `const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
   method: "POST",
   headers: {
     Authorization: "Bearer fk_live_...",
@@ -38,11 +38,11 @@ export default function ScreenshotToolPage() {
 });`,
         python: `import requests
 resp = requests.post(
-    "https://forgekit.dev/api/v1/screenshot",
+    "https://useforgekit.dev/api/v1/screenshot",
     headers={"Authorization": "Bearer fk_live_..."},
     json={"url": "https://example.com", "width": 1280},
 )`,
-        curl: `curl -X POST https://forgekit.dev/api/v1/screenshot \\
+        curl: `curl -X POST https://useforgekit.dev/api/v1/screenshot \\
   -H "Authorization: Bearer fk_live_..." \\
   -d '{"url":"https://example.com","width":1280}'`,
       }}

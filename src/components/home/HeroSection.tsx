@@ -79,7 +79,7 @@ export function HeroSection() {
           </div>
           <pre className="overflow-x-auto p-4 text-muted">
             <code>
-              <span className="text-accent">$</span> curl -X POST forgekit.dev/api/v1/screenshot \{"\n"}
+              <span className="text-accent">$</span> curl -X POST useforgekit.dev/api/v1/screenshot \{"\n"}
               {"  "}-H <span className="text-foreground">&quot;Authorization: Bearer fk_live_...&quot;</span> \{"\n"}
               {"  "}-d <span className="text-foreground">&apos;{"{"}&quot;url&quot;:&quot;https://example.com&quot;{"}"}&apos;</span>
               {"\n\n"}

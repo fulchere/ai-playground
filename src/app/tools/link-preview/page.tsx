@@ -21,9 +21,9 @@ export default function LinkPreviewToolPage() {
       description="Fetch Open Graph and meta tags from any URL."
       tldr="0.5 credits per preview. Returns title, description, image, and favicon."
       codeExamples={{
-        node: `await fetch("https://forgekit.dev/api/v1/link-preview", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ url: "https://example.com" }) });`,
-        python: `requests.post("https://forgekit.dev/api/v1/link-preview", json={"url": "https://example.com"}, headers={"Authorization": "Bearer fk_live_..."})`,
-        curl: `curl -X POST https://forgekit.dev/api/v1/link-preview -d '{"url":"https://example.com"}' -H "Authorization: Bearer fk_live_..."`,
+        node: `await fetch("https://useforgekit.dev/api/v1/link-preview", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ url: "https://example.com" }) });`,
+        python: `requests.post("https://useforgekit.dev/api/v1/link-preview", json={"url": "https://example.com"}, headers={"Authorization": "Bearer fk_live_..."})`,
+        curl: `curl -X POST https://useforgekit.dev/api/v1/link-preview -d '{"url":"https://example.com"}' -H "Authorization: Bearer fk_live_..."`,
       }}
       faqs={[
         { question: "What metadata is returned?", answer: "Title, description, OG image, favicon, and canonical URL." },

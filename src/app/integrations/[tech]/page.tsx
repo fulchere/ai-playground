@@ -68,7 +68,7 @@ export default async function IntegrationPage({ params }: Props) {
 const FORGEKIT_KEY = process.env.FORGEKIT_API_KEY;
 
 async function captureScreenshot(url: string) {
-  const res = await fetch("https://forgekit.dev/api/v1/screenshot", {
+  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
     method: "POST",
     headers: {
       Authorization: \`Bearer \${FORGEKIT_KEY}\`,

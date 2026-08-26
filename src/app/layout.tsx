@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   description:
     "One API for screenshots, PDFs, OG images, and QR codes. Agent-native with MCP support.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev",
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev",
   ),
 };
 

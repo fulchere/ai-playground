@@ -25,7 +25,7 @@ const PLAYGROUNDS: Record<
     method: "POST",
     responseType: "image",
     fields: [
-      { name: "data", label: "Data", defaultValue: "https://forgekit.dev" },
+      { name: "data", label: "Data", defaultValue: "https://useforgekit.dev" },
       { name: "size", label: "Size", type: "number", defaultValue: "256" },
       { name: "format", label: "Format", defaultValue: "png" },
     ],
@@ -50,7 +50,7 @@ const PLAYGROUNDS: Record<
     endpoint: "/api/v1/link-preview",
     method: "GET",
     responseType: "json",
-    fields: [{ name: "url", label: "URL", defaultValue: "https://forgekit.dev" }],
+    fields: [{ name: "url", label: "URL", defaultValue: "https://useforgekit.dev" }],
   },
 };
 

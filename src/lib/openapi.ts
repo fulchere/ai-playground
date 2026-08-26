@@ -6,7 +6,7 @@ export const OPENAPI_SPEC = {
     description:
       "Developer utility APIs for screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.",
   },
-  servers: [{ url: "https://forgekit.dev/api/v1" }],
+  servers: [{ url: "https://useforgekit.dev/api/v1" }],
   security: [{ bearerAuth: [] }],
   components: {
     securitySchemes: {

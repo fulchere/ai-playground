@@ -10,7 +10,7 @@ export function getResendClient(): Resend | null {
 }
 
 export function emailFrom(): string {
-  return process.env.EMAIL_FROM?.trim() ?? "ForgeKit <hello@forgekit.dev>";
+  return process.env.EMAIL_FROM?.trim() ?? "ForgeKit <hello@useforgekit.dev>";
 }
 
 export function isEmailConfigured(): boolean {

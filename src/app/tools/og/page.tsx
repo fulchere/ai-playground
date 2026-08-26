@@ -21,9 +21,9 @@ export default function OgToolPage() {
       description="Generate Open Graph images for social sharing."
       tldr="0.5 credits per OG image. Dynamic JSX templates rendered to PNG."
       codeExamples={{
-        node: `await fetch("https://forgekit.dev/api/v1/og?title=Hello&subtitle=World", { headers: { Authorization: "Bearer fk_live_..." } });`,
-        python: `requests.get("https://forgekit.dev/api/v1/og", params={"title": "Hello"}, headers={"Authorization": "Bearer fk_live_..."})`,
-        curl: `curl "https://forgekit.dev/api/v1/og?title=Hello" -H "Authorization: Bearer fk_live_..."`,
+        node: `await fetch("https://useforgekit.dev/api/v1/og?title=Hello&subtitle=World", { headers: { Authorization: "Bearer fk_live_..." } });`,
+        python: `requests.get("https://useforgekit.dev/api/v1/og", params={"title": "Hello"}, headers={"Authorization": "Bearer fk_live_..."})`,
+        curl: `curl "https://useforgekit.dev/api/v1/og?title=Hello" -H "Authorization: Bearer fk_live_..."`,
       }}
       faqs={[
         { question: "Custom templates?", answer: "Pass title, subtitle, and theme parameters." },

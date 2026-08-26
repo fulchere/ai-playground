@@ -67,7 +67,7 @@ export function BadgeLandingClient({ outputType }: { outputType: string }) {
             responseType="image"
             allowAnonymous
             fields={[
-              { name: "data", label: "Data", defaultValue: "https://forgekit.dev" },
+              { name: "data", label: "Data", defaultValue: "https://useforgekit.dev" },
               { name: "size", label: "Size", type: "number", defaultValue: "256" },
               { name: "format", label: "Format", defaultValue: "png" },
             ]}

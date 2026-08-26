@@ -86,7 +86,7 @@ export default async function QrUseCasePage({ params }: Props) {
 
       <section className="mt-8">
         <h2>API example</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://forgekit.dev/api/v1/qr \\
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://useforgekit.dev/api/v1/qr \\
   -H "Authorization: Bearer fk_live_..." \\
   -d '{"data": "${useCase.exampleData ?? "https://example.com"}", "size": 512}'`}</pre>
       </section>

@@ -25,7 +25,7 @@ export function problemResponse(
 export const errors = {
   unauthorized: (detail = "Invalid or missing API key") =>
     problemResponse({
-      type: "https://forgekit.dev/errors/unauthorized",
+      type: "https://useforgekit.dev/errors/unauthorized",
       title: "Unauthorized",
       status: 401,
       detail,
@@ -33,7 +33,7 @@ export const errors = {
     }),
   forbidden: (detail: string) =>
     problemResponse({
-      type: "https://forgekit.dev/errors/forbidden",
+      type: "https://useforgekit.dev/errors/forbidden",
       title: "Forbidden",
       status: 403,
       detail,
@@ -41,7 +41,7 @@ export const errors = {
     }),
   badRequest: (detail: string) =>
     problemResponse({
-      type: "https://forgekit.dev/errors/bad-request",
+      type: "https://useforgekit.dev/errors/bad-request",
       title: "Bad Request",
       status: 400,
       detail,
@@ -50,7 +50,7 @@ export const errors = {
   rateLimited: (retryAfter: number) =>
     problemResponse(
       {
-        type: "https://forgekit.dev/errors/rate-limited",
+        type: "https://useforgekit.dev/errors/rate-limited",
         title: "Rate Limit Exceeded",
         status: 429,
         detail: "Too many requests. Retry after the Retry-After header.",
@@ -61,7 +61,7 @@ export const errors = {
     ),
   quotaExceeded: (usagePercent = 100) =>
     problemResponse({
-      type: "https://forgekit.dev/errors/quota-exceeded",
+      type: "https://useforgekit.dev/errors/quota-exceeded",
       title: "Quota Exceeded",
       status: 429,
       detail: "Monthly credit limit reached. Upgrade your plan.",
@@ -73,7 +73,7 @@ export const errors = {
     }),
   notFound: (detail: string) =>
     problemResponse({
-      type: "https://forgekit.dev/errors/not-found",
+      type: "https://useforgekit.dev/errors/not-found",
       title: "Not Found",
       status: 404,
       detail,
@@ -81,7 +81,7 @@ export const errors = {
     }),
   paymentRequired: (detail: string) =>
     problemResponse({
-      type: "https://forgekit.dev/errors/payment-required",
+      type: "https://useforgekit.dev/errors/payment-required",
       title: "Payment Required",
       status: 402,
       detail,
@@ -89,7 +89,7 @@ export const errors = {
     }),
   internal: (detail = "An unexpected error occurred") =>
     problemResponse({
-      type: "https://forgekit.dev/errors/internal",
+      type: "https://useforgekit.dev/errors/internal",
       title: "Internal Server Error",
       status: 500,
       detail,

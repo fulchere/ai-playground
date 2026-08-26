@@ -165,7 +165,7 @@ export function PricingSection() {
         <p className="text-sm text-muted">
           Need SSO, invoicing, or custom SLAs?{" "}
           <a
-            href="mailto:hello@forgekit.dev?subject=Enterprise"
+            href="mailto:hello@useforgekit.dev?subject=Enterprise"
             className="text-accent hover:underline"
           >
             Contact us from $499/mo

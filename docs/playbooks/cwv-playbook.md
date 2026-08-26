@@ -62,7 +62,7 @@ export default function HomePage() {
 // next.config.ts
 images: {
   formats: ['image/avif', 'image/webp'],
-  remotePatterns: [{ protocol: 'https', hostname: 'cdn.forgekit.dev' }],
+  remotePatterns: [{ protocol: 'https', hostname: 'cdn.useforgekit.dev' }],
 },
 ```
 
@@ -807,7 +807,7 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [{ protocol: 'https', hostname: 'cdn.forgekit.dev' }],
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.useforgekit.dev' }],
   },
   experimental: {
     // optional: enable after measuring HTML size on pSEO pages

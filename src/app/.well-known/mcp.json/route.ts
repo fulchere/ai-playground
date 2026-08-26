@@ -1,4 +1,4 @@
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 
 export async function GET() {
   return Response.json({

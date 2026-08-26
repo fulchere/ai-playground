@@ -33,7 +33,7 @@ const MARKETING_TEMPLATES = new Set<EmailTemplate>([
   "winback-50-off",
 ]);
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 
 async function renderTemplate(
   template: EmailTemplate,

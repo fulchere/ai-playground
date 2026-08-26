@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** IndexNow ping on deploy. Set INDEXNOW_KEY env var. */
-const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 const KEY = process.env.INDEXNOW_KEY;
 
 async function main() {

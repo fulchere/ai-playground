@@ -69,7 +69,7 @@ export default async function PdfFormatPage({ params }: Props) {
 
       <section className="mt-8">
         <h2>API example</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://forgekit.dev/api/v1/pdf \\
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://useforgekit.dev/api/v1/pdf \\
   -H "Authorization: Bearer fk_live_..." \\
   -H "Content-Type: application/json" \\
   -d '{"url": "https://example.com", "format": "A4"}'`}</pre>

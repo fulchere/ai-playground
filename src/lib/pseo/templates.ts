@@ -46,7 +46,7 @@ const result = await captureWith${competitor.name.replace(/\s/g, "")}({
   format: "png",
 });`,
     after: `// ForgeKit — one REST call
-const res = await fetch("https://forgekit.dev/api/v1/screenshot", {
+const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
   method: "POST",
   headers: {
     "Authorization": "Bearer fk_live_...",

@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     expires_at: expiresAt,
   });
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
   return NextResponse.json({
     shareUrl: `${base}/results/${slug}`,
     slug,

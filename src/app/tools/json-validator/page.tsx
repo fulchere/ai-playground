@@ -21,9 +21,9 @@ export default function JsonValidatorToolPage() {
       description="Validate JSON against a JSON Schema."
       tldr="0.5 credits per validation. Supports JSON Schema draft 2020-12."
       codeExamples={{
-        node: `await fetch("https://forgekit.dev/api/v1/json/validate", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ data: {}, schema: {} }) });`,
-        python: `requests.post("https://forgekit.dev/api/v1/json/validate", json={"data": {}, "schema": {}}, headers={"Authorization": "Bearer fk_live_..."})`,
-        curl: `curl -X POST https://forgekit.dev/api/v1/json/validate -d '{"data":{},"schema":{}}' -H "Authorization: Bearer fk_live_..."`,
+        node: `await fetch("https://useforgekit.dev/api/v1/json/validate", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ data: {}, schema: {} }) });`,
+        python: `requests.post("https://useforgekit.dev/api/v1/json/validate", json={"data": {}, "schema": {}}, headers={"Authorization": "Bearer fk_live_..."})`,
+        curl: `curl -X POST https://useforgekit.dev/api/v1/json/validate -d '{"data":{},"schema":{}}' -H "Authorization: Bearer fk_live_..."`,
       }}
       faqs={[
         { question: "Which schema drafts?", answer: "JSON Schema draft 2020-12 and draft-07." },

@@ -585,19 +585,19 @@ For every comparison page, run the same task through both APIs monthly:
       "@type": "ListItem",
       "position": 1,
       "name": "ForgeKit",
-      "item": "https://forgekit.dev"
+      "item": "https://useforgekit.dev"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Screenshots",
-      "item": "https://forgekit.dev/screenshots"
+      "item": "https://useforgekit.dev/screenshots"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "Screenshot of Google.com",
-      "item": "https://forgekit.dev/screenshots/google-com"
+      "item": "https://useforgekit.dev/screenshots/google-com"
     }
   ]
 }
@@ -613,7 +613,7 @@ For every comparison page, run the same task through both APIs monthly:
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Web",
   "description": "Capture pixel-perfect screenshots of any website via API",
-  "url": "https://forgekit.dev/screenshots",
+  "url": "https://useforgekit.dev/screenshots",
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -684,15 +684,15 @@ For every comparison page, run the same task through both APIs monthly:
   "author": {
     "@type": "Organization",
     "name": "ForgeKit",
-    "url": "https://forgekit.dev"
+    "url": "https://useforgekit.dev"
   },
   "publisher": {
     "@type": "Organization",
     "name": "ForgeKit",
-    "url": "https://forgekit.dev",
+    "url": "https://useforgekit.dev",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://forgekit.dev/logo.png"
+      "url": "https://useforgekit.dev/logo.png"
     }
   },
   "about": {
@@ -753,7 +753,7 @@ export async function GET() {
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${segments.map(seg => `
   <sitemap>
-    <loc>https://forgekit.dev/sitemaps/${seg}.xml</loc>
+    <loc>https://useforgekit.dev/sitemaps/${seg}.xml</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
   </sitemap>`).join('')}
 </sitemapindex>`;
@@ -781,7 +781,7 @@ export async function GET(
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${pages.map(page => `
   <url>
-    <loc>https://forgekit.dev/${page.slug}</loc>
+    <loc>https://useforgekit.dev/${page.slug}</loc>
     <lastmod>${page.updated_at.toISOString()}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -807,7 +807,7 @@ export async function GET(
 
 1. **Cap at 500 URLs per child sitemap** (not the 50K max) for better indexation rates
 2. **Only include published/indexed pages** — don't submit stubs or noindexed URLs
-3. **Submit sitemap URL in robots.txt**: `Sitemap: https://forgekit.dev/sitemap.xml`
+3. **Submit sitemap URL in robots.txt**: `Sitemap: https://useforgekit.dev/sitemap.xml`
 4. **Re-submit after large batches** via GSC API
 5. **Monitor per-segment indexing rates** — if a segment drops below 60% indexed, investigate
 

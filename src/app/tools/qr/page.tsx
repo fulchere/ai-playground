@@ -23,9 +23,9 @@ export default function QrToolPage() {
       tldr="0.25 credits per QR code. SVG and PNG output with custom styling."
       relatedLinks={getQrLinks("restaurant-menu")}
       codeExamples={{
-        node: `await fetch("https://forgekit.dev/api/v1/qr", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ data: "https://example.com", size: 512 }) });`,
-        python: `requests.post("https://forgekit.dev/api/v1/qr", headers={"Authorization": "Bearer fk_live_..."}, json={"data": "https://example.com"})`,
-        curl: `curl -X POST https://forgekit.dev/api/v1/qr -H "Authorization: Bearer fk_live_..." -d '{"data":"https://example.com"}'`,
+        node: `await fetch("https://useforgekit.dev/api/v1/qr", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ data: "https://example.com", size: 512 }) });`,
+        python: `requests.post("https://useforgekit.dev/api/v1/qr", headers={"Authorization": "Bearer fk_live_..."}, json={"data": "https://example.com"})`,
+        curl: `curl -X POST https://useforgekit.dev/api/v1/qr -H "Authorization: Bearer fk_live_..." -d '{"data":"https://example.com"}'`,
       }}
       faqs={[
         { question: "Output formats?", answer: "PNG, SVG, and base64 JSON." },

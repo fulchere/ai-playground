@@ -26,7 +26,7 @@ export default function QrCodesHubPage() {
       title="QR Code Generator API"
       tldr="Create trackable QR codes for any use case — restaurant menus, WiFi, events, payments, packaging, and more."
       schemaScript={jsonLdScript(schema)}
-      demo={<LiveApiDemo endpoint="/api/v1/qr" fields={[{ name: "data", label: "Data", defaultValue: "https://forgekit.dev" }]} title="Generate QR code" />}
+      demo={<LiveApiDemo endpoint="/api/v1/qr" fields={[{ name: "data", label: "Data", defaultValue: "https://useforgekit.dev" }]} title="Generate QR code" />}
     >
       <section>
         <h2>QR codes in 2026</h2>

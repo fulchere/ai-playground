@@ -90,7 +90,7 @@ Screenshots are **content fidelity assets**, not decorative photos. Re-encoding 
 ```tsx
 // SEO page preview — use a pre-baked display derivative, not the raw PNG
 <Image
-  src={`https://cdn.forgekit.dev/shots/${slug}/display.webp`}
+  src={`https://cdn.useforgekit.dev/shots/${slug}/display.webp`}
   alt={`Screenshot of ${hostname}`}
   width={1200}
   height={675}
@@ -101,7 +101,7 @@ Screenshots are **content fidelity assets**, not decorative photos. Re-encoding 
 />
 
 // “Open original” — skip next/image
-<a href={`https://cdn.forgekit.dev/shots/${slug}/full.png`} download>
+<a href={`https://cdn.useforgekit.dev/shots/${slug}/full.png`} download>
   Download PNG
 </a>
 ```
@@ -137,12 +137,12 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "cdn.forgekit.dev",
+        hostname: "cdn.useforgekit.dev",
         pathname: "/marketing/**",
       },
       {
         protocol: "https",
-        hostname: "cdn.forgekit.dev",
+        hostname: "cdn.useforgekit.dev",
         pathname: "/shots/**/display.webp",
       },
     ],
@@ -637,9 +637,9 @@ const nextConfig: NextConfig = {
     qualities: [60, 75],
     minimumCacheTTL: 2678400,
     remotePatterns: [
-      { protocol: "https", hostname: "cdn.forgekit.dev", pathname: "/marketing/**" },
-      { protocol: "https", hostname: "cdn.forgekit.dev", pathname: "/shots/**/display.webp" },
-      { protocol: "https", hostname: "cdn.forgekit.dev", pathname: "/shots/**/thumb.webp" },
+      { protocol: "https", hostname: "cdn.useforgekit.dev", pathname: "/marketing/**" },
+      { protocol: "https", hostname: "cdn.useforgekit.dev", pathname: "/shots/**/display.webp" },
+      { protocol: "https", hostname: "cdn.useforgekit.dev", pathname: "/shots/**/thumb.webp" },
     ],
     localPatterns: [{ pathname: "/marketing/**" }],
   },

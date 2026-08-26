@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Sample URLs through schema validation (Rich Results Test API stub) */
-const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 const SAMPLE = [
   "/screenshots",
   "/comparisons/puppeteer-vs-forgekit",

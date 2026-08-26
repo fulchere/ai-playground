@@ -65,11 +65,11 @@ export default async function BestApiPage({ params }: Props) {
         <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{language === "python" ? `import requests
 
 resp = requests.post(
-    "https://forgekit.dev/api/v1/screenshot",
+    "https://useforgekit.dev/api/v1/screenshot",
     headers={"Authorization": "Bearer fk_live_..."},
     json={"url": "https://example.com", "width": 1280},
 )
-print(resp.json())` : `const res = await fetch("https://forgekit.dev/api/v1/screenshot", {
+print(resp.json())` : `const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
   method: "POST",
   headers: {
     Authorization: "Bearer fk_live_...",
