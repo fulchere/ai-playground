@@ -19,7 +19,8 @@
     "pseo:enrich": "node scripts/pseo/enrich-top-pages.mjs",
     "pseo:schema-ci": "node scripts/pseo/schema-ci.mjs",
     "pseo:i18n-eval": "node scripts/pseo/i18n-eval.mjs",
-    "pseo:seed": "npx tsx scripts/pseo/seed-db.ts"
+    "pseo:seed": "npx tsx scripts/pseo/seed-db.ts",
+    "email:test": "node scripts/test-resend.mjs"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
