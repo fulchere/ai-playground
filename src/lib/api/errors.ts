@@ -59,13 +59,17 @@ export const errors = {
       },
       { "Retry-After": String(retryAfter) },
     ),
-  quotaExceeded: () =>
+  quotaExceeded: (usagePercent = 100) =>
     problemResponse({
       type: "https://forgekit.dev/errors/quota-exceeded",
       title: "Quota Exceeded",
       status: 429,
       detail: "Monthly credit limit reached. Upgrade your plan.",
       code: "QUOTA_EXCEEDED",
+      instance: JSON.stringify({
+        usagePercent,
+        upgradeUrl: "/dashboard?upgrade=1",
+      }),
     }),
   notFound: (detail: string) =>
     problemResponse({

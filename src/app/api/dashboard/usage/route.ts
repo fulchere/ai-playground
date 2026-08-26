@@ -38,7 +38,7 @@ export async function GET() {
   if (usagePercent >= 100) alert = "limit_reached";
   else if (usagePercent >= 90) alert = "90_percent";
   else if (usagePercent >= 75) alert = "75_percent";
-  else if (usagePercent >= 80) alert = "80_percent";
+  else if (usagePercent >= 50) alert = "50_percent";
 
   return NextResponse.json({
     tier: profile.subscription_tier,

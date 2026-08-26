@@ -1,0 +1,127 @@
+import { z } from "zod";
+import { APP_URL } from "./constants";
+
+const breadcrumbItemSchema = z.object({
+  name: z.string(),
+  url: z.string().url(),
+});
+
+export function breadcrumbList(items: Array<{ name: string; path: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${APP_URL}${item.path}`,
+    })),
+  };
+}
+
+export function webApplication(input: {
+  name: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: input.name,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  };
+}
+
+export function webPage(input: {
+  name: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: input.name,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+  };
+}
+
+export function article(input: {
+  headline: string;
+  description: string;
+  path: string;
+  dateModified?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+    dateModified: input.dateModified,
+    author: { "@type": "Organization", name: "ForgeKit" },
+    publisher: { "@type": "Organization", name: "ForgeKit" },
+  };
+}
+
+export function comparisonPage(input: {
+  title: string;
+  description: string;
+  path: string;
+  competitors: Array<{ name: string; url?: string }>;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: input.title,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: input.competitors.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "SoftwareApplication",
+          name: c.name,
+          ...(c.url ? { url: c.url } : {}),
+        },
+      })),
+    },
+  };
+}
+
+export function organization() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "ForgeKit",
+    url: APP_URL,
+    logo: `${APP_URL}/icon.png`,
+  };
+}
+
+export function apiReferenceSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "APIReference",
+    name: "ForgeKit API",
+    description: "Developer utility APIs for screenshots, PDFs, OG images, QR codes, and more.",
+    url: `${APP_URL}/docs`,
+    provider: organization(),
+  };
+}
+
+export function jsonLdScript(data: Record<string, unknown> | Record<string, unknown>[]) {
+  return JSON.stringify(Array.isArray(data) ? data : data);
+}
+
+export const breadcrumbItem = breadcrumbItemSchema;

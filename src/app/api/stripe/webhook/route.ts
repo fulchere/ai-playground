@@ -4,6 +4,7 @@ import { getTierById, type TierId } from "@/lib/pricing";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { getTierIdFromPriceId } from "@/lib/stripe/config";
+import { clearUsageAlertsForUser } from "@/lib/alerts/usage-alerts";
 
 async function syncSubscription(
   subscription: Stripe.Subscription,
@@ -30,9 +31,20 @@ async function syncSubscription(
   const periodEnd = firstItem?.current_period_end;
 
   const supabase = createServiceClient();
-  await supabase
+
+  const { data: existingProfile } = await supabase
     .from("profiles")
-    .update({
+    .select("subscription_tier")
+    .eq("stripe_customer_id", customerId)
+    .maybeSingle();
+
+  const previousTier = existingProfile?.subscription_tier as TierId | undefined;
+  const isDowngrade =
+    previousTier &&
+    previousTier !== tierId &&
+    getTierById(previousTier).monthlyPrice > tier.monthlyPrice;
+
+  const updatePayload: Record<string, unknown> = {
       stripe_subscription_id: subscription.id,
       subscription_tier: tierId,
       billing_interval: tierId === "developer" ? null : interval,
@@ -46,8 +58,21 @@ async function syncSubscription(
         ? new Date(periodEnd * 1000).toISOString()
         : null,
       updated_at: new Date().toISOString(),
-    })
-    .eq("stripe_customer_id", customerId);
+    };
+  if (isDowngrade) {
+    updatePayload.downgraded_at = new Date().toISOString();
+  }
+
+  await supabase.from("profiles").update(updatePayload).eq("stripe_customer_id", customerId);
+
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("stripe_customer_id", customerId)
+    .single();
+  if (profileRow) {
+    await clearUsageAlertsForUser(profileRow.id);
+  }
 }
 
 export async function POST(request: Request) {
@@ -107,6 +132,7 @@ export async function POST(request: Request) {
             subscription_status: "canceled",
             included_credits: freeTier.creditsPerMonth,
             credits_used_this_period: 0,
+            churned_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           })
           .eq("stripe_customer_id", customerId);
@@ -134,6 +160,14 @@ export async function POST(request: Request) {
             .from("profiles")
             .update({ credits_used_this_period: 0 })
             .eq("stripe_customer_id", customerId);
+          const { data: profileRow } = await supabase
+            .from("profiles")
+            .select("id")
+            .eq("stripe_customer_id", customerId)
+            .single();
+          if (profileRow) {
+            await clearUsageAlertsForUser(profileRow.id);
+          }
         }
       }
       break;

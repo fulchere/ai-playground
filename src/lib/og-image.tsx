@@ -54,7 +54,7 @@ export function renderOgImage({
               opacity: 0.5,
             }}
           >
-            ForgeKit
+            Made with ForgeKit
           </div>
         ) : null}
       </div>

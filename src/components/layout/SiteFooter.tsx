@@ -13,21 +13,24 @@ export function SiteFooter() {
         <div className="flex gap-12 text-sm">
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Product</span>
-            <Link href="#pricing" className="text-muted hover:text-foreground">
-              Pricing
-            </Link>
-            <Link href="/docs" className="text-muted hover:text-foreground">
-              Documentation
-            </Link>
+            <Link href="#pricing" className="text-muted hover:text-foreground">Pricing</Link>
+            <Link href="/docs" className="text-muted hover:text-foreground">Documentation</Link>
+            <Link href="/tools/screenshot" className="text-muted hover:text-foreground">Screenshot Tool</Link>
+            <Link href="/tools/pdf" className="text-muted hover:text-foreground">PDF Tool</Link>
+            <Link href="/tools/qr" className="text-muted hover:text-foreground">QR Tool</Link>
+          </div>
+          <div className="flex flex-col gap-2">
+            <span className="font-medium text-foreground">Guides</span>
+            <Link href="/screenshots" className="text-muted hover:text-foreground">Screenshots</Link>
+            <Link href="/pdf" className="text-muted hover:text-foreground">PDF</Link>
+            <Link href="/qr-codes" className="text-muted hover:text-foreground">QR Codes</Link>
+            <Link href="/comparisons" className="text-muted hover:text-foreground">Comparisons</Link>
+            <Link href="/integrations" className="text-muted hover:text-foreground">Integrations</Link>
+            <Link href="/best-api" className="text-muted hover:text-foreground">Best API</Link>
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Company</span>
-            <a
-              href="mailto:hello@forgekit.dev"
-              className="text-muted hover:text-foreground"
-            >
-              Contact
-            </a>
+            <a href="mailto:hello@forgekit.dev" className="text-muted hover:text-foreground">Contact</a>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { EASE_OUT, springSnappy } from "@/lib/motion";
+import { UsageCounter } from "@/components/home/UsageCounter";
 
 const heroStagger = {
   hidden: { opacity: 0 },
@@ -64,6 +65,7 @@ export function HeroSection() {
               Read docs
             </Link>
           </motion.div>
+          <UsageCounter />
         </motion.div>
 
         <motion.div

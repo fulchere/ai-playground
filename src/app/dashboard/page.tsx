@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,12 +116,20 @@ export default function DashboardPage() {
               />
             </div>
             {usage.alert && (
-              <p className="mt-2 text-sm text-yellow-400">
+              <p className={`mt-2 text-sm ${
+                usage.alert === "limit_reached" || usage.alert === "90_percent"
+                  ? "text-red-400"
+                  : usage.alert === "75_percent"
+                    ? "text-yellow-400"
+                    : "text-muted"
+              }`}>
                 {usage.alert === "limit_reached"
                   ? "Credit limit reached. Upgrade to continue."
                   : usage.alert === "90_percent"
                     ? "90% of credits used — consider upgrading."
-                    : "75% of credits used."}
+                    : usage.alert === "75_percent"
+                      ? "75% of credits used."
+                      : "50% of credits used."}
               </p>
             )}
           </div>
@@ -169,6 +178,8 @@ export default function DashboardPage() {
           ))}
         </ul>
       </div>
+
+      <ReferralWidget />
     </div>
   );
 }

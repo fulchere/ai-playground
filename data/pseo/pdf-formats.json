@@ -1,0 +1,12 @@
+[
+  { "slug": "html-to-pdf", "format": "HTML", "title": "HTML to PDF", "description": "Convert HTML documents and snippets to print-ready PDF with full CSS support.", "tags": ["html", "pdf", "document"] },
+  { "slug": "markdown-to-pdf", "format": "Markdown", "title": "Markdown to PDF", "description": "Render Markdown files to styled PDF documents for docs and reports.", "tags": ["markdown", "pdf", "documentation"] },
+  { "slug": "url-to-pdf", "format": "URL", "title": "URL to PDF", "description": "Capture any public webpage as PDF with JavaScript rendering.", "tags": ["url", "pdf", "webpage"] },
+  { "slug": "docx-to-pdf", "format": "DOCX", "title": "DOCX to PDF", "description": "Convert Word documents to PDF while preserving layout.", "tags": ["docx", "pdf", "office"] },
+  { "slug": "csv-to-pdf", "format": "CSV", "title": "CSV to PDF", "description": "Turn CSV data into formatted PDF tables for sharing.", "tags": ["csv", "pdf", "data"] },
+  { "slug": "json-to-pdf", "format": "JSON", "title": "JSON to PDF", "description": "Pretty-print JSON structures as readable PDF reports.", "tags": ["json", "pdf", "api"] },
+  { "slug": "xml-to-pdf", "format": "XML", "title": "XML to PDF", "description": "Transform XML documents into PDF with schema-aware formatting.", "tags": ["xml", "pdf", "enterprise"] },
+  { "slug": "pptx-to-pdf", "format": "PPTX", "title": "PPTX to PDF", "description": "Convert PowerPoint slides to PDF for distribution.", "tags": ["pptx", "pdf", "presentation"] },
+  { "slug": "xlsx-to-pdf", "format": "XLSX", "title": "XLSX to PDF", "description": "Export Excel spreadsheets to PDF with cell formatting.", "tags": ["xlsx", "pdf", "spreadsheet"] },
+  { "slug": "email-to-pdf", "format": "Email", "title": "Email to PDF", "description": "Archive email HTML content as searchable PDF files.", "tags": ["email", "pdf", "archive"] }
+]

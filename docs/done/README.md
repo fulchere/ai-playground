@@ -1,0 +1,24 @@
+# Completed Work
+
+Initiatives that are implemented and verified in the repo. Update this folder when a phase ships.
+
+| Record | Summary |
+|--------|---------|
+| [pSEO platform & database seed](./pseo-platform-and-seed.md) | Static pSEO corpus, Supabase schema, seed pipeline, dashboard, CI scripts |
+
+## Verification commands (pSEO)
+
+```bash
+npm run pseo:seed -- --dry-run   # bundle counts only
+npm run pseo:orphan-check        # link graph ≥3 incoming per page
+npm run build                    # static generation from JSON
+```
+
+## Database counts (after seed)
+
+| Table | Expected |
+|-------|----------|
+| `pages` | ~1,421 |
+| `competitors` | 12 |
+| `page_data_points` | ~7,900+ |
+| `page_links` | ~4,900+ (pSEO targets only; editorial `/docs`, `/tools/*` excluded) |

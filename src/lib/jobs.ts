@@ -1,3 +1,11 @@
+import {
+  applyBadgeToPdf,
+  applyBadgeToPng,
+  injectHtmlFooter,
+  watermarkSvgLabel,
+} from "@/lib/badge";
+import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
+
 type JobStatus = "pending" | "processing" | "completed" | "failed";
 
 export type RenderJob = {
@@ -6,6 +14,7 @@ export type RenderJob = {
   status: JobStatus;
   createdAt: number;
   resultUrl?: string;
+  shareSlug?: string;
   error?: string;
   payload: Record<string, unknown>;
 };
@@ -25,7 +34,7 @@ export function createJob(
     payload,
   };
   jobs.set(id, job);
-  processJob(job);
+  void processJob(job);
   return job;
 }
 
@@ -35,9 +44,16 @@ export function getJob(id: string): RenderJob | undefined {
 
 async function processJob(job: RenderJob) {
   job.status = "processing";
+  const watermark = Boolean(job.payload.watermark);
+  const { url, html } = job.payload as { url?: string; html?: string };
+
   try {
+    let renderHtml = html;
+    if (watermark && renderHtml) {
+      renderHtml = injectHtmlFooter(renderHtml);
+    }
+
     const browserlessUrl = process.env.BROWSERLESS_URL?.trim();
-    const { url, html } = job.payload as { url?: string; html?: string };
 
     if (browserlessUrl && url) {
       const endpoint =
@@ -48,18 +64,31 @@ async function processJob(job: RenderJob) {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, html }),
+        body: JSON.stringify({ url, html: renderHtml }),
       });
 
       if (!res.ok) throw new Error(`Browserless error: ${res.status}`);
-      const buffer = Buffer.from(await res.arrayBuffer());
-      const b64 = buffer.toString("base64");
-      job.resultUrl = `data:${job.type === "screenshot" ? "image/png" : "application/pdf"};base64,${b64}`;
+      let buffer = Buffer.from(await res.arrayBuffer());
+
+      if (watermark) {
+        await incrementBadgeImpressions();
+        if (job.type === "screenshot") {
+          buffer = Buffer.from(await applyBadgeToPng(buffer));
+        } else {
+          buffer = Buffer.from(await applyBadgeToPdf(buffer));
+        }
+      }
+
+      const mime = job.type === "screenshot" ? "image/png" : "application/pdf";
+      job.resultUrl = `data:${mime};base64,${buffer.toString("base64")}`;
     } else {
-      // Dev fallback: placeholder response
       if (job.type === "screenshot") {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${url ?? "no url"}</text></svg>`;
+        const badge = watermark
+          ? watermarkSvgLabel("Made with ForgeKit")
+          : "";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${url ?? "no url"}</text>${badge}</svg>`;
         job.resultUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+        if (watermark) await incrementBadgeImpressions();
       } else {
         job.resultUrl = "data:application/pdf;base64,";
         job.error = "PDF generation requires BROWSERLESS_URL. Configure for production.";

@@ -19,7 +19,33 @@ const X402_AGENT_AUTH: ApiAuthContext = {
   stripeCustomerId: null,
   creditsUsed: 0,
   includedCredits: Infinity,
+  keyType: "secret",
+  allowedOrigins: [],
 };
+
+const demoRateLimit = new Map<string, { count: number; resetAt: number }>();
+const DEMO_LIMIT = 10;
+const DEMO_WINDOW_MS = 60 * 60 * 1000;
+
+function checkDemoRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = demoRateLimit.get(ip);
+  if (!entry || now > entry.resetAt) {
+    demoRateLimit.set(ip, { count: 1, resetAt: now + DEMO_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= DEMO_LIMIT) return false;
+  entry.count++;
+  return true;
+}
+
+async function authenticateDemoKey(
+  operation: OperationType,
+): Promise<ApiAuthContext | null> {
+  const demoKey = process.env.FORGEKIT_DEMO_API_KEY?.trim();
+  if (!demoKey) return null;
+  return authenticateApiKey(demoKey, { operation });
+}
 
 export function withApiAuth(
   operation: OperationType,
@@ -39,8 +65,18 @@ export function withApiAuth(
     }
 
     const apiKey = extractApiKey(request);
-    let auth = await authenticateApiKey(apiKey);
+    const origin = request.headers.get("origin");
+    let auth = await authenticateApiKey(apiKey, { origin, operation });
     let x402Paid = false;
+
+    if (!auth && options?.allowAnonymous) {
+      const ip =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+        "unknown";
+      if (checkDemoRateLimit(ip)) {
+        auth = await authenticateDemoKey(operation);
+      }
+    }
 
     if (!auth && options?.x402) {
       const paymentSig = request.headers.get("PAYMENT-SIGNATURE");

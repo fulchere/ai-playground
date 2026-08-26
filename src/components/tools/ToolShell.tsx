@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackGrowthEvent } from "@/lib/analytics/events";
 
 export type ToolShellProps = {
   title: string;
@@ -11,6 +12,7 @@ export type ToolShellProps = {
   endpoint: string;
   method?: "GET" | "POST";
   defaultBody?: Record<string, unknown>;
+  toolName?: string;
   fields: Array<{
     name: string;
     label: string;
@@ -19,7 +21,21 @@ export type ToolShellProps = {
     defaultValue?: string;
   }>;
   renderPreview?: (result: unknown) => React.ReactNode;
+  asyncJob?: boolean;
 };
+
+async function pollJob(jobId: string, apiKey?: string): Promise<string> {
+  const headers: Record<string, string> = {};
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const res = await fetch(`/api/v1/jobs/${jobId}`, { headers });
+    const data = await res.json();
+    if (data.status === "completed" && data.resultUrl) return data.resultUrl as string;
+    if (data.status === "failed") throw new Error(data.error ?? "Job failed");
+  }
+  throw new Error("Job timed out");
+}
 
 export function ToolShell({
   title,
@@ -27,8 +43,10 @@ export function ToolShell({
   endpoint,
   method = "POST",
   defaultBody = {},
+  toolName = "tool",
   fields,
   renderPreview,
+  asyncJob = false,
 }: ToolShellProps) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -39,11 +57,13 @@ export function ToolShell({
   const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<unknown>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const run = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setShareUrl(null);
     try {
       const body: Record<string, unknown> = { ...defaultBody };
       for (const field of fields) {
@@ -74,11 +94,30 @@ export function ToolShell({
       });
 
       const contentType = res.headers.get("content-type") ?? "";
-      if (contentType.includes("image") || contentType.includes("svg")) {
+
+      if (res.status === 202 || asyncJob) {
+        const json = await res.json();
+        if (json.jobId) {
+          const jobResult = await pollJob(json.jobId, apiKey || undefined);
+          setResult(jobResult);
+          await createShare(jobResult, "application/octet-stream");
+          return;
+        }
+        setResult(json);
+      } else if (contentType.includes("image") || contentType.includes("svg")) {
         const blob = await res.blob();
-        setResult(URL.createObjectURL(blob));
+        const objectUrl = URL.createObjectURL(blob);
+        setResult(objectUrl);
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const data = reader.result as string;
+          await createShare(data, blob.type);
+        };
+        reader.readAsDataURL(blob);
       } else {
-        setResult(await res.json());
+        const json = await res.json();
+        setResult(json);
+        await createShare(JSON.stringify(json), "application/json");
       }
 
       if (!res.ok) {
@@ -89,14 +128,31 @@ export function ToolShell({
     } finally {
       setLoading(false);
     }
-  }, [apiKey, defaultBody, endpoint, fields, method, values]);
+  }, [apiKey, asyncJob, defaultBody, endpoint, fields, method, values]);
+
+  async function createShare(data: string, mime: string) {
+    try {
+      const res = await fetch("/api/v1/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: toolName, mime, data }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setShareUrl(json.shareUrl);
+        trackGrowthEvent("share_result_created", { tool: toolName });
+      }
+    } catch {
+      /* share optional */
+    }
+  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="mt-2 text-muted">{description}</p>
+      {title && <h1 className="text-3xl font-bold">{title}</h1>}
+      {description && <p className="mt-2 text-muted">{description}</p>}
 
-      <div className="mt-8 space-y-4 rounded-xl border border-border bg-card p-6">
+      <div className={`${title || description ? "mt-8" : ""} space-y-4 rounded-xl border border-border bg-card p-6`}>
         <div>
           <Label htmlFor="api-key">API Key (optional for demo)</Label>
           <Input
@@ -148,10 +204,25 @@ export function ToolShell({
 
       {result !== null && (
         <div className="mt-8 rounded-xl border border-border bg-card p-6">
-          <h2 className="font-semibold">Result</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Result</h2>
+            {shareUrl ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void navigator.clipboard.writeText(shareUrl)}
+              >
+                Copy share link
+              </Button>
+            ) : null}
+          </div>
+          {shareUrl ? (
+            <p className="mt-2 truncate font-mono text-xs text-muted">{shareUrl}</p>
+          ) : null}
           {renderPreview ? (
             renderPreview(result)
-          ) : typeof result === "string" && result.startsWith("blob:") ? (
+          ) : typeof result === "string" &&
+            (result.startsWith("blob:") || result.startsWith("data:")) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result} alt="Preview" className="mt-4 max-w-full rounded-lg" />
           ) : (

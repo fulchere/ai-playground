@@ -700,4 +700,4 @@ export default nextConfig;
 
 ---
 
-*Companion docs: [Programmatic SEO Playbook](./programmatic-seo-playbook.md), [Growth Loops Playbook](../GROWTH_LOOPS_PLAYBOOK.md).*
+*Companion docs: [Programmatic SEO Playbook](./programmatic-seo-playbook.md), [Growth Loops Playbook](./growth-loops-playbook.md). Status: [done](../done/) · [todo](../todo/).*

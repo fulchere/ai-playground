@@ -693,3 +693,7 @@ Track these metrics weekly to measure growth loop health:
 - Build-in-public founder revenue data — OnePC, Gallopeer, Postory
 - Programmatic SEO pipeline design — Inference AI, GrowthHackerDev
 - API documentation as growth channel — Strategic Nerds, Raze Growth
+
+---
+
+*Implementation status: [done](../done/) · [todo](../todo/growth-and-conversion.md) · Companion: [Programmatic SEO](./programmatic-seo-playbook.md)*

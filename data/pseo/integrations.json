@@ -1,0 +1,1107 @@
+[
+  {
+    "slug": "nextjs",
+    "name": "Next.js",
+    "category": "framework",
+    "description": "Capture screenshots and generate PDFs in Next.js App Router and API routes.",
+    "tags": [
+      "react",
+      "nextjs",
+      "vercel"
+    ],
+    "starterRepo": "forgekit-starter-nextjs"
+  },
+  {
+    "slug": "express",
+    "name": "Express",
+    "category": "framework",
+    "description": "Add screenshot and PDF endpoints to Express.js REST APIs.",
+    "tags": [
+      "node",
+      "express",
+      "api"
+    ],
+    "starterRepo": "forgekit-starter-express"
+  },
+  {
+    "slug": "django",
+    "name": "Django",
+    "category": "framework",
+    "description": "Integrate ForgeKit utility APIs into Django views and Celery tasks.",
+    "tags": [
+      "python",
+      "django",
+      "web"
+    ],
+    "starterRepo": "forgekit-starter-django"
+  },
+  {
+    "slug": "fastapi",
+    "name": "FastAPI",
+    "category": "framework",
+    "description": "Async screenshot and PDF generation in FastAPI microservices.",
+    "tags": [
+      "python",
+      "fastapi",
+      "async"
+    ],
+    "starterRepo": "forgekit-starter-fastapi"
+  },
+  {
+    "slug": "rails",
+    "name": "Ruby on Rails",
+    "category": "framework",
+    "description": "Background screenshot jobs with ActiveJob and ForgeKit.",
+    "tags": [
+      "ruby",
+      "rails",
+      "web"
+    ],
+    "starterRepo": "forgekit-starter-rails"
+  },
+  {
+    "slug": "laravel",
+    "name": "Laravel",
+    "category": "framework",
+    "description": "Queue-based PDF and screenshot generation in Laravel.",
+    "tags": [
+      "php",
+      "laravel",
+      "web"
+    ]
+  },
+  {
+    "slug": "vercel-functions",
+    "name": "Vercel Functions",
+    "category": "serverless",
+    "description": "Serverless screenshot API on Vercel Edge and Node runtimes.",
+    "tags": [
+      "vercel",
+      "serverless",
+      "edge"
+    ]
+  },
+  {
+    "slug": "aws-lambda",
+    "name": "AWS Lambda",
+    "category": "serverless",
+    "description": "Trigger ForgeKit from Lambda for event-driven captures.",
+    "tags": [
+      "aws",
+      "lambda",
+      "serverless"
+    ]
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase",
+    "category": "database",
+    "description": "Store screenshot URLs in Supabase Storage after ForgeKit capture.",
+    "tags": [
+      "supabase",
+      "postgres",
+      "storage"
+    ]
+  },
+  {
+    "slug": "inngest",
+    "name": "Inngest",
+    "category": "workflow",
+    "description": "Durable screenshot refresh workflows with Inngest steps.",
+    "tags": [
+      "inngest",
+      "workflow",
+      "jobs"
+    ]
+  },
+  {
+    "slug": "github-actions",
+    "name": "GitHub Actions",
+    "category": "ci-cd",
+    "description": "Visual regression and PDF reports in CI pipelines.",
+    "tags": [
+      "github",
+      "ci",
+      "testing"
+    ]
+  },
+  {
+    "slug": "docker",
+    "name": "Docker",
+    "category": "devops",
+    "description": "Call ForgeKit from containerized microservices.",
+    "tags": [
+      "docker",
+      "containers",
+      "devops"
+    ]
+  },
+  {
+    "slug": "openai",
+    "name": "OpenAI",
+    "category": "ai",
+    "description": "Let GPT agents capture screenshots via ForgeKit MCP tools.",
+    "tags": [
+      "openai",
+      "ai",
+      "agents"
+    ]
+  },
+  {
+    "slug": "langchain",
+    "name": "LangChain",
+    "category": "ai",
+    "description": "Add screenshot tools to LangChain agent workflows.",
+    "tags": [
+      "langchain",
+      "ai",
+      "agents"
+    ]
+  },
+  {
+    "slug": "vercel-ai-sdk",
+    "name": "Vercel AI SDK",
+    "category": "ai",
+    "description": "Multi-modal agents with screenshot capabilities.",
+    "tags": [
+      "vercel",
+      "ai-sdk",
+      "agents"
+    ]
+  },
+  {
+    "slug": "cloudflare-workers",
+    "name": "Cloudflare Workers",
+    "category": "serverless",
+    "description": "Edge-triggered screenshot requests via ForgeKit API.",
+    "tags": [
+      "cloudflare",
+      "workers",
+      "edge"
+    ]
+  },
+  {
+    "slug": "nestjs",
+    "name": "Nestjs",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with nestjs.",
+    "tags": [
+      "nestjs",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "hono",
+    "name": "Hono",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with hono.",
+    "tags": [
+      "hono",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "remix",
+    "name": "Remix",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with remix.",
+    "tags": [
+      "remix",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "nuxt",
+    "name": "Nuxt",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with nuxt.",
+    "tags": [
+      "nuxt",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "sveltekit",
+    "name": "Sveltekit",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with sveltekit.",
+    "tags": [
+      "sveltekit",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "astro",
+    "name": "Astro",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with astro.",
+    "tags": [
+      "astro",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "flask",
+    "name": "Flask",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with flask.",
+    "tags": [
+      "flask",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "spring-boot",
+    "name": "Spring Boot",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with spring boot.",
+    "tags": [
+      "spring-boot",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "aspnet-core",
+    "name": "Aspnet Core",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with aspnet core.",
+    "tags": [
+      "aspnet-core",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "gin",
+    "name": "Gin",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with gin.",
+    "tags": [
+      "gin",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "fiber",
+    "name": "Fiber",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with fiber.",
+    "tags": [
+      "fiber",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "phoenix",
+    "name": "Phoenix",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with phoenix.",
+    "tags": [
+      "phoenix",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "elixir",
+    "name": "Elixir",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with elixir.",
+    "tags": [
+      "elixir",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "kotlin-ktor",
+    "name": "Kotlin Ktor",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with kotlin ktor.",
+    "tags": [
+      "kotlin-ktor",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "quarkus",
+    "name": "Quarkus",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with quarkus.",
+    "tags": [
+      "quarkus",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "micronaut",
+    "name": "Micronaut",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with micronaut.",
+    "tags": [
+      "micronaut",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "serverless-framework",
+    "name": "Serverless Framework",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with serverless framework.",
+    "tags": [
+      "serverless-framework",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "pulumi",
+    "name": "Pulumi",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with pulumi.",
+    "tags": [
+      "pulumi",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "terraform",
+    "name": "Terraform",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with terraform.",
+    "tags": [
+      "terraform",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "kubernetes",
+    "name": "Kubernetes",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with kubernetes.",
+    "tags": [
+      "kubernetes",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "helm",
+    "name": "Helm",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with helm.",
+    "tags": [
+      "helm",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "argocd",
+    "name": "Argocd",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with argocd.",
+    "tags": [
+      "argocd",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "temporal",
+    "name": "Temporal",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with temporal.",
+    "tags": [
+      "temporal",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "trigger-dev",
+    "name": "Trigger Dev",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with trigger dev.",
+    "tags": [
+      "trigger-dev",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "bullmq",
+    "name": "Bullmq",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with bullmq.",
+    "tags": [
+      "bullmq",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "sidekiq",
+    "name": "Sidekiq",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with sidekiq.",
+    "tags": [
+      "sidekiq",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "resque",
+    "name": "Resque",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with resque.",
+    "tags": [
+      "resque",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "celery",
+    "name": "Celery",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with celery.",
+    "tags": [
+      "celery",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "rq",
+    "name": "Rq",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with rq.",
+    "tags": [
+      "rq",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "airflow",
+    "name": "Airflow",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with airflow.",
+    "tags": [
+      "airflow",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "prefect",
+    "name": "Prefect",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with prefect.",
+    "tags": [
+      "prefect",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "dagster",
+    "name": "Dagster",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with dagster.",
+    "tags": [
+      "dagster",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "n8n",
+    "name": "N8n",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with n8n.",
+    "tags": [
+      "n8n",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "zapier",
+    "name": "Zapier",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with zapier.",
+    "tags": [
+      "zapier",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "make",
+    "name": "Make",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with make.",
+    "tags": [
+      "make",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "pipedream",
+    "name": "Pipedream",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with pipedream.",
+    "tags": [
+      "pipedream",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "retool",
+    "name": "Retool",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with retool.",
+    "tags": [
+      "retool",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "bubble",
+    "name": "Bubble",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with bubble.",
+    "tags": [
+      "bubble",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "webflow",
+    "name": "Webflow",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with webflow.",
+    "tags": [
+      "webflow",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "shopify",
+    "name": "Shopify",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with shopify.",
+    "tags": [
+      "shopify",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "woocommerce",
+    "name": "Woocommerce",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with woocommerce.",
+    "tags": [
+      "woocommerce",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "magento",
+    "name": "Magento",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with magento.",
+    "tags": [
+      "magento",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "bigcommerce",
+    "name": "Bigcommerce",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with bigcommerce.",
+    "tags": [
+      "bigcommerce",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "stripe",
+    "name": "Stripe",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with stripe.",
+    "tags": [
+      "stripe",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "paddle",
+    "name": "Paddle",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with paddle.",
+    "tags": [
+      "paddle",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "lemonsqueezy",
+    "name": "Lemonsqueezy",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with lemonsqueezy.",
+    "tags": [
+      "lemonsqueezy",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "auth0",
+    "name": "Auth0",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with auth0.",
+    "tags": [
+      "auth0",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "clerk",
+    "name": "Clerk",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with clerk.",
+    "tags": [
+      "clerk",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "firebase",
+    "name": "Firebase",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with firebase.",
+    "tags": [
+      "firebase",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "appwrite",
+    "name": "Appwrite",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with appwrite.",
+    "tags": [
+      "appwrite",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "pocketbase",
+    "name": "Pocketbase",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with pocketbase.",
+    "tags": [
+      "pocketbase",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "planetscale",
+    "name": "Planetscale",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with planetscale.",
+    "tags": [
+      "planetscale",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "neon",
+    "name": "Neon",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with neon.",
+    "tags": [
+      "neon",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "turso",
+    "name": "Turso",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with turso.",
+    "tags": [
+      "turso",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "redis",
+    "name": "Redis",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with redis.",
+    "tags": [
+      "redis",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "upstash",
+    "name": "Upstash",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with upstash.",
+    "tags": [
+      "upstash",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "mongodb",
+    "name": "Mongodb",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with mongodb.",
+    "tags": [
+      "mongodb",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "prisma",
+    "name": "Prisma",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with prisma.",
+    "tags": [
+      "prisma",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "drizzle",
+    "name": "Drizzle",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with drizzle.",
+    "tags": [
+      "drizzle",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "hasura",
+    "name": "Hasura",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with hasura.",
+    "tags": [
+      "hasura",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "graphql",
+    "name": "Graphql",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with graphql.",
+    "tags": [
+      "graphql",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "trpc",
+    "name": "Trpc",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with trpc.",
+    "tags": [
+      "trpc",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "grpc",
+    "name": "Grpc",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with grpc.",
+    "tags": [
+      "grpc",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "websocket",
+    "name": "Websocket",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with websocket.",
+    "tags": [
+      "websocket",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "socket-io",
+    "name": "Socket Io",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with socket io.",
+    "tags": [
+      "socket-io",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "pusher",
+    "name": "Pusher",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with pusher.",
+    "tags": [
+      "pusher",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "ably",
+    "name": "Ably",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with ably.",
+    "tags": [
+      "ably",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "twilio",
+    "name": "Twilio",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with twilio.",
+    "tags": [
+      "twilio",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "sendgrid",
+    "name": "Sendgrid",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with sendgrid.",
+    "tags": [
+      "sendgrid",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "resend",
+    "name": "Resend",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with resend.",
+    "tags": [
+      "resend",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "postmark",
+    "name": "Postmark",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with postmark.",
+    "tags": [
+      "postmark",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "mailgun",
+    "name": "Mailgun",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with mailgun.",
+    "tags": [
+      "mailgun",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "segment",
+    "name": "Segment",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with segment.",
+    "tags": [
+      "segment",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "rudderstack",
+    "name": "Rudderstack",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with rudderstack.",
+    "tags": [
+      "rudderstack",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "amplitude",
+    "name": "Amplitude",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with amplitude.",
+    "tags": [
+      "amplitude",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "mixpanel",
+    "name": "Mixpanel",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with mixpanel.",
+    "tags": [
+      "mixpanel",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "posthog",
+    "name": "Posthog",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with posthog.",
+    "tags": [
+      "posthog",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "sentry",
+    "name": "Sentry",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with sentry.",
+    "tags": [
+      "sentry",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "datadog",
+    "name": "Datadog",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with datadog.",
+    "tags": [
+      "datadog",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "new-relic",
+    "name": "New Relic",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with new relic.",
+    "tags": [
+      "new-relic",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "grafana",
+    "name": "Grafana",
+    "category": "framework",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with grafana.",
+    "tags": [
+      "grafana",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "prometheus",
+    "name": "Prometheus",
+    "category": "serverless",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with prometheus.",
+    "tags": [
+      "prometheus",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "opentelemetry",
+    "name": "Opentelemetry",
+    "category": "workflow",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with opentelemetry.",
+    "tags": [
+      "opentelemetry",
+      "integration",
+      "api"
+    ]
+  },
+  {
+    "slug": "jaeger",
+    "name": "Jaeger",
+    "category": "platform",
+    "description": "Integrate ForgeKit screenshot, PDF, and QR APIs with jaeger.",
+    "tags": [
+      "jaeger",
+      "integration",
+      "api"
+    ]
+  }
+]

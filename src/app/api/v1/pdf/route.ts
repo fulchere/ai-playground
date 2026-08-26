@@ -29,7 +29,10 @@ export const POST = withApiAuth("pdf", async ({ auth, request }) => {
   );
   if (!usage.ok) return errors.quotaExceeded();
 
-  const job = createJob("pdf", parsed.data);
+  const job = createJob("pdf", {
+    ...parsed.data,
+    watermark: auth.watermark,
+  });
 
   const headers: Record<string, string> = {
     Location: `/api/v1/jobs/${job.id}`,

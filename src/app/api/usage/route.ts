@@ -133,8 +133,10 @@ export async function POST(request: Request) {
         ? "limit_reached"
         : usagePercent >= 90
           ? "90_percent"
-          : usagePercent >= 80
-            ? "80_percent"
-            : null,
+          : usagePercent >= 75
+            ? "75_percent"
+            : usagePercent >= 50
+              ? "50_percent"
+              : null,
   });
 }

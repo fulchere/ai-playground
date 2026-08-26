@@ -37,3 +37,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pSEO seed SQL batches (generated)
+scripts/pseo/.seed-batches/
+scripts/pseo/.seed-merged/

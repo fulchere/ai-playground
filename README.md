@@ -73,6 +73,8 @@ Set all env vars from `.env.example` in the Vercel dashboard. `vercel.json` incl
 
 ## Project structure
 
+See [`docs/README.md`](docs/README.md) for strategy playbooks, completed work, and backlog.
+
 ```
 src/
   app/

@@ -8,13 +8,28 @@ import { isStripeConfigured } from "@/lib/stripe/client";
 import { reportMeterUsage } from "@/lib/stripe/meters";
 import { getTierById } from "@/lib/pricing";
 import type { ApiAuthContext } from "@/lib/api/auth";
+import {
+  alertKeyFromPercent,
+  dispatchUsageAlert,
+  type UsageThreshold,
+} from "@/lib/alerts/usage-alerts";
+import { sendEmail } from "@/lib/email/send";
+import {
+  applyReferralSignupBonus,
+  handleReferralActivation,
+} from "@/lib/referral";
 
 export async function recordUsage(
   auth: ApiAuthContext,
   operation: OperationType,
   quantity = 1,
   idempotencyKey?: string,
-): Promise<{ ok: boolean; error?: string; usagePercent?: number }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  usagePercent?: number;
+  alert?: string | null;
+}> {
   if (!isSupabaseServiceConfigured()) {
     return { ok: true };
   }
@@ -24,10 +39,27 @@ export async function recordUsage(
   const newUsage = auth.creditsUsed + credits;
 
   if (tier.monthlyPrice === 0 && newUsage > auth.includedCredits) {
-    return { ok: false, error: "QUOTA_EXCEEDED" };
+    return { ok: false, error: "QUOTA_EXCEEDED", usagePercent: 100 };
   }
 
   const supabase = createServiceClient();
+
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select(
+      "spending_cap_enabled, period_start, credits_used_this_period, included_credits",
+    )
+    .eq("id", auth.userId)
+    .single();
+
+  if (
+    profileRow?.spending_cap_enabled &&
+    tier.monthlyPrice > 0 &&
+    !tier.overagePerCredit &&
+    newUsage > auth.includedCredits
+  ) {
+    return { ok: false, error: "QUOTA_EXCEEDED", usagePercent: 100 };
+  }
 
   if (idempotencyKey) {
     const { data: existing } = await supabase
@@ -36,9 +68,15 @@ export async function recordUsage(
       .eq("idempotency_key", idempotencyKey)
       .single();
     if (existing) {
-      return { ok: true, usagePercent: Math.round((auth.creditsUsed / auth.includedCredits) * 100) };
+      const pct = Math.round((auth.creditsUsed / auth.includedCredits) * 100);
+      return { ok: true, usagePercent: pct, alert: alertKeyFromPercent(pct) };
     }
   }
+
+  const { count: priorCount } = await supabase
+    .from("usage_events")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", auth.userId);
 
   const { error: insertError } = await supabase.from("usage_events").insert({
     user_id: auth.userId,
@@ -56,6 +94,7 @@ export async function recordUsage(
     .from("profiles")
     .update({
       credits_used_this_period: newUsage,
+      last_active_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
     .eq("id", auth.userId);
@@ -69,8 +108,24 @@ export async function recordUsage(
     });
   }
 
+  const usagePercent = Math.round((newUsage / auth.includedCredits) * 100);
+  const periodStart = profileRow?.period_start ?? null;
+
+  const thresholds: UsageThreshold[] = [50, 75, 90, 100];
+  for (const t of thresholds) {
+    if (usagePercent >= t) {
+      await dispatchUsageAlert(auth.userId, t, usagePercent, periodStart);
+    }
+  }
+
+  if ((priorCount ?? 0) === 0) {
+    await sendEmail({ userId: auth.userId, template: "milestone" });
+    await handleReferralActivation(auth.userId);
+  }
+
   return {
     ok: true,
-    usagePercent: Math.round((newUsage / auth.includedCredits) * 100),
+    usagePercent,
+    alert: alertKeyFromPercent(usagePercent),
   };
 }

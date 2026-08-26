@@ -3,7 +3,65 @@ import { withApiAuth } from "@/lib/api/middleware";
 import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
 import { qrSchema } from "@/lib/schemas/api";
-import { watermarkSvgLabel } from "@/lib/watermark";
+import {
+  applyBadgeToPng,
+  watermarkMeta,
+  watermarkSvgLabel,
+} from "@/lib/badge";
+import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
+
+async function renderQr(
+  auth: { watermark: boolean },
+  data: {
+    data: string;
+    size: number;
+    format: string;
+    color?: string;
+    background?: string;
+  },
+) {
+  const { data: payload, size, format, color, background } = data;
+
+  if (format === "svg") {
+    let svg = await QRCode.toString(payload, {
+      type: "svg",
+      width: size,
+      color: { dark: color, light: background },
+      margin: 2,
+    });
+    if (auth.watermark) {
+      svg = svg.replace(
+        "</svg>",
+        `${watermarkSvgLabel("Made with ForgeKit")}</svg>`,
+      );
+      await incrementBadgeImpressions();
+    }
+    return new Response(svg, {
+      headers: {
+        "Content-Type": "image/svg+xml",
+        ...(auth.watermark ? watermarkMeta() : {}),
+      },
+    });
+  }
+
+  let buffer = await QRCode.toBuffer(payload, {
+    width: size,
+    color: { dark: color, light: background },
+    margin: 2,
+  });
+
+  if (auth.watermark) {
+    buffer = await applyBadgeToPng(buffer);
+    await incrementBadgeImpressions();
+  }
+
+  return new Response(new Uint8Array(buffer), {
+    headers: {
+      "Content-Type": "image/png",
+      ...(auth.watermark ? watermarkMeta() : {}),
+    },
+  });
+}
 
 export const POST = withApiAuth(
   "qr",
@@ -21,37 +79,12 @@ export const POST = withApiAuth(
         1,
         request.headers.get("idempotency-key") ?? undefined,
       );
-      if (!usage.ok) return errors.quotaExceeded();
+      if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
     }
 
-    const { data, size, format, color, background } = parsed.data;
-
-    if (format === "svg") {
-      let svg = await QRCode.toString(data, {
-        type: "svg",
-        width: size,
-        color: { dark: color, light: background },
-        margin: 2,
-      });
-      if (auth.watermark) {
-        svg = svg.replace("</svg>", `${watermarkSvgLabel()}</svg>`);
-      }
-      return new Response(svg, {
-        headers: { "Content-Type": "image/svg+xml" },
-      });
-    }
-
-    const buffer = await QRCode.toBuffer(data, {
-      width: size,
-      color: { dark: color, light: background },
-      margin: 2,
-    });
-
-    return new Response(new Uint8Array(buffer), {
-      headers: { "Content-Type": "image/png" },
-    });
+    return renderQr(auth, parsed.data);
   },
-  { x402: true },
+  { x402: true, allowAnonymous: true },
 );
 
 export const GET = withApiAuth(
@@ -65,22 +98,17 @@ export const GET = withApiAuth(
       data,
       size: Number(url.searchParams.get("size") ?? 256),
       format: url.searchParams.get("format") ?? "png",
+      color: url.searchParams.get("color") ?? undefined,
+      background: url.searchParams.get("background") ?? undefined,
     });
     if (!parsed.success) return errors.badRequest(parsed.error.message);
 
     if (!x402Paid) {
       const usage = await recordUsage(auth, "qr", 1);
-      if (!usage.ok) return errors.quotaExceeded();
+      if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
     }
 
-    const buffer = await QRCode.toBuffer(parsed.data.data, {
-      width: parsed.data.size,
-      margin: 2,
-    });
-
-    return new Response(new Uint8Array(buffer), {
-      headers: { "Content-Type": "image/png" },
-    });
+    return renderQr(auth, parsed.data);
   },
-  { x402: true },
+  { x402: true, allowAnonymous: true },
 );

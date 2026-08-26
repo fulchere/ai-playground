@@ -1,0 +1,26 @@
+[
+  {
+    "quote": "We replaced three microservices with ForgeKit's screenshot and OG APIs. Saved a week of infra work.",
+    "author": "Alex Chen",
+    "role": "Staff Engineer",
+    "company": "Launchpad",
+    "feature": "screenshot",
+    "approved": true
+  },
+  {
+    "quote": "The docs playground let us validate the PDF pipeline before signup. Conversion from trial to paid was smooth.",
+    "author": "Jordan Lee",
+    "role": "Founder",
+    "company": "ReceiptFlow",
+    "feature": "pdf",
+    "approved": true
+  },
+  {
+    "quote": "QR generation at scale with one credit pool — exactly what our event platform needed.",
+    "author": "Sam Rivera",
+    "role": "Backend Lead",
+    "company": "TicketHive",
+    "feature": "qr",
+    "approved": true
+  }
+]

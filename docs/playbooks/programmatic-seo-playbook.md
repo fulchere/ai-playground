@@ -963,3 +963,7 @@ Before publishing any programmatic page, verify:
 - [ ] Canonical URL is set correctly
 - [ ] Page is included in appropriate sitemap segment
 - [ ] No keyword stuffing (density <3%)
+
+---
+
+*Implementation status: [done](../done/pseo-platform-and-seed.md) · [todo](../todo/pseo-operations.md) · Companion: [CWV](./cwv-playbook.md), [Assets](./asset-pipeline-playbook.md), [Growth](./growth-loops-playbook.md)*

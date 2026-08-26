@@ -1,0 +1,34 @@
+name: pSEO CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  orphan-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/pseo/orphan-check.mjs
+
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/pseo/quality-gates.mjs
+
+  schema-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/pseo/schema-ci.mjs

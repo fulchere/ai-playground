@@ -1,0 +1,36 @@
+---
+description: How to maintain docs/ playbooks, done records, and todo backlog
+globs: docs/**
+alwaysApply: true
+---
+
+# Documentation workflow
+
+Strategy lives in playbooks; status lives in `done/` and `todo/`. See [`docs/README.md`](docs/README.md).
+
+## Layout
+
+| Path | Purpose |
+|------|---------|
+| `docs/playbooks/` | Long-form strategy (source of truth for *how*) |
+| `docs/done/` | Shipped initiatives with verification notes |
+| `docs/todo/` | Backlog derived from playbooks |
+
+## When work ships
+
+1. Add or update a record in `docs/done/` (one file per major initiative).
+2. Check off or remove corresponding items in `docs/todo/`.
+3. Link the done record from `docs/done/README.md` if it is a new track.
+4. Do not edit playbooks to track status — playbooks stay evergreen strategy.
+
+## When planning or scoping
+
+1. Read `docs/todo/README.md` for priority order.
+2. Read the relevant playbook under `docs/playbooks/` for requirements.
+3. Cross-check `docs/done/` so work is not duplicated.
+
+## pSEO-specific
+
+- Done record: `docs/done/pseo-platform-and-seed.md`
+- Backlog: `docs/todo/pseo-operations.md`
+- Seed verification: `npm run pseo:seed -- --dry-run`, `npm run pseo:orphan-check`

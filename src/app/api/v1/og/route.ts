@@ -31,7 +31,7 @@ export const POST = withApiAuth(
       watermark: auth.watermark,
     });
   },
-  { x402: true },
+  { x402: true, allowAnonymous: true },
 );
 
 export const GET = withApiAuth(
@@ -60,5 +60,5 @@ export const GET = withApiAuth(
       watermark: auth.watermark,
     });
   },
-  { x402: true },
+  { x402: true, allowAnonymous: true },
 );

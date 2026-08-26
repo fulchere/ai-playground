@@ -843,4 +843,4 @@ export default nextConfig
 
 ---
 
-*Playbook aligned with ForgeKit surfaces in `docs/programmatic-seo-playbook.md` and `GROWTH_LOOPS_PLAYBOOK.md`: tool hubs, screenshot/PDF generators, and high-volume pSEO pages must ship a fast static shell and push heavy work to Node Fluid or workers.*
+*Playbook aligned with ForgeKit surfaces in [Programmatic SEO](./programmatic-seo-playbook.md) and [Growth Loops](./growth-loops-playbook.md): tool hubs, screenshot/PDF generators, and high-volume pSEO pages must ship a fast static shell and push heavy work to Node Fluid or workers.*

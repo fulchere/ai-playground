@@ -1,0 +1,153 @@
+import type { InternalLink } from "./types";
+
+export const EDITORIAL_LINKS: Record<string, InternalLink[]> = {
+  screenshot: [
+    { href: "/docs", title: "API Documentation", anchorText: "Screenshot API docs", type: "editorial" },
+    { href: "/tools/screenshot", title: "Screenshot Tool", anchorText: "Try the live screenshot tool", type: "editorial" },
+  ],
+  pdf: [
+    { href: "/docs", title: "PDF API Docs", anchorText: "PDF conversion documentation", type: "editorial" },
+    { href: "/tools/pdf", title: "PDF Tool", anchorText: "Convert to PDF now", type: "editorial" },
+  ],
+  qr: [
+    { href: "/tools/qr", title: "QR Generator", anchorText: "Generate QR codes free", type: "editorial" },
+  ],
+  comparison: [
+    { href: "/comparisons", title: "All Comparisons", anchorText: "Browse all API comparisons", type: "editorial" },
+    { href: "/signup", title: "Sign Up", anchorText: "Start free with ForgeKit", type: "editorial" },
+  ],
+};
+
+export const HUB_MAP: Record<string, { href: string; title: string }> = {
+  screenshot: { href: "/screenshots", title: "Website Screenshots" },
+  pdf: { href: "/pdf", title: "PDF Conversion" },
+  qr: { href: "/qr-codes", title: "QR Code Generator" },
+  comparison: { href: "/comparisons", title: "API Comparisons" },
+  alternative: { href: "/alternatives", title: "ForgeKit Alternatives" },
+  integration: { href: "/integrations", title: "Integrations" },
+  best_api: { href: "/best-api", title: "Best API Guides" },
+};
+
+export function jaccardSimilarity(a: string[], b: string[]): number {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  const intersection = [...setA].filter((x) => setB.has(x)).length;
+  const union = new Set([...setA, ...setB]).size;
+  return union === 0 ? 0 : intersection / union;
+}
+
+export function pickSiblings<T extends { slug: string; tags?: string[]; category?: string; title?: string; name?: string }>(
+  items: T[],
+  currentSlug: string,
+  count: number,
+  getTitle: (item: T) => string,
+  getHref: (item: T) => string,
+): InternalLink[] {
+  const current = items.find((i) => i.slug === currentSlug);
+  if (!current) return [];
+
+  const scored = items
+    .filter((i) => i.slug !== currentSlug)
+    .map((item) => ({
+      item,
+      score: jaccardSimilarity(current.tags ?? [current.category ?? ""], item.tags ?? [item.category ?? ""]),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+
+  const anchors = ["Compare", "See also", "Related", "Explore", "View"];
+
+  return scored.map(({ item }, i) => ({
+    href: getHref(item),
+    title: getTitle(item),
+    anchorText: `${anchors[i % anchors.length]}: ${getTitle(item)}`,
+    type: "sibling" as const,
+  }));
+}
+
+export function getHubLink(template: string): InternalLink | null {
+  const hub = HUB_MAP[template];
+  if (!hub) return null;
+  return { href: hub.href, title: hub.title, anchorText: hub.title, type: "hub" };
+}
+
+export type LinkGraphEntry = {
+  sourceKey: string;
+  targetPath: string;
+  linkType: InternalLink["type"];
+  anchorText: string;
+};
+
+export type LinkGraphInput = {
+  competitors: Array<{ slug: string; name: string; category: string; tags?: string[] }>;
+  screenshots: Array<{ slug: string; name: string; category: string; tags: string[]; domain: string }>;
+  pdfFormats: Array<{ slug: string; title: string; format: string; tags: string[] }>;
+  qrUseCases: Array<{ slug: string; title: string; category: string; tags: string[] }>;
+  integrations: Array<{ slug: string; name: string; category: string; tags: string[] }>;
+  bestApi: Array<{ slug: string; title: string; utility: string; language: string; tags: string[] }>;
+};
+
+function pushLinks(entries: LinkGraphEntry[], sourceKey: string, links: InternalLink[]) {
+  for (const link of links) {
+    entries.push({
+      sourceKey,
+      targetPath: link.href,
+      linkType: link.type,
+      anchorText: link.anchorText,
+    });
+  }
+}
+
+/** Build full outbound link graph keyed by pageRowToKey format */
+export function buildLinkGraph(input: LinkGraphInput): LinkGraphEntry[] {
+  const entries: LinkGraphEntry[] = [];
+
+  for (const t of input.screenshots) {
+    const hub = getHubLink("screenshot")!;
+    const siblings = pickSiblings(input.screenshots, t.slug, 4, (s) => `${s.name} Screenshot`, (s) => `/screenshots/${s.slug}`);
+    const cross = input.pdfFormats.slice(0, 2).map((f) => ({
+      href: `/pdf/${f.slug}`,
+      title: f.title,
+      anchorText: `Convert ${f.format} to PDF`,
+      type: "cross_category" as const,
+    }));
+    pushLinks(entries, `screenshot:${t.slug}`, [hub, ...siblings, ...cross, ...(EDITORIAL_LINKS.screenshot ?? [])]);
+  }
+
+  for (const c of input.competitors) {
+    const hub = getHubLink("comparison")!;
+    const siblings = pickSiblings(input.competitors, c.slug, 5, (x) => `${x.name} vs ForgeKit`, (x) => `/comparisons/${x.slug}-vs-forgekit`);
+    pushLinks(entries, `comparison:${c.slug}`, [hub, ...siblings, ...(EDITORIAL_LINKS.comparison ?? [])]);
+    pushLinks(entries, `comparison:${c.slug}`, [{ href: `/alternatives/${c.slug}`, title: `Alternative`, anchorText: `View ${c.name} alternative guide`, type: "editorial" }]);
+
+    const altHub = getHubLink("alternative")!;
+    const altSiblings = pickSiblings(input.competitors, c.slug, 4, (x) => `ForgeKit vs ${x.name}`, (x) => `/alternatives/${x.slug}`);
+    pushLinks(entries, `alternative:${c.slug}`, [altHub, ...altSiblings]);
+  }
+
+  for (const f of input.pdfFormats) {
+    const hub = getHubLink("pdf")!;
+    const siblings = pickSiblings(input.pdfFormats, f.slug, 4, (x) => x.title, (x) => `/pdf/${x.slug}`);
+    pushLinks(entries, `pdf:${f.slug}`, [hub, ...siblings, ...(EDITORIAL_LINKS.pdf ?? [])]);
+  }
+
+  for (const q of input.qrUseCases) {
+    const hub = getHubLink("qr")!;
+    const siblings = pickSiblings(input.qrUseCases, q.slug, 4, (x) => x.title, (x) => `/qr-codes/${x.slug}`);
+    pushLinks(entries, `qr:${q.slug}`, [hub, ...siblings, ...(EDITORIAL_LINKS.qr ?? [])]);
+  }
+
+  for (const i of input.integrations) {
+    const hub = getHubLink("integration")!;
+    const siblings = pickSiblings(input.integrations, i.slug, 4, (x) => x.name, (x) => `/integrations/${x.slug}`);
+    pushLinks(entries, `integration:${i.slug}`, [hub, ...siblings]);
+  }
+
+  for (const e of input.bestApi) {
+    const hub = getHubLink("best_api")!;
+    const siblings = pickSiblings(input.bestApi, e.slug, 4, (x) => x.title, (x) => `/best-api/${x.utility}/${x.language}`);
+    pushLinks(entries, `best_api:${e.slug}`, [hub, ...siblings]);
+  }
+
+  return entries;
+}

@@ -1,0 +1,221 @@
+import { render } from "@react-email/components";
+import {
+  createServiceClient,
+  isSupabaseServiceConfigured,
+} from "@/lib/supabase/service";
+import { emailFrom, getResendClient, isEmailConfigured } from "./client";
+import { WelcomeEmail } from "./templates/welcome";
+import { ActivationNudgeEmail } from "./templates/activation-nudge";
+import { MilestoneEmail } from "./templates/milestone";
+import { UseCaseInspirationEmail } from "./templates/use-case-inspiration";
+import { UsageAlertEmail } from "./templates/usage-alert";
+import { WinbackEmail } from "./templates/winback";
+
+export type EmailTemplate =
+  | "welcome"
+  | "activation-nudge"
+  | "milestone"
+  | "use-case-inspiration"
+  | "usage-75"
+  | "usage-90"
+  | "usage-100"
+  | "winback-miss-you"
+  | "winback-key-active"
+  | "winback-pro-features"
+  | "winback-50-off";
+
+const MARKETING_TEMPLATES = new Set<EmailTemplate>([
+  "activation-nudge",
+  "use-case-inspiration",
+  "winback-miss-you",
+  "winback-key-active",
+  "winback-pro-features",
+  "winback-50-off",
+]);
+
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://forgekit.dev";
+
+async function renderTemplate(
+  template: EmailTemplate,
+  data: Record<string, unknown>,
+): Promise<{ subject: string; html: string }> {
+  const dashboardUrl = `${APP_URL}/dashboard`;
+  const docsUrl = `${APP_URL}/docs`;
+  const upgradeUrl = `${APP_URL}/dashboard?upgrade=1`;
+
+  switch (template) {
+    case "welcome":
+      return {
+        subject: "Welcome to ForgeKit",
+        html: await render(
+          WelcomeEmail({ docsUrl, dashboardUrl }),
+        ),
+      };
+    case "activation-nudge":
+      return {
+        subject: "Make your first API call",
+        html: await render(ActivationNudgeEmail({ dashboardUrl })),
+      };
+    case "milestone":
+      return {
+        subject: "First API call — nice work",
+        html: await render(MilestoneEmail({ dashboardUrl })),
+      };
+    case "use-case-inspiration":
+      return {
+        subject: "Three ways teams use ForgeKit",
+        html: await render(UseCaseInspirationEmail({ docsUrl })),
+      };
+    case "usage-75":
+      return {
+        subject: "75% of credits used",
+        html: await render(
+          UsageAlertEmail({
+            threshold: 75,
+            usagePercent: Number(data.usagePercent ?? 75),
+            upgradeUrl,
+          }),
+        ),
+      };
+    case "usage-90":
+      return {
+        subject: "90% of credits used — running low",
+        html: await render(
+          UsageAlertEmail({
+            threshold: 90,
+            usagePercent: Number(data.usagePercent ?? 90),
+            upgradeUrl,
+          }),
+        ),
+      };
+    case "usage-100":
+      return {
+        subject: "Credit limit reached",
+        html: await render(
+          UsageAlertEmail({
+            threshold: 100,
+            usagePercent: 100,
+            upgradeUrl,
+          }),
+        ),
+      };
+    case "winback-miss-you":
+      return {
+        subject: "We miss you at ForgeKit",
+        html: await render(
+          WinbackEmail({ variant: "miss-you", ctaUrl: dashboardUrl }),
+        ),
+      };
+    case "winback-key-active":
+      return {
+        subject: "Your API key is still active",
+        html: await render(
+          WinbackEmail({ variant: "key-active", ctaUrl: dashboardUrl }),
+        ),
+      };
+    case "winback-pro-features":
+      return {
+        subject: "Unlock Pro features again",
+        html: await render(
+          WinbackEmail({ variant: "pro-features", ctaUrl: upgradeUrl }),
+        ),
+      };
+    case "winback-50-off":
+      return {
+        subject: "50% off to come back",
+        html: await render(
+          WinbackEmail({ variant: "50-off", ctaUrl: upgradeUrl }),
+        ),
+      };
+  }
+}
+
+export async function sendEmail(options: {
+  userId: string;
+  template: EmailTemplate;
+  data?: Record<string, unknown>;
+  skipDedup?: boolean;
+}): Promise<{ sent: boolean; skipReason?: string }> {
+  if (!isSupabaseServiceConfigured()) {
+    return { sent: false, skipReason: "no_db" };
+  }
+
+  const supabase = createServiceClient();
+
+  if (!options.skipDedup) {
+    const { data: existing } = await supabase
+      .from("email_sends")
+      .select("id")
+      .eq("user_id", options.userId)
+      .eq("template", options.template)
+      .limit(1)
+      .maybeSingle();
+    if (existing) {
+      return { sent: false, skipReason: "already_sent" };
+    }
+  }
+
+  if (MARKETING_TEMPLATES.has(options.template)) {
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await supabase
+      .from("email_sends")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", options.userId)
+      .gte("sent_at", weekAgo)
+      .in("template", [...MARKETING_TEMPLATES]);
+    if ((count ?? 0) >= 2) {
+      await supabase.from("email_sends").insert({
+        user_id: options.userId,
+        template: options.template,
+        skip_reason: "frequency_cap",
+        metadata: options.data ?? {},
+      });
+      return { sent: false, skipReason: "frequency_cap" };
+    }
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("email")
+    .eq("id", options.userId)
+    .single();
+
+  if (!profile?.email) {
+    return { sent: false, skipReason: "no_email" };
+  }
+
+  const { subject, html } = await renderTemplate(
+    options.template,
+    options.data ?? {},
+  );
+
+  if (!isEmailConfigured()) {
+    await supabase.from("email_sends").insert({
+      user_id: options.userId,
+      template: options.template,
+      skip_reason: "no_resend_key",
+      metadata: options.data ?? {},
+    });
+    return { sent: false, skipReason: "no_resend_key" };
+  }
+
+  const resend = getResendClient()!;
+  const result = await resend.emails.send({
+    from: emailFrom(),
+    to: profile.email,
+    subject,
+    html,
+  });
+
+  if (result.error) {
+    return { sent: false, skipReason: result.error.message };
+  }
+
+  await supabase.from("email_sends").insert({
+    user_id: options.userId,
+    template: options.template,
+    metadata: { ...options.data, resendId: result.data?.id },
+  });
+
+  return { sent: true };
+}

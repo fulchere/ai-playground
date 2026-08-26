@@ -1,0 +1,2402 @@
+[
+  {
+    "slug": "restaurant-menu",
+    "title": "Restaurant Menu QR Code",
+    "category": "hospitality",
+    "description": "Link diners to your digital menu without reprinting.",
+    "tags": [
+      "restaurant",
+      "menu",
+      "hospitality"
+    ],
+    "exampleData": "https://menu.example.com"
+  },
+  {
+    "slug": "business-card",
+    "title": "Business Card QR Code",
+    "category": "networking",
+    "description": "Share contact details instantly at events.",
+    "tags": [
+      "vcard",
+      "networking",
+      "contact"
+    ],
+    "exampleData": "BEGIN:VCARD..."
+  },
+  {
+    "slug": "wifi-network",
+    "title": "WiFi Network QR Code",
+    "category": "connectivity",
+    "description": "Let guests join WiFi without typing passwords.",
+    "tags": [
+      "wifi",
+      "wpa",
+      "connectivity"
+    ],
+    "exampleData": "WIFI:T:WPA;S:MyNetwork;P:password;;"
+  },
+  {
+    "slug": "event-ticket",
+    "title": "Event Ticket QR Code",
+    "category": "events",
+    "description": "Validate attendees at check-in with scannable tickets.",
+    "tags": [
+      "events",
+      "ticketing",
+      "check-in"
+    ],
+    "exampleData": "https://tickets.example.com/abc123"
+  },
+  {
+    "slug": "product-packaging",
+    "title": "Product Packaging QR Code",
+    "category": "retail",
+    "description": "Drive customers to product pages or manuals from packaging.",
+    "tags": [
+      "retail",
+      "packaging",
+      "product"
+    ],
+    "exampleData": "https://product.example.com/sku-123"
+  },
+  {
+    "slug": "payment-link",
+    "title": "Payment Link QR Code",
+    "category": "finance",
+    "description": "Accept payments via scannable payment URLs.",
+    "tags": [
+      "payment",
+      "stripe",
+      "finance"
+    ],
+    "exampleData": "https://pay.example.com/invoice/456"
+  },
+  {
+    "slug": "app-download",
+    "title": "App Download QR Code",
+    "category": "mobile",
+    "description": "Deep link to App Store or Play Store listings.",
+    "tags": [
+      "mobile",
+      "app-store",
+      "download"
+    ],
+    "exampleData": "https://apps.apple.com/app/id123"
+  },
+  {
+    "slug": "social-media-profile",
+    "title": "Social Media Profile QR Code",
+    "category": "marketing",
+    "description": "Grow followers by linking to Instagram, LinkedIn, or TikTok.",
+    "tags": [
+      "social",
+      "marketing",
+      "profile"
+    ],
+    "exampleData": "https://instagram.com/brand"
+  },
+  {
+    "slug": "google-review",
+    "title": "Google Review QR Code",
+    "category": "local-seo",
+    "description": "Boost local SEO by sending happy customers to leave reviews.",
+    "tags": [
+      "google",
+      "reviews",
+      "local-seo"
+    ],
+    "exampleData": "https://g.page/r/review"
+  },
+  {
+    "slug": "real-estate-listing",
+    "title": "Real Estate Listing QR Code",
+    "category": "real-estate",
+    "description": "Place on yard signs to show virtual tours and listings.",
+    "tags": [
+      "real-estate",
+      "listing",
+      "tour"
+    ],
+    "exampleData": "https://listings.example.com/789"
+  },
+  {
+    "slug": "museum-exhibit",
+    "title": "Museum Exhibit QR Code",
+    "category": "education",
+    "description": "Provide audio guides and exhibit details on scan.",
+    "tags": [
+      "museum",
+      "education",
+      "tour"
+    ],
+    "exampleData": "https://museum.example.com/exhibit/12"
+  },
+  {
+    "slug": "healthcare-intake",
+    "title": "Healthcare Intake QR Code",
+    "category": "healthcare",
+    "description": "Streamline patient check-in forms via mobile.",
+    "tags": [
+      "healthcare",
+      "forms",
+      "intake"
+    ],
+    "exampleData": "https://clinic.example.com/intake"
+  },
+  {
+    "slug": "loyalty-program",
+    "title": "Loyalty Program QR Code",
+    "category": "retail",
+    "description": "Enroll customers in rewards programs at point of sale.",
+    "tags": [
+      "loyalty",
+      "rewards",
+      "retail"
+    ],
+    "exampleData": "https://loyalty.example.com/join"
+  },
+  {
+    "slug": "feedback-survey",
+    "title": "Feedback Survey QR Code",
+    "category": "feedback",
+    "description": "Collect NPS and satisfaction data after purchase.",
+    "tags": [
+      "survey",
+      "nps",
+      "feedback"
+    ],
+    "exampleData": "https://survey.example.com/nps"
+  },
+  {
+    "slug": "inventory-tracking",
+    "title": "Inventory Tracking QR Code",
+    "category": "logistics",
+    "description": "Track warehouse items with unique scannable IDs.",
+    "tags": [
+      "inventory",
+      "warehouse",
+      "logistics"
+    ],
+    "exampleData": "SKU-2026-00142"
+  },
+  {
+    "slug": "conference-badge",
+    "title": "Conference Badge QR Code",
+    "category": "events",
+    "description": "Enable lead retrieval and session check-in at conferences.",
+    "tags": [
+      "conference",
+      "badge",
+      "networking"
+    ],
+    "exampleData": "https://conf.example.com/attendee/xyz"
+  },
+  {
+    "slug": "video-tutorial",
+    "title": "Video Tutorial QR Code",
+    "category": "education",
+    "description": "Link product manuals to how-to video content.",
+    "tags": [
+      "video",
+      "tutorial",
+      "support"
+    ],
+    "exampleData": "https://youtube.com/watch?v=abc"
+  },
+  {
+    "slug": "coupon-discount",
+    "title": "Coupon Discount QR Code",
+    "category": "marketing",
+    "description": "Run limited-time promotions scannable at checkout.",
+    "tags": [
+      "coupon",
+      "promo",
+      "marketing"
+    ],
+    "exampleData": "SAVE20-FEB2026"
+  },
+  {
+    "slug": "parking-payment",
+    "title": "Parking Payment QR Code",
+    "category": "municipal",
+    "description": "Pay for parking without downloading an app.",
+    "tags": [
+      "parking",
+      "municipal",
+      "payment"
+    ],
+    "exampleData": "https://parking.example.com/zone-5"
+  },
+  {
+    "slug": "farmers-market",
+    "title": "Farmers Market QR Code",
+    "category": "agriculture",
+    "description": "Share farm story, recipes, and CSA signup from produce labels.",
+    "tags": [
+      "farm",
+      "local",
+      "csa"
+    ],
+    "exampleData": "https://farm.example.com/about"
+  },
+  {
+    "slug": "digital-hospitality-qr-20",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-20"
+  },
+  {
+    "slug": "custom-retail-qr-21",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-21"
+  },
+  {
+    "slug": "branded-events-qr-22",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-22"
+  },
+  {
+    "slug": "dynamic-marketing-qr-23",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-23"
+  },
+  {
+    "slug": "static-education-qr-24",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-24"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-25",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-25"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-26",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-26"
+  },
+  {
+    "slug": "bulk-finance-qr-27",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-27"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-28",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-28"
+  },
+  {
+    "slug": "trackable-municipal-qr-29",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-29"
+  },
+  {
+    "slug": "digital-hospitality-qr-30",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-30"
+  },
+  {
+    "slug": "custom-retail-qr-31",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-31"
+  },
+  {
+    "slug": "branded-events-qr-32",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-32"
+  },
+  {
+    "slug": "dynamic-marketing-qr-33",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-33"
+  },
+  {
+    "slug": "static-education-qr-34",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-34"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-35",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-35"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-36",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-36"
+  },
+  {
+    "slug": "bulk-finance-qr-37",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-37"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-38",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-38"
+  },
+  {
+    "slug": "trackable-municipal-qr-39",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-39"
+  },
+  {
+    "slug": "digital-hospitality-qr-40",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-40"
+  },
+  {
+    "slug": "custom-retail-qr-41",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-41"
+  },
+  {
+    "slug": "branded-events-qr-42",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-42"
+  },
+  {
+    "slug": "dynamic-marketing-qr-43",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-43"
+  },
+  {
+    "slug": "static-education-qr-44",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-44"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-45",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-45"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-46",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-46"
+  },
+  {
+    "slug": "bulk-finance-qr-47",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-47"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-48",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-48"
+  },
+  {
+    "slug": "trackable-municipal-qr-49",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-49"
+  },
+  {
+    "slug": "digital-hospitality-qr-50",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-50"
+  },
+  {
+    "slug": "custom-retail-qr-51",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-51"
+  },
+  {
+    "slug": "branded-events-qr-52",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-52"
+  },
+  {
+    "slug": "dynamic-marketing-qr-53",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-53"
+  },
+  {
+    "slug": "static-education-qr-54",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-54"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-55",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-55"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-56",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-56"
+  },
+  {
+    "slug": "bulk-finance-qr-57",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-57"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-58",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-58"
+  },
+  {
+    "slug": "trackable-municipal-qr-59",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-59"
+  },
+  {
+    "slug": "digital-hospitality-qr-60",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-60"
+  },
+  {
+    "slug": "custom-retail-qr-61",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-61"
+  },
+  {
+    "slug": "branded-events-qr-62",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-62"
+  },
+  {
+    "slug": "dynamic-marketing-qr-63",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-63"
+  },
+  {
+    "slug": "static-education-qr-64",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-64"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-65",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-65"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-66",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-66"
+  },
+  {
+    "slug": "bulk-finance-qr-67",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-67"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-68",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-68"
+  },
+  {
+    "slug": "trackable-municipal-qr-69",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-69"
+  },
+  {
+    "slug": "digital-hospitality-qr-70",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-70"
+  },
+  {
+    "slug": "custom-retail-qr-71",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-71"
+  },
+  {
+    "slug": "branded-events-qr-72",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-72"
+  },
+  {
+    "slug": "dynamic-marketing-qr-73",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-73"
+  },
+  {
+    "slug": "static-education-qr-74",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-74"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-75",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-75"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-76",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-76"
+  },
+  {
+    "slug": "bulk-finance-qr-77",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-77"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-78",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-78"
+  },
+  {
+    "slug": "trackable-municipal-qr-79",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-79"
+  },
+  {
+    "slug": "digital-hospitality-qr-80",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-80"
+  },
+  {
+    "slug": "custom-retail-qr-81",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-81"
+  },
+  {
+    "slug": "branded-events-qr-82",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-82"
+  },
+  {
+    "slug": "dynamic-marketing-qr-83",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-83"
+  },
+  {
+    "slug": "static-education-qr-84",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-84"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-85",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-85"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-86",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-86"
+  },
+  {
+    "slug": "bulk-finance-qr-87",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-87"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-88",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-88"
+  },
+  {
+    "slug": "trackable-municipal-qr-89",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-89"
+  },
+  {
+    "slug": "digital-hospitality-qr-90",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-90"
+  },
+  {
+    "slug": "custom-retail-qr-91",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-91"
+  },
+  {
+    "slug": "branded-events-qr-92",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-92"
+  },
+  {
+    "slug": "dynamic-marketing-qr-93",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-93"
+  },
+  {
+    "slug": "static-education-qr-94",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-94"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-95",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-95"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-96",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-96"
+  },
+  {
+    "slug": "bulk-finance-qr-97",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-97"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-98",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-98"
+  },
+  {
+    "slug": "trackable-municipal-qr-99",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-99"
+  },
+  {
+    "slug": "digital-hospitality-qr-100",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-100"
+  },
+  {
+    "slug": "custom-retail-qr-101",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-101"
+  },
+  {
+    "slug": "branded-events-qr-102",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-102"
+  },
+  {
+    "slug": "dynamic-marketing-qr-103",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-103"
+  },
+  {
+    "slug": "static-education-qr-104",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-104"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-105",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-105"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-106",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-106"
+  },
+  {
+    "slug": "bulk-finance-qr-107",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-107"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-108",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-108"
+  },
+  {
+    "slug": "trackable-municipal-qr-109",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-109"
+  },
+  {
+    "slug": "digital-hospitality-qr-110",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-110"
+  },
+  {
+    "slug": "custom-retail-qr-111",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-111"
+  },
+  {
+    "slug": "branded-events-qr-112",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-112"
+  },
+  {
+    "slug": "dynamic-marketing-qr-113",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-113"
+  },
+  {
+    "slug": "static-education-qr-114",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-114"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-115",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-115"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-116",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-116"
+  },
+  {
+    "slug": "bulk-finance-qr-117",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-117"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-118",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-118"
+  },
+  {
+    "slug": "trackable-municipal-qr-119",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-119"
+  },
+  {
+    "slug": "digital-hospitality-qr-120",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-120"
+  },
+  {
+    "slug": "custom-retail-qr-121",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-121"
+  },
+  {
+    "slug": "branded-events-qr-122",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-122"
+  },
+  {
+    "slug": "dynamic-marketing-qr-123",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-123"
+  },
+  {
+    "slug": "static-education-qr-124",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-124"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-125",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-125"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-126",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-126"
+  },
+  {
+    "slug": "bulk-finance-qr-127",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-127"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-128",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-128"
+  },
+  {
+    "slug": "trackable-municipal-qr-129",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-129"
+  },
+  {
+    "slug": "digital-hospitality-qr-130",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-130"
+  },
+  {
+    "slug": "custom-retail-qr-131",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-131"
+  },
+  {
+    "slug": "branded-events-qr-132",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-132"
+  },
+  {
+    "slug": "dynamic-marketing-qr-133",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-133"
+  },
+  {
+    "slug": "static-education-qr-134",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-134"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-135",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-135"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-136",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-136"
+  },
+  {
+    "slug": "bulk-finance-qr-137",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-137"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-138",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-138"
+  },
+  {
+    "slug": "trackable-municipal-qr-139",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-139"
+  },
+  {
+    "slug": "digital-hospitality-qr-140",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-140"
+  },
+  {
+    "slug": "custom-retail-qr-141",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-141"
+  },
+  {
+    "slug": "branded-events-qr-142",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-142"
+  },
+  {
+    "slug": "dynamic-marketing-qr-143",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-143"
+  },
+  {
+    "slug": "static-education-qr-144",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-144"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-145",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-145"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-146",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-146"
+  },
+  {
+    "slug": "bulk-finance-qr-147",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-147"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-148",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-148"
+  },
+  {
+    "slug": "trackable-municipal-qr-149",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-149"
+  },
+  {
+    "slug": "digital-hospitality-qr-150",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-150"
+  },
+  {
+    "slug": "custom-retail-qr-151",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-151"
+  },
+  {
+    "slug": "branded-events-qr-152",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-152"
+  },
+  {
+    "slug": "dynamic-marketing-qr-153",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-153"
+  },
+  {
+    "slug": "static-education-qr-154",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-154"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-155",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-155"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-156",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-156"
+  },
+  {
+    "slug": "bulk-finance-qr-157",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-157"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-158",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-158"
+  },
+  {
+    "slug": "trackable-municipal-qr-159",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-159"
+  },
+  {
+    "slug": "digital-hospitality-qr-160",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-160"
+  },
+  {
+    "slug": "custom-retail-qr-161",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-161"
+  },
+  {
+    "slug": "branded-events-qr-162",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-162"
+  },
+  {
+    "slug": "dynamic-marketing-qr-163",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-163"
+  },
+  {
+    "slug": "static-education-qr-164",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-164"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-165",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-165"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-166",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-166"
+  },
+  {
+    "slug": "bulk-finance-qr-167",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-167"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-168",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-168"
+  },
+  {
+    "slug": "trackable-municipal-qr-169",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-169"
+  },
+  {
+    "slug": "digital-hospitality-qr-170",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-170"
+  },
+  {
+    "slug": "custom-retail-qr-171",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-171"
+  },
+  {
+    "slug": "branded-events-qr-172",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-172"
+  },
+  {
+    "slug": "dynamic-marketing-qr-173",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-173"
+  },
+  {
+    "slug": "static-education-qr-174",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-174"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-175",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-175"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-176",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-176"
+  },
+  {
+    "slug": "bulk-finance-qr-177",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-177"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-178",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-178"
+  },
+  {
+    "slug": "trackable-municipal-qr-179",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-179"
+  },
+  {
+    "slug": "digital-hospitality-qr-180",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-180"
+  },
+  {
+    "slug": "custom-retail-qr-181",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-181"
+  },
+  {
+    "slug": "branded-events-qr-182",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-182"
+  },
+  {
+    "slug": "dynamic-marketing-qr-183",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-183"
+  },
+  {
+    "slug": "static-education-qr-184",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-184"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-185",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-185"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-186",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-186"
+  },
+  {
+    "slug": "bulk-finance-qr-187",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-187"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-188",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-188"
+  },
+  {
+    "slug": "trackable-municipal-qr-189",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-189"
+  },
+  {
+    "slug": "digital-hospitality-qr-190",
+    "title": "Digital Hospitality QR Code",
+    "category": "hospitality",
+    "description": "Generate digital QR codes for hospitality use cases with ForgeKit API.",
+    "tags": [
+      "hospitality",
+      "digital",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/digital-hospitality-qr-190"
+  },
+  {
+    "slug": "custom-retail-qr-191",
+    "title": "Custom Retail QR Code",
+    "category": "retail",
+    "description": "Generate custom QR codes for retail use cases with ForgeKit API.",
+    "tags": [
+      "retail",
+      "custom",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/custom-retail-qr-191"
+  },
+  {
+    "slug": "branded-events-qr-192",
+    "title": "Branded Events QR Code",
+    "category": "events",
+    "description": "Generate branded QR codes for events use cases with ForgeKit API.",
+    "tags": [
+      "events",
+      "branded",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/branded-events-qr-192"
+  },
+  {
+    "slug": "dynamic-marketing-qr-193",
+    "title": "Dynamic Marketing QR Code",
+    "category": "marketing",
+    "description": "Generate dynamic QR codes for marketing use cases with ForgeKit API.",
+    "tags": [
+      "marketing",
+      "dynamic",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/dynamic-marketing-qr-193"
+  },
+  {
+    "slug": "static-education-qr-194",
+    "title": "Static Education QR Code",
+    "category": "education",
+    "description": "Generate static QR codes for education use cases with ForgeKit API.",
+    "tags": [
+      "education",
+      "static",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/static-education-qr-194"
+  },
+  {
+    "slug": "print-ready-healthcare-qr-195",
+    "title": "Print-ready Healthcare QR Code",
+    "category": "healthcare",
+    "description": "Generate print-ready QR codes for healthcare use cases with ForgeKit API.",
+    "tags": [
+      "healthcare",
+      "print-ready",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/print-ready-healthcare-qr-195"
+  },
+  {
+    "slug": "high-resolution-logistics-qr-196",
+    "title": "High-resolution Logistics QR Code",
+    "category": "logistics",
+    "description": "Generate high-resolution QR codes for logistics use cases with ForgeKit API.",
+    "tags": [
+      "logistics",
+      "high-resolution",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/high-resolution-logistics-qr-196"
+  },
+  {
+    "slug": "bulk-finance-qr-197",
+    "title": "Bulk Finance QR Code",
+    "category": "finance",
+    "description": "Generate bulk QR codes for finance use cases with ForgeKit API.",
+    "tags": [
+      "finance",
+      "bulk",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/bulk-finance-qr-197"
+  },
+  {
+    "slug": "api-generated-real-estate-qr-198",
+    "title": "Api-generated Real-estate QR Code",
+    "category": "real-estate",
+    "description": "Generate api-generated QR codes for real-estate use cases with ForgeKit API.",
+    "tags": [
+      "real-estate",
+      "api-generated",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/api-generated-real-estate-qr-198"
+  },
+  {
+    "slug": "trackable-municipal-qr-199",
+    "title": "Trackable Municipal QR Code",
+    "category": "municipal",
+    "description": "Generate trackable QR codes for municipal use cases with ForgeKit API.",
+    "tags": [
+      "municipal",
+      "trackable",
+      "qr-code"
+    ],
+    "exampleData": "https://example.com/trackable-municipal-qr-199"
+  }
+]
