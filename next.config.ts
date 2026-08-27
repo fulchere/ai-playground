@@ -36,6 +36,20 @@ const nextConfig: NextConfig = {
         source: "/:key.txt",
         destination: "/api/indexnow-key?key=:key",
       },
+      // Child sitemaps must live at site root for Google directory scope.
+      {
+        source: "/sitemap-:segment((?!index)[^/]+)\\.xml",
+        destination: "/api/sitemap-segment/:segment",
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/sitemaps/:segment.xml",
+        destination: "/sitemap-:segment.xml",
+        permanent: true,
+      },
     ];
   },
   async headers() {

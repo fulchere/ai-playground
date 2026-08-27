@@ -6,7 +6,12 @@ import {
 } from "@/lib/pseo/data";
 import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
 import { isSupabaseServiceConfigured } from "@/lib/supabase/service";
-import { APP_URL, MAX_URLS_PER_SITEMAP, type SitemapSegment } from "@/lib/seo/constants";
+import {
+  APP_URL,
+  MAX_URLS_PER_SITEMAP,
+  SITEMAP_SEGMENTS,
+  type SitemapSegment,
+} from "@/lib/seo/constants";
 import { contentHash, hashToLastmod } from "@/lib/seo/metadata";
 
 export type SitemapEntry = {
@@ -168,12 +173,14 @@ export async function getAllSitemapChildPaths(): Promise<string[]> {
 
   for (const segment of segments) {
     const entries = await getSegmentEntries(segment);
+    if (entries.length === 0) continue;
+
     const shards = shardEntries(entries);
     if (shards.length <= 1) {
-      paths.push(`/sitemaps/${segment}.xml`);
+      paths.push(sitemapChildPath(segment));
     } else {
       for (let i = 0; i < shards.length; i++) {
-        paths.push(`/sitemaps/${segment}-${i + 1}.xml`);
+        paths.push(sitemapChildPath(segment, i + 1));
       }
     }
   }
@@ -181,14 +188,28 @@ export async function getAllSitemapChildPaths(): Promise<string[]> {
   return paths;
 }
 
+/** Root-level child sitemap URL (required for Google directory scope). */
+export function sitemapChildPath(segment: string, shard?: number): string {
+  if (shard !== undefined) {
+    return `/sitemap-${segment}-${shard}.xml`;
+  }
+  return `/sitemap-${segment}.xml`;
+}
+
 export function resolveSegmentUrl(segmentParam: string): { segment: string; shard?: number } | null {
-  const shardMatch = segmentParam.match(/^(.+)-(\d+)\.xml$/);
-  if (shardMatch) {
-    return { segment: shardMatch[1], shard: parseInt(shardMatch[2], 10) };
+  const bare = segmentParam.replace(/\.xml$/, "");
+  const sortedSegments = [...SITEMAP_SEGMENTS].sort((a, b) => b.length - a.length);
+
+  for (const seg of sortedSegments) {
+    const shardMatch = bare.match(new RegExp(`^${seg.replace(/-/g, "\\-")}-(\\d+)$`));
+    if (shardMatch) {
+      return { segment: seg, shard: parseInt(shardMatch[1], 10) };
+    }
+    if (bare === seg) {
+      return { segment: seg };
+    }
   }
-  if (segmentParam.endsWith(".xml")) {
-    return { segment: segmentParam.replace(/\.xml$/, "") };
-  }
+
   return null;
 }
 

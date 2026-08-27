@@ -22,7 +22,7 @@ Tracks:
 | x402 failures | `x402_events` (`event_type = failed`) | Funnel card |
 | Discovery challenges | `operation = discovery` on `/api`, `/api/v1` | x402 discovery split |
 | Lifetime calls by operation | `public_stats.by_operation` | Commerce overview |
-| Screenshot/PDF job health | `render_jobs` | Render jobs panel |
+| Screenshot/PDF job health | `render_jobs` | Render jobs panel (summary cards, error breakdown, recent failures) |
 
 ## What is **not** tracked (v1)
 
@@ -40,12 +40,13 @@ Tracks:
 | `src/lib/x402/with-paid-route.ts` | Logs challenge/settled/failed on product routes |
 | `src/lib/x402/with-x402-only.ts` | Logs discovery challenges |
 | `supabase/migrations/20260829000000_x402_commerce_metrics.sql` | `x402_events` + growth RPCs |
+| `supabase/migrations/20260831200000_render_jobs_failures.sql` | Failed render job RPCs |
 | `src/app/api/admin/growth/route.ts` | Extended admin API response |
 | `src/components/dashboard/GrowthCommerceOverview.tsx` | Commerce KPI row |
 | `src/components/dashboard/GrowthApiCatalogTable.tsx` | Full 11-operation catalog table |
 | `src/components/dashboard/GrowthX402Panel.tsx` | x402 funnel, charts, recent settlements |
 | `src/components/dashboard/GrowthApiTimeSeries.tsx` | Stacked daily calls (API-key vs x402) |
-| `src/components/dashboard/GrowthRenderJobs.tsx` | Screenshot/PDF job stats |
+| `src/components/dashboard/GrowthRenderJobs.tsx` | Screenshot/PDF job stats, error breakdown, recent failures |
 
 ## Admin RPCs (service_role)
 
@@ -56,6 +57,8 @@ Tracks:
 - `growth_api_calls_over_time(p_days)`
 - `growth_x402_recent(p_limit)`
 - `growth_render_jobs_summary(p_days)`
+- `growth_render_jobs_recent_failures(p_days, p_limit)`
+- `growth_render_jobs_error_breakdown(p_days)`
 
 ## Apply migration
 
@@ -78,8 +81,10 @@ curl -s "/api/admin/growth?days=30" | jq '.catalogMetrics | length, .x402.summar
 # SQL spot-check
 select event_type, count(*) from x402_events group by 1;
 select * from growth_x402_summary(30);
+select * from growth_render_jobs_error_breakdown(30);
+select * from growth_render_jobs_recent_failures(30, 10);
 ```
 
 ## Production
 
-After deploy + migration, confirm `/dashboard/growth` shows commerce overview, catalog table, and x402 panel.
+After deploy + migration, confirm `/dashboard/growth` shows commerce overview, catalog table, x402 panel, and render job failure tables when failed jobs exist in the selected window.

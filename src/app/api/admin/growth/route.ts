@@ -106,6 +106,41 @@ type RenderJobRow = {
   failed: number;
 };
 
+type RenderJobFailureRow = {
+  id: string;
+  type: string;
+  created_at: string;
+  error: string;
+  target: string;
+};
+
+type RenderJobErrorBreakdownRow = {
+  error: string;
+  job_count: number;
+  screenshot_count: number;
+  pdf_count: number;
+};
+
+type RecentVisitRow = {
+  id: number;
+  created_at: string;
+  visitor_id: string;
+  user_id: string | null;
+  user_email: string | null;
+  path: string;
+  referrer: string | null;
+  referral_code: string | null;
+  client_ip: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  device_type: string | null;
+  user_agent: string | null;
+  converted: boolean;
+};
+
+const VISIT_PAGE_SIZE = 50;
+
 /** Parse days query: 1–365, or 0 for all time. Default 30. */
 function parseGrowthDays(searchParams: URLSearchParams): number {
   const raw = searchParams.get("days");
@@ -133,6 +168,13 @@ export async function GET(request: Request) {
   const limit = Number.isFinite(limitRaw)
     ? Math.min(50, Math.max(1, limitRaw))
     : 15;
+  const visitOffsetRaw = Number.parseInt(
+    searchParams.get("visitOffset") ?? "0",
+    10,
+  );
+  const visitOffset = Number.isFinite(visitOffsetRaw)
+    ? Math.max(0, visitOffsetRaw)
+    : 0;
 
   const service = createServiceClient();
 
@@ -151,7 +193,11 @@ export async function GET(request: Request) {
     callsOverTimeRes,
     x402RecentRes,
     renderJobsRes,
+    renderJobFailuresRes,
+    renderJobErrorBreakdownRes,
     publicStatsRes,
+    recentVisitsRes,
+    recentVisitsCountRes,
   ] = await Promise.all([
     service.rpc("growth_user_summary", { p_days: days }),
     service.rpc("growth_signups_over_time", { p_days: days }),
@@ -173,7 +219,18 @@ export async function GET(request: Request) {
     service.rpc("growth_api_calls_over_time", { p_days: days }),
     service.rpc("growth_x402_recent", { p_limit: 25 }),
     service.rpc("growth_render_jobs_summary", { p_days: days }),
+    service.rpc("growth_render_jobs_recent_failures", {
+      p_days: days,
+      p_limit: 50,
+    }),
+    service.rpc("growth_render_jobs_error_breakdown", { p_days: days }),
     service.from("public_stats").select("by_operation").eq("id", 1).single(),
+    service.rpc("growth_recent_visits", {
+      p_days: days,
+      p_limit: VISIT_PAGE_SIZE,
+      p_offset: visitOffset,
+    }),
+    service.rpc("growth_recent_visits_count", { p_days: days }),
   ]);
 
   if (
@@ -199,6 +256,8 @@ export async function GET(request: Request) {
       visitSummary: visitSummaryRes.error?.message,
       visits: visitsRes.error?.message,
       paths: pathsRes.error?.message,
+      recentVisits: recentVisitsRes.error?.message,
+      recentVisitsCount: recentVisitsCountRes.error?.message,
     });
   }
 
@@ -211,6 +270,14 @@ export async function GET(request: Request) {
       apiKey: apiKeyMetricsRes.error?.message,
       x402Summary: x402SummaryRes.error?.message,
       x402ByOp: x402ByOpRes.error?.message,
+    });
+  }
+
+  if (renderJobsRes.error || renderJobFailuresRes.error || renderJobErrorBreakdownRes.error) {
+    console.error("[admin/growth] render jobs", {
+      summary: renderJobsRes.error?.message,
+      failures: renderJobFailuresRes.error?.message,
+      errorBreakdown: renderJobErrorBreakdownRes.error?.message,
     });
   }
 
@@ -237,6 +304,12 @@ export async function GET(request: Request) {
   const callsOverTimeRows = (callsOverTimeRes.data ?? []) as CallsOverTimeRow[];
   const x402RecentRows = (x402RecentRes.data ?? []) as X402RecentRow[];
   const renderJobRows = (renderJobsRes.data ?? []) as RenderJobRow[];
+  const renderJobFailureRows = (renderJobFailuresRes.data ??
+    []) as RenderJobFailureRow[];
+  const renderJobErrorBreakdownRows = (renderJobErrorBreakdownRes.data ??
+    []) as RenderJobErrorBreakdownRow[];
+  const recentVisitRows = (recentVisitsRes.data ?? []) as RecentVisitRow[];
+  const recentVisitsTotal = Number(recentVisitsCountRes.data ?? 0);
 
   const lifetimeByOperation =
     (publicStatsRes.data?.by_operation as Record<string, number>) ?? {};
@@ -327,6 +400,28 @@ export async function GET(request: Request) {
       visitors: Number(r.visitor_count),
       pageviews: Number(r.pageviews),
     })),
+    recentVisits: {
+      rows: recentVisitRows.map((r) => ({
+        id: String(r.id),
+        createdAt: r.created_at,
+        visitorId: r.visitor_id,
+        userId: r.user_id,
+        userEmail: r.user_email,
+        path: r.path,
+        referrer: r.referrer,
+        referralCode: r.referral_code,
+        clientIp: r.client_ip,
+        country: r.country,
+        region: r.region,
+        city: r.city,
+        deviceType: r.device_type,
+        userAgent: r.user_agent,
+        converted: Boolean(r.converted),
+      })),
+      total: recentVisitsTotal,
+      limit: VISIT_PAGE_SIZE,
+      offset: visitOffset,
+    },
     operations: operationRows.map((r) => ({
       name: r.operation_name,
       count: Number(r.operation_count),
@@ -405,6 +500,21 @@ export async function GET(request: Request) {
       x402Settled: Number(r.x402_settled),
     })),
     renderJobs,
+    renderJobFailures: {
+      recent: renderJobFailureRows.map((r) => ({
+        id: r.id,
+        type: r.type as "screenshot" | "pdf",
+        createdAt: r.created_at,
+        target: r.target,
+        error: r.error,
+      })),
+      byError: renderJobErrorBreakdownRows.map((r) => ({
+        error: r.error,
+        count: Number(r.job_count),
+        screenshot: Number(r.screenshot_count),
+        pdf: Number(r.pdf_count),
+      })),
+    },
     lifetimeByOperation,
   });
 }

@@ -72,6 +72,12 @@ export async function GET(request: NextRequest) {
   // Prevent nested conversion if proxy somehow sees this fetch
   forwardHeaders.set("x-forgekit-markdown-skip", "1");
 
+  // Bypass Vercel Deployment Protection on same-origin HTML fetch (isitagentready L3+)
+  const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim();
+  if (bypassSecret) {
+    forwardHeaders.set("x-vercel-protection-bypass", bypassSecret);
+  }
+
   let upstream: Response;
   try {
     upstream = await fetch(target, {

@@ -1,0 +1,82 @@
+# Phase 1 exit audit scorecard
+
+Run before Show HN planning (Phase 4). All items must pass.
+
+**When:** End of Week 2  
+**Script:** `./scripts/discovery/verify-phase1-gates.sh`
+
+---
+
+## P0 listings (must be live)
+
+| # | Criterion | Command / check | Pass |
+|---|-----------|-----------------|------|
+| 1 | Official MCP Registry | `curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.useforgekit%2Fforgekit' \| jq -r '.servers[0].name'` → `dev.useforgekit/forgekit` | [ ] |
+| 2 | Smithery — 11 tools | Visit Smithery listing; tools count = 11 | [ ] |
+| 3 | Smithery config-schema | API key field maps to Authorization | [ ] |
+| 4 | Glama — Healthy | Glama dashboard status Healthy | [ ] |
+| 5 | Glama — claimed | glama.json email verified | [ ] |
+| 6 | cursor.directory — safe | Scan status `safe` | [ ] |
+
+---
+
+## P1 submissions
+
+| # | Criterion | Pass |
+|---|-----------|------|
+| 7 | AgentNDX submitted or live | [ ] |
+| 8 | x402-list submitted or auto-imported | [ ] |
+| 9 | ≥2 secondary MCP dirs (mcp.so, MCP Server Hub, PulseMCP) | [ ] |
+
+---
+
+## Engineering + content
+
+| # | Criterion | Pass |
+|---|-----------|------|
+| 10 | `forgekit-agent-plugin` public + v1.0.0 tag | [ ] |
+| 11 | `/docs` MCP install snippets (Cursor, Claude, VS Code) | [ ] |
+| 12 | `/.well-known/glama.json` 200 | [ ] |
+| 13 | isitagentready ≥ Level 4 | [ ] |
+| 14 | CDP Bazaar indexed (QR + OG) | [ ] |
+
+---
+
+## Ops hygiene
+
+| # | Criterion | Pass |
+|---|-----------|------|
+| 15 | Zero pending verification emails in AgentMail | [ ] |
+| 16 | Weekly metrics baseline logged | [ ] |
+| 17 | Entity batch minimum (G2 + AlternativeTo + SaaSHub) submitted | [ ] |
+
+---
+
+## isitagentready scan
+
+```bash
+curl -s -X POST https://isitagentready.com/api/scan \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://useforgekit.dev"}' | jq '.level, .checks.contentAccessibility.markdownNegotiation'
+```
+
+Target: `level >= 4`, `markdownNegotiation.status == "pass"`
+
+---
+
+## Metrics baseline (Week 2)
+
+| Metric | W1 | W2 |
+|--------|----|----|
+| P0 listings live with tools visible | /3 | /3 |
+| P1 listings submitted | | |
+| Smithery quality score | | ≥80 |
+| Pending verification emails | 0 | 0 |
+
+---
+
+## Sign-off
+
+When all P0 + engineering items pass → create `docs/done/discoverability-phase1.md` and proceed to Show HN planning.
+
+**Do not launch Show HN until P0 listings show 11 tools live.**

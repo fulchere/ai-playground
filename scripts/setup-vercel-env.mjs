@@ -82,6 +82,7 @@ const toSync = {
   UNSUBSCRIBE_SECRET: local.UNSUBSCRIBE_SECRET,
   EMAIL_FROM: local.EMAIL_FROM,
   CRON_SECRET: local.CRON_SECRET,
+  FORGEKIT_DEMO_API_KEY: local.FORGEKIT_DEMO_API_KEY,
   INDEXNOW_KEY: local.INDEXNOW_KEY,
   GOOGLE_SERVICE_ACCOUNT_JSON: gscJson?.startsWith("{") ? gscJson : undefined,
   GSC_SITE_URL: local.GSC_SITE_URL ?? "sc-domain:useforgekit.dev",

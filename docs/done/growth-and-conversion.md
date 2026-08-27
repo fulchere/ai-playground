@@ -42,6 +42,7 @@
 - `/dashboard/growth` admin summary page (lifetime KPIs + range-scoped user charts)
 - User charts: signups over time, top operations, API activity heatmap (Today / 30d / All time) via `GET /api/admin/growth` and RPCs in `20260827000000_growth_user_metrics.sql`
 - Site visits: unique visitors, pageviews, unconverted visitors, visit→signup rate, visits vs signups overlay, top paths among non-signups via `site_visits` + RPCs in `20260828000000_site_visit_metrics.sql` (`POST /api/analytics/visit`, `fk_vid` cookie)
+- Visit log: paginated per-visit table on `/dashboard/growth` (50 rows/page) via `growth_recent_visits` in `20260831100000_site_visit_log.sql`; captures IP, user agent, device type, Vercel geo headers, and `fk_ref` referral code at ingest time
 - Events: `badge_*`, `docs_*`, `share_result_created`, `referral_link_copied`
 
 ## Env vars added

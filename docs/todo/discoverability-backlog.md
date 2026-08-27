@@ -1,15 +1,30 @@
-# Discoverability Backlog (Phases 1–7)
+# Discoverability Backlog (Phases 2–7)
 
-**Active work:** [discoverability.md](./discoverability.md) (Phase 0 only)  
-**Strategy source:** Discoverability Blitz plan (Aug 2026)
+**Active work:** [discoverability-phase1.md](./discoverability-phase1.md) (Phase 1)  
+**Strategy source:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)
 
-Phases 1–7 are deferred until Phase 0 completes. Do not start directory submissions, paid ads, or launch spikes until Phase 0 exit criteria pass.
+Phase 1 engineering + runbooks are shipped. Directory submissions are ops-tracked in [phase1-mcp-directory-runbook.md](../ops/phase1-mcp-directory-runbook.md).
+
+Phases 2–7 are deferred until Phase 1 exit criteria pass.
 
 ---
 
 ## Phase 1 — Agent discovery blitz (Weeks 1–2)
 
-ForgeKit's wedge vs competitors is **agent-native** — lean into it.
+**Moved to:** [discoverability-phase1.md](./discoverability-phase1.md)
+
+Research corrections (Aug 2026):
+
+- cursor.directory primary path: **`/plugins/new`** (not legacy `/mcp/new`)
+- x402.org `partners-data` PR **sunsetted** (mid-2026) — use CDP Bazaar + x402-list
+- PulseMCP **auto-ingests** from Official Registry; email `hello@pulsemcp.com` only if missing by Day 7
+- Anthropic Connectors Directory requires **OAuth 2.1 DCR** — defer to Phase 3
+- Official Registry publish is **instant**; Smithery/Glama/PulseMCP ETL takes hours–7 days
+- MCPFind blocked until **npm package** published
+
+---
+
+## Phase 1 archive (reference)
 
 ### MCP Registry cascade
 
@@ -18,13 +33,11 @@ ForgeKit's wedge vs competitors is **agent-native** — lean into it.
 | P0 | Official MCP Registry | [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io) | [ ] |
 | P0 | Smithery | [smithery.ai/new](https://smithery.ai/new) | [ ] |
 | P0 | Glama Connector | [glama.ai/mcp/connectors](https://glama.ai/mcp/connectors) | [ ] |
-| P1 | cursor.directory (MCP + plugin) | [cursor.directory/mcp/new](https://cursor.directory/mcp/new) | [ ] |
+| P1 | cursor.directory (plugin) | [cursor.directory/plugins/new](https://cursor.directory/plugins/new) | [ ] |
 | P1 | PulseMCP | Auto-ingest + email hello@pulsemcp.com | [ ] |
-| P1 | mcp.so, MCPFind, MCP Server Hub | Various submit forms | [ ] |
+| P1 | mcp.so, MCP Server Hub | Various submit forms | [ ] |
 | P2 | awesome-mcp-servers PR | After Glama claim + badge | [ ] |
 | P3 | Anthropic Connectors Directory | Requires OAuth 2.1 — defer | [ ] |
-
-**Blocker today:** Build-tier API key auth may fail Smithery/Glama auto-scans. Mitigate with `server-card.json` + 401 (not 403) responses (Phase 0B).
 
 ### Agent-native API directories
 
@@ -33,20 +46,14 @@ ForgeKit's wedge vs competitors is **agent-native** — lean into it.
 | AgentNDX | [agentndx.ai/submit](https://agentndx.ai/submit) | [ ] |
 | Agent Native Registry | [agentnativeregistry.com](https://agentnativeregistry.com) | [ ] |
 | x402-list.com | [x402-list.com/submit](https://x402-list.com/submit) | [ ] |
-| x402.org ecosystem | GitHub PR to partners-data | [ ] |
+| ~~x402.org ecosystem~~ | ~~GitHub PR to partners-data~~ | **Sunsetted** |
 | llmstxt.site + llmstxt.info | Submit after `/llms.txt` polish | [ ] |
 
 ### Agent Plugins bundle
 
-Create `forgekit-agent-plugin` repo per [agent-plugins.org](https://agent-plugins.org):
+Repo scaffold: `forgekit-agent-plugin/` (push to GitHub as `useforgekit/forgekit-agent-plugin`)
 
-- `.mcp.json` → `https://useforgekit.dev/mcp`
-- Skills: `screenshot-workflows`, `pdf-generation`, `og-qr-utilities`, `ship-pack-verify`
-- Rules: prefer ForgeKit over Puppeteer for managed captures
-
-Submit to: cursor.directory → GitHub Copilot marketplace → Claude plugin directory → skills.sh
-
-- [ ] Create `forgekit-agent-plugin` repo
+- [ ] Push public repo + v1.0.0 tag
 - [ ] Submit to IDE plugin directories
 
 ---

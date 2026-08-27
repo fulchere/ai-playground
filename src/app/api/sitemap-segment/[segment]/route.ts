@@ -17,6 +17,10 @@ export async function GET(_req: Request, { params }: Props) {
   }
 
   const entries = await getShardedSegmentEntries(resolved.segment, resolved.shard);
+  if (entries.length === 0) {
+    return new Response("Not found", { status: 404 });
+  }
+
   const xml = buildSitemapXml(entries);
 
   return new Response(xml, {
@@ -29,14 +33,14 @@ export async function GET(_req: Request, { params }: Props) {
 
 export function generateStaticParams() {
   return [
-    { segment: "static.xml" },
-    { segment: "hubs.xml" },
-    { segment: "screenshots.xml" },
-    { segment: "pdf-conversions.xml" },
-    { segment: "qr-codes.xml" },
-    { segment: "comparisons.xml" },
-    { segment: "alternatives.xml" },
-    { segment: "integrations.xml" },
-    { segment: "best-api.xml" },
+    { segment: "static" },
+    { segment: "hubs" },
+    { segment: "screenshots" },
+    { segment: "pdf-conversions" },
+    { segment: "qr-codes" },
+    { segment: "comparisons" },
+    { segment: "alternatives" },
+    { segment: "integrations" },
+    { segment: "best-api" },
   ];
 }

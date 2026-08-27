@@ -48,7 +48,9 @@ export function hashToLastmod(hash: string): string {
   const year = 2026;
   const month = (parseInt(hash.slice(0, 2), 16) % 12) + 1;
   const day = (parseInt(hash.slice(2, 4), 16) % 28) + 1;
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const generated = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const today = new Date().toISOString().slice(0, 10);
+  return generated > today ? today : generated;
 }
 
 export function countWords(html: string): number {

@@ -7,6 +7,12 @@ import {
 } from "@/lib/supabase/service";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
 import {
+  getRequestGeo,
+  parseDeviceType,
+  parseReferralCode,
+  truncateUserAgent,
+} from "@/lib/analytics/request-context";
+import {
   VISITOR_COOKIE,
   isBotUserAgent,
   parseVisitorId,
@@ -14,6 +20,8 @@ import {
   sanitizeVisitPath,
   visitorCookieOptions,
 } from "@/lib/analytics/visits";
+
+const REF_COOKIE = "fk_ref";
 
 const DEDUPE_MS = 30_000;
 
@@ -58,6 +66,10 @@ export async function POST(request: Request) {
   const setCookie = !visitorId;
   if (!visitorId) visitorId = crypto.randomUUID();
 
+  const userAgent = request.headers.get("user-agent");
+  const geo = getRequestGeo(request);
+  const referralCode = parseReferralCode(cookieStore.get(REF_COOKIE)?.value);
+
   const service = createServiceClient();
 
   let userId: string | null = null;
@@ -85,6 +97,13 @@ export async function POST(request: Request) {
       user_id: userId,
       path,
       referrer,
+      client_ip: ip === "unknown" ? null : ip,
+      user_agent: truncateUserAgent(userAgent),
+      device_type: parseDeviceType(userAgent),
+      country: geo.country,
+      region: geo.region,
+      city: geo.city,
+      referral_code: referralCode,
     });
     if (error) {
       console.error("[analytics/visit]", error.message);

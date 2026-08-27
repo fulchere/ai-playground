@@ -17,10 +17,12 @@ import {
 import { GrowthApiCatalogTable, type CatalogMetricRow } from "@/components/dashboard/GrowthApiCatalogTable";
 import { GrowthApiTimeSeries } from "@/components/dashboard/GrowthApiTimeSeries";
 import { GrowthCommerceOverview } from "@/components/dashboard/GrowthCommerceOverview";
+import { GrowthRecentVisitsTable } from "@/components/dashboard/GrowthRecentVisitsTable";
 import { GrowthRenderJobs } from "@/components/dashboard/GrowthRenderJobs";
 import { GrowthX402Panel } from "@/components/dashboard/GrowthX402Panel";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import {
+  EMPTY_RENDER_JOB_FAILURES,
   EMPTY_RENDER_JOBS,
   EMPTY_SUMMARY,
   EMPTY_VISIT_SUMMARY,
@@ -71,6 +73,28 @@ type VisitPoint = {
 type NamedCount = { name: string; count: number };
 type PathCount = { name: string; visitors: number; pageviews: number };
 type ActivityCell = { day_of_week: number; hour: number; count: number };
+type RecentVisitsPayload = {
+  rows: Array<{
+    id: string;
+    createdAt: string;
+    visitorId: string;
+    userId: string | null;
+    userEmail: string | null;
+    path: string;
+    referrer: string | null;
+    referralCode: string | null;
+    clientIp: string | null;
+    country: string | null;
+    region: string | null;
+    city: string | null;
+    deviceType: string | null;
+    userAgent: string | null;
+    converted: boolean;
+  }>;
+  total: number;
+  limit: number;
+  offset: number;
+};
 
 type GrowthPayload = {
   summary: Summary;
@@ -78,6 +102,7 @@ type GrowthPayload = {
   signups: TimePoint[];
   visits: VisitPoint[];
   unconvertedPaths: PathCount[];
+  recentVisits?: RecentVisitsPayload;
   operations: NamedCount[];
   activity: ActivityCell[];
   catalogMetrics?: CatalogMetricRow[];
@@ -124,6 +149,21 @@ type GrowthPayload = {
     string,
     { pending: number; processing: number; completed: number; failed: number }
   >;
+  renderJobFailures?: {
+    recent: Array<{
+      id: string;
+      type: "screenshot" | "pdf";
+      createdAt: string;
+      target: string;
+      error: string;
+    }>;
+    byError: Array<{
+      error: string;
+      count: number;
+      screenshot: number;
+      pdf: number;
+    }>;
+  };
   lifetimeByOperation?: Record<string, number>;
 };
 
@@ -291,6 +331,13 @@ export function GrowthUserCharts() {
   const [timeSeries, setTimeSeries] = useState<TimePoint[]>([]);
   const [visits, setVisits] = useState<VisitPoint[]>([]);
   const [unconvertedPaths, setUnconvertedPaths] = useState<PathCount[]>([]);
+  const [recentVisits, setRecentVisits] = useState<RecentVisitsPayload>({
+    rows: [],
+    total: 0,
+    limit: 50,
+    offset: 0,
+  });
+  const [visitOffset, setVisitOffset] = useState(0);
   const [operations, setOperations] = useState<NamedCount[]>([]);
   const [activity, setActivity] = useState<ActivityCell[]>([]);
   const [catalogMetrics, setCatalogMetrics] = useState<CatalogMetricRow[]>([]);
@@ -301,6 +348,9 @@ export function GrowthUserCharts() {
   const [renderJobs, setRenderJobs] = useState<
     NonNullable<GrowthPayload["renderJobs"]>
   >({});
+  const [renderJobFailures, setRenderJobFailures] = useState<
+    NonNullable<GrowthPayload["renderJobFailures"]>
+  >(EMPTY_RENDER_JOB_FAILURES);
   const [lifetimeByOperation, setLifetimeByOperation] = useState<
     Record<string, number>
   >({});
@@ -312,12 +362,12 @@ export function GrowthUserCharts() {
     y: number;
   } | null>(null);
 
-  const load = useCallback(async (days: number) => {
+  const load = useCallback(async (days: number, nextVisitOffset = 0) => {
     setFetching(true);
     setError(null);
     try {
       const data = await fetchJson<GrowthPayload>(
-        `/api/admin/growth?days=${days}`,
+        `/api/admin/growth?days=${days}&visitOffset=${nextVisitOffset}`,
       );
       setSummary(data.summary);
       setVisitSummary(
@@ -332,12 +382,22 @@ export function GrowthUserCharts() {
       setTimeSeries(data.signups);
       setVisits(data.visits ?? []);
       setUnconvertedPaths(data.unconvertedPaths ?? []);
+      setRecentVisits(
+        data.recentVisits ?? {
+          rows: [],
+          total: 0,
+          limit: 50,
+          offset: nextVisitOffset,
+        },
+      );
+      setVisitOffset(nextVisitOffset);
       setOperations(data.operations);
       setActivity(data.activity);
       setCatalogMetrics(data.catalogMetrics ?? []);
       setX402(data.x402 ?? null);
       setCallsOverTime(data.callsOverTime ?? []);
       setRenderJobs(data.renderJobs ?? {});
+      setRenderJobFailures(data.renderJobFailures ?? EMPTY_RENDER_JOB_FAILURES);
       setLifetimeByOperation(data.lifetimeByOperation ?? {});
       setLoaded(true);
     } catch (e) {
@@ -421,7 +481,8 @@ export function GrowthUserCharts() {
               type="button"
               onClick={() => {
                 setRange(opt.days);
-                void load(opt.days);
+                setVisitOffset(0);
+                void load(opt.days, 0);
               }}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
                 active
@@ -464,7 +525,12 @@ export function GrowthUserCharts() {
         operationLabels={operationLabels}
         loaded={loaded}
       />
-      <GrowthRenderJobs renderJobs={effectiveRenderJobs} pending={pending} />
+      <GrowthRenderJobs
+        renderJobs={effectiveRenderJobs}
+        failures={renderJobFailures}
+        pending={pending}
+        loaded={loaded}
+      />
 
       <section>
         <h2 className="font-semibold tracking-tight">Site visits</h2>
@@ -698,6 +764,18 @@ export function GrowthUserCharts() {
               </div>
             </section>
           </div>
+
+          <GrowthRecentVisitsTable
+            rows={recentVisits.rows}
+            total={recentVisits.total}
+            limit={recentVisits.limit}
+            offset={visitOffset}
+            pending={fetching}
+            loaded={loaded}
+            onPageChange={(nextOffset) => {
+              void load(range, nextOffset);
+            }}
+          />
 
           <section>
             <h2 className="font-semibold tracking-tight">User metrics</h2>

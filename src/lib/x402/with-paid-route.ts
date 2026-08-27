@@ -73,6 +73,7 @@ export function withPaidRoute(
   method: "GET" | "POST" = "POST",
 ) {
   const apiKeyHandler = withApiAuth(operation, handler);
+  const demoHandler = withApiAuth(operation, handler, { allowAnonymous: true });
 
   return async (request: Request): Promise<Response> => {
     if (request.method === "OPTIONS") {
@@ -81,6 +82,11 @@ export function withPaidRoute(
 
     if (extractApiKey(request)) {
       return apiKeyHandler(request);
+    }
+
+    const demoRes = await demoHandler(request);
+    if (demoRes.status !== 401) {
+      return demoRes;
     }
 
     if (!isX402Configured()) {

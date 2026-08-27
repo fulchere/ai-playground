@@ -55,3 +55,19 @@ export const EMPTY_RENDER_JOBS = {
   screenshot: { pending: 0, processing: 0, completed: 0, failed: 0 },
   pdf: { pending: 0, processing: 0, completed: 0, failed: 0 },
 };
+
+export const EMPTY_RENDER_JOB_FAILURES = {
+  recent: [] as Array<{
+    id: string;
+    type: "screenshot" | "pdf";
+    createdAt: string;
+    target: string;
+    error: string;
+  }>,
+  byError: [] as Array<{
+    error: string;
+    count: number;
+    screenshot: number;
+    pdf: number;
+  }>,
+};

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "forgekit": {
+      "url": "https://useforgekit.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${FORGEKIT_API_KEY}"
+      }
+    }
+  }
+}

@@ -29,6 +29,16 @@ Response extras: YAML frontmatter (`title`, `description`, `image`), chrome-stri
 
 Flow: eligible GET → proxy rewrite to `/api/internal/markdown` (internal headers) → same-origin HTML fetch with `Accept: text/html` and `x-forgekit-markdown-skip` → convert → markdown response. On Vercel, inner fetch uses `https://${VERCEL_URL}` to avoid Cloudflare re-entry; locally it uses `http://127.0.0.1` (not `NEXT_PUBLIC_APP_URL`).
 
+### Vercel Deployment Protection bypass
+
+When Deployment Protection is enabled, the inner HTML fetch can receive SSO redirects (302/403). Fix:
+
+1. Vercel → Project → Settings → Deployment Protection → **Protection Bypass for Automation** → generate secret
+2. Add env var `VERCEL_AUTOMATION_BYPASS_SECRET` to Production
+3. Redeploy — converter sends `x-vercel-protection-bypass` on upstream fetch
+
+See [discoverability-phase1.md](../todo/discoverability-phase1.md) Week 0 gate #1.
+
 ## Verification
 
 ```bash

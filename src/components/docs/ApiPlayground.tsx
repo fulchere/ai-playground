@@ -130,7 +130,15 @@ export function ApiPlayground({
         setResult(await res.json());
       }
 
-      if (!res.ok) setError(`Error ${res.status}`);
+      if (!res.ok) {
+        if (allowAnonymous && res.status === 402) {
+          setError("Demo unavailable. Sign up for a free API key to run live requests.");
+        } else if (allowAnonymous && res.status === 429) {
+          setError("Demo rate limit reached. Sign up for a free API key for higher limits.");
+        } else {
+          setError(`Error ${res.status}`);
+        }
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -213,7 +221,23 @@ export function ApiPlayground({
         <div className="mt-4 text-sm text-muted">
           {status !== null && <span>Status {status}</span>}
           {latency !== null && <span className="ml-3 tabular-nums">{latency}ms</span>}
-          {error && <p className="mt-1 text-red-400">{error}</p>}
+          {error && (
+            <p className="mt-1 text-red-400">
+              {error}{" "}
+              {allowAnonymous &&
+                (status === 402 || status === 429) && (
+                  <Link
+                    href="/signup"
+                    className="text-accent hover:underline"
+                    onClick={() =>
+                      trackGrowthEvent("docs_signup_click", { source: "playground_error" })
+                    }
+                  >
+                    Get your API key
+                  </Link>
+                )}
+            </p>
+          )}
         </div>
       )}
       {result !== null && (
