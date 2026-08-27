@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { popoverEnter } from "@/lib/motion";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 const TOOLS = [
   { href: "/tools/screenshot", label: "Screenshot" },
@@ -14,8 +16,54 @@ const TOOLS = [
   { href: "/tools/json-validator", label: "JSON Validator" },
 ];
 
+type HeaderUser = {
+  email: string | null;
+  createdAt: string | null;
+};
+
+function formatCreatedAt(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export function SiteHeader() {
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [user, setUser] = useState<HeaderUser | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
+    const supabase = createClient();
+
+    function applyUser(authUser: {
+      email?: string | null;
+      created_at?: string;
+    } | null) {
+      if (!authUser) {
+        setUser(null);
+        return;
+      }
+      setUser({
+        email: authUser.email ?? null,
+        createdAt: authUser.created_at ?? null,
+      });
+    }
+
+    void supabase.auth.getUser().then(({ data }) => {
+      applyUser(data.user);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      applyUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-sm">
@@ -66,18 +114,43 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="hidden text-sm text-muted transition-colors duration-150 hover:text-foreground sm:inline"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
-          >
-            Start free
-          </Link>
+          {user ? (
+            <>
+              <div className="min-w-0 max-w-[10rem] text-right sm:max-w-[14rem]">
+                <p className="truncate text-xs text-foreground sm:text-sm">
+                  {user.email ?? "Signed in"}
+                </p>
+                {user.createdAt ? (
+                  <p className="truncate text-[10px] text-muted sm:text-xs">
+                    Joined {formatCreatedAt(user.createdAt)}
+                  </p>
+                ) : null}
+              </div>
+              <form action="/auth/signout" method="POST">
+                <button
+                  type="submit"
+                  className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
+                >
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden text-sm text-muted transition-colors duration-150 hover:text-foreground sm:inline"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
+              >
+                Start free
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>
