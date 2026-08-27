@@ -9,7 +9,7 @@ Developer utility API platform for humans and AI agents: screenshots, PDFs, OG i
 - **REST API** (`/api/v1/*`) with API key auth, rate limiting, usage metering
 - **MCP server** (`/mcp`) for AI agent discovery
 - **x402 payments** on QR + OG endpoints (USDC on Base)
-- **Agent discovery**: `llms.txt`, `agent.json`, OpenAPI 3.1
+- **Agent discovery**: `llms.txt`, `agent.json`, OpenAPI 3.1, `Accept: text/markdown` on public pages
 - **Hybrid billing**: Stripe subscriptions + credit-weighted meters
 
 ## Stack

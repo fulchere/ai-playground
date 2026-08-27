@@ -11,6 +11,8 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
+| [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
+| [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |
 
 ## Verification commands (pSEO)
 

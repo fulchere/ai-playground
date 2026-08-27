@@ -8,11 +8,17 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         disallow: ["/api/", "/dashboard", "/auth/"],
+        other: {
+          "Content-Signal": "ai-train=yes, search=yes, ai-input=yes",
+        },
       },
       {
         userAgent: ["GPTBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Googlebot"],
         allow: "/",
         disallow: ["/api/", "/dashboard", "/auth/"],
+        other: {
+          "Content-Signal": "ai-train=yes, search=yes, ai-input=yes",
+        },
       },
     ],
     sitemap: `${base}/sitemap.xml`,

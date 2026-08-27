@@ -2,6 +2,36 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/env";
 import { fetchIsAdmin, isAdminRoute } from "@/lib/auth/admin";
+import {
+  isMarkdownEligiblePath,
+  prefersMarkdown,
+} from "@/lib/markdown/accept";
+import {
+  MARKDOWN_INTERNAL_HEADER,
+  MARKDOWN_INTERNAL_VALUE,
+  MARKDOWN_PATH_HEADER,
+} from "@/lib/markdown/origin";
+
+function withVaryAccept(response: NextResponse): NextResponse {
+  const existing = response.headers.get("Vary");
+  if (!existing) {
+    response.headers.set("Vary", "Accept");
+  } else if (
+    !existing
+      .split(",")
+      .some((p) => p.trim().toLowerCase() === "accept")
+  ) {
+    response.headers.append("Vary", "Accept");
+  }
+  return response;
+}
+
+function shouldRewriteToMarkdown(request: NextRequest): boolean {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (request.headers.get("x-forgekit-markdown-skip") === "1") return false;
+  if (!prefersMarkdown(request.headers.get("accept"))) return false;
+  return isMarkdownEligiblePath(request.nextUrl.pathname);
+}
 
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api/")) {
@@ -15,8 +45,22 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  if (shouldRewriteToMarkdown(request)) {
+    const pathWithSearch =
+      request.nextUrl.pathname + request.nextUrl.search;
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = "/api/internal/markdown";
+    rewriteUrl.search = "";
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(MARKDOWN_INTERNAL_HEADER, MARKDOWN_INTERNAL_VALUE);
+    requestHeaders.set(MARKDOWN_PATH_HEADER, pathWithSearch);
+    return NextResponse.rewrite(rewriteUrl, {
+      request: { headers: requestHeaders },
+    });
+  }
+
   if (!isSupabaseConfigured()) {
-    return NextResponse.next({ request });
+    return withVaryAccept(NextResponse.next({ request }));
   }
 
   let supabaseResponse = NextResponse.next({ request });
@@ -58,7 +102,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return supabaseResponse;
+  return withVaryAccept(supabaseResponse);
 }
 
 export const config = {

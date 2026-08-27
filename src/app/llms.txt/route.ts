@@ -23,7 +23,9 @@ API key via Authorization: Bearer fk_live_... header.
 
 - MCP: ${APP_URL}/mcp
 - OpenAPI: ${APP_URL}/openapi.json
+- API catalog: ${APP_URL}/.well-known/api-catalog
 - Agent manifest: ${APP_URL}/.well-known/agent.json
+- Markdown: send Accept: text/markdown on any public page URL
 
 ## Pricing
 
