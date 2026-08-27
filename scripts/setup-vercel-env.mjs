@@ -80,6 +80,11 @@ const toSync = {
   ADMIN_EMAILS: local.ADMIN_EMAILS ?? "fulchere@msu.edu,fulcherethan@gmail.com",
   UPSTASH_REDIS_REST_URL: local.UPSTASH_REDIS_REST_URL,
   UPSTASH_REDIS_REST_TOKEN: local.UPSTASH_REDIS_REST_TOKEN,
+  R2_ACCOUNT_ID: local.R2_ACCOUNT_ID,
+  R2_ACCESS_KEY_ID: local.R2_ACCESS_KEY_ID,
+  R2_SECRET_ACCESS_KEY: local.R2_SECRET_ACCESS_KEY,
+  R2_BUCKET: local.R2_BUCKET ?? "forgekit-binaries",
+  R2_PUBLIC_BASE_URL: local.R2_PUBLIC_BASE_URL ?? "https://cdn.useforgekit.dev",
 };
 
 console.log("\nSyncing to Vercel Production…");

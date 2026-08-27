@@ -72,7 +72,9 @@ export function LiveApiDemo({
       </div>
       {result && (
         <div className="tool-workspace-enter mt-4">
-          {result.startsWith("blob:") ? (
+          {result.startsWith("blob:") ||
+          result.startsWith("https:") ||
+          result.startsWith("data:") ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result} alt="Demo result" className="max-w-full border border-border" />
           ) : (

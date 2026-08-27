@@ -1,35 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import heroPoster from "../../../public/marketing/home/hero-poster.webp";
 import { fetchDemoScreenshot } from "@/lib/demo-screenshot";
 
 const HERO_URL = "https://example.com";
 const HERO_WIDTH = 1280;
 const HERO_HEIGHT = 720;
 
-function HeroSkeleton() {
-  return (
-    <div className="relative aspect-[16/10] bg-surface-raised">
-      <div className="absolute inset-0 flex flex-col p-6">
-        <div className="h-3 w-24 bg-border/80" />
-        <div className="mt-4 h-2 w-full max-w-[80%] bg-border/60" />
-        <div className="mt-2 h-2 w-full max-w-[65%] bg-border/40" />
-        <div className="mt-8 grid flex-1 grid-cols-3 gap-3">
-          <div className="border border-border/60 bg-background/40" />
-          <div className="border border-border/60 bg-background/40" />
-          <div className="border border-border/60 bg-background/40" />
-        </div>
-      </div>
-      <div className="absolute bottom-3 right-3 font-mono text-[10px] tabular-nums text-muted">
-        Capturing…
-      </div>
-    </div>
-  );
-}
-
 export function HeroLiveCapture() {
   const [src, setSrc] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [live, setLive] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,10 +27,10 @@ export function HeroLiveCapture() {
         });
         if (!controller.signal.aborted) {
           setSrc(resultUrl);
-          setLoading(false);
+          setLive(true);
         }
       } catch {
-        if (!controller.signal.aborted) setLoading(false);
+        // Keep static poster on failure
       }
     }, 800);
 
@@ -69,11 +51,11 @@ export function HeroLiveCapture() {
           example.com · {HERO_WIDTH}×{HERO_HEIGHT}
         </span>
         <span className="font-mono text-[10px] tabular-nums text-muted">
-          {loading ? "…" : "1 credit"}
+          {live ? "1 credit" : "…"}
         </span>
       </div>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- live capture may be data: or CDN URL
         <img
           src={src}
           alt="Live screenshot capture of example.com via ForgeKit API"
@@ -83,7 +65,17 @@ export function HeroLiveCapture() {
           className="aspect-[16/10] w-full object-cover object-top"
         />
       ) : (
-        <HeroSkeleton />
+        <Image
+          src={heroPoster}
+          alt="Screenshot capture of example.com via ForgeKit API"
+          width={HERO_WIDTH}
+          height={HERO_HEIGHT}
+          preload
+          sizes="(max-width: 1023px) 100vw, 540px"
+          quality={75}
+          placeholder="blur"
+          className="aspect-[16/10] h-auto w-full object-cover object-top"
+        />
       )}
     </div>
   );

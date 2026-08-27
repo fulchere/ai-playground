@@ -105,7 +105,7 @@ export function organization() {
     "@type": "Organization",
     name: "ForgeKit",
     url: APP_URL,
-    logo: `${APP_URL}/icon.png`,
+    logo: `${APP_URL}/icon.svg`,
   };
 }
 

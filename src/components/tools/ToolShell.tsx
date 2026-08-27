@@ -223,7 +223,9 @@ export function ToolShell({
           {renderPreview ? (
             renderPreview(result)
           ) : typeof result === "string" &&
-            (result.startsWith("blob:") || result.startsWith("data:")) ? (
+            (result.startsWith("blob:") ||
+              result.startsWith("data:") ||
+              result.startsWith("https:")) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result} alt="Preview" className="mt-4 max-w-full border border-border" />
           ) : (

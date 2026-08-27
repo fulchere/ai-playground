@@ -1,10 +1,22 @@
+import { after } from "next/server";
 import {
   applyBadgeToPdf,
-  applyBadgeToPng,
   injectHtmlFooter,
   watermarkSvgLabel,
 } from "@/lib/badge";
+import {
+  CaptureTooLargeError,
+  readBodyCapped,
+} from "@/lib/capture/read-capped";
+import {
+  processPdfCapture,
+  processScreenshotCapture,
+} from "@/lib/capture/shot-pipeline";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
+import {
+  createServiceClient,
+  isSupabaseServiceConfigured,
+} from "@/lib/supabase/service";
 
 type JobStatus = "pending" | "processing" | "completed" | "failed";
 
@@ -14,12 +26,69 @@ export type RenderJob = {
   status: JobStatus;
   createdAt: number;
   resultUrl?: string;
+  displayUrl?: string;
+  contentType?: string;
   shareSlug?: string;
   error?: string;
   payload: Record<string, unknown>;
 };
 
-const jobs = new Map<string, RenderJob>();
+/** Fallback when Supabase is not configured (local/dev without service role). */
+const memoryJobs = new Map<string, RenderJob>();
+
+type JobRow = {
+  id: string;
+  type: "screenshot" | "pdf";
+  status: JobStatus;
+  payload: Record<string, unknown>;
+  result_url: string | null;
+  display_url: string | null;
+  content_type: string | null;
+  share_slug: string | null;
+  error: string | null;
+  created_at: string;
+};
+
+function rowToJob(row: JobRow): RenderJob {
+  return {
+    id: row.id,
+    type: row.type,
+    status: row.status,
+    createdAt: new Date(row.created_at).getTime(),
+    resultUrl: row.result_url ?? undefined,
+    displayUrl: row.display_url ?? undefined,
+    contentType: row.content_type ?? undefined,
+    shareSlug: row.share_slug ?? undefined,
+    error: row.error ?? undefined,
+    payload: row.payload ?? {},
+  };
+}
+
+async function persistJob(job: RenderJob): Promise<void> {
+  if (!isSupabaseServiceConfigured()) {
+    memoryJobs.set(job.id, job);
+    return;
+  }
+
+  const supabase = createServiceClient();
+  const { error } = await supabase.from("render_jobs").upsert({
+    id: job.id,
+    type: job.type,
+    status: job.status,
+    payload: job.payload,
+    result_url: job.resultUrl ?? null,
+    display_url: job.displayUrl ?? null,
+    content_type: job.contentType ?? null,
+    share_slug: job.shareSlug ?? null,
+    error: job.error ?? null,
+    updated_at: new Date().toISOString(),
+  });
+
+  if (error) {
+    console.error("[render_jobs] persist failed", error.message);
+    memoryJobs.set(job.id, job);
+  }
+}
 
 export function createJob(
   type: "screenshot" | "pdf",
@@ -33,17 +102,51 @@ export function createJob(
     createdAt: Date.now(),
     payload,
   };
-  jobs.set(id, job);
-  void processJob(job);
+
+  memoryJobs.set(id, job);
+
+  if (isSupabaseServiceConfigured()) {
+    const supabase = createServiceClient();
+    void supabase.from("render_jobs").insert({
+      id: job.id,
+      type: job.type,
+      status: job.status,
+      payload: job.payload,
+    });
+  }
+
+  after(() => processJob(job));
   return job;
 }
 
-export function getJob(id: string): RenderJob | undefined {
-  return jobs.get(id);
+export async function getJob(id: string): Promise<RenderJob | undefined> {
+  const cached = memoryJobs.get(id);
+  if (cached && (cached.status === "completed" || cached.status === "failed")) {
+    return cached;
+  }
+
+  if (isSupabaseServiceConfigured()) {
+    const supabase = createServiceClient();
+    const { data } = await supabase
+      .from("render_jobs")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (data) {
+      const job = rowToJob(data as JobRow);
+      memoryJobs.set(job.id, job);
+      return job;
+    }
+  }
+
+  return memoryJobs.get(id);
 }
 
 async function processJob(job: RenderJob) {
   job.status = "processing";
+  await persistJob(job);
+
   const watermark = Boolean(job.payload.watermark);
   const { url, html } = job.payload as { url?: string; html?: string };
 
@@ -67,38 +170,75 @@ async function processJob(job: RenderJob) {
         body: JSON.stringify({ url, html: renderHtml }),
       });
 
-      if (!res.ok) throw new Error(`Browserless error: ${res.status}`);
-      let buffer = Buffer.from(await res.arrayBuffer());
-
-      if (watermark) {
-        await incrementBadgeImpressions();
-        if (job.type === "screenshot") {
-          buffer = Buffer.from(await applyBadgeToPng(buffer));
-        } else {
-          buffer = Buffer.from(await applyBadgeToPdf(buffer));
-        }
+      if (!res.ok || !res.body) {
+        throw new Error(`Browserless error: ${res.status}`);
       }
 
-      const mime = job.type === "screenshot" ? "image/png" : "application/pdf";
-      job.resultUrl = `data:${mime};base64,${buffer.toString("base64")}`;
-    } else {
+      const raw = await readBodyCapped(res.body);
+
       if (job.type === "screenshot") {
-        const badge = watermark
-          ? watermarkSvgLabel("Made with ForgeKit")
-          : "";
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${url ?? "no url"}</text>${badge}</svg>`;
-        job.resultUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+        const result = await processScreenshotCapture({
+          raw,
+          watermark,
+        });
         if (watermark) await incrementBadgeImpressions();
+        if ("dataUrl" in result) {
+          job.resultUrl = result.dataUrl;
+          job.contentType = "image/png";
+        } else {
+          job.resultUrl = result.fullUrl;
+          job.displayUrl = result.displayUrl;
+          job.contentType = "image/png";
+        }
       } else {
-        job.resultUrl = "data:application/pdf;base64,";
-        job.error = "PDF generation requires BROWSERLESS_URL. Configure for production.";
-        job.status = "failed";
-        return;
+        const result = await processPdfCapture({
+          raw,
+          watermark,
+          applyPdfBadge: applyBadgeToPdf,
+        });
+        if (watermark) await incrementBadgeImpressions();
+        if ("dataUrl" in result) {
+          job.resultUrl = result.dataUrl;
+        } else {
+          job.resultUrl = result.url;
+        }
+        job.contentType = "application/pdf";
       }
+    } else if (job.type === "screenshot") {
+      const badge = watermark ? watermarkSvgLabel("Made with ForgeKit") : "";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${url ?? "no url"}</text>${badge}</svg>`;
+      const sharp = (await import("sharp")).default;
+      const png = Buffer.from(await sharp(Buffer.from(svg)).png().toBuffer());
+      const result = await processScreenshotCapture({
+        raw: png,
+        watermark: false,
+      });
+      if (watermark) await incrementBadgeImpressions();
+      if ("dataUrl" in result) {
+        job.resultUrl = result.dataUrl;
+      } else {
+        job.resultUrl = result.fullUrl;
+        job.displayUrl = result.displayUrl;
+      }
+      job.contentType = "image/png";
+    } else {
+      job.resultUrl = undefined;
+      job.error =
+        "PDF generation requires BROWSERLESS_URL. Configure for production.";
+      job.status = "failed";
+      await persistJob(job);
+      return;
     }
+
     job.status = "completed";
+    await persistJob(job);
   } catch (err) {
     job.status = "failed";
-    job.error = err instanceof Error ? err.message : "Job failed";
+    if (err instanceof CaptureTooLargeError) {
+      job.error = "Capture exceeded size limit";
+    } else {
+      job.error = err instanceof Error ? err.message : "Job failed";
+    }
+    await persistJob(job);
   }
 }

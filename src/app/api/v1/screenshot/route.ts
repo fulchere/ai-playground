@@ -6,6 +6,8 @@ import { screenshotSchema } from "@/lib/schemas/api";
 import { assertSafeUrl } from "@/lib/ssrf";
 import { watermarkMeta } from "@/lib/watermark";
 
+export const maxDuration = 60;
+
 export const POST = withApiAuth("screenshot", async ({ auth, request }) => {
   const body = await request.json();
   const parsed = screenshotSchema.safeParse(body);
@@ -40,6 +42,13 @@ export const POST = withApiAuth("screenshot", async ({ auth, request }) => {
 
   return new Response(
     JSON.stringify({ jobId: job.id, status: job.status, poll: `/api/v1/jobs/${job.id}` }),
-    { status: 202, headers: { "Content-Type": "application/json", ...headers } },
+    {
+      status: 202,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, no-store",
+        ...headers,
+      },
+    },
   );
 });

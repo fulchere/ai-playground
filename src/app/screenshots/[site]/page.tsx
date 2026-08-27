@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { ScreenshotLcpImage } from "@/components/pseo/ScreenshotLcpImage";
 import { ScreenshotPreview } from "@/components/pseo/ScreenshotPreview";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
@@ -90,14 +91,21 @@ export default async function ScreenshotSitePage({ params }: Props) {
       relatedLinks={links}
       schemaScript={jsonLdScript(schema)}
       demo={
-        <LiveApiDemo
-          endpoint="/api/v1/screenshot"
-          fields={[
-            { name: "url", label: "URL", defaultValue: `https://${target.domain}`, placeholder: `https://${target.domain}` },
-            { name: "width", label: "Width", defaultValue: "1280" },
-          ]}
-          title={`Capture ${target.domain}`}
-        />
+        <div>
+          <ScreenshotLcpImage
+            domain={target.domain}
+            slug={slug}
+            alt={`Screenshot preview of ${target.domain}`}
+          />
+          <div className="mt-4">
+            <Link
+              href="/tools/screenshot"
+              className="btn-primary pressable inline-block rounded-md px-5 py-2.5 text-sm font-medium"
+            >
+              Try the screenshot API
+            </Link>
+          </div>
+        </div>
       }
     >
       <section>
@@ -106,7 +114,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
           {target.name} ({target.domain}) is a {target.category} site. ForgeKit captures pixel-perfect
           screenshots with configurable viewports, wait conditions, and ad blocking.
         </p>
-        <ScreenshotPreview domain={target.domain} alt={`Screenshot preview of ${target.domain}`} />
+        <ScreenshotPreview domain={target.domain} alt={`Live screenshot of ${target.domain}`} />
       </section>
 
       <section className="mt-8">
@@ -171,6 +179,22 @@ export default async function ScreenshotSitePage({ params }: Props) {
           <h3 className="font-semibold">Does it support mobile viewports?</h3>
           <p className="text-muted">Yes. Set width to 390 and height to 844 for iPhone 14 Pro dimensions.</p>
         </div>
+      </section>
+
+      <section className="mt-12 border-t border-border pt-8">
+        <LiveApiDemo
+          endpoint="/api/v1/screenshot"
+          fields={[
+            {
+              name: "url",
+              label: "URL",
+              defaultValue: `https://${target.domain}`,
+              placeholder: `https://${target.domain}`,
+            },
+            { name: "width", label: "Width", defaultValue: "1280" },
+          ]}
+          title={`Capture ${target.domain}`}
+        />
       </section>
 
       <section className="mt-8">

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import QRCode from "qrcode";
 import { withApiAuth } from "@/lib/api/middleware";
 import { errors } from "@/lib/api/errors";
@@ -10,6 +11,26 @@ import {
 } from "@/lib/badge";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
 
+function qrHeaders(opts: {
+  contentType: string;
+  format: string;
+  etag: string;
+  watermark: boolean;
+  immutable: boolean;
+}): HeadersInit {
+  const ext = opts.format === "svg" ? "svg" : "png";
+  return {
+    "Content-Type": opts.contentType,
+    "Content-Disposition": `inline; filename="qr.${ext}"`,
+    ETag: `"${opts.etag}"`,
+    "Cache-Control": opts.immutable
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=60",
+    "X-Content-Type-Options": "nosniff",
+    ...(opts.watermark ? watermarkMeta() : {}),
+  };
+}
+
 async function renderQr(
   auth: { watermark: boolean },
   data: {
@@ -19,8 +40,22 @@ async function renderQr(
     color?: string;
     background?: string;
   },
+  opts?: { immutable?: boolean },
 ) {
   const { data: payload, size, format, color, background } = data;
+  const etag = createHash("sha256")
+    .update(
+      JSON.stringify({
+        payload,
+        size,
+        format,
+        color,
+        background,
+        watermark: auth.watermark,
+      }),
+    )
+    .digest("hex")
+    .slice(0, 32);
 
   if (format === "svg") {
     let svg = await QRCode.toString(payload, {
@@ -37,10 +72,13 @@ async function renderQr(
       await incrementBadgeImpressions();
     }
     return new Response(svg, {
-      headers: {
-        "Content-Type": "image/svg+xml",
-        ...(auth.watermark ? watermarkMeta() : {}),
-      },
+      headers: qrHeaders({
+        contentType: "image/svg+xml",
+        format: "svg",
+        etag,
+        watermark: auth.watermark,
+        immutable: Boolean(opts?.immutable),
+      }),
     });
   }
 
@@ -56,10 +94,13 @@ async function renderQr(
   }
 
   return new Response(new Uint8Array(buffer), {
-    headers: {
-      "Content-Type": "image/png",
-      ...(auth.watermark ? watermarkMeta() : {}),
-    },
+    headers: qrHeaders({
+      contentType: "image/png",
+      format: "png",
+      etag,
+      watermark: auth.watermark,
+      immutable: Boolean(opts?.immutable),
+    }),
   });
 }
 
@@ -82,7 +123,7 @@ export const POST = withApiAuth(
       if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
     }
 
-    return renderQr(auth, parsed.data);
+    return renderQr(auth, parsed.data, { immutable: false });
   },
   { x402: true, allowAnonymous: true },
 );
@@ -108,7 +149,7 @@ export const GET = withApiAuth(
       if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
     }
 
-    return renderQr(auth, parsed.data);
+    return renderQr(auth, parsed.data, { immutable: true });
   },
   { x402: true, allowAnonymous: true },
 );

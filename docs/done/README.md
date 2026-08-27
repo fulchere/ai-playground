@@ -9,6 +9,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
 | [GitHub OAuth auth](./github-oauth-auth.md) | Supabase GitHub login, session guards, referral on signup |
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
+| [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 
 ## Verification commands (pSEO)

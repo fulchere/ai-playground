@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { popoverEnter } from "@/lib/motion";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { ForgeMark } from "@/components/brand/ForgeMark";
 
 const TOOLS = [
   { href: "/tools/screenshot", label: "Screenshot" },
@@ -20,6 +21,7 @@ export function SiteHeader() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -39,18 +41,41 @@ export function SiteHeader() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSignedIn(Boolean(session?.user));
       setEmail(session?.user?.email ?? null);
+      if (!session?.user) setIsAdmin(false);
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (signedIn !== true) {
+      setIsAdmin(false);
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/dashboard/admin")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled) setIsAdmin(data?.isAdmin === true);
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdmin(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
           href="/"
-          className="font-semibold tracking-tight transition-colors duration-150 hover:text-foreground"
+          className="flex items-center gap-2 font-semibold tracking-tight transition-colors duration-150 hover:text-foreground"
         >
+          <ForgeMark size={20} aria-hidden />
           ForgeKit
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted sm:flex">
@@ -91,6 +116,14 @@ export function SiteHeader() {
           <Link href="/docs" className="transition-colors duration-150 hover:text-foreground">
             Docs
           </Link>
+          {isAdmin ? (
+            <Link
+              href="/dashboard/admin"
+              className="transition-colors duration-150 hover:text-foreground"
+            >
+              Admin
+            </Link>
+          ) : null}
         </nav>
         <div className="flex items-center gap-3">
           {signedIn === true ? (
@@ -98,6 +131,14 @@ export function SiteHeader() {
               <p className="hidden max-w-[12rem] truncate text-sm text-muted sm:block">
                 {email}
               </p>
+              {isAdmin ? (
+                <Link
+                  href="/dashboard/admin"
+                  className="text-sm text-muted transition-colors duration-150 hover:text-foreground sm:hidden"
+                >
+                  Admin
+                </Link>
+              ) : null}
               <Link
                 href="/dashboard"
                 className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"

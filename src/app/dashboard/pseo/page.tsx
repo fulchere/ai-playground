@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { getPseoDbStats, getJsonIndexableTotal } from "@/lib/pseo/db-stats";
@@ -187,9 +186,6 @@ async function PseoDashboardContent() {
       <p className="mt-2 text-xs text-muted">
         Index rate = published pages with ≥1 impression in GSC (28d). New sites may show 0% until Google crawls.
       </p>
-      <Link href="/dashboard" className="mt-6 inline-block text-sm text-accent hover:underline">
-        ← Dashboard
-      </Link>
     </>
   );
 }
@@ -205,14 +201,14 @@ export default async function PseoMonitoringDashboard() {
   await requireAdminPage("/dashboard/pseo");
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-2xl font-bold">pSEO Monitoring</h1>
-      <p className="mt-2 text-muted">
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">pSEO ops</h1>
+      <p className="mt-2 text-sm text-muted">
         Pilot gate: ≥70% indexation, ≥1.5% CTR informational, ≥2.5% CTR commercial
       </p>
       <Suspense fallback={<PseoDashboardFallback />}>
         <PseoDashboardContent />
       </Suspense>
-    </div>
+    </>
   );
 }

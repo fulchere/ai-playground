@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { getPublicStats } from "@/lib/stats/public-stats";
@@ -11,13 +10,8 @@ export default async function GrowthDashboardPage() {
   const stats = await getPublicStats();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Growth metrics</h1>
-        <Link href="/dashboard" className="text-sm text-accent hover:underline">
-          ← Dashboard
-        </Link>
-      </div>
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Growth metrics</h1>
       <p className="mt-2 text-sm text-muted">
         Funnel events tracked via Vercel Analytics. Connect PostHog for deeper analysis.
       </p>
@@ -36,7 +30,7 @@ export default async function GrowthDashboardPage() {
           <li>share_result_created → signup_completed</li>
         </ul>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -44,7 +38,7 @@ function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-border bg-card p-6">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 text-2xl font-bold font-mono">{value}</p>
+      <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{value}</p>
     </div>
   );
 }

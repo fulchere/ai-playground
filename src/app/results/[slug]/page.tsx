@@ -42,18 +42,20 @@ export default async function ResultPage({
     .eq("id", row.id);
 
   const isImage = row.mime.startsWith("image/");
-  const dataUrl = row.storage_path.startsWith("data:")
-    ? row.storage_path
-    : null;
+  const previewSrc =
+    row.storage_path.startsWith("data:") ||
+    row.storage_path.startsWith("https:")
+      ? row.storage_path
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-2xl font-bold">Shared {row.tool} result</h1>
       <p className="mt-2 text-sm text-muted">{row.view_count + 1} views</p>
       <div className="mt-8 border border-border bg-card p-6">
-        {isImage && dataUrl ? (
+        {isImage && previewSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={dataUrl} alt="Shared result" className="max-w-full rounded-lg" />
+          <img src={previewSrc} alt="Shared result" className="max-w-full rounded-lg" />
         ) : (
           <p className="text-muted">Preview unavailable</p>
         )}

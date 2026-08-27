@@ -107,10 +107,9 @@ export function AdminFraudPanel() {
   }
 
   return (
-    <div id="fraud-log" className="mt-12 space-y-6 scroll-mt-8">
+    <div className="mt-8 space-y-6">
       <section className="border border-border bg-card p-6">
-        <h2 className="font-semibold">Fraud log</h2>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-sm text-muted">
           Signups blocked from receiving free credits. Review signals and unblock
           false positives.
         </p>

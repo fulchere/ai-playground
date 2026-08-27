@@ -219,7 +219,9 @@ export function ApiPlayground({
       {result !== null && (
         <div className="tool-workspace-enter mt-6">
           {typeof result === "string" &&
-          (result.startsWith("blob:") || result.startsWith("data:")) ? (
+          (result.startsWith("blob:") ||
+            result.startsWith("data:") ||
+            result.startsWith("https:")) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result} alt="Result" className="max-w-full border border-border" />
           ) : (

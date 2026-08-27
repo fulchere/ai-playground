@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { ImageResponse } from "@vercel/og";
 
 type OgImageProps = {
@@ -20,6 +21,11 @@ export function renderOgImage({
         ? "#fafafa"
         : "#18181b";
   const fg = template === "minimal" ? "#18181b" : "#fafafa";
+
+  const version = createHash("sha256")
+    .update(JSON.stringify({ title, description, template, watermark }))
+    .digest("hex")
+    .slice(0, 12);
 
   return new ImageResponse(
     (
@@ -59,6 +65,15 @@ export function renderOgImage({
         ) : null}
       </div>
     ),
-    { width: 1200, height: 630 },
+    {
+      width: 1200,
+      height: 630,
+      headers: {
+        "Content-Disposition": 'inline; filename="og.png"',
+        "Cache-Control": `public, s-maxage=86400, stale-while-revalidate=604800`,
+        "X-Content-Type-Options": "nosniff",
+        ETag: `"og-${version}"`,
+      },
+    },
   );
 }

@@ -9,12 +9,11 @@ type ScreenshotPreviewProps = {
 };
 
 /**
- * Lazy-loaded live screenshot preview for pSEO screenshot pages.
- * Uses the public screenshot API (demo rate-limited) after idle.
+ * Progressive enhancement: refreshes a live capture below the fold.
+ * LCP is owned by ScreenshotLcpImage (server poster / CDN).
  */
 export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
   const [src, setSrc] = useState<string | null>(null);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,14 +27,11 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
           waitMs: 1500,
           signal: controller.signal,
         });
-        if (!controller.signal.aborted) {
-          if (resultUrl) setSrc(resultUrl);
-          else setError(true);
-        }
+        if (!controller.signal.aborted && resultUrl) setSrc(resultUrl);
       } catch {
-        if (!controller.signal.aborted) setError(true);
+        // Keep server LCP image; live refresh is optional
       }
-    }, 1500);
+    }, 2500);
 
     return () => {
       controller.abort();
@@ -43,37 +39,19 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
     };
   }, [domain]);
 
-  if (error) {
-    return (
-      <p className="mt-4 text-sm text-muted">
-        Live preview unavailable. Use the demo above or{" "}
-        <a href="/tools/screenshot" className="text-foreground underline-offset-4 hover:underline">
-          screenshot tool
-        </a>
-        .
-      </p>
-    );
-  }
-
-  if (!src) {
-    return (
-      <div
-        className="mt-4 flex h-48 items-center justify-center border border-border bg-card text-sm text-muted"
-        aria-busy="true"
-      >
-        Loading preview…
-      </div>
-    );
-  }
+  if (!src) return null;
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className="mt-4 w-full border border-border"
-    />
+    <div className="mt-4">
+      <p className="mb-2 text-xs text-muted">Live refresh</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className="w-full border border-border"
+      />
+    </div>
   );
 }
