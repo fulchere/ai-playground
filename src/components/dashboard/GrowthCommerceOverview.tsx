@@ -1,0 +1,102 @@
+"use client";
+
+import { formatUsdcMicro } from "@/lib/api/catalog";
+
+export type CommerceOverviewProps = {
+  catalogMetrics: Array<{
+    apiKeyCalls: number;
+    creditsUsed: number;
+    uniqueUsers: number;
+    x402Challenges: number;
+    x402Settled: number;
+    x402UsdcMicro: number;
+  }>;
+  x402Summary: {
+    challenges: number;
+    settled: number;
+    failed: number;
+    usdcMicro: number;
+    conversionPct: number | null;
+  };
+  lifetimeByOperation: Record<string, number>;
+};
+
+export function GrowthCommerceOverview({
+  catalogMetrics,
+  x402Summary,
+  lifetimeByOperation,
+}: CommerceOverviewProps) {
+  const apiKeyCalls = catalogMetrics.reduce((s, m) => s + m.apiKeyCalls, 0);
+  const creditsUsed = catalogMetrics.reduce((s, m) => s + m.creditsUsed, 0);
+  const uniqueUsers = new Set(
+    catalogMetrics.filter((m) => m.uniqueUsers > 0).map((m) => m.uniqueUsers),
+  );
+  const totalBillable = apiKeyCalls + x402Summary.settled;
+  const lifetimeCalls = Object.values(lifetimeByOperation).reduce(
+    (s, n) => s + Number(n),
+    0,
+  );
+
+  const cards = [
+    {
+      label: "Billable API calls",
+      value: totalBillable.toLocaleString(),
+      hint: "API key + x402 settled",
+    },
+    {
+      label: "Credits consumed",
+      value: creditsUsed.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+      hint: "API key path",
+    },
+    {
+      label: "x402 USDC volume",
+      value: formatUsdcMicro(x402Summary.usdcMicro),
+      hint: "Settled only",
+    },
+    {
+      label: "x402 settlements",
+      value: x402Summary.settled.toLocaleString(),
+      hint:
+        x402Summary.conversionPct != null
+          ? `${x402Summary.conversionPct}% challenge→settle`
+          : "No challenges yet",
+    },
+    {
+      label: "402 challenges",
+      value: x402Summary.challenges.toLocaleString(),
+      hint: `${x402Summary.failed} failed verify/settle`,
+    },
+    {
+      label: "Active API users",
+      value: catalogMetrics
+        .reduce((s, m) => s + m.uniqueUsers, 0)
+        .toLocaleString(),
+      hint: "Sum of per-op unique users",
+    },
+    {
+      label: "Lifetime API calls",
+      value: lifetimeCalls.toLocaleString(),
+      hint: "All-time from public_stats",
+    },
+  ];
+
+  return (
+    <section>
+      <h2 className="font-semibold tracking-tight">Commerce overview</h2>
+      <p className="mt-1 text-sm text-muted">
+        Per-API usage, credits, and x402 USDC for the selected window.
+      </p>
+      <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {cards.map((card) => (
+          <div key={card.label} className="border border-border bg-card p-4">
+            <dt className="font-mono text-xs text-muted">{card.label}</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+              {card.value}
+            </dd>
+            <dd className="mt-0.5 text-[10px] text-muted">{card.hint}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

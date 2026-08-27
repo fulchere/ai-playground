@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ADMIN_NAV = [
+  { href: "/dashboard/growth", label: "Usage metrics" },
   { href: "/dashboard/admin", label: "Users", exact: true },
   { href: "/dashboard/admin/fraud", label: "Fraud log" },
-  { href: "/dashboard/growth", label: "Growth metrics" },
   { href: "/dashboard/pseo", label: "pSEO ops" },
 ] as const;
 

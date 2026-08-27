@@ -12,6 +12,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
 | [x402 payments](./x402-payments.md) | Real `@x402/next` on all product routes; facilitator verify/settle; dual API-key path |
 | [Agent API opportunities](./agent-api-opportunities.md) | HTML/clean screenshots, ShipPack/ShipVerify, money/business-days/QR decode; dual-rail x402; explicit non-goals |
+| [Growth API + x402 commerce metrics](./growth-api-commerce-metrics.md) | Usage metrics dashboard: per-API catalog, x402 funnel, time series, render jobs |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
 | [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |

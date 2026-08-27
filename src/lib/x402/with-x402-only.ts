@@ -1,6 +1,8 @@
 import { connection, NextRequest, NextResponse } from "next/server";
 import { withX402 } from "@x402/next";
 import { errors } from "@/lib/api/errors";
+import { DISCOVERY_CATALOG_ENTRY } from "@/lib/api/catalog";
+import { inspectX402Response } from "@/lib/commerce/log-x402-event";
 import {
   getX402ResourceServer,
   isX402Configured,
@@ -59,7 +61,16 @@ export function withX402Only(
         request instanceof NextRequest
           ? request
           : new NextRequest(request.url, request);
-      return withCors(await wrapped(nextReq));
+      const response = withCors(await wrapped(nextReq));
+
+      inspectX402Response(response, {
+        operation: "discovery",
+        routePath: new URL(request.url).pathname,
+        amountUsdcMicro: DISCOVERY_CATALOG_ENTRY.x402PriceMicro,
+        settled: false,
+      });
+
+      return response;
     } catch (err) {
       const detail = err instanceof Error ? err.message : "x402 error";
       return withCors(errors.internal(detail));

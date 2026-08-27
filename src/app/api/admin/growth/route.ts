@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { API_CATALOG } from "@/lib/api/catalog";
 import { requireSessionAdmin } from "@/lib/auth/session-api";
 import {
   createServiceClient,
@@ -50,6 +51,61 @@ type HeatmapRow = {
   event_count: number;
 };
 
+type ApiKeyMetricRow = {
+  operation_name: string;
+  call_count: number;
+  credits_sum: number;
+  unique_users: number;
+};
+
+type X402SummaryRow = {
+  challenges: number;
+  settled: number;
+  failed: number;
+  usdc_micro_sum: number;
+};
+
+type X402OpRow = {
+  operation_name: string;
+  challenges: number;
+  settled: number;
+  failed: number;
+  usdc_micro_sum: number;
+};
+
+type X402OverTimeRow = {
+  event_date: string;
+  challenges: number;
+  settled: number;
+  failed: number;
+  usdc_micro_sum: number;
+};
+
+type CallsOverTimeRow = {
+  event_date: string;
+  operation_name: string;
+  api_key_calls: number;
+  x402_settled: number;
+};
+
+type X402RecentRow = {
+  id: string;
+  created_at: string;
+  operation_name: string;
+  route_path: string;
+  amount_usdc_micro: number;
+  network: string;
+  http_status: number;
+};
+
+type RenderJobRow = {
+  job_type: string;
+  pending: number;
+  processing: number;
+  completed: number;
+  failed: number;
+};
+
 /** Parse days query: 1–365, or 0 for all time. Default 30. */
 function parseGrowthDays(searchParams: URLSearchParams): number {
   const raw = searchParams.get("days");
@@ -88,6 +144,14 @@ export async function GET(request: Request) {
     visitSummaryRes,
     visitsRes,
     pathsRes,
+    apiKeyMetricsRes,
+    x402SummaryRes,
+    x402ByOpRes,
+    x402OverTimeRes,
+    callsOverTimeRes,
+    x402RecentRes,
+    renderJobsRes,
+    publicStatsRes,
   ] = await Promise.all([
     service.rpc("growth_user_summary", { p_days: days }),
     service.rpc("growth_signups_over_time", { p_days: days }),
@@ -102,6 +166,14 @@ export async function GET(request: Request) {
       p_days: days,
       p_limit: limit,
     }),
+    service.rpc("growth_api_key_metrics", { p_days: days }),
+    service.rpc("growth_x402_summary", { p_days: days }),
+    service.rpc("growth_x402_by_operation", { p_days: days }),
+    service.rpc("growth_x402_over_time", { p_days: days }),
+    service.rpc("growth_api_calls_over_time", { p_days: days }),
+    service.rpc("growth_x402_recent", { p_limit: 25 }),
+    service.rpc("growth_render_jobs_summary", { p_days: days }),
+    service.from("public_stats").select("by_operation").eq("id", 1).single(),
   ]);
 
   if (
@@ -130,6 +202,18 @@ export async function GET(request: Request) {
     });
   }
 
+  if (
+    apiKeyMetricsRes.error ||
+    x402SummaryRes.error ||
+    x402ByOpRes.error
+  ) {
+    console.error("[admin/growth] commerce", {
+      apiKey: apiKeyMetricsRes.error?.message,
+      x402Summary: x402SummaryRes.error?.message,
+      x402ByOp: x402ByOpRes.error?.message,
+    });
+  }
+
   const summaryRow = Array.isArray(summaryRes.data)
     ? (summaryRes.data[0] as SummaryRow | undefined)
     : null;
@@ -143,6 +227,59 @@ export async function GET(request: Request) {
   const pathRows = (pathsRes.data ?? []) as PathRow[];
   const operationRows = (operationsRes.data ?? []) as OperationRow[];
   const activityRows = (activityRes.data ?? []) as HeatmapRow[];
+
+  const apiKeyRows = (apiKeyMetricsRes.data ?? []) as ApiKeyMetricRow[];
+  const x402SummaryRow = Array.isArray(x402SummaryRes.data)
+    ? (x402SummaryRes.data[0] as X402SummaryRow | undefined)
+    : null;
+  const x402OpRows = (x402ByOpRes.data ?? []) as X402OpRow[];
+  const x402OverTimeRows = (x402OverTimeRes.data ?? []) as X402OverTimeRow[];
+  const callsOverTimeRows = (callsOverTimeRes.data ?? []) as CallsOverTimeRow[];
+  const x402RecentRows = (x402RecentRes.data ?? []) as X402RecentRow[];
+  const renderJobRows = (renderJobsRes.data ?? []) as RenderJobRow[];
+
+  const lifetimeByOperation =
+    (publicStatsRes.data?.by_operation as Record<string, number>) ?? {};
+
+  const apiKeyByOp = new Map(
+    apiKeyRows.map((r) => [r.operation_name, r]),
+  );
+  const x402ByOp = new Map(x402OpRows.map((r) => [r.operation_name, r]));
+
+  const catalogMetrics = API_CATALOG.map((entry) => {
+    const apiKey = apiKeyByOp.get(entry.operation);
+    const x402 = x402ByOp.get(entry.operation);
+    const challenges = Number(x402?.challenges ?? 0);
+    const settled = Number(x402?.settled ?? 0);
+    return {
+      ...entry,
+      apiKeyCalls: Number(apiKey?.call_count ?? 0),
+      creditsUsed: Number(apiKey?.credits_sum ?? 0),
+      uniqueUsers: Number(apiKey?.unique_users ?? 0),
+      x402Challenges: challenges,
+      x402Settled: settled,
+      x402Failed: Number(x402?.failed ?? 0),
+      x402UsdcMicro: Number(x402?.usdc_micro_sum ?? 0),
+      conversionPct:
+        challenges > 0 ? Math.round((settled / challenges) * 1000) / 10 : null,
+      lifetimeCalls: Number(lifetimeByOperation[entry.operation] ?? 0),
+    };
+  });
+
+  const discoveryX402 = x402ByOp.get("discovery");
+
+  const renderJobs: Record<
+    string,
+    { pending: number; processing: number; completed: number; failed: number }
+  > = {};
+  for (const row of renderJobRows) {
+    renderJobs[row.job_type] = {
+      pending: Number(row.pending),
+      processing: Number(row.processing),
+      completed: Number(row.completed),
+      failed: Number(row.failed),
+    };
+  }
 
   return NextResponse.json({
     summary: summaryRow
@@ -199,5 +336,75 @@ export async function GET(request: Request) {
       hour: Number(r.hour),
       count: Number(r.event_count),
     })),
+    catalog: API_CATALOG,
+    catalogMetrics,
+    apiKeyMetrics: apiKeyRows.map((r) => ({
+      operation: r.operation_name,
+      calls: Number(r.call_count),
+      credits: Number(r.credits_sum),
+      uniqueUsers: Number(r.unique_users),
+    })),
+    x402: {
+      summary: x402SummaryRow
+        ? {
+            challenges: Number(x402SummaryRow.challenges),
+            settled: Number(x402SummaryRow.settled),
+            failed: Number(x402SummaryRow.failed),
+            usdcMicro: Number(x402SummaryRow.usdc_micro_sum),
+            conversionPct:
+              Number(x402SummaryRow.challenges) > 0
+                ? Math.round(
+                    (Number(x402SummaryRow.settled) /
+                      Number(x402SummaryRow.challenges)) *
+                      1000,
+                  ) / 10
+                : null,
+          }
+        : {
+            challenges: 0,
+            settled: 0,
+            failed: 0,
+            usdcMicro: 0,
+            conversionPct: null,
+          },
+      byOperation: x402OpRows.map((r) => ({
+        operation: r.operation_name,
+        challenges: Number(r.challenges),
+        settled: Number(r.settled),
+        failed: Number(r.failed),
+        usdcMicro: Number(r.usdc_micro_sum),
+      })),
+      overTime: x402OverTimeRows.map((r) => ({
+        date: String(r.event_date).slice(0, 10),
+        challenges: Number(r.challenges),
+        settled: Number(r.settled),
+        failed: Number(r.failed),
+        usdcMicro: Number(r.usdc_micro_sum),
+      })),
+      recent: x402RecentRows.map((r) => ({
+        id: r.id,
+        createdAt: r.created_at,
+        operation: r.operation_name,
+        routePath: r.route_path,
+        usdcMicro: Number(r.amount_usdc_micro),
+        network: r.network,
+        httpStatus: Number(r.http_status),
+      })),
+      discovery: discoveryX402
+        ? {
+            challenges: Number(discoveryX402.challenges),
+            settled: Number(discoveryX402.settled),
+            failed: Number(discoveryX402.failed),
+          }
+        : { challenges: 0, settled: 0, failed: 0 },
+    },
+    callsOverTime: callsOverTimeRows.map((r) => ({
+      date: String(r.event_date).slice(0, 10),
+      operation: r.operation_name,
+      apiKeyCalls: Number(r.api_key_calls),
+      x402Settled: Number(r.x402_settled),
+    })),
+    renderJobs,
+    lifetimeByOperation,
   });
 }

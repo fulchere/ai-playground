@@ -14,6 +14,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { GrowthApiCatalogTable, type CatalogMetricRow } from "@/components/dashboard/GrowthApiCatalogTable";
+import { GrowthApiTimeSeries } from "@/components/dashboard/GrowthApiTimeSeries";
+import { GrowthCommerceOverview } from "@/components/dashboard/GrowthCommerceOverview";
+import { GrowthRenderJobs } from "@/components/dashboard/GrowthRenderJobs";
+import { GrowthX402Panel } from "@/components/dashboard/GrowthX402Panel";
 
 const RANGE_OPTIONS = [
   { days: 1, label: "Today" },
@@ -66,6 +71,51 @@ type GrowthPayload = {
   unconvertedPaths: PathCount[];
   operations: NamedCount[];
   activity: ActivityCell[];
+  catalogMetrics?: CatalogMetricRow[];
+  x402?: {
+    summary: {
+      challenges: number;
+      settled: number;
+      failed: number;
+      usdcMicro: number;
+      conversionPct: number | null;
+    };
+    byOperation: Array<{
+      operation: string;
+      challenges: number;
+      settled: number;
+      failed: number;
+      usdcMicro: number;
+    }>;
+    overTime: Array<{
+      date: string;
+      challenges: number;
+      settled: number;
+      failed: number;
+      usdcMicro: number;
+    }>;
+    recent: Array<{
+      id: string;
+      createdAt: string;
+      operation: string;
+      routePath: string;
+      usdcMicro: number;
+      network: string;
+      httpStatus: number;
+    }>;
+    discovery: { challenges: number; settled: number; failed: number };
+  };
+  callsOverTime?: Array<{
+    date: string;
+    operation: string;
+    apiKeyCalls: number;
+    x402Settled: number;
+  }>;
+  renderJobs?: Record<
+    string,
+    { pending: number; processing: number; completed: number; failed: number }
+  >;
+  lifetimeByOperation?: Record<string, number>;
 };
 
 function utcDayBounds(
@@ -233,6 +283,17 @@ export function GrowthUserCharts() {
   const [unconvertedPaths, setUnconvertedPaths] = useState<PathCount[]>([]);
   const [operations, setOperations] = useState<NamedCount[]>([]);
   const [activity, setActivity] = useState<ActivityCell[]>([]);
+  const [catalogMetrics, setCatalogMetrics] = useState<CatalogMetricRow[]>([]);
+  const [x402, setX402] = useState<GrowthPayload["x402"] | null>(null);
+  const [callsOverTime, setCallsOverTime] = useState<
+    NonNullable<GrowthPayload["callsOverTime"]>
+  >([]);
+  const [renderJobs, setRenderJobs] = useState<
+    NonNullable<GrowthPayload["renderJobs"]>
+  >({});
+  const [lifetimeByOperation, setLifetimeByOperation] = useState<
+    Record<string, number>
+  >({});
   const [heatTooltip, setHeatTooltip] = useState<{
     row: number;
     hour: number;
@@ -263,6 +324,11 @@ export function GrowthUserCharts() {
       setUnconvertedPaths(data.unconvertedPaths ?? []);
       setOperations(data.operations);
       setActivity(data.activity);
+      setCatalogMetrics(data.catalogMetrics ?? []);
+      setX402(data.x402 ?? null);
+      setCallsOverTime(data.callsOverTime ?? []);
+      setRenderJobs(data.renderJobs ?? {});
+      setLifetimeByOperation(data.lifetimeByOperation ?? {});
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load growth metrics");
     } finally {
@@ -303,6 +369,14 @@ export function GrowthUserCharts() {
     }
     return { matrix: m, maxActivity: max };
   }, [activity]);
+
+  const operationLabels = useMemo(() => {
+    const labels: Record<string, string> = { discovery: "API discovery" };
+    for (const row of catalogMetrics) {
+      labels[row.operation] = row.label;
+    }
+    return labels;
+  }, [catalogMetrics]);
 
   const tooltipStyle = {
     backgroundColor: CHART_COLORS.tooltipBg,
@@ -348,6 +422,31 @@ export function GrowthUserCharts() {
 
       {!loading && summary && visitSummary && (
         <>
+          {catalogMetrics.length > 0 && x402 && (
+            <>
+              <GrowthCommerceOverview
+                catalogMetrics={catalogMetrics}
+                x402Summary={x402.summary}
+                lifetimeByOperation={lifetimeByOperation}
+              />
+              <GrowthApiCatalogTable rows={catalogMetrics} />
+              <GrowthX402Panel
+                summary={x402.summary}
+                byOperation={x402.byOperation}
+                overTime={x402.overTime}
+                recent={x402.recent}
+                discovery={x402.discovery}
+                operationLabels={operationLabels}
+              />
+              <GrowthApiTimeSeries
+                callsOverTime={callsOverTime}
+                operations={operations}
+                operationLabels={operationLabels}
+              />
+              <GrowthRenderJobs renderJobs={renderJobs} />
+            </>
+          )}
+
           <section>
             <h2 className="font-semibold tracking-tight">Site visits</h2>
             <p className="mt-1 text-sm text-muted">

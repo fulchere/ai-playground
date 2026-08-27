@@ -3,6 +3,8 @@ import { withX402 } from "@x402/next";
 import { extractApiKey, type ApiAuthContext } from "@/lib/api/auth";
 import { errors } from "@/lib/api/errors";
 import { withApiAuth, type ApiHandler } from "@/lib/api/middleware";
+import { getCatalogEntry } from "@/lib/api/catalog";
+import { inspectX402Response } from "@/lib/commerce/log-x402-event";
 import type { OperationType } from "@/lib/pricing";
 import {
   getX402ResourceServer,
@@ -76,7 +78,12 @@ export function withPaidRoute(
 
     try {
       const server = await getX402ResourceServer();
+      const routePath = new URL(request.url).pathname;
+      const catalog = getCatalogEntry(operation);
+      let settled = false;
+
       const x402Handler = async (req: NextRequest) => {
+        settled = true;
         const response = await handler({
           auth: X402_AGENT_AUTH as ApiAuthContext,
           request: req,
@@ -98,7 +105,16 @@ export function withPaidRoute(
         request instanceof NextRequest
           ? request
           : new NextRequest(request.url, request);
-      return withCors(await wrapped(nextReq));
+      const response = withCors(await wrapped(nextReq));
+
+      inspectX402Response(response, {
+        operation,
+        routePath,
+        amountUsdcMicro: catalog?.x402PriceMicro ?? 0,
+        settled,
+      });
+
+      return response;
     } catch (err) {
       const detail = err instanceof Error ? err.message : "x402 error";
       return withCors(errors.internal(detail));

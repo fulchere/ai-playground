@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,46 +21,46 @@ type AdminUser = {
   included_credits: number;
 };
 
-type ListMode = "all" | "admins" | "search";
-
 function trustBadge(status: string): string {
   if (status === "trusted") return "Trusted";
   if (status === "blocked") return "Blocked";
   return "Pending";
 }
 
+function userMatchesQuery(user: AdminUser, query: string): boolean {
+  const haystack = [
+    user.email,
+    user.referral_code,
+    user.id,
+    user.github_username,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(query);
+}
+
 export function AdminUserPanel() {
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [mode, setMode] = useState<ListMode>("all");
+  const [adminsOnly, setAdminsOnly] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const loadUsers = useCallback(async (opts?: { q?: string; adminsOnly?: boolean }) => {
+  const loadUsers = useCallback(async () => {
     setError(null);
-    setSearching(true);
     try {
-      const params = new URLSearchParams();
-      if (opts?.q?.trim()) params.set("q", opts.q.trim());
-      else if (opts?.adminsOnly) params.set("admins", "1");
-
-      const qs = params.toString();
-      const res = await fetch(`/api/admin/users${qs ? `?${qs}` : ""}`);
+      const res = await fetch("/api/admin/users");
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Failed to load users");
         return;
       }
       setUsers(data.users ?? []);
-      if (opts?.q?.trim()) setMode("search");
-      else if (opts?.adminsOnly) setMode("admins");
-      else setMode("all");
     } catch {
       setError("Failed to load users");
     } finally {
-      setSearching(false);
       setLoading(false);
     }
   }, []);
@@ -68,6 +68,15 @@ export function AdminUserPanel() {
   useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
+
+  const filteredUsers = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return users.filter((user) => {
+      if (adminsOnly && !user.is_admin) return false;
+      if (!q) return true;
+      return userMatchesQuery(user, q);
+    });
+  }, [users, query, adminsOnly]);
 
   async function toggleAdmin(user: AdminUser) {
     setUpdatingId(user.id);
@@ -86,9 +95,6 @@ export function AdminUserPanel() {
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)),
       );
-      if (mode === "admins" && !data.user.is_admin) {
-        setUsers((prev) => prev.filter((u) => u.id !== user.id));
-      }
     } catch {
       setError("Update failed");
     } finally {
@@ -129,27 +135,19 @@ export function AdminUserPanel() {
     }
   }
 
-  const heading =
-    mode === "search"
-      ? "Results"
-      : mode === "admins"
-        ? "Current admins"
-        : "All users";
+  const heading = adminsOnly ? "Current admins" : "All users";
 
   return (
-    <div className="mt-8 space-y-6">
+    <div className="mt-8">
       <section className="border border-border bg-card p-6">
-        <h2 className="font-semibold">Look up users</h2>
+        <h2 className="font-semibold">{heading}</h2>
         <p className="mt-1 text-sm text-muted">
-          Search by email, referral code (FK-…), or user UUID. Default list shows
-          the 100 most recent accounts.
+          Filter by email, referral code (FK-…), or user UUID. Showing the 100
+          most recent accounts.
         </p>
         <form
           className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void loadUsers({ q: query });
-          }}
+          onSubmit={(e) => e.preventDefault()}
         >
           <div className="flex-1">
             <Label htmlFor="user-search">Search</Label>
@@ -159,47 +157,28 @@ export function AdminUserPanel() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="mt-1.5"
+              autoComplete="off"
             />
           </div>
-          <Button type="submit" disabled={searching}>
-            {searching ? "Searching…" : "Search"}
-          </Button>
           <Button
             type="button"
-            variant="outline"
-            disabled={searching}
-            onClick={() => {
-              setQuery("");
-              void loadUsers();
-            }}
-          >
-            Show all
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={searching}
-            onClick={() => {
-              setQuery("");
-              void loadUsers({ adminsOnly: true });
-            }}
+            variant={adminsOnly ? "default" : "outline"}
+            aria-pressed={adminsOnly}
+            onClick={() => setAdminsOnly((on) => !on)}
           >
             Admins only
           </Button>
         </form>
-      </section>
 
-      {error ? (
-        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
-          {error}
-        </p>
-      ) : null}
+        {error ? (
+          <p className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+            {error}
+          </p>
+        ) : null}
 
-      <section className="border border-border bg-card p-6">
-        <h2 className="font-semibold">{heading}</h2>
         {loading ? (
           <p className="mt-4 text-sm text-muted">Loading…</p>
-        ) : users.length === 0 ? (
+        ) : filteredUsers.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No users found.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
@@ -215,7 +194,7 @@ export function AdminUserPanel() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                   <tr key={user.id} className="border-b border-border/50">
                     <td className="py-3 pr-4">
                       <p>{user.email ?? user.github_username ?? "-"}</p>
