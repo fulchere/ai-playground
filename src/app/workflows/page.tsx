@@ -5,7 +5,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { WORKFLOW_TEMPLATES } from "@/lib/pseo/templates";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Workflow Templates — Automate Screenshots & PDFs",
+  title: "Workflow Templates: Automate Screenshots & PDFs",
   description: "Zapier-style workflow templates for screenshot, PDF, and QR automation.",
   path: "/workflows",
 });

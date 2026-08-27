@@ -7,7 +7,7 @@ import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Website Screenshot API — Capture Any URL",
+  title: "Website Screenshot API: Capture Any URL",
   description: "Programmatic website screenshots with load time data, tech stack detection, and API config recommendations. 1000+ site guides.",
   path: "/screenshots",
 });
@@ -34,7 +34,7 @@ export default function ScreenshotsHubPage() {
       <section>
         <h2>Why programmatic screenshot pages?</h2>
         <p>
-          Developers search for site-specific screenshot guidance — how to capture google.com, github.com,
+          Developers search for site-specific screenshot guidance: how to capture google.com, github.com,
           or their own SaaS dashboard. Generic docs miss the nuance: wait times, ad blocking, mobile viewports,
           and lazy-loaded content vary per site. ForgeKit publishes data-driven guides for 1,000+ domains with
           proprietary performance metrics you cannot get from template substitution alone.
@@ -51,7 +51,7 @@ export default function ScreenshotsHubPage() {
         <p>
           Send a POST request with the target URL, viewport dimensions, and optional wait conditions.
           ForgeKit queues an async job, renders the page in headless Chrome, and returns a PNG or WebP image.
-          Jobs support webhooks for completion callbacks — ideal for CI pipelines and agent workflows.
+          Jobs support webhooks for completion callbacks, ideal for CI pipelines and agent workflows.
         </p>
         <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{`POST /api/v1/screenshot
 {
@@ -135,7 +135,7 @@ export default function ScreenshotsHubPage() {
           </div>
           <div>
             <h3 className="font-semibold">Is there a free tier?</h3>
-            <p className="text-muted">Yes — 250 credits/month on the Developer plan, no credit card required.</p>
+            <p className="text-muted">Yes. 250 credits/month on the Developer plan, no credit card required.</p>
           </div>
           <div>
             <h3 className="font-semibold">Does ForgeKit support MCP?</h3>

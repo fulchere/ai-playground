@@ -1,5 +1,5 @@
 /**
- * Demo screenshot fetch — shared by hero and pSEO previews.
+ * Demo screenshot fetch (shared by hero and pSEO previews).
  * Uses the public screenshot API (rate-limited, no API key).
  */
 export async function fetchDemoScreenshot(options: {

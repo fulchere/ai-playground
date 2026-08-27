@@ -27,7 +27,7 @@ export default function QrToolPage() {
       }}
       faqs={[
         { question: "Output formats?", answer: "PNG, SVG, and base64 JSON." },
-        { question: "Custom colors?", answer: "Yes — foreground and background hex values." },
+        { question: "Custom colors?", answer: "Yes. Foreground and background hex values." },
       ]}
       sections={[
         { title: "Overview", content: <p>Generate QR codes for menus, WiFi, events, payments, and marketing campaigns via API.</p> },

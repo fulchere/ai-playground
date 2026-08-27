@@ -45,7 +45,7 @@ const result = await captureWith${competitor.name.replace(/\s/g, "")}({
   url: "https://example.com",
   format: "png",
 });`,
-    after: `// ForgeKit — one REST call
+    after: `// ForgeKit: one REST call
 const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
   method: "POST",
   headers: {
@@ -85,7 +85,7 @@ export const WORKFLOW_TEMPLATES = [
 
 export const COMMUNITY_TIPS = [
   "Block third-party ad scripts for cleaner captures on news sites.",
-  "Use fullPage: true sparingly — it increases credits and load time.",
+  "Use fullPage: true sparingly; it increases credits and load time.",
   "Set waitForSelector when targeting SPAs with lazy-loaded content.",
   "Cache screenshots for 7 days when content doesn't change frequently.",
 ];

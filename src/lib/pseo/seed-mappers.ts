@@ -85,7 +85,7 @@ export function mapScreenshotPage(
   t: ScreenshotTarget,
   siblingTexts: string[],
 ): { page: PageRow; dataPoints: PageDataPointRow[] } {
-  const title = `${t.name} Screenshot — Capture ${t.domain} via API`;
+  const title = `${t.name} Screenshot: Capture ${t.domain} via API`;
   const attributes = {
     domain: t.domain,
     path: `/screenshots/${t.slug}`,
@@ -125,7 +125,7 @@ export function mapScreenshotPage(
 }
 
 export function mapComparisonPage(c: Competitor, siblingTexts: string[]): { page: PageRow; dataPoints: PageDataPointRow[] } {
-  const title = `${c.name} vs ForgeKit — Comparison (2026)`;
+  const title = `${c.name} vs ForgeKit: Comparison (2026)`;
   const attributes = { path: `/comparisons/${c.slug}-vs-forgekit`, verdict: c.verdict, competitor: c.slug };
   const bodyText = `${title} ${c.verdict ?? ""} ${c.strengths.join(" ")}`;
   return {

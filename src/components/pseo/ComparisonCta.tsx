@@ -48,7 +48,7 @@ export function ComparisonCta({ competitor, placement = "below_table" }: Compari
           })
         }
       >
-        {variant.label} — 250 credits included
+        {variant.label}. 250 credits included
       </Link>
     </div>
   );

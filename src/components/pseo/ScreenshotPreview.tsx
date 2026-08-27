@@ -46,7 +46,7 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
   if (error) {
     return (
       <p className="mt-4 text-sm text-muted">
-        Live preview unavailable — use the demo above or{" "}
+        Live preview unavailable. Use the demo above or{" "}
         <a href="/tools/screenshot" className="text-foreground underline-offset-4 hover:underline">
           screenshot tool
         </a>

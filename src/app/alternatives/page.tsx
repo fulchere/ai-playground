@@ -6,7 +6,7 @@ import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitors } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "ForgeKit Alternatives — Screenshot & PDF API Replacements",
+  title: "ForgeKit Alternatives: Screenshot & PDF API Replacements",
   description: "Looking for alternatives to Puppeteer, Browserless, ScreenshotOne, or PDFShift? Migrate to ForgeKit.",
   path: "/alternatives",
 });

@@ -132,7 +132,7 @@ export default function DashboardPage() {
                 {usage.alert === "limit_reached"
                   ? "Credit limit reached. Upgrade to continue."
                   : usage.alert === "90_percent"
-                    ? "90% of credits used — consider upgrading."
+                    ? "90% of credits used. Consider upgrading."
                     : usage.alert === "75_percent"
                       ? "75% of credits used."
                       : "50% of credits used."}
@@ -163,7 +163,7 @@ export default function DashboardPage() {
         </div>
         {newKey && (
           <div className="mt-4 border border-accent/30 bg-accent-muted/30 p-4">
-            <p className="text-sm font-medium text-accent">Save this key — it won&apos;t be shown again</p>
+            <p className="text-sm font-medium text-accent">Save this key. It won&apos;t be shown again</p>
             <code className="mt-2 block break-all font-mono text-sm">{newKey}</code>
           </div>
         )}

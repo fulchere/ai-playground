@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getScreenshotTarget(slug);
   if (!t) return {};
   return buildMetadata({
-    title: `${t.name} Screenshot — Capture ${t.domain} via API`,
+    title: `${t.name} Screenshot: Capture ${t.domain} via API`,
     description: `Screenshot ${t.domain} with ForgeKit. Load time ${t.loadTimeMs}ms, tech stack: ${t.techStack?.join(", ")}. API config tips included.`,
     path: `/screenshots/${slug}`,
   });
@@ -57,7 +57,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
           {targets.map((t) => (
             <li key={t.slug}>
               <Link href={`/screenshots/${t.slug}`} className="text-accent hover:underline">
-                {t.name} — {t.loadTimeMs}ms
+                {t.name}, {t.loadTimeMs}ms
               </Link>
             </li>
           ))}

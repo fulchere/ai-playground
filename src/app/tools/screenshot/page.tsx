@@ -5,7 +5,7 @@ import { ToolShellLazy } from "@/components/tools/ToolShellLazy";
 import { getScreenshotLinks } from "@/lib/pseo/links";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Screenshot API — Capture Any URL",
+  title: "Screenshot API: Capture Any URL",
   description: "Capture website screenshots via REST API. Async jobs, webhooks, MCP support. Try free with 250 credits.",
   path: "/tools/screenshot",
 });
@@ -43,7 +43,7 @@ resp = requests.post(
       }}
       faqs={[
         { question: "What formats are supported?", answer: "PNG, WebP, and JPEG output formats." },
-        { question: "Can I capture full-page screenshots?", answer: "Yes — set fullPage: true in the request body." },
+        { question: "Can I capture full-page screenshots?", answer: "Yes. Set fullPage: true in the request body." },
         { question: "How many credits per screenshot?", answer: "1 credit standard, 2 for full-page." },
       ]}
       sections={[

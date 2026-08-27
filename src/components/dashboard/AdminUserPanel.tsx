@@ -190,7 +190,7 @@ export function AdminUserPanel() {
                 {users.map((user) => (
                   <tr key={user.id} className="border-b border-border/50">
                     <td className="py-3 pr-4">
-                      <p>{user.email ?? user.github_username ?? "—"}</p>
+                      <p>{user.email ?? user.github_username ?? "-"}</p>
                       <p className="font-mono text-xs text-muted">{user.id}</p>
                     </td>
                     <td className="py-3 pr-4">
@@ -220,7 +220,7 @@ export function AdminUserPanel() {
                       ) : null}
                     </td>
                     <td className="py-3 pr-4 font-mono text-xs">
-                      {user.referral_code ?? "—"}
+                      {user.referral_code ?? "-"}
                     </td>
                     <td className="py-3 pr-4">{user.subscription_tier}</td>
                     <td className="py-3 pr-4">

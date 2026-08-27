@@ -31,7 +31,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "ForgeKit — Developer Utility APIs",
+    default: "ForgeKit: Developer Utility APIs",
     template: "%s | ForgeKit",
   },
   description:

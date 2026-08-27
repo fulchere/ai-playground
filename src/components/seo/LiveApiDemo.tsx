@@ -44,7 +44,7 @@ export function LiveApiDemo({
         setResult(JSON.stringify(await res.json(), null, 2));
       }
     } catch {
-      setResult("Demo request failed — sign up for an API key to run live.");
+      setResult("Demo request failed. Sign up for an API key to run live.");
     } finally {
       setLoading(false);
     }

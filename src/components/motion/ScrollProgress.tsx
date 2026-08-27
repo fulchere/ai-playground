@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 
-/** 1px accent line under header — signature motion, not decorative. */
+/** 1px accent line under header (signature motion, not decorative). */
 export function ScrollProgress() {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();

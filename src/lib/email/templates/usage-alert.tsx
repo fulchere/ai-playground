@@ -25,7 +25,7 @@ export function UsageAlertEmail(props: {
       {props.threshold >= 90 ? (
         <Text>Upgrade to avoid interruptions, or enable overage billing on paid plans.</Text>
       ) : (
-        <Text>Plenty of runway left — this is just a friendly checkpoint.</Text>
+        <Text>Plenty of runway left. This is just a friendly checkpoint.</Text>
       )}
     </BaseEmail>
   );

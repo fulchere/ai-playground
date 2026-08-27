@@ -58,7 +58,7 @@ async function renderTemplate(
       };
     case "milestone":
       return {
-        subject: "First API call — nice work",
+        subject: "First API call. Nice work",
         html: await render(MilestoneEmail({ dashboardUrl })),
       };
     case "use-case-inspiration":
@@ -79,7 +79,7 @@ async function renderTemplate(
       };
     case "usage-90":
       return {
-        subject: "90% of credits used — running low",
+        subject: "90% of credits used. Running low",
         html: await render(
           UsageAlertEmail({
             threshold: 90,

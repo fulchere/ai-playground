@@ -6,7 +6,7 @@ import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegrations } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "ForgeKit Integrations — Next.js, Express, Django & More",
+  title: "ForgeKit Integrations: Next.js, Express, Django & More",
   description: "Integration guides for 100+ frameworks and platforms. Quick starts, code patterns, and starter templates.",
   path: "/integrations",
 });
@@ -34,7 +34,7 @@ export default function IntegrationsHubPage() {
       <section>
         <h2>Integrate ForgeKit anywhere</h2>
         <p>
-          ForgeKit is a REST API — it works with any language or framework that can make HTTP requests.
+          ForgeKit is a REST API. It works with any language or framework that can make HTTP requests.
           These guides cover architecture patterns, deployment notes, and starter templates for popular stacks.
         </p>
       </section>

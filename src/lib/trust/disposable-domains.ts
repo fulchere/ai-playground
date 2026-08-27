@@ -1,4 +1,4 @@
-/** Common disposable / temp-mail domains (subset — extend as needed). */
+/** Common disposable / temp-mail domains (subset; extend as needed). */
 const DISPOSABLE_DOMAINS = new Set([
   "mailinator.com",
   "guerrillamail.com",

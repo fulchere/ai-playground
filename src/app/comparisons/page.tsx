@@ -7,7 +7,7 @@ import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitors } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "API Comparisons — Screenshot, PDF & Browser Tools",
+  title: "API Comparisons: Screenshot, PDF & Browser Tools",
   description: "Compare Puppeteer, Playwright, Browserless, ScreenshotOne, and more against ForgeKit. Updated benchmarks and pricing.",
   path: "/comparisons",
 });

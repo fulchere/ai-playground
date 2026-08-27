@@ -155,7 +155,7 @@ export function PricingSection() {
       </motion.div>
 
       <p className="mt-8 text-sm text-muted">
-        12,000 renders for $49 vs $79 at ScreenshotOne — same volume, all APIs included.
+        12,000 renders for $49 vs $79 at ScreenshotOne. Same volume, all APIs included.
       </p>
 
       <FeatureComparison />
@@ -186,13 +186,13 @@ function FeatureComparison() {
       case "apis":
         return "✓";
       case "watermark":
-        return tier.watermark ? "—" : "✓";
+        return tier.watermark ? "-" : "✓";
       case "rate":
         return `${tier.rateLimitPerMin}/min`;
       case "mcp":
-        return tier.mcpAccess ? "✓" : "—";
+        return tier.mcpAccess ? "✓" : "-";
       case "priority":
-        return tier.priorityQueue ? tier.sla ?? "✓" : "—";
+        return tier.priorityQueue ? tier.sla ?? "✓" : "-";
     }
   }
 

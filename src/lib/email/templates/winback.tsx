@@ -13,7 +13,7 @@ export function WinbackEmail(props: {
   };
 
   const bodies = {
-    "miss-you": "It's been a couple weeks since your last API call. Your credits reset monthly — pick up where you left off.",
+    "miss-you": "It's been a couple weeks since your last API call. Your credits reset monthly. Pick up where you left off.",
     "key-active": "Your keys still work. Run a quick QR or screenshot to see what's new.",
     "pro-features": "Since downgrading, watermark-free outputs and higher rate limits aren't available. Upgrade anytime.",
     "50-off": "We'd love to have you back. Use this offer for 50% off your first month when you resubscribe.",

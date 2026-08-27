@@ -43,7 +43,7 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     id: "developer",
     name: "Developer",
-    description: "Integrate and evaluate — no credit card required.",
+    description: "Integrate and evaluate, no credit card required.",
     monthlyPrice: 0,
     annualPrice: 0,
     creditsPerMonth: 250,

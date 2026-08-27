@@ -5,7 +5,7 @@ import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase
 export const maxDuration = 60;
 
 /**
- * Weekly pSEO data-point refresh — updates stale benchmark rows in Supabase.
+ * Weekly pSEO data-point refresh (updates stale benchmark rows in Supabase).
  * JSON corpus refresh runs via GitHub Actions (scripts modify repo files).
  */
 export async function GET(request: Request) {

@@ -22,7 +22,7 @@ export async function gscFetch<T>(
 ): Promise<T> {
   const token = await getGscAccessToken();
   if (!token) {
-    throw new Error("GSC not configured — set GOOGLE_SERVICE_ACCOUNT_JSON");
+    throw new Error("GSC not configured. Set GOOGLE_SERVICE_ACCOUNT_JSON");
   }
 
   const site = encodeURIComponent(getGscSiteUrl());

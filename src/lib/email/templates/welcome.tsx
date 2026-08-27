@@ -8,7 +8,7 @@ export function WelcomeEmail(props: { docsUrl: string; dashboardUrl: string }) {
       title="Welcome to ForgeKit"
       cta={{ label: "Create your API key", href: props.dashboardUrl }}
     >
-      <Text>Thanks for signing up. You get 250 free credits every month — no card required.</Text>
+      <Text>Thanks for signing up. You get 250 free credits every month, no card required.</Text>
       <Text>
         Create an API key in your dashboard, then try a screenshot or QR code in under a minute.
       </Text>

@@ -43,7 +43,7 @@ export function BaseEmail({ preview, title, children, cta }: BaseEmailProps) {
             </Button>
           ) : null}
           <Text style={{ color: "#71717a", fontSize: "12px", marginTop: "32px" }}>
-            ForgeKit — utility APIs for developers
+            ForgeKit: utility APIs for developers
           </Text>
         </Container>
       </Body>

@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = getCompetitor(slug);
   if (!c) return {};
   return buildMetadata({
-    title: `${c.name} vs ForgeKit — Comparison (2026)`,
+    title: `${c.name} vs ForgeKit: Comparison (2026)`,
     description: `Compare ${c.name} and ForgeKit on pricing, speed, features, and developer experience.`,
     path: `/comparisons/${param}`,
   });
@@ -97,7 +97,7 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
               <tr key={row.feature} className="border-b border-border/50">
                 <td className="py-2">{row.feature}</td>
                 <td className="py-2">{String(row.competitor)}</td>
-                <td className="py-2">{String(rowsB[i]?.competitor ?? "—")}</td>
+                <td className="py-2">{String(rowsB[i]?.competitor ?? "-")}</td>
                 <td className="py-2">{String(row.forgekit)}</td>
               </tr>
             ))}
@@ -238,7 +238,7 @@ export default async function ComparisonPage({ params }: Props) {
 
       <section className="mt-8">
         <ComparisonCta competitor={competitor.name} placement="below_table" />
-        <p><Link href="/signup" className="text-accent hover:underline">Sign up free</Link> — 250 credits included.</p>
+        <p><Link href="/signup" className="text-accent hover:underline">Sign up free</Link>. 250 credits included.</p>
         <p className="mt-2">
           <Link href={`/alternatives/${slug}`} className="text-accent hover:underline">
             View {competitor.name} alternative guide

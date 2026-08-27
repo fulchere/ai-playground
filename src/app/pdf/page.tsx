@@ -7,7 +7,7 @@ import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getPdfFormats } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "PDF Conversion API — HTML, URL, Markdown to PDF",
+  title: "PDF Conversion API: HTML, URL, Markdown to PDF",
   description: "Convert HTML, URLs, Markdown, and documents to PDF with JavaScript rendering. 10 format guides with live demos.",
   path: "/pdf",
 });
@@ -47,7 +47,7 @@ export default function PdfHubPage() {
           {formats.map((f) => (
             <li key={f.slug}>
               <Link href={`/pdf/${f.slug}`} className="text-accent hover:underline">{f.title}</Link>
-              <span className="ml-2 text-sm text-muted">— {f.description.slice(0, 60)}…</span>
+              <span className="ml-2 text-sm text-muted">- {f.description.slice(0, 60)}…</span>
             </li>
           ))}
         </ul>
@@ -72,7 +72,7 @@ export default function PdfHubPage() {
         <h2>FAQ</h2>
         <div className="mt-4 space-y-4">
           <div><h3 className="font-semibold">Max page size?</h3><p className="text-muted">50 MB output, unlimited input URL length.</p></div>
-          <div><h3 className="font-semibold">Custom headers/footers?</h3><p className="text-muted">Yes — pass headerTemplate and footerTemplate in the request.</p></div>
+          <div><h3 className="font-semibold">Custom headers/footers?</h3><p className="text-muted">Yes. Pass headerTemplate and footerTemplate in the request.</p></div>
           <div><h3 className="font-semibold">Landscape mode?</h3><p className="text-muted">Set landscape: true in the request body.</p></div>
         </div>
       </section>

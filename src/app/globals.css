@@ -31,7 +31,7 @@ body {
   line-height: 1.6;
 }
 
-/* Structural panel — content in grid, not floating cards */
+/* Structural panel (content in grid, not floating cards) */
 .structural-panel {
   border: 1px solid var(--color-border);
   background: var(--color-card);
@@ -56,7 +56,7 @@ body {
   }
 }
 
-/* Linear-style 1px orange accent tick — use on primary actions, not orange fills */
+/* Linear-style 1px orange accent tick (use on primary actions, not orange fills) */
 .btn-primary {
   background: var(--color-foreground);
   color: var(--color-background);

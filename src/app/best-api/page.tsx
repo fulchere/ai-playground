@@ -6,7 +6,7 @@ import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Best API Guides — Screenshot, PDF & QR by Language",
+  title: "Best API Guides: Screenshot, PDF & QR by Language",
   description: "Find the best screenshot, PDF, and QR code API for Node.js, Python, Go, Ruby, and more.",
   path: "/best-api",
 });

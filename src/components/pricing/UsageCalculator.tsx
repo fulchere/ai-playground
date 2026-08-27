@@ -163,7 +163,7 @@ function BillingToggle({
             : "text-muted hover:text-foreground"
         }`}
       >
-        Annual — Save {Math.round(ANNUAL_DISCOUNT * 100)}%
+        Annual: Save {Math.round(ANNUAL_DISCOUNT * 100)}%
       </button>
     </div>
   );

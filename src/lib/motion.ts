@@ -1,6 +1,6 @@
-/** Shared Motion configs — restrained, dev-tool appropriate. */
+/** Shared Motion configs (restrained, dev-tool appropriate). */
 
-/** Strong ease-out — matches --ease-out in globals.css */
+/** Strong ease-out (matches --ease-out in globals.css) */
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export const springSnappy = {
@@ -45,7 +45,7 @@ export const revealInView = {
   transition: tweenFade,
 };
 
-/** Popover / dropdown enter — origin-aware, no y shorthand */
+/** Popover / dropdown enter (origin-aware, no y shorthand) */
 export const popoverEnter = {
   initial: { opacity: 0, transform: "scale(0.97)" },
   animate: { opacity: 1, transform: "scale(1)" },

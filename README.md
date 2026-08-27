@@ -1,6 +1,6 @@
 # ForgeKit
 
-Developer utility API platform for humans and AI agents — screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.
+Developer utility API platform for humans and AI agents: screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.
 
 ## Features
 

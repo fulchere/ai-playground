@@ -8,12 +8,12 @@ import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
 export const instant = false;
 
 function pct(value: number | null, digits = 1): string {
-  if (value === null) return "—";
+  if (value === null) return "-";
   return `${(value * 100).toFixed(digits)}%`;
 }
 
 function indexCell(rate: number | null, pagesInSearch: number, published: number) {
-  if (rate === null) return <span className="text-muted">—</span>;
+  if (rate === null) return <span className="text-muted">-</span>;
   const ok = rate >= 0.7;
   return (
     <span className={ok ? "text-green-500" : "text-yellow-400"}>
@@ -72,7 +72,7 @@ async function PseoDashboardContent() {
   return (
     <>
       <p className="mt-1 text-xs text-muted">
-        Data source: {stats.source === "database" ? "Supabase (live)" : "JSON fallback — run npm run pseo:seed"}
+        Data source: {stats.source === "database" ? "Supabase (live)" : "JSON fallback; run npm run pseo:seed"}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-4">
@@ -172,7 +172,7 @@ async function PseoDashboardContent() {
                     : <span className="text-muted">Connect GSC</span>}
                 </td>
                 <td className="py-2 font-mono text-xs">
-                  {g?.ctr != null ? pct(g.ctr, 2) : "—"}
+                  {g?.ctr != null ? pct(g.ctr, 2) : "-"}
                 </td>
                 <td className="py-2">≥70%</td>
               </tr>

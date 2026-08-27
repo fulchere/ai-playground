@@ -7,7 +7,7 @@ import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getQrUseCases } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
-  title: "QR Code Generator API — 200+ Use Cases",
+  title: "QR Code Generator API: 200+ Use Cases",
   description: "Generate QR codes for menus, WiFi, events, payments, and more. SVG/PNG output with custom styling.",
   path: "/qr-codes",
 });
@@ -24,7 +24,7 @@ export default function QrCodesHubPage() {
     <PageShell
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "QR Codes", path: "/qr-codes" }]}
       title="QR Code Generator API"
-      tldr="Create trackable QR codes for any use case — restaurant menus, WiFi, events, payments, packaging, and more."
+      tldr="Create trackable QR codes for any use case: restaurant menus, WiFi, events, payments, packaging, and more."
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/qr" fields={[{ name: "data", label: "Data", defaultValue: "https://useforgekit.dev" }]} title="Generate QR code" />}
     >
@@ -67,7 +67,7 @@ export default function QrCodesHubPage() {
         <div className="mt-4 space-y-4">
           <div><h3 className="font-semibold">Output formats?</h3><p className="text-muted">PNG, SVG, and base64-encoded JSON.</p></div>
           <div><h3 className="font-semibold">Custom colors?</h3><p className="text-muted">Set foreground and background hex colors.</p></div>
-          <div><h3 className="font-semibold">Credits per QR?</h3><p className="text-muted">0.25 credits — 1,000 QR codes on the free tier.</p></div>
+          <div><h3 className="font-semibold">Credits per QR?</h3><p className="text-muted">0.25 credits (1,000 QR codes on the free tier).</p></div>
         </div>
       </section>
     </PageShell>

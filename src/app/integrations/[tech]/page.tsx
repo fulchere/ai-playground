@@ -103,7 +103,7 @@ async function captureScreenshot(url: string) {
         <section className="mt-8">
           <h2>Starter template</h2>
           <p>
-            GitHub starter: <code>{integration.starterRepo}</code> — clone and deploy with your API key.
+            GitHub starter: <code>{integration.starterRepo}</code>. Clone and deploy with your API key.
           </p>
         </section>
       )}

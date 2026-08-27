@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div>
           <p className="font-semibold">ForgeKit</p>
           <p className="mt-1 max-w-xs text-sm text-muted">
-            Screenshots, PDFs, OG images, QR codes — one API key.
+            Screenshots, PDFs, OG images, QR codes. One API key.
           </p>
         </div>
         <div className="flex gap-12 text-sm">

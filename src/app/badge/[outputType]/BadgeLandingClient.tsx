@@ -49,7 +49,7 @@ export function BadgeLandingClient({ outputType }: { outputType: string }) {
           className="btn-primary pressable inline-flex rounded-md px-5 py-2.5 text-sm font-medium"
           onClick={() => trackGrowthEvent("badge_click", { type: outputType })}
         >
-          Get API key — free
+          Get API key (free)
         </Link>
         <Link
           href={demo.toolHref}

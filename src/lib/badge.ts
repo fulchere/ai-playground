@@ -33,7 +33,7 @@ export function watermarkSvgLabel(
 }
 
 export function watermarkHtmlFooter(): string {
-  return `<div style="position:fixed;bottom:8px;right:12px;opacity:0.55;font-size:11px;font-family:sans-serif;color:#888">Made with ForgeKit — useforgekit.dev</div>`;
+  return `<div style="position:fixed;bottom:8px;right:12px;opacity:0.55;font-size:11px;font-family:sans-serif;color:#888">Made with ForgeKit · useforgekit.dev</div>`;
 }
 
 export async function applyBadgeToPng(
@@ -76,7 +76,7 @@ export async function applyBadgeToPdf(input: Buffer): Promise<Buffer> {
   if (lastPage) {
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const { width } = lastPage.getSize();
-    const text = "Generated with ForgeKit — useforgekit.dev/pdf";
+    const text = "Generated with ForgeKit · useforgekit.dev/pdf";
     lastPage.drawText(text, {
       x: width - font.widthOfTextAtSize(text, 9) - 24,
       y: 16,

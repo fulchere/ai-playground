@@ -25,7 +25,7 @@ export default function LinkPreviewToolPage() {
       }}
       faqs={[
         { question: "What metadata is returned?", answer: "Title, description, OG image, favicon, and canonical URL." },
-        { question: "SSRF protection?", answer: "Yes — private IP ranges and localhost are blocked." },
+        { question: "SSRF protection?", answer: "Yes. Private IP ranges and localhost are blocked." },
       ]}
       sections={[
         { title: "Overview", content: <p>Build rich link previews for chat apps, bookmark managers, and social feeds.</p> },

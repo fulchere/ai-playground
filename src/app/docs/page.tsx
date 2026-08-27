@@ -65,7 +65,7 @@ export default function DocsPage() {
       />
       <h1 className="text-3xl font-bold">API Documentation</h1>
       <p className="mt-2 text-muted">
-        REST API reference for ForgeKit. Try endpoints inline — no API key required for demo.
+        REST API reference for ForgeKit. Try endpoints inline, no API key required for demo.
       </p>
 
       <div className="mt-8 flex gap-4">

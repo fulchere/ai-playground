@@ -32,7 +32,7 @@ export default function PdfToolPage() {
         curl: `curl -X POST https://useforgekit.dev/api/v1/pdf -H "Authorization: Bearer fk_live_..." -d '{"url":"https://example.com"}'`,
       }}
       faqs={[
-        { question: "Does it support JavaScript?", answer: "Yes — full Chrome rendering engine." },
+        { question: "Does it support JavaScript?", answer: "Yes. Full Chrome rendering engine." },
         { question: "Credits per PDF?", answer: "2.5 credits per conversion." },
       ]}
       sections={[

@@ -66,7 +66,7 @@ export function HeroLiveCapture() {
         <span className="h-2 w-2 rounded-full bg-border" aria-hidden />
         <span className="accent-dot ml-1" aria-hidden />
         <span className="flex-1 truncate font-mono text-[11px] text-muted">
-          example.com — {HERO_WIDTH}×{HERO_HEIGHT}
+          example.com · {HERO_WIDTH}×{HERO_HEIGHT}
         </span>
         <span className="font-mono text-[10px] tabular-nums text-muted">
           {loading ? "…" : "1 credit"}

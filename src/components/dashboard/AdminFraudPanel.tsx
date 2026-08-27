@@ -34,7 +34,7 @@ function formatDate(iso: string): string {
 }
 
 function reasonLabel(code: string | null): string {
-  if (!code) return "—";
+  if (!code) return "-";
   return code.replace(/_/g, " ");
 }
 
@@ -209,14 +209,14 @@ export function AdminFraudPanel() {
                       {formatDate(log.createdAt)}
                     </td>
                     <td className="py-3 pr-4">
-                      <p>{log.email ?? log.githubUsername ?? "—"}</p>
+                      <p>{log.email ?? log.githubUsername ?? "-"}</p>
                       <p className="font-mono text-xs text-muted">{log.userId}</p>
                     </td>
                     <td className="py-3 pr-4 text-xs">
                       {reasonLabel(log.blockReason)}
                     </td>
                     <td className="py-3 pr-4 text-xs text-muted">
-                      {log.signupIp ? `IP ${log.signupIp}` : "—"}
+                      {log.signupIp ? `IP ${log.signupIp}` : "-"}
                       {log.referrerEmail ? (
                         <span className="block">via {log.referrerEmail}</span>
                       ) : null}
