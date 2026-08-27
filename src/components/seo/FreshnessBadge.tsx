@@ -12,8 +12,7 @@ export function FreshnessBadge({
   });
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted">
-      <span className="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true" />
+    <span className="font-mono text-xs text-muted">
       {label}: {formatted}
     </span>
   );

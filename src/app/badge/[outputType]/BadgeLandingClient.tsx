@@ -41,19 +41,19 @@ export function BadgeLandingClient({ outputType }: { outputType: string }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="font-mono text-xs text-muted">Made with ForgeKit</p>
-      <h1 className="mt-2 text-3xl font-bold">{demo.title}</h1>
+      <h1 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">{demo.title}</h1>
       <p className="mt-3 text-muted">{demo.description}</p>
-      <div className="mt-8 flex gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         <Link
           href="/signup?utm_source=badge&utm_medium=landing"
-          className="rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+          className="btn-primary pressable inline-flex rounded-md px-5 py-2.5 text-sm font-medium"
           onClick={() => trackGrowthEvent("badge_click", { type: outputType })}
         >
           Get API key — free
         </Link>
         <Link
           href={demo.toolHref}
-          className="rounded-md border border-border px-5 py-2.5 text-sm font-medium hover:border-accent"
+          className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
         >
           Try live demo
         </Link>

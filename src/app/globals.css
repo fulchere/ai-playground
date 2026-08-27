@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #09090b;
-  --color-foreground: #fafafa;
-  --color-muted: #a1a1aa;
-  --color-border: #27272a;
-  --color-card: #18181b;
+  --color-background: #07080a;
+  --color-foreground: #f7f8f8;
+  --color-muted: #8a8a93;
+  --color-border: #242728;
+  --color-card: #0d0d0d;
+  --color-surface-raised: #101111;
   --color-accent: #f97316;
   --color-accent-hover: #ea580c;
   --color-accent-muted: #431407;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --radius-control: 6px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-press: 160ms;
+  --duration-popover: 180ms;
 }
 
 html {
@@ -21,6 +27,8 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 /* Structural panel — content in grid, not floating cards */
@@ -29,8 +37,109 @@ body {
   background: var(--color-card);
 }
 
+/* Tool / demo workspace */
+.tool-workspace {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.tool-workspace-enter {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--duration-popover) var(--ease-out),
+    transform var(--duration-popover) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Linear-style 1px orange accent tick — use on primary actions, not orange fills */
+.btn-primary {
+  background: var(--color-foreground);
+  color: var(--color-background);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 1px 0 0 var(--color-accent);
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) var(--ease-out);
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--color-foreground) 92%, transparent);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Small orange status dot (Linear brand tick) */
+.accent-dot {
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.accent-dot-round {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+/* Endpoint label with tick prefix */
+.accent-tick-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+}
+
+.accent-tick-label::before {
+  content: "";
+  width: 1px;
+  height: 10px;
+  background: var(--color-accent);
+}
+
+/* Press feedback for non-primary links styled as buttons */
+.pressable {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-fade:hover {
+    color: var(--color-foreground);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .tool-workspace-enter {
+    transition: opacity 0.2s ease;
+    transform: none;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+
+  .pressable:active,
+  .btn-primary:active {
+    transform: none;
   }
 }

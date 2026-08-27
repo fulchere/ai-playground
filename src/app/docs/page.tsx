@@ -83,7 +83,7 @@ export default function DocsPage() {
         </Link>
       </div>
 
-      <TestimonialsStrip limit={1} />
+      <TestimonialsStrip />
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold">Authentication</h2>

@@ -1,15 +1,18 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 
 /** 1px accent line under header — signature motion, not decorative. */
 export function ScrollProgress() {
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001,
   });
+
+  if (reduceMotion) return null;
 
   return (
     <motion.div

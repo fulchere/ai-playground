@@ -2,6 +2,7 @@
 
 import { useCallback, useDeferredValue, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,7 +66,7 @@ export function ApiPlayground({
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? ""])),
   );
-  const deferredValues = useDeferredValue(values);
+  useDeferredValue(values);
   const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [latency, setLatency] = useState<number | null>(null);
@@ -137,7 +138,7 @@ export function ApiPlayground({
     }
   }, [apiKey, defaultBody, endpoint, fields, method, responseType, values]);
 
-  const copyCurl = () => {
+  const copyCurl = async () => {
     const body: Record<string, unknown> = { ...defaultBody };
     for (const field of fields) {
       const val = values[field.name];
@@ -150,12 +151,13 @@ export function ApiPlayground({
           )}`
         : endpoint;
     const curl = buildCurl(method, url, body, apiKey || undefined);
-    void navigator.clipboard.writeText(curl);
+    await navigator.clipboard.writeText(curl);
+    toast.success("cURL copied");
     trackGrowthEvent("docs_copy_curl", { endpoint });
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="tool-workspace p-6">
       {title ? <h3 className="font-semibold">{title}</h3> : null}
       <div className="mt-4 space-y-4">
         {!allowAnonymous && (
@@ -202,7 +204,7 @@ export function ApiPlayground({
           <Button onClick={run} disabled={loading}>
             {loading ? "Running…" : "Run"}
           </Button>
-          <Button variant="outline" onClick={copyCurl}>
+          <Button variant="outline" onClick={() => void copyCurl()}>
             Copy cURL
           </Button>
         </div>
@@ -210,18 +212,18 @@ export function ApiPlayground({
       {(status !== null || error) && (
         <div className="mt-4 text-sm text-muted">
           {status !== null && <span>Status {status}</span>}
-          {latency !== null && <span className="ml-3">{latency}ms</span>}
+          {latency !== null && <span className="ml-3 tabular-nums">{latency}ms</span>}
           {error && <p className="mt-1 text-red-400">{error}</p>}
         </div>
       )}
       {result !== null && (
-        <div className="mt-6">
+        <div className="tool-workspace-enter mt-6">
           {typeof result === "string" &&
           (result.startsWith("blob:") || result.startsWith("data:")) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={result} alt="Result" className="max-w-full rounded-lg" />
+            <img src={result} alt="Result" className="max-w-full border border-border" />
           ) : (
-            <pre className="overflow-x-auto rounded-lg bg-background p-4 font-mono text-xs">
+            <pre className="overflow-x-auto border border-border bg-background p-4 font-mono text-xs">
               {JSON.stringify(result, null, 2)}
             </pre>
           )}

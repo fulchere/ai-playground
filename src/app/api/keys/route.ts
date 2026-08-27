@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
 import { generateApiKey } from "@/lib/api-keys";
-import { createClient } from "@/lib/supabase/server";
+import { requireSessionUser } from "@/lib/auth/session-api";
 
 export async function GET() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await requireSessionUser();
+  if ("error" in session) return session.error;
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { supabase, user } = session;
 
   const { data: keys } = await supabase
     .from("api_keys")
@@ -23,14 +19,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await requireSessionUser();
+  if ("error" in session) return session.error;
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { supabase, user } = session;
 
   const body = (await request.json()) as { name?: string };
   const { key, prefix, hash } = generateApiKey();

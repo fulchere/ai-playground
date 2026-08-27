@@ -32,10 +32,10 @@ export function UsageCounter() {
       className="mt-6 flex flex-wrap gap-6 font-mono text-sm text-muted"
     >
       <p>
-        <motion.span className="text-foreground">{display}</motion.span> API calls served
+        <motion.span className="tabular-nums text-foreground">{display}</motion.span> API calls served
       </p>
       <p>
-        <span className="text-foreground">{stats.activeDevs30d.toLocaleString()}</span>{" "}
+        <span className="tabular-nums text-foreground">{stats.activeDevs30d.toLocaleString()}</span>{" "}
         developers this month
       </p>
     </motion.div>

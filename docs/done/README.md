@@ -7,7 +7,8 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO platform & database seed](./pseo-platform-and-seed.md) | Static pSEO corpus, Supabase schema, seed pipeline, dashboard, CI scripts |
 | [Growth & conversion](./growth-and-conversion.md) | Badges, alerts, email, referrals, widgets, shareable results |
 | [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
-| [CWV baseline](./cwv-baseline.md) | Tool hub Lighthouse baseline + P1 fixes applied |
+| [GitHub OAuth auth](./github-oauth-auth.md) | Supabase GitHub login, session guards, referral on signup |
+| [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 
 ## Verification commands (pSEO)
 

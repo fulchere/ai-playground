@@ -50,7 +50,7 @@ export default async function ResultPage({
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-2xl font-bold">Shared {row.tool} result</h1>
       <p className="mt-2 text-sm text-muted">{row.view_count + 1} views</p>
-      <div className="mt-8 rounded-xl border border-border bg-card p-6">
+      <div className="mt-8 border border-border bg-card p-6">
         {isImage && dataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={dataUrl} alt="Shared result" className="max-w-full rounded-lg" />
@@ -60,7 +60,7 @@ export default async function ResultPage({
       </div>
       <Link
         href="/signup"
-        className="mt-8 inline-block rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white"
+        className="btn-primary pressable mt-8 inline-block rounded-md px-5 py-2.5 text-sm font-medium"
       >
         Create your own with ForgeKit
       </Link>

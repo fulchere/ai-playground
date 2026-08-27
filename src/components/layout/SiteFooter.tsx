@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div>
           <p className="font-semibold">ForgeKit</p>
           <p className="mt-1 max-w-xs text-sm text-muted">
-            Developer utility APIs for screenshots, PDFs, OG images, and QR codes.
+            Screenshots, PDFs, OG images, QR codes — one API key.
           </p>
         </div>
         <div className="flex gap-12 text-sm">
@@ -15,9 +15,9 @@ export function SiteFooter() {
             <span className="font-medium text-foreground">Product</span>
             <Link href="#pricing" className="text-muted hover:text-foreground">Pricing</Link>
             <Link href="/docs" className="text-muted hover:text-foreground">Documentation</Link>
-            <Link href="/tools/screenshot" className="text-muted hover:text-foreground">Screenshot Tool</Link>
-            <Link href="/tools/pdf" className="text-muted hover:text-foreground">PDF Tool</Link>
-            <Link href="/tools/qr" className="text-muted hover:text-foreground">QR Tool</Link>
+            <Link href="/tools/screenshot" className="text-muted hover:text-foreground">Screenshot</Link>
+            <Link href="/tools/pdf" className="text-muted hover:text-foreground">PDF</Link>
+            <Link href="/tools/qr" className="text-muted hover:text-foreground">QR</Link>
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Guides</span>

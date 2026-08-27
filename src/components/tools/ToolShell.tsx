@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,12 +49,13 @@ export function ToolShell({
   renderPreview,
   asyncJob = false,
 }: ToolShellProps) {
+  const embedded = !title && !description;
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       fields.map((f) => [f.name, f.defaultValue ?? ""]),
     ),
   );
-  const deferredValues = useDeferredValue(values);
+  useDeferredValue(values);
   const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<unknown>(null);
@@ -147,12 +149,15 @@ export function ToolShell({
     }
   }
 
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      {title && <h1 className="text-3xl font-bold">{title}</h1>}
-      {description && <p className="mt-2 text-muted">{description}</p>}
+  async function copyShareLink() {
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(shareUrl);
+    toast.success("Share link copied");
+  }
 
-      <div className={`${title || description ? "mt-8" : ""} space-y-4 rounded-xl border border-border bg-card p-6`}>
+  const workspace = (
+    <>
+      <div className="tool-workspace space-y-4 p-6">
         <div>
           <Label htmlFor="api-key">API Key (optional for demo)</Label>
           <Input
@@ -171,7 +176,7 @@ export function ToolShell({
             {field.type === "json" ? (
               <textarea
                 id={field.name}
-                className="mt-1.5 flex min-h-[120px] w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm"
+                className="mt-1.5 flex min-h-[120px] w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 placeholder={field.placeholder}
                 value={values[field.name]}
                 onChange={(e) =>
@@ -203,15 +208,11 @@ export function ToolShell({
       )}
 
       {result !== null && (
-        <div className="mt-8 rounded-xl border border-border bg-card p-6">
+        <div className="tool-workspace-enter mt-6 p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Result</h2>
             {shareUrl ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void navigator.clipboard.writeText(shareUrl)}
-              >
+              <Button variant="outline" size="sm" onClick={() => void copyShareLink()}>
                 Copy share link
               </Button>
             ) : null}
@@ -224,18 +225,30 @@ export function ToolShell({
           ) : typeof result === "string" &&
             (result.startsWith("blob:") || result.startsWith("data:")) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={result} alt="Preview" className="mt-4 max-w-full rounded-lg" />
+            <img src={result} alt="Preview" className="mt-4 max-w-full border border-border" />
           ) : (
-            <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 font-mono text-xs">
+            <pre className="mt-4 overflow-x-auto border border-border bg-background p-4 font-mono text-xs">
               {JSON.stringify(result, null, 2)}
             </pre>
           )}
         </div>
       )}
 
-      <p className="mt-4 text-xs text-muted">
-        Endpoint: <code className="font-mono">{method} {endpoint}</code>
+      <p className="mt-4 font-mono text-xs text-muted">
+        {method} {endpoint}
       </p>
+    </>
+  );
+
+  if (embedded) {
+    return workspace;
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      {title && <h1 className="text-3xl font-semibold">{title}</h1>}
+      {description && <p className="mt-2 text-muted">{description}</p>}
+      <div className={title || description ? "mt-8" : ""}>{workspace}</div>
     </div>
   );
 }

@@ -35,13 +35,30 @@ See [`.env.example`](.env.example). Required for full functionality:
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs from setup script
 - `BROWSERLESS_URL` + `BROWSERLESS_TOKEN` (optional, for screenshot/PDF in production)
 
-### Supabase setup
+### Supabase + GitHub OAuth setup
 
 ```bash
-# Apply migration
+# 1. Apply migrations (profiles, triggers, RLS)
 supabase db push
-# Enable GitHub OAuth in Supabase Dashboard → Authentication → Providers
+
+# 2. Print GitHub OAuth + Supabase dashboard checklist
+npm run auth:setup
+
+# 3. Sync env vars to Vercel and redeploy
+npm run pseo:setup-vercel-env
+npx vercel --prod
+
+# 4. Verify auth configuration
+npm run auth:test
 ```
+
+**GitHub OAuth App callback URL** (not your app domain):
+
+`https://<project-ref>.supabase.co/auth/v1/callback`
+
+Enable GitHub in **Supabase Dashboard → Authentication → Providers**. Set **Site URL** to `https://useforgekit.dev` and add redirect URLs for `/auth/callback`.
+
+Full checklist: [docs/done/github-oauth-auth.md](docs/done/github-oauth-auth.md)
 
 ### Stripe setup
 

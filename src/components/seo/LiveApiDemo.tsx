@@ -51,7 +51,7 @@ export function LiveApiDemo({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="tool-workspace p-6">
       <h3 className="font-semibold">{title}</h3>
       <div className="mt-4 space-y-3">
         {fields.map((f) => (
@@ -71,12 +71,12 @@ export function LiveApiDemo({
         </Button>
       </div>
       {result && (
-        <div className="mt-4">
+        <div className="tool-workspace-enter mt-4">
           {result.startsWith("blob:") ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={result} alt="Demo result" className="max-w-full rounded-lg border border-border" />
+            <img src={result} alt="Demo result" className="max-w-full border border-border" />
           ) : (
-            <pre className="overflow-x-auto rounded-lg bg-background p-3 text-xs">{result}</pre>
+            <pre className="overflow-x-auto border border-border bg-background p-3 font-mono text-xs">{result}</pre>
           )}
         </div>
       )}

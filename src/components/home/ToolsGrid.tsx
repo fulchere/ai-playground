@@ -48,7 +48,7 @@ export function ToolsGrid() {
     <section id="tools" className="border-b border-border">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="max-w-xl">
-          <h2 className="text-2xl font-bold tracking-tight">API surface</h2>
+          <h2 className="text-2xl font-semibold tracking-[-0.012em]">API surface</h2>
           <p className="mt-2 text-muted">
             Six endpoints, shared auth, unified metering.
           </p>
@@ -67,9 +67,9 @@ export function ToolsGrid() {
                 href={tool.href}
                 className="group block h-full p-6 transition-colors duration-150 hover:bg-card/80"
               >
-                <p className="font-mono text-[11px] text-accent/80">{tool.endpoint}</p>
-                <h3 className="mt-2 font-semibold">{tool.name}</h3>
-                <p className="mt-1.5 text-sm text-muted">{tool.description}</p>
+                <p className="accent-tick-label text-[11px]">{tool.endpoint}</p>
+                <h3 className="mt-2 text-sm font-medium">{tool.name}</h3>
+                <p className="mt-1 text-sm text-muted">{tool.description}</p>
               </Link>
             </motion.div>
           ))}

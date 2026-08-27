@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireSessionUser } from "@/lib/auth/session-api";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 
 export async function POST() {
@@ -10,14 +10,10 @@ export async function POST() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await requireSessionUser();
+  if ("error" in session) return session.error;
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { supabase, user } = session;
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -31,11 +27,10 @@ export async function POST() {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const stripe = getStripe();
-
-  const session = await stripe.billingPortal.sessions.create({
+  const portal = await stripe.billingPortal.sessions.create({
     customer: profile.stripe_customer_id,
     return_url: `${appUrl}/dashboard`,
   });
 
-  return NextResponse.json({ url: session.url });
+  return NextResponse.json({ url: portal.url });
 }

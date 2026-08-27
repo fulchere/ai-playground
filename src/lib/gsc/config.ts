@@ -27,7 +27,12 @@ export function parseServiceAccount(): GscServiceAccount | null {
       if (parsed.client_email && parsed.private_key) return parsed;
       return null;
     }
-    const path = isAbsolute(raw) ? raw : resolve(process.cwd(), raw);
+    if (process.env.NODE_ENV !== "development") {
+      return null;
+    }
+    const path = isAbsolute(raw)
+      ? raw
+      : resolve(/* turbopackIgnore: true */ process.cwd(), raw);
     const parsed = JSON.parse(readFileSync(path, "utf8")) as GscServiceAccount;
     if (parsed.client_email && parsed.private_key) return parsed;
     return null;

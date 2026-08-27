@@ -35,21 +35,18 @@ export function PageShell({
       )}
       <Breadcrumbs items={breadcrumbs} />
       <header>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h1>
         {lastVerified && (
           <div className="mt-2">
             <FreshnessBadge date={lastVerified} label="Last verified" />
           </div>
         )}
         {tldr && (
-          <p className="mt-4 rounded-lg border border-border bg-card p-4 text-lg leading-relaxed text-muted">
-            <strong className="text-foreground">TL;DR: </strong>
-            {tldr}
-          </p>
+          <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-muted">{tldr}</p>
         )}
       </header>
       {demo && <div className="mt-8">{demo}</div>}
-      <div className="prose prose-invert mt-8 max-w-none">{children}</div>
+      <div className="prose prose-invert mt-8 max-w-prose">{children}</div>
       {relatedLinks && relatedLinks.length > 0 && (
         <RelatedPages links={relatedLinks} />
       )}

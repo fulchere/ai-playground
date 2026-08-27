@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { CodeExamplesTabs } from "@/components/tools/CodeExamplesTabs";
 import type { InternalLink } from "@/lib/pseo/types";
 
 export type ToolContentShellProps = {
@@ -39,32 +40,29 @@ export function ToolContentShell({
           { name: toolName, path: `/tools/${toolSlug}` },
         ]}
       />
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{toolName}</h1>
-      <p className="mt-2 text-lg text-muted">{description}</p>
-      <p className="mt-4 rounded-lg border border-border bg-card p-4 text-muted">
-        <strong className="text-foreground">TL;DR: </strong>{tldr}
-      </p>
+      <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{toolName}</h1>
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>
+      <p className="mt-2 max-w-2xl text-sm text-muted">{tldr}</p>
 
-      {children}
+      <div className="mt-8">{children}</div>
 
       {sections.map((section) => (
-        <section key={section.title} className="mt-8">
+        <section key={section.title} className="mt-10">
           <h2 className="text-xl font-semibold">{section.title}</h2>
-          <div className="mt-2 text-muted">{section.content}</div>
+          <div className="mt-2 max-w-prose text-muted">{section.content}</div>
         </section>
       ))}
 
-      <section className="mt-8">
+      <section className="mt-10">
         <h2 className="text-xl font-semibold">Code examples</h2>
-        <h3 className="mt-4 font-medium">Node.js</h3>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-4 text-xs">{codeExamples.node}</pre>
-        <h3 className="mt-4 font-medium">Python</h3>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-4 text-xs">{codeExamples.python}</pre>
-        <h3 className="mt-4 font-medium">cURL</h3>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-4 text-xs">{codeExamples.curl}</pre>
+        <CodeExamplesTabs
+          node={codeExamples.node}
+          python={codeExamples.python}
+          curl={codeExamples.curl}
+        />
       </section>
 
-      <section className="mt-8">
+      <section className="mt-10">
         <h2 className="text-xl font-semibold">Pricing</h2>
         <p className="mt-2 text-muted">
           250 free credits/month. Paid plans from $19/mo.{" "}
@@ -72,7 +70,7 @@ export function ToolContentShell({
         </p>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-10">
         <h2 className="text-xl font-semibold">FAQ</h2>
         {faqs.map((faq) => (
           <div key={faq.question} className="mt-4">
@@ -83,7 +81,7 @@ export function ToolContentShell({
       </section>
 
       {relatedLinks && relatedLinks.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-10">
           <h2 className="text-xl font-semibold">Related</h2>
           <ul className="mt-2 space-y-1">
             <li><Link href={hubPath} className="text-accent hover:underline">{hubName} hub</Link></li>

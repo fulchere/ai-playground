@@ -54,13 +54,13 @@ export function PricingSection() {
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <motion.div
-        initial={{ opacity: 0, y: 6 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, transform: "translateY(6px)" }}
+        whileInView={{ opacity: 1, transform: "translateY(0px)" }}
         viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.3, ease: EASE_OUT }}
+        transition={{ duration: 0.25, ease: EASE_OUT }}
         className="max-w-xl"
       >
-        <h2 className="text-3xl font-bold tracking-tight">Pricing</h2>
+        <h2 className="text-3xl font-semibold tracking-[-0.012em]">Pricing</h2>
         <p className="mt-3 text-muted">
           One credit pool for all tools. Overage billed per credit on paid plans.
         </p>
@@ -87,11 +87,12 @@ export function PricingSection() {
               key={tier.id}
               variants={staggerItem}
               className={`flex flex-col bg-background p-6 ${
-                isPopular ? "ring-1 ring-inset ring-accent/40" : ""
+                isPopular ? "shadow-[inset_1px_0_0_0_var(--color-accent)]" : ""
               }`}
             >
               {isPopular && (
-                <span className="mb-3 w-fit font-mono text-[10px] uppercase tracking-wider text-accent">
+                <span className="mb-3 flex w-fit items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                  <span className="accent-dot-round" aria-hidden />
                   Recommended
                 </span>
               )}
@@ -132,16 +133,14 @@ export function PricingSection() {
                 {tier.priorityQueue && <li>Priority queue · {tier.sla} SLA</li>}
               </ul>
 
-              <motion.button
+              <button
                 type="button"
                 onClick={() => handleCheckout(tier.id)}
                 disabled={loadingTier === tier.id}
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 400, damping: 35 }}
-                className={`mt-6 w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50 ${
+                className={`pressable mt-6 w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50 ${
                   isPopular
-                    ? "bg-accent text-white hover:bg-accent-hover"
-                    : "border border-border hover:border-accent/60 hover:text-accent"
+                    ? "btn-primary"
+                    : "border border-border hover:border-foreground/40 hover:text-foreground"
                 }`}
               >
                 {loadingTier === tier.id
@@ -149,7 +148,7 @@ export function PricingSection() {
                   : tier.monthlyPrice === 0
                     ? "Start free"
                     : "Subscribe"}
-              </motion.button>
+              </button>
             </motion.div>
           );
         })}

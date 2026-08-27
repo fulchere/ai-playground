@@ -40,7 +40,7 @@ export default async function GrowthDashboardPage() {
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="border border-border bg-card p-6">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-2 text-2xl font-bold font-mono">{value}</p>
     </div>

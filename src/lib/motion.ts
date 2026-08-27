@@ -1,17 +1,18 @@
 /** Shared Motion configs — restrained, dev-tool appropriate. */
 
-export const EASE_OUT = [0.25, 0.1, 0.25, 1] as const;
+/** Strong ease-out — matches --ease-out in globals.css */
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export const springSnappy = {
   type: "spring" as const,
-  stiffness: 400,
-  damping: 35,
+  duration: 0.4,
+  bounce: 0,
 };
 
 export const springReveal = {
   type: "spring" as const,
-  stiffness: 200,
-  damping: 24,
+  duration: 0.35,
+  bounce: 0,
 };
 
 export const tweenFade = {
@@ -29,17 +30,25 @@ export const staggerContainer = {
 };
 
 export const staggerItem = {
-  hidden: { opacity: 0, y: 6 },
+  hidden: { opacity: 0, transform: "translateY(6px)" },
   show: {
     opacity: 1,
-    y: 0,
-    transition: springReveal,
+    transform: "translateY(0px)",
+    transition: { duration: 0.25, ease: EASE_OUT },
   },
 };
 
 export const revealInView = {
-  initial: { opacity: 0, y: 6 },
-  whileInView: { opacity: 1, y: 0 },
+  initial: { opacity: 0, transform: "translateY(6px)" },
+  whileInView: { opacity: 1, transform: "translateY(0px)" },
   viewport: { once: true, margin: "-80px" as const },
   transition: tweenFade,
+};
+
+/** Popover / dropdown enter — origin-aware, no y shorthand */
+export const popoverEnter = {
+  initial: { opacity: 0, transform: "scale(0.97)" },
+  animate: { opacity: 1, transform: "scale(1)" },
+  exit: { opacity: 0, transform: "scale(0.97)" },
+  transition: { duration: 0.18, ease: EASE_OUT },
 };

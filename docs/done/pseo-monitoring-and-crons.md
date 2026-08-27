@@ -24,10 +24,13 @@
 ## Verification
 
 ```bash
-npm run pseo:gsc
-npm run pseo:indexnow
-curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/pseo-gsc
-curl "http://localhost:3000/$INDEXNOW_KEY.txt"  # after dev server + env set
+# Loads CRON_SECRET from .env.local automatically
+npm run cron:test -- pseo-gsc --prod
+npm run cron:test -- email --prod
+
+# Or export manually before curl:
+export $(grep '^CRON_SECRET=' .env.local | xargs)
+curl -H "Authorization: Bearer $CRON_SECRET" https://useforgekit.dev/api/cron/pseo-gsc
 ```
 
 ## Notes

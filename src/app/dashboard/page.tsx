@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ type UsageData = {
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [newKey, setNewKey] = useState<string | null>(null);
   const [keyName, setKeyName] = useState("Default");
@@ -36,6 +38,10 @@ export default function DashboardPage() {
       fetch("/api/keys"),
       fetch("/api/dashboard/usage"),
     ]);
+    if (keysRes.status === 401 || usageRes.status === 401) {
+      router.replace("/login?next=/dashboard");
+      return;
+    }
     if (keysRes.ok) {
       const data = await keysRes.json();
       setKeys(data.keys ?? []);
@@ -43,7 +49,7 @@ export default function DashboardPage() {
     if (usageRes.ok) {
       setUsage(await usageRes.json());
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     loadData();
@@ -90,7 +96,7 @@ export default function DashboardPage() {
       </div>
 
       {usage && (
-        <div className="mt-8 rounded-xl border border-border bg-card p-6">
+        <div className="mt-8 border border-border bg-card p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-muted">Current plan</p>
@@ -109,7 +115,7 @@ export default function DashboardPage() {
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
               <div
-                className={`h-full transition-all ${
+                className={`h-full transition-[width] duration-200 ease-out ${
                   usage.usagePercent >= 90 ? "bg-red-500" : usage.usagePercent >= 75 ? "bg-yellow-500" : "bg-accent"
                 }`}
                 style={{ width: `${Math.min(usage.usagePercent, 100)}%` }}
@@ -145,7 +151,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-8 rounded-xl border border-border bg-card p-6">
+      <div className="mt-8 border border-border bg-card p-6">
         <h2 className="font-semibold">API Keys</h2>
         <div className="mt-4 flex gap-2">
           <Input
@@ -156,7 +162,7 @@ export default function DashboardPage() {
           <Button onClick={createKey}>Create key</Button>
         </div>
         {newKey && (
-          <div className="mt-4 rounded-lg border border-accent/30 bg-accent-muted/30 p-4">
+          <div className="mt-4 border border-accent/30 bg-accent-muted/30 p-4">
             <p className="text-sm font-medium text-accent">Save this key — it won&apos;t be shown again</p>
             <code className="mt-2 block break-all font-mono text-sm">{newKey}</code>
           </div>
@@ -165,7 +171,7 @@ export default function DashboardPage() {
           {keys.map((key) => (
             <li
               key={key.id}
-              className="flex items-center justify-between rounded-lg border border-border px-4 py-3"
+              className="flex items-center justify-between border border-border px-4 py-3"
             >
               <div>
                 <p className="font-medium">{key.name}</p>

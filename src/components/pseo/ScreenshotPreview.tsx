@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchDemoScreenshot } from "@/lib/demo-screenshot";
 
 type ScreenshotPreviewProps = {
   domain: string;
@@ -16,50 +17,28 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
     const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch("/api/v1/screenshot", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            url: `https://${domain}`,
-            width: 640,
-            height: 360,
-            waitMs: 1500,
-          }),
+        const resultUrl = await fetchDemoScreenshot({
+          url: `https://${domain}`,
+          width: 640,
+          height: 360,
+          waitMs: 1500,
+          signal: controller.signal,
         });
-
-        if (!res.ok) {
-          if (!cancelled) setError(true);
-          return;
+        if (!controller.signal.aborted) {
+          if (resultUrl) setSrc(resultUrl);
+          else setError(true);
         }
-
-        const json = (await res.json()) as { jobId?: string };
-        if (!json.jobId) {
-          if (!cancelled) setError(true);
-          return;
-        }
-
-        for (let i = 0; i < 20; i++) {
-          await new Promise((r) => setTimeout(r, 1000));
-          const jobRes = await fetch(`/api/v1/jobs/${json.jobId}`);
-          const job = (await jobRes.json()) as { status?: string; resultUrl?: string };
-          if (job.status === "completed" && job.resultUrl) {
-            if (!cancelled) setSrc(job.resultUrl);
-            return;
-          }
-          if (job.status === "failed") break;
-        }
-        if (!cancelled) setError(true);
       } catch {
-        if (!cancelled) setError(true);
+        if (!controller.signal.aborted) setError(true);
       }
     }, 1500);
 
     return () => {
-      cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [domain]);
@@ -68,7 +47,7 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
     return (
       <p className="mt-4 text-sm text-muted">
         Live preview unavailable — use the demo above or{" "}
-        <a href="/tools/screenshot" className="text-accent hover:underline">
+        <a href="/tools/screenshot" className="text-foreground underline-offset-4 hover:underline">
           screenshot tool
         </a>
         .
@@ -79,7 +58,7 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
   if (!src) {
     return (
       <div
-        className="mt-4 flex h-48 items-center justify-center rounded-lg border border-border bg-card text-sm text-muted"
+        className="mt-4 flex h-48 items-center justify-center border border-border bg-card text-sm text-muted"
         aria-busy="true"
       >
         Loading preview…
@@ -94,7 +73,7 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
       alt={alt}
       loading="lazy"
       decoding="async"
-      className="mt-4 w-full rounded-lg border border-border"
+      className="mt-4 w-full border border-border"
     />
   );
 }

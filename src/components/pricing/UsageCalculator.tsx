@@ -107,12 +107,13 @@ export function UsageCalculator({
           <AnimatePresence mode="wait">
             <motion.div
               key={recommendedTierId}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
+              initial={{ opacity: 0, transform: "translateY(4px)" }}
+              animate={{ opacity: 1, transform: "translateY(0px)" }}
+              exit={{ opacity: 0, transform: "translateY(-4px)" }}
               transition={{ duration: 0.15, ease: EASE_OUT }}
             >
-              <p className="mt-1 text-xl font-semibold text-accent">
+              <p className="mt-1 text-xl font-semibold">
+                <span className="accent-dot-round mr-1.5 inline-block align-middle" aria-hidden />
                 {recommendedTier.name}
                 {recommendedTier.monthlyPrice > 0 && (
                   <span className="ml-2 font-mono text-base font-normal text-foreground tabular-nums">
@@ -147,7 +148,7 @@ function BillingToggle({
         onClick={() => onChange("monthly")}
         className={`px-3 py-1.5 transition-colors duration-150 ${
           interval === "monthly"
-            ? "bg-accent text-white"
+            ? "bg-foreground text-background shadow-[inset_1px_0_0_0_var(--color-accent)]"
             : "text-muted hover:text-foreground"
         }`}
       >
@@ -158,7 +159,7 @@ function BillingToggle({
         onClick={() => onChange("annual")}
         className={`px-3 py-1.5 transition-colors duration-150 ${
           interval === "annual"
-            ? "bg-accent text-white"
+            ? "bg-foreground text-background shadow-[inset_1px_0_0_0_var(--color-accent)]"
             : "text-muted hover:text-foreground"
         }`}
       >

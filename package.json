@@ -21,7 +21,10 @@
     "pseo:schema-ci": "node scripts/pseo/schema-ci.mjs",
     "pseo:i18n-eval": "node scripts/pseo/i18n-eval.mjs",
     "pseo:seed": "npx tsx scripts/pseo/seed-db.ts",
-    "email:test": "node scripts/test-resend.mjs"
+    "email:test": "node scripts/test-resend.mjs",
+    "cron:test": "node scripts/test-cron.mjs",
+    "auth:test": "node scripts/test-auth.mjs",
+    "auth:setup": "node scripts/setup-github-oauth.mjs"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
@@ -45,6 +48,7 @@
     "react-dom": "^19.2.8",
     "resend": "^6.24.0",
     "sharp": "^0.35.4",
+    "sonner": "^2.0.8",
     "stripe": "^18.4.0",
     "tailwind-merge": "^3.3.1",
     "zod": "^4.1.5"

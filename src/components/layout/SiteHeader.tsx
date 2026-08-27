@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { EASE_OUT } from "@/lib/motion";
+import { popoverEnter } from "@/lib/motion";
 
 const TOOLS = [
   { href: "/tools/screenshot", label: "Screenshot" },
@@ -20,10 +20,10 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-sm font-bold text-white">
-            F
-          </span>
+        <Link
+          href="/"
+          className="font-semibold tracking-tight transition-colors duration-150 hover:text-foreground"
+        >
           ForgeKit
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted sm:flex">
@@ -41,10 +41,8 @@ export function SiteHeader() {
             <AnimatePresence>
               {toolsOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  {...popoverEnter}
+                  style={{ transformOrigin: "top left" }}
                   className="absolute left-0 top-full z-50 mt-2 w-48 border border-border bg-card py-1"
                 >
                   {TOOLS.map((tool) => (
@@ -76,7 +74,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/signup"
-            className="rounded-md bg-accent px-3.5 py-1.5 text-sm font-medium text-white hover:bg-accent-hover"
+            className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
           >
             Start free
           </Link>
