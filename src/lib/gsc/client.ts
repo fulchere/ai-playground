@@ -43,3 +43,31 @@ export async function gscFetch<T>(
 
   return res.json() as Promise<T>;
 }
+
+/** Search Console v1 API (URL Inspection). */
+export async function gscV1Fetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const token = await getGscAccessToken();
+  if (!token) {
+    throw new Error("GSC not configured. Set GOOGLE_SERVICE_ACCOUNT_JSON");
+  }
+
+  const url = `https://searchconsole.googleapis.com/v1${path}`;
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`GSC v1 API ${res.status}: ${body.slice(0, 300)}`);
+  }
+
+  return res.json() as Promise<T>;
+}

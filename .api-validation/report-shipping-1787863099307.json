@@ -1,0 +1,81 @@
+{
+  "group": "shipping",
+  "base": "http://localhost:3000",
+  "total": 9,
+  "passed": 5,
+  "failed": 4,
+  "results": [
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:38:14.296Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "errors",
+      "test": "invalid url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:38:14.860Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "GET returns metadata fields",
+      "pass": false,
+      "detail": "{\"type\":\"https://useforgekit.dev/errors/quota-exceeded\",\"title\":\"Quota Exceeded\",\"status\":429,\"detail\":\"Monthly credit limit reached. Upgrade your plan.\",\"code\":\"QUOTA_EXCEEDED\",\"instance\":\"{\\\"usagePercent\\\":100,\\\"upgradeUrl\\\":\\\"/dashboard?upgrade=1\\\"}\"}",
+      "ts": "2026-08-27T20:38:15.434Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "POST returns metadata",
+      "pass": false,
+      "detail": "",
+      "ts": "2026-08-27T20:38:15.954Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:38:17.228Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "errors",
+      "test": "missing url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:38:17.714Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "apiKey",
+      "test": "returns agent discovery pack",
+      "pass": false,
+      "detail": "",
+      "ts": "2026-08-27T20:38:18.236Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:38:18.813Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "apiKey",
+      "test": "returns score/grade/checks",
+      "pass": false,
+      "detail": "",
+      "ts": "2026-08-27T20:38:19.307Z"
+    }
+  ]
+}

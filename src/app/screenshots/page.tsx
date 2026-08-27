@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";

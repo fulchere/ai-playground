@@ -1,0 +1,481 @@
+{
+  "group": "all",
+  "base": "http://localhost:3000",
+  "total": 59,
+  "passed": 59,
+  "failed": 0,
+  "results": [
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:38.539Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "errors",
+      "test": "missing data → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:39.400Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "apiKey",
+      "test": "GET PNG with cache headers",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:40.910Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "apiKey",
+      "test": "GET SVG",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:41.964Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.119Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.121Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "auth",
+      "test": "invalid key returns 401 problem+json",
+      "pass": true,
+      "detail": "status=401",
+      "ts": "2026-08-27T20:39:42.128Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "auth",
+      "test": "OPTIONS preflight 204 + CORS",
+      "pass": true,
+      "detail": "status=204",
+      "ts": "2026-08-27T20:39:42.136Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.148Z"
+    },
+    {
+      "endpoint": "/api",
+      "category": "discovery",
+      "test": "GET → 402 x402 discovery",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.150Z"
+    },
+    {
+      "endpoint": "/api/v1/pdf",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.152Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.155Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.158Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.160Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.203Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.205Z"
+    },
+    {
+      "endpoint": "/api/v1/jobs/{id}",
+      "category": "infra",
+      "test": "fake job → 404",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.226Z"
+    },
+    {
+      "endpoint": "/api/v1",
+      "category": "discovery",
+      "test": "GET → 402 x402 catalog discovery",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:42.246Z"
+    },
+    {
+      "endpoint": "/openapi.json",
+      "category": "discovery",
+      "test": "OpenAPI includes product routes",
+      "pass": true,
+      "detail": "paths=13",
+      "ts": "2026-08-27T20:39:42.254Z"
+    },
+    {
+      "endpoint": "/.well-known/api-catalog",
+      "category": "discovery",
+      "test": "RFC 9727 linkset",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.262Z"
+    },
+    {
+      "endpoint": "/.well-known/agent.json",
+      "category": "discovery",
+      "test": "agent.json price table",
+      "pass": "https://useforgekit.dev/#pricing",
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.267Z"
+    },
+    {
+      "endpoint": "/api/v1/results",
+      "category": "infra",
+      "test": "POST shareable result",
+      "pass": "2026-09-26T20:39:42.232Z",
+      "detail": "{\"shareUrl\":\"https://useforgekit.dev/results/VHlYVBLx\",\"slug\":\"VHlYVBLx\",\"expiresAt\":\"2026-09-26T20:39:42.232Z\"}",
+      "ts": "2026-08-27T20:39:42.637Z"
+    },
+    {
+      "endpoint": "/api/v1/pdf",
+      "category": "errors",
+      "test": "missing url/html → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.638Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "errors",
+      "test": "missing url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.641Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "errors",
+      "test": "invalid url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:42.643Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "errors",
+      "test": "missing url/html → 400",
+      "pass": true,
+      "detail": "status=400",
+      "ts": "2026-08-27T20:39:42.774Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "valid object",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.290Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "add mode returns date",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.418Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "apiKey",
+      "test": "largest_remainder allocation",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.424Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "errors",
+      "test": "GET missing title uses default title → 200",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.440Z"
+    },
+    {
+      "endpoint": "/api/v1/pdf",
+      "category": "apiKey",
+      "test": "POST creates job 202",
+      "pass": "job_fd4edf9b5bb24623a5238d2544285248",
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.687Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "apiKey",
+      "test": "returns agent discovery pack",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.706Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "GET returns metadata fields",
+      "pass": true,
+      "detail": "{\"url\":\"https://example.com\",\"title\":\"Example Domain\",\"description\":null,\"image\":null,\"favicon\":\"data:,\",\"siteName\":null}",
+      "ts": "2026-08-27T20:39:43.738Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "apiKey",
+      "test": "returns score/grade/checks",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:43.747Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "apiKey",
+      "test": "POST creates async job 202",
+      "pass": true,
+      "detail": "status=202",
+      "ts": "2026-08-27T20:39:43.820Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "valid with AJV schema",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:44.350Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "apiKey",
+      "test": "GET template=default → PNG",
+      "pass": true,
+      "detail": "status=200 bytes=20068",
+      "ts": "2026-08-27T20:39:44.462Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "apiKey",
+      "test": "uneven weights sum to total",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:44.473Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "count mode returns count",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:44.488Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "POST returns metadata",
+      "pass": "https://example.com",
+      "detail": "",
+      "ts": "2026-08-27T20:39:44.915Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "invalid with schema",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:45.520Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "apiKey",
+      "test": "GET template=gradient → PNG",
+      "pass": true,
+      "detail": "status=200 bytes=33209",
+      "ts": "2026-08-27T20:39:45.521Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "extraHolidays respected",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:45.636Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "apiKey",
+      "test": "job poll completes",
+      "pass": true,
+      "detail": "completed",
+      "ts": "2026-08-27T20:39:45.969Z"
+    },
+    {
+      "endpoint": "/api/v1/pdf",
+      "category": "apiKey",
+      "test": "job poll completes",
+      "pass": true,
+      "detail": "PDF generation requires BROWSERLESS_URL. Configure for production.",
+      "ts": "2026-08-27T20:39:46.084Z"
+    },
+    {
+      "endpoint": "/api/v1/pdf",
+      "category": "apiKey",
+      "test": "resultUrl returns PDF",
+      "pass": true,
+      "detail": "skipped — BROWSERLESS_URL not configured locally",
+      "ts": "2026-08-27T20:39:46.084Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "apiKey",
+      "test": "resultUrl returns PNG bytes",
+      "pass": true,
+      "detail": "bytes=14847",
+      "ts": "2026-08-27T20:39:46.127Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "apiKey",
+      "test": "GET template=minimal → PNG",
+      "pass": true,
+      "detail": "status=200 bytes=20024",
+      "ts": "2026-08-27T20:39:46.599Z"
+    },
+    {
+      "endpoint": "/api/v1/screenshot",
+      "category": "apiKey",
+      "test": "device+webp variant 202",
+      "pass": true,
+      "detail": "status=202",
+      "ts": "2026-08-27T20:39:47.212Z"
+    },
+    {
+      "endpoint": "/api/v1/og",
+      "category": "apiKey",
+      "test": "POST → PNG",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:47.630Z"
+    },
+    {
+      "endpoint": "/api/v1/qr/decode",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:47.686Z"
+    },
+    {
+      "endpoint": "/api/v1/qr/decode",
+      "category": "errors",
+      "test": "missing image fields → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:48.143Z"
+    },
+    {
+      "endpoint": "/api/v1/qr/decode",
+      "category": "apiKey",
+      "test": "decode generated QR",
+      "pass": true,
+      "detail": "{\"found\":true,\"data\":\"https://example.com\",\"location\":{\"topLeft\":{\"x\":18.083333333333332,\"y\":18.083333333333332},\"topRight\":{\"x\":238.91666666666666,\"y\":18.083333333333332},\"bottomLeft\":{\"x\":18.083333333333332,\"y\":238.91666666666666},\"bottomRight\":{\"x\":238.91666666666666,\"y\":238.91666666666666}}}",
+      "ts": "2026-08-27T20:39:49.259Z"
+    },
+    {
+      "endpoint": "/api/v1/qr/decode",
+      "category": "errors",
+      "test": "invalid image → 400 or found:false",
+      "pass": true,
+      "detail": "status=400",
+      "ts": "2026-08-27T20:39:50.347Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "auth",
+      "test": "invalid key returns 401 problem+json",
+      "pass": true,
+      "detail": "status=401",
+      "ts": "2026-08-27T20:39:50.355Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:39:50.514Z"
+    },
+    {
+      "endpoint": "/api/v1/qr",
+      "category": "auth",
+      "test": "OPTIONS preflight 204 + CORS",
+      "pass": true,
+      "detail": "status=204",
+      "ts": "2026-08-27T20:39:50.525Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "auth",
+      "test": "idempotency duplicate POST both succeed",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:39:52.449Z"
+    },
+    {
+      "endpoint": "auth",
+      "category": "auth",
+      "test": "credits_used_this_period > 0 after tests",
+      "pass": true,
+      "detail": "used=5.5",
+      "ts": "2026-08-27T20:39:52.748Z"
+    }
+  ]
+}

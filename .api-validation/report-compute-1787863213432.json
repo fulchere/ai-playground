@@ -1,0 +1,97 @@
+{
+  "group": "compute",
+  "base": "http://localhost:3000",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:04.169Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "valid object",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:05.471Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "valid with AJV schema",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:06.478Z"
+    },
+    {
+      "endpoint": "/api/v1/json/validate",
+      "category": "apiKey",
+      "test": "invalid with schema",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:07.551Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:07.604Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "apiKey",
+      "test": "largest_remainder allocation",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:08.726Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/money/allocate",
+      "category": "apiKey",
+      "test": "uneven weights sum to total",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:09.772Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:09.901Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "add mode returns date",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:10.949Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "count mode returns count",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:11.999Z"
+    },
+    {
+      "endpoint": "/api/v1/compute/business-days",
+      "category": "apiKey",
+      "test": "extraHolidays respected",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:13.432Z"
+    }
+  ]
+}

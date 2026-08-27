@@ -32,11 +32,9 @@ export default function LinkPreviewToolPage() {
         { title: "Security", content: <p>Built-in SSRF protection blocks internal network requests.</p> },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy title="" description="" endpoint="/api/v1/link-preview" fields={[
+      <ToolShellLazy title="" description="" endpoint="/api/v1/link-preview" fields={[
           { name: "url", label: "URL", placeholder: "https://example.com", defaultValue: "https://example.com" },
         ]} />
-      </div>
     </ToolContentShell>
   );
 }

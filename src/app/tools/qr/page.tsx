@@ -34,12 +34,10 @@ export default function QrToolPage() {
         { title: "Print guidelines", content: <p>Use error correction level H for print. Minimum 2×2cm for handheld scanning.</p> },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy title="" description="" endpoint="/api/v1/qr" fields={[
+      <ToolShellLazy title="" description="" endpoint="/api/v1/qr" fields={[
           { name: "data", label: "Data", placeholder: "https://example.com", defaultValue: "https://example.com" },
           { name: "size", label: "Size", type: "number", defaultValue: "512" },
         ]} />
-      </div>
     </ToolContentShell>
   );
 }

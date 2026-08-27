@@ -13,11 +13,13 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [x402 payments](./x402-payments.md) | Real `@x402/next` on all product routes; facilitator verify/settle; dual API-key path |
 | [Agent API opportunities](./agent-api-opportunities.md) | HTML/clean screenshots, ShipPack/ShipVerify, money/business-days/QR decode; dual-rail x402; explicit non-goals |
 | [Growth API + x402 commerce metrics](./growth-api-commerce-metrics.md) | Usage metrics dashboard: per-API catalog, x402 funnel, time series, render jobs |
+| [CWV pass on tool hubs](./cwv-tool-hubs-pass.md) | Hero LCP images, CLS skeletons, lightweight /tools shell, pSEO lazy islands |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
 | [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |
 | [Link headers (RFC 8288)](./link-headers.md) | Homepage `Link` headers for agent discovery (`api-catalog`, `service-desc`, `service-doc`, `describedby`) |
 | [Auth.md discovery](./auth-md.md) | `/auth.md` + OAuth PRM/AS metadata; GitHub signup → API key (discovery only) |
+| [Google SEO & Quality APIs Research](./google-seo-apis-research.md) | Comprehensive programmatic inventory, parameters, quotas, and feasibility planner for a 1,500-page pSEO site |
 
 ## Verification commands (pSEO)
 

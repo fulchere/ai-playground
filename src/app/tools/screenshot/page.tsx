@@ -68,8 +68,7 @@ resp = requests.post(
         },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy
+      <ToolShellLazy
           title=""
           description=""
           endpoint="/api/v1/screenshot"
@@ -80,8 +79,7 @@ resp = requests.post(
             { name: "width", label: "Width", type: "number", defaultValue: "1280" },
             { name: "height", label: "Height", type: "number", defaultValue: "720" },
           ]}
-        />
-      </div>
+      />
     </ToolContentShell>
   );
 }

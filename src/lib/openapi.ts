@@ -141,6 +141,7 @@ export const OPENAPI_SPEC = {
       },
       post: {
         summary: "Generate OG image",
+        description: `x402 ${X402_PRICES.og}`,
         requestBody: {
           content: {
             "application/json": {
@@ -162,6 +163,7 @@ export const OPENAPI_SPEC = {
       },
       post: {
         summary: "Generate QR code",
+        description: `x402 ${X402_PRICES.qr}`,
         requestBody: {
           content: {
             "application/json": {
@@ -181,7 +183,7 @@ export const OPENAPI_SPEC = {
     },
     "/link-preview": {
       get: { summary: "Extract link metadata", description: `x402 ${X402_PRICES.linkPreview}` },
-      post: { summary: "Extract link metadata" },
+      post: { summary: "Extract link metadata", description: `x402 ${X402_PRICES.linkPreview}` },
     },
     "/json/validate": {
       post: {

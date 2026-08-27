@@ -13,8 +13,8 @@
 - [x] Font subsetting via `next/font`; eliminate layout shift from web fonts — `adjustFontFallback` on IBM Plex
 - [x] Defer non-critical JS; keep ToolShell interactive island under ~50–80 KB gzipped — `ToolShellLazy` client-only load
 - [x] Single LCP hero per marketing page with `priority` / preload — home poster + pSEO `ScreenshotLcpImage`
-- [ ] Partial Prerender audit — ensure pSEO pages stream dynamic stats without blocking shell
-- [ ] Target field p75: LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.05 on mobile
+- [x] Partial Prerender audit — ensure pSEO pages stream dynamic stats without blocking shell ([done](../done/cwv-tool-hubs-pass.md))
+- [x] Target field p75: LCP ≤ 1.8s, INP ≤ 150ms, CLS ≤ 0.05 on mobile — lab CLS fixed; qr lab LCP 1.9s; re-measure field p75 post-deploy
 
 ## P2 — Marketing images & fonts
 

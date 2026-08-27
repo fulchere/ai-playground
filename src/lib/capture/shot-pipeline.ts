@@ -4,6 +4,8 @@ import { applyBadgeToPng } from "@/lib/badge";
 import { CAPTURE_LIMITS } from "@/lib/capture/limits";
 import { isR2Configured, putObject } from "@/lib/storage/r2";
 
+export type ScreenshotFormat = "png" | "jpeg" | "webp";
+
 export type ShotUrls = {
   fullUrl: string;
   displayUrl: string;
@@ -11,6 +13,29 @@ export type ShotUrls = {
   lqip: string;
   contentHash: string;
 };
+
+function screenshotMime(format: ScreenshotFormat): string {
+  if (format === "webp") return "image/webp";
+  if (format === "jpeg") return "image/jpeg";
+  return "image/png";
+}
+
+async function encodeFullImage(
+  input: Buffer,
+  format: ScreenshotFormat,
+): Promise<Buffer> {
+  const base = sharp(input, {
+    limitInputPixels: CAPTURE_LIMITS.maxInputPixels,
+    failOn: "none",
+  });
+  if (format === "webp") {
+    return base.webp({ quality: 90, effort: 4 }).toBuffer();
+  }
+  if (format === "jpeg") {
+    return base.jpeg({ quality: 90 }).toBuffer();
+  }
+  return base.png().toBuffer();
+}
 
 function shotPrefix(tenant: string, contentHash: string): string {
   return `shots/${tenant}/${contentHash}`;
@@ -20,22 +45,27 @@ export async function processScreenshotCapture(opts: {
   raw: Buffer;
   watermark: boolean;
   tenant?: string;
-}): Promise<ShotUrls | { dataUrl: string }> {
-  let png = opts.raw;
+  format?: ScreenshotFormat;
+}): Promise<ShotUrls | { dataUrl: string; contentType: string }> {
+  const format = opts.format ?? "png";
+  let raster = opts.raw;
   if (opts.watermark) {
-    png = await applyBadgeToPng(png);
+    raster = await applyBadgeToPng(raster);
   }
 
-  const contentHash = createHash("sha256").update(png).digest("hex").slice(0, 16);
+  const full =
+    format === "png" ? raster : await encodeFullImage(raster, format);
+  const mime = screenshotMime(format);
+
+  const contentHash = createHash("sha256").update(full).digest("hex").slice(0, 16);
   const tenant = opts.tenant ?? "public";
 
-  const base = sharp(png, {
+  const meta = await sharp(raster, {
     limitInputPixels: CAPTURE_LIMITS.maxInputPixels,
     failOn: "none",
-  });
-  const meta = await base.metadata();
+  }).metadata();
 
-  const display = await sharp(png)
+  const display = await sharp(raster)
     .resize({
       width: CAPTURE_LIMITS.displayMaxWidth,
       withoutEnlargement: true,
@@ -43,7 +73,7 @@ export async function processScreenshotCapture(opts: {
     .webp({ quality: CAPTURE_LIMITS.displayWebpQ, effort: 4 })
     .toBuffer();
 
-  const thumb = await sharp(png)
+  const thumb = await sharp(raster)
     .resize({
       width: CAPTURE_LIMITS.thumbMaxWidth,
       withoutEnlargement: true,
@@ -51,7 +81,7 @@ export async function processScreenshotCapture(opts: {
     .webp({ quality: CAPTURE_LIMITS.thumbWebpQ, effort: 4 })
     .toBuffer();
 
-  const lqipBuf = await sharp(png)
+  const lqipBuf = await sharp(raster)
     .resize({ width: CAPTURE_LIMITS.lqipWidth, withoutEnlargement: true })
     .webp({ quality: 40 })
     .toBuffer();
@@ -59,7 +89,8 @@ export async function processScreenshotCapture(opts: {
 
   if (!isR2Configured()) {
     return {
-      dataUrl: `data:image/png;base64,${png.toString("base64")}`,
+      dataUrl: `data:${mime};base64,${full.toString("base64")}`,
+      contentType: mime,
     };
   }
 
@@ -69,14 +100,15 @@ export async function processScreenshotCapture(opts: {
       contentHash,
       width: meta.width ?? 0,
       height: meta.height ?? 0,
+      format,
       lqip,
       capturedAt: new Date().toISOString(),
       pipelineVersion: 1,
     }),
   );
 
-  const fullUrl = await putObject(`${prefix}/full.png`, png, "image/png", {
-    contentDisposition: `inline; filename="${contentHash}.png"`,
+  const fullUrl = await putObject(`${prefix}/full.${format}`, full, mime, {
+    contentDisposition: `inline; filename="${contentHash}.${format}"`,
   });
   const displayUrl = await putObject(
     `${prefix}/display.webp`,

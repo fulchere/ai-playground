@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ScreenshotLcpImage } from "@/components/pseo/ScreenshotLcpImage";
-import { ScreenshotPreview } from "@/components/pseo/ScreenshotPreview";
+import { ScreenshotPreviewLazy } from "@/components/pseo/ScreenshotPreviewLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
@@ -114,7 +114,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
           {target.name} ({target.domain}) is a {target.category} site. ForgeKit captures pixel-perfect
           screenshots with configurable viewports, wait conditions, and ad blocking.
         </p>
-        <ScreenshotPreview domain={target.domain} alt={`Live screenshot of ${target.domain}`} />
+        <ScreenshotPreviewLazy domain={target.domain} alt={`Live screenshot of ${target.domain}`} />
       </section>
 
       <section className="mt-8">

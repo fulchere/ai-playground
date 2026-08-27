@@ -32,12 +32,10 @@ export default function OgToolPage() {
         { title: "Use cases", content: <p>Blog posts, product pages, documentation, and programmatic social cards.</p> },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy title="" description="" endpoint="/api/v1/og" method="GET" fields={[
+      <ToolShellLazy title="" description="" endpoint="/api/v1/og" method="GET" fields={[
           { name: "title", label: "Title", defaultValue: "ForgeKit" },
           { name: "subtitle", label: "Subtitle", defaultValue: "Developer APIs" },
         ]} />
-      </div>
     </ToolContentShell>
   );
 }

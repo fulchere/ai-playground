@@ -1,12 +1,27 @@
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
-import { CodeExamplesTabs } from "@/components/tools/CodeExamplesTabs";
+import { ToolHeroImage } from "@/components/tools/ToolHeroImage";
+import type { ToolSlug } from "@/lib/tools/hero-assets";
 import type { InternalLink } from "@/lib/pseo/types";
+
+const CodeExamplesTabs = dynamic(
+  () =>
+    import("@/components/tools/CodeExamplesTabs").then((m) => m.CodeExamplesTabs),
+  {
+    loading: () => (
+      <div
+        className="tool-workspace mt-4 h-48 animate-pulse border border-border bg-card"
+        aria-hidden
+      />
+    ),
+  },
+);
 
 export type ToolContentShellProps = {
   toolName: string;
-  toolSlug: string;
+  toolSlug: ToolSlug;
   hubPath: string;
   hubName: string;
   description: string;
@@ -33,6 +48,7 @@ export function ToolContentShell({
 }: ToolContentShellProps) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <ToolHeroImage slug={toolSlug} />
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
@@ -40,11 +56,15 @@ export function ToolContentShell({
           { name: toolName, path: `/tools/${toolSlug}` },
         ]}
       />
-      <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{toolName}</h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p>
+      <h1 className="mt-6 text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+        {toolName}
+      </h1>
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
+        {description}
+      </p>
       <p className="mt-2 max-w-2xl text-sm text-muted">{tldr}</p>
 
-      <div className="mt-8">{children}</div>
+      <div className="mt-8 min-h-[28rem]">{children}</div>
 
       {sections.map((section) => (
         <section key={section.title} className="mt-10">
@@ -66,7 +86,10 @@ export function ToolContentShell({
         <h2 className="text-xl font-semibold">Pricing</h2>
         <p className="mt-2 text-muted">
           250 free credits/month. Paid plans from $19/mo.{" "}
-          <Link href="/#pricing" className="text-accent hover:underline">View pricing</Link>.
+          <Link href="/#pricing" className="text-accent hover:underline">
+            View pricing
+          </Link>
+          .
         </p>
       </section>
 
@@ -84,9 +107,17 @@ export function ToolContentShell({
         <section className="mt-10">
           <h2 className="text-xl font-semibold">Related</h2>
           <ul className="mt-2 space-y-1">
-            <li><Link href={hubPath} className="text-accent hover:underline">{hubName} hub</Link></li>
+            <li>
+              <Link href={hubPath} className="text-accent hover:underline">
+                {hubName} hub
+              </Link>
+            </li>
             {relatedLinks.slice(0, 5).map((l) => (
-              <li key={l.href}><Link href={l.href} className="text-muted hover:text-accent">{l.anchorText}</Link></li>
+              <li key={l.href}>
+                <Link href={l.href} className="text-muted hover:text-accent">
+                  {l.anchorText}
+                </Link>
+              </li>
             ))}
           </ul>
         </section>

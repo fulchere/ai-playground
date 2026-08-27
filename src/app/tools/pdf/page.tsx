@@ -40,12 +40,10 @@ export default function PdfToolPage() {
         { title: "Formats", content: <p>Supports A4, Letter, and custom dimensions with headers and footers.</p> },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy title="" description="" endpoint="/api/v1/pdf" toolName="pdf" asyncJob fields={[
+      <ToolShellLazy title="" description="" endpoint="/api/v1/pdf" toolName="pdf" asyncJob fields={[
           { name: "url", label: "URL", placeholder: "https://example.com" },
           { name: "html", label: "HTML (optional)", placeholder: "<html>...</html>" },
         ]} />
-      </div>
     </ToolContentShell>
   );
 }

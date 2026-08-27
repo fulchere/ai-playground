@@ -32,12 +32,10 @@ export default function JsonValidatorToolPage() {
         { title: "Agent use cases", content: <p>Validate LLM-generated JSON before processing in agent workflows.</p> },
       ]}
     >
-      <div className="mt-8">
-        <ToolShellLazy title="" description="" endpoint="/api/v1/json/validate" fields={[
+      <ToolShellLazy title="" description="" endpoint="/api/v1/json/validate" fields={[
           { name: "data", label: "JSON Data", type: "json", defaultValue: "{}" },
           { name: "schema", label: "JSON Schema", type: "json", defaultValue: "{}" },
         ]} />
-      </div>
     </ToolContentShell>
   );
 }

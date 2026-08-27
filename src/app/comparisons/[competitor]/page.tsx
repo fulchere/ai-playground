@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { LiveApiDemo } from "@/components/seo/LiveApiDemo";
+import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ComparisonCta } from "@/components/pseo/ComparisonCta";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { comparisonPage, jsonLdScript } from "@/lib/seo/schema";

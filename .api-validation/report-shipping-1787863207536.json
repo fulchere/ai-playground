@@ -1,0 +1,81 @@
+{
+  "group": "shipping",
+  "base": "http://localhost:3000",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "results": [
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:01.290Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "errors",
+      "test": "invalid url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:01.882Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "GET returns metadata fields",
+      "pass": true,
+      "detail": "{\"url\":\"https://example.com\",\"title\":\"Example Domain\",\"description\":null,\"image\":null,\"favicon\":\"data:,\",\"siteName\":null}",
+      "ts": "2026-08-27T20:40:03.254Z"
+    },
+    {
+      "endpoint": "/api/v1/link-preview",
+      "category": "apiKey",
+      "test": "POST returns metadata",
+      "pass": "https://example.com",
+      "detail": "",
+      "ts": "2026-08-27T20:40:04.694Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:04.748Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "errors",
+      "test": "missing url → 400",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:05.183Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-pack",
+      "category": "apiKey",
+      "test": "returns agent discovery pack",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:06.231Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "x402",
+      "test": "unauthenticated returns 402 + PAYMENT-REQUIRED",
+      "pass": true,
+      "detail": "status=402",
+      "ts": "2026-08-27T20:40:06.282Z"
+    },
+    {
+      "endpoint": "/api/v1/ship-verify",
+      "category": "apiKey",
+      "test": "returns score/grade/checks",
+      "pass": true,
+      "detail": "",
+      "ts": "2026-08-27T20:40:07.536Z"
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
+import { PseoGscCharts } from "@/components/dashboard/PseoGscCharts";
+import {
+  PseoInspectionPanel,
+  PseoSitemapsTable,
+  PseoTrafficExtras,
+} from "@/components/dashboard/PseoGscPanels";
 import { getPseoDbStats, getJsonIndexableTotal } from "@/lib/pseo/db-stats";
 import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
 
@@ -141,7 +147,72 @@ async function PseoDashboardContent() {
               Search totals: {gsc.totals.clicks.toLocaleString()} clicks ·{" "}
               {gsc.totals.impressions.toLocaleString()} impressions · CTR{" "}
               {pct(gsc.totals.ctr, 2)}
+              {gsc.totals.avgPosition != null && (
+                <> · avg position {gsc.totals.avgPosition.toFixed(1)}</>
+              )}
             </p>
+
+            <div className="mt-8">
+              <PseoGscCharts
+                dateSeries={gsc.dateSeries}
+                positionBuckets={gsc.positionBuckets}
+                snapshotHistory={gsc.snapshotHistory}
+              />
+            </div>
+
+            <section className="mt-10">
+              <h3 className="text-base font-semibold">URL Inspection</h3>
+              <div className="mt-3">
+                <PseoInspectionPanel
+                  inspection={gsc.inspection}
+                  impressionIndexRate={gsc.totals.indexRate}
+                />
+              </div>
+            </section>
+
+            <section className="mt-10">
+              <h3 className="text-base font-semibold">Sitemaps</h3>
+              <div className="mt-3">
+                <PseoSitemapsTable sitemaps={gsc.sitemaps} />
+              </div>
+            </section>
+
+            <section className="mt-10">
+              <h3 className="text-base font-semibold">
+                Zero-impression pages ({gsc.zeroImpressionCount.toLocaleString()})
+              </h3>
+              <p className="mt-1 text-xs text-muted">
+                Published pages with no GSC impressions in the last 28 days (showing first 20)
+              </p>
+              {gsc.zeroImpressionPages.length > 0 ? (
+                <ul className="mt-3 max-h-48 overflow-y-auto space-y-1 font-mono text-xs text-muted">
+                  {gsc.zeroImpressionPages.map((p) => (
+                    <li key={p.path}>
+                      {p.path} <span className="text-border">·</span> {p.template}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-muted">All published pages have impressions.</p>
+              )}
+            </section>
+
+            <section className="mt-10">
+              <h3 className="text-base font-semibold">Traffic & quality signals</h3>
+              <div className="mt-4">
+                <PseoTrafficExtras
+                  topQueries={gsc.topQueries}
+                  cannibalization={gsc.cannibalization}
+                  deviceBreakdown={gsc.deviceBreakdown}
+                  countryBreakdown={gsc.countryBreakdown}
+                  imageSearch={gsc.imageSearch}
+                  searchAppearances={gsc.searchAppearances}
+                  hourlyFresh={gsc.hourlyFresh}
+                  crux={gsc.crux}
+                  pathEngagement={gsc.pathEngagement}
+                />
+              </div>
+            </section>
           </>
         )}
       </section>
@@ -153,6 +224,7 @@ async function PseoDashboardContent() {
             <th className="py-2 text-left">Published</th>
             <th className="py-2 text-left">Noindex</th>
             <th className="py-2 text-left">Index rate</th>
+            <th className="py-2 text-left">Avg pos</th>
             <th className="py-2 text-left">GSC CTR</th>
             <th className="py-2 text-left">Target</th>
           </tr>
@@ -171,6 +243,9 @@ async function PseoDashboardContent() {
                     : <span className="text-muted">Connect GSC</span>}
                 </td>
                 <td className="py-2 font-mono text-xs">
+                  {g?.avgPosition != null ? g.avgPosition.toFixed(1) : "-"}
+                </td>
+                <td className="py-2 font-mono text-xs">
                   {g?.ctr != null ? pct(g.ctr, 2) : "-"}
                 </td>
                 <td className="py-2">≥70%</td>
@@ -184,7 +259,7 @@ async function PseoDashboardContent() {
         Static build indexable URLs: ~{getJsonIndexableTotal()}. Competitors in DB: {stats.competitorCount}. Data points: {stats.dataPointCount}.
       </p>
       <p className="mt-2 text-xs text-muted">
-        Index rate = published pages with ≥1 impression in GSC (28d). New sites may show 0% until Google crawls.
+        Impression index rate = published pages with ≥1 impression in GSC (28d). True index rate uses URL Inspection PASS verdict. New sites may show 0% until Google crawls.
       </p>
     </>
   );

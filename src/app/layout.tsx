@@ -3,13 +3,12 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { MotionProvider } from "@/components/motion/MotionProvider";
-import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { SiteMotionChrome } from "@/components/layout/SiteMotionChrome";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppToaster } from "@/components/ui/sonner";
-import { VisitTracker } from "@/components/analytics/VisitTracker";
+import { ToolsAwareVisitTracker } from "@/components/analytics/ToolsAwareVisitTracker";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -51,16 +50,15 @@ export default function RootLayout({
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         <ThemeProvider>
-          <MotionProvider>
+          <SiteMotionChrome>
             <JsonLd />
-            <ScrollProgress />
             <SiteHeader />
             <main>{children}</main>
             <SiteFooter />
-          </MotionProvider>
+          </SiteMotionChrome>
         </ThemeProvider>
         <AppToaster />
-        <VisitTracker />
+        <ToolsAwareVisitTracker />
         <Analytics />
         <SpeedInsights />
       </body>

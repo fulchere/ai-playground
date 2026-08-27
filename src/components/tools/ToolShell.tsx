@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useDeferredValue, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -152,6 +151,7 @@ export function ToolShell({
   async function copyShareLink() {
     if (!shareUrl) return;
     await navigator.clipboard.writeText(shareUrl);
+    const { toast } = await import("sonner");
     toast.success("Share link copied");
   }
 

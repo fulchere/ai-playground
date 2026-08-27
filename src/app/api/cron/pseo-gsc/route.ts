@@ -3,9 +3,14 @@ import { isCronAuthorized } from "@/lib/cron/auth";
 import { getGscSiteUrl, isGscConfigured } from "@/lib/gsc/config";
 import {
   buildGscReport,
+  dateRange,
   fetchGscPageMetrics,
 } from "@/lib/gsc/search-analytics";
 import { getPseoDbStats } from "@/lib/pseo/db-stats";
+import {
+  loadInspectionSummary,
+  saveGscDailySnapshot,
+} from "@/lib/pseo/gsc-persistence";
 
 export const maxDuration = 60;
 
@@ -29,18 +34,18 @@ export async function GET(request: Request) {
       publishedByTemplate[template] = counts.published;
     }
 
-    const end = new Date();
-    const start = new Date(end);
-    start.setDate(start.getDate() - 28);
-
+    const { startDate, endDate } = dateRange(28);
     const pageMetrics = await fetchGscPageMetrics(28);
     const report = buildGscReport(
       pageMetrics,
       publishedByTemplate,
       getGscSiteUrl(),
-      start.toISOString().slice(0, 10),
-      end.toISOString().slice(0, 10),
+      startDate,
+      endDate,
     );
+
+    const inspection = await loadInspectionSummary(stats.published);
+    await saveGscDailySnapshot(report, inspection.trueIndexRate);
 
     const indexRate = report.pilotGate.indexation.current;
     const alert =
@@ -49,6 +54,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       ok: true,
       alert,
+      snapshotSaved: true,
       report,
     });
   } catch (err) {

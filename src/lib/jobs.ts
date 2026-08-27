@@ -16,6 +16,7 @@ import {
 import {
   processPdfCapture,
   processScreenshotCapture,
+  type ScreenshotFormat,
 } from "@/lib/capture/shot-pipeline";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
 import {
@@ -148,6 +149,57 @@ export async function getJob(id: string): Promise<RenderJob | undefined> {
   return memoryJobs.get(id);
 }
 
+function screenshotFormat(payload: CaptureJobPayload): ScreenshotFormat {
+  return payload.format ?? "png";
+}
+
+function screenshotMime(format: ScreenshotFormat): string {
+  if (format === "webp") return "image/webp";
+  if (format === "jpeg") return "image/jpeg";
+  return "image/png";
+}
+
+function escapeSvgText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function buildPlaceholderScreenshot(
+  payload: CaptureJobPayload,
+  watermark: boolean,
+): Promise<{ raw: Buffer; format: ScreenshotFormat }> {
+  const width = payload.width ?? 1280;
+  const height = payload.height ?? 720;
+  const format = screenshotFormat(payload);
+  const badge = watermark ? watermarkSvgLabel("Made with ForgeKit") : "";
+  const label = escapeSvgText(
+    payload.url ?? (payload.html ? "html-body" : "no url"),
+  );
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect fill="#18181b" width="${width}" height="${height}"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${label}</text>${badge}</svg>`;
+  const sharp = (await import("sharp")).default;
+  const raw = await sharp(Buffer.from(svg)).png().toBuffer();
+  return { raw, format };
+}
+
+function applyScreenshotResult(
+  job: RenderJob,
+  result: Awaited<ReturnType<typeof processScreenshotCapture>>,
+  format: ScreenshotFormat,
+): void {
+  const mime = screenshotMime(format);
+  if ("dataUrl" in result) {
+    job.resultUrl = result.dataUrl;
+    job.contentType = result.contentType ?? mime;
+    return;
+  }
+  job.resultUrl = result.fullUrl;
+  job.displayUrl = result.displayUrl;
+  job.contentType = mime;
+}
+
 async function processJob(job: RenderJob) {
   job.status = "processing";
   await persistJob(job);
@@ -198,19 +250,14 @@ async function processJob(job: RenderJob) {
       const raw = await readBodyCapped(res.body);
 
       if (job.type === "screenshot") {
+        const format = screenshotFormat(payload);
         const result = await processScreenshotCapture({
           raw,
           watermark,
+          format,
         });
         if (watermark) await incrementBadgeImpressions();
-        if ("dataUrl" in result) {
-          job.resultUrl = result.dataUrl;
-          job.contentType = "image/png";
-        } else {
-          job.resultUrl = result.fullUrl;
-          job.displayUrl = result.displayUrl;
-          job.contentType = "image/png";
-        }
+        applyScreenshotResult(job, result, format);
       } else {
         const result = await processPdfCapture({
           raw,
@@ -226,23 +273,14 @@ async function processJob(job: RenderJob) {
         job.contentType = "application/pdf";
       }
     } else if (job.type === "screenshot") {
-      const badge = watermark ? watermarkSvgLabel("Made with ForgeKit") : "";
-      const label = url ?? (renderHtml ? "html-body" : "no url");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${label}</text>${badge}</svg>`;
-      const sharp = (await import("sharp")).default;
-      const png = Buffer.from(await sharp(Buffer.from(svg)).png().toBuffer());
+      const { raw, format } = await buildPlaceholderScreenshot(payload, watermark);
       const result = await processScreenshotCapture({
-        raw: png,
+        raw,
         watermark: false,
+        format,
       });
       if (watermark) await incrementBadgeImpressions();
-      if ("dataUrl" in result) {
-        job.resultUrl = result.dataUrl;
-      } else {
-        job.resultUrl = result.fullUrl;
-        job.displayUrl = result.displayUrl;
-      }
-      job.contentType = "image/png";
+      applyScreenshotResult(job, result, format);
     } else {
       job.resultUrl = undefined;
       job.error =
