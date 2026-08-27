@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppToaster } from "@/components/ui/sonner";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -59,6 +60,7 @@ export default function RootLayout({
           </MotionProvider>
         </ThemeProvider>
         <AppToaster />
+        <VisitTracker />
         <Analytics />
         <SpeedInsights />
       </body>

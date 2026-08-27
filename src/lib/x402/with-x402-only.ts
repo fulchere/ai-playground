@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { withX402 } from "@x402/next";
 import { errors } from "@/lib/api/errors";
 import {
@@ -43,6 +43,10 @@ export function withX402Only(
         ),
       );
     }
+
+    // Bail out of Cache Components prerender before withX402 starts the
+    // facilitator /supported fetch (eager syncFacilitatorOnStart).
+    await connection();
 
     try {
       const server = await getX402ResourceServer();

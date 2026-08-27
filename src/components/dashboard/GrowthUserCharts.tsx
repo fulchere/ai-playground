@@ -7,6 +7,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ComposedChart,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,6 +25,7 @@ const CHART_COLORS = {
   axis: "#8a8a93",
   grid: "#242728",
   fill: "#f97316",
+  visitors: "#a1a1aa",
   tooltipBg: "#0d0d0d",
   heatLow: [13, 13, 13] as const,
   heatHigh: [249, 115, 22] as const,
@@ -36,63 +39,83 @@ type Summary = {
   periodDays: number;
 };
 
+type VisitSummary = {
+  pageviews: number;
+  uniqueVisitors: number;
+  convertedVisitors: number;
+  unconvertedVisitors: number;
+  conversionPct: number;
+};
+
 type TimePoint = { date: string; count: number };
+type VisitPoint = {
+  date: string;
+  pageviews: number;
+  visitors: number;
+  unconverted: number;
+};
 type NamedCount = { name: string; count: number };
+type PathCount = { name: string; visitors: number; pageviews: number };
 type ActivityCell = { day_of_week: number; hour: number; count: number };
 
 type GrowthPayload = {
   summary: Summary;
+  visitSummary: VisitSummary;
   signups: TimePoint[];
+  visits: VisitPoint[];
+  unconvertedPaths: PathCount[];
   operations: NamedCount[];
   activity: ActivityCell[];
 };
 
-function fillDateRange(
-  points: TimePoint[],
+function utcDayBounds(
   days: number,
-): { date: string; count: number; label: string }[] {
+  pointDates: string[],
+): { startUtcMs: number; endUtcMs: number } {
   const end = new Date();
-  const byDate = new Map(points.map((p) => [p.date, p.count]));
-
-  let startUtcMs: number;
-  if (days === 0) {
-    if (points.length === 0) {
-      const cur = new Date(
-        Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()),
-      );
-      const key = cur.toISOString().slice(0, 10);
-      const d = cur.getUTCDate();
-      const m = cur.getUTCMonth() + 1;
-      return [{ date: key, count: 0, label: `${m}/${d}` }];
-    }
-    const minKey = points.reduce(
-      (min, p) => (p.date < min ? p.date : min),
-      points[0]!.date,
-    );
-    const parts = minKey.split("-").map(Number);
-    const y = parts[0]!;
-    const mo = parts[1]!;
-    const da = parts[2]!;
-    startUtcMs = Date.UTC(y, mo - 1, da);
-  } else {
-    const start = new Date(end);
-    start.setUTCDate(start.getUTCDate() - (days - 1));
-    startUtcMs = Date.UTC(
-      start.getUTCFullYear(),
-      start.getUTCMonth(),
-      start.getUTCDate(),
-    );
-  }
-
-  const endUtc = Date.UTC(
+  const endUtcMs = Date.UTC(
     end.getUTCFullYear(),
     end.getUTCMonth(),
     end.getUTCDate(),
   );
 
+  if (days === 0) {
+    if (pointDates.length === 0) {
+      return { startUtcMs: endUtcMs, endUtcMs };
+    }
+    const minKey = pointDates.reduce(
+      (min, d) => (d < min ? d : min),
+      pointDates[0]!,
+    );
+    const parts = minKey.split("-").map(Number);
+    return { startUtcMs: Date.UTC(parts[0]!, parts[1]! - 1, parts[2]!), endUtcMs };
+  }
+
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  return {
+    startUtcMs: Date.UTC(
+      start.getUTCFullYear(),
+      start.getUTCMonth(),
+      start.getUTCDate(),
+    ),
+    endUtcMs,
+  };
+}
+
+function fillDateRange(
+  points: TimePoint[],
+  days: number,
+): { date: string; count: number; label: string }[] {
+  const byDate = new Map(points.map((p) => [p.date, p.count]));
+  const { startUtcMs, endUtcMs } = utcDayBounds(
+    days,
+    points.map((p) => p.date),
+  );
+
   const out: { date: string; count: number; label: string }[] = [];
   const cur = new Date(startUtcMs);
-  while (cur.getTime() <= endUtc) {
+  while (cur.getTime() <= endUtcMs) {
     const key = cur.toISOString().slice(0, 10);
     const d = cur.getUTCDate();
     const m = cur.getUTCMonth() + 1;
@@ -100,6 +123,49 @@ function fillDateRange(
       date: key,
       count: byDate.get(key) ?? 0,
       label: `${m}/${d}`,
+    });
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return out;
+}
+
+function fillVisitSignupRange(
+  visits: VisitPoint[],
+  signups: TimePoint[],
+  days: number,
+): {
+  date: string;
+  label: string;
+  visitors: number;
+  signups: number;
+  unconverted: number;
+}[] {
+  const visitByDate = new Map(visits.map((p) => [p.date, p]));
+  const signupByDate = new Map(signups.map((p) => [p.date, p.count]));
+  const { startUtcMs, endUtcMs } = utcDayBounds(days, [
+    ...visits.map((p) => p.date),
+    ...signups.map((p) => p.date),
+  ]);
+
+  const out: {
+    date: string;
+    label: string;
+    visitors: number;
+    signups: number;
+    unconverted: number;
+  }[] = [];
+  const cur = new Date(startUtcMs);
+  while (cur.getTime() <= endUtcMs) {
+    const key = cur.toISOString().slice(0, 10);
+    const d = cur.getUTCDate();
+    const m = cur.getUTCMonth() + 1;
+    const visit = visitByDate.get(key);
+    out.push({
+      date: key,
+      label: `${m}/${d}`,
+      visitors: visit?.visitors ?? 0,
+      signups: signupByDate.get(key) ?? 0,
+      unconverted: visit?.unconverted ?? 0,
     });
     cur.setUTCDate(cur.getUTCDate() + 1);
   }
@@ -161,7 +227,10 @@ export function GrowthUserCharts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [visitSummary, setVisitSummary] = useState<VisitSummary | null>(null);
   const [timeSeries, setTimeSeries] = useState<TimePoint[]>([]);
+  const [visits, setVisits] = useState<VisitPoint[]>([]);
+  const [unconvertedPaths, setUnconvertedPaths] = useState<PathCount[]>([]);
   const [operations, setOperations] = useState<NamedCount[]>([]);
   const [activity, setActivity] = useState<ActivityCell[]>([]);
   const [heatTooltip, setHeatTooltip] = useState<{
@@ -180,7 +249,18 @@ export function GrowthUserCharts() {
         `/api/admin/growth?days=${days}`,
       );
       setSummary(data.summary);
+      setVisitSummary(
+        data.visitSummary ?? {
+          pageviews: 0,
+          uniqueVisitors: 0,
+          convertedVisitors: 0,
+          unconvertedVisitors: 0,
+          conversionPct: 0,
+        },
+      );
       setTimeSeries(data.signups);
+      setVisits(data.visits ?? []);
+      setUnconvertedPaths(data.unconvertedPaths ?? []);
       setOperations(data.operations);
       setActivity(data.activity);
     } catch (e) {
@@ -198,9 +278,17 @@ export function GrowthUserCharts() {
     () => fillDateRange(timeSeries, range),
     [timeSeries, range],
   );
+  const filledVisitSignup = useMemo(
+    () => fillVisitSignupRange(visits, timeSeries, range),
+    [visits, timeSeries, range],
+  );
   const timeSeriesXTicks = useMemo(
     () => buildTimeSeriesXTicks(filledTimeSeries),
     [filledTimeSeries],
+  );
+  const visitSignupXTicks = useMemo(
+    () => buildTimeSeriesXTicks(filledVisitSignup),
+    [filledVisitSignup],
   );
 
   const { matrix, maxActivity } = useMemo(() => {
@@ -258,8 +346,223 @@ export function GrowthUserCharts() {
 
       {loading && <p className="text-sm text-muted">Loading…</p>}
 
-      {!loading && summary && (
+      {!loading && summary && visitSummary && (
         <>
+          <section>
+            <h2 className="font-semibold tracking-tight">Site visits</h2>
+            <p className="mt-1 text-sm text-muted">
+              Anonymous page views vs signups for the selected UTC window.
+              Dashboard and API traffic are excluded.
+            </p>
+            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="border border-border bg-card p-4">
+                <dt className="font-mono text-xs text-muted">Unique visitors</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  {visitSummary.uniqueVisitors.toLocaleString()}
+                </dd>
+              </div>
+              <div className="border border-border bg-card p-4">
+                <dt className="font-mono text-xs text-muted">Pageviews</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  {visitSummary.pageviews.toLocaleString()}
+                </dd>
+              </div>
+              <div className="border border-border bg-card p-4">
+                <dt className="font-mono text-xs text-muted">Did not sign up</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  {visitSummary.unconvertedVisitors.toLocaleString()}
+                </dd>
+                <dd className="mt-0.5 text-[10px] text-muted">
+                  Visitors in this window with no matching account
+                </dd>
+              </div>
+              <div className="border border-border bg-card p-4">
+                <dt className="font-mono text-xs text-muted">Visit → signup</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  {visitSummary.conversionPct.toLocaleString()}%
+                </dd>
+                <dd className="mt-0.5 text-[10px] text-muted">
+                  {visitSummary.convertedVisitors.toLocaleString()} converted
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <div className="grid gap-8 lg:grid-cols-2">
+            <section className="min-w-0 border border-border bg-card p-4">
+              <h2 className="font-semibold tracking-tight">Visits vs signups</h2>
+              <p className="mt-1 text-sm text-muted">
+                Daily unique visitors and new accounts (UTC).
+              </p>
+              <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: CHART_COLORS.visitors }}
+                  />
+                  Visitors
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: CHART_COLORS.fill }}
+                  />
+                  Signups
+                </span>
+              </div>
+              <div className="mt-4 h-[280px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={filledVisitSignup}
+                    margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient
+                        id="visitAreaFill"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor={CHART_COLORS.visitors}
+                          stopOpacity={0.28}
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor={CHART_COLORS.visitors}
+                          stopOpacity={0}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      stroke={CHART_COLORS.grid}
+                      strokeDasharray="3 3"
+                    />
+                    <XAxis
+                      dataKey="label"
+                      ticks={visitSignupXTicks}
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
+                    />
+                    <YAxis
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
+                      allowDecimals={false}
+                      width={40}
+                    />
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(value, name) => {
+                        const v = value as number | string | undefined;
+                        const text =
+                          typeof v === "number"
+                            ? v.toLocaleString()
+                            : v != null
+                              ? String(v)
+                              : "—";
+                        const label =
+                          name === "visitors"
+                            ? "Visitors"
+                            : name === "signups"
+                              ? "Signups"
+                              : name === "unconverted"
+                                ? "Did not sign up"
+                                : String(name ?? "");
+                        return [text, label];
+                      }}
+                      labelFormatter={(_label, payload) => {
+                        const row = payload?.[0]?.payload as
+                          | { date?: string }
+                          | undefined;
+                        return row?.date ?? "";
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="visitors"
+                      name="visitors"
+                      stroke={CHART_COLORS.visitors}
+                      fill="url(#visitAreaFill)"
+                      strokeWidth={2}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="signups"
+                      name="signups"
+                      stroke={CHART_COLORS.fill}
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            </section>
+
+            <section className="min-w-0 border border-border bg-card p-4">
+              <h2 className="font-semibold tracking-tight">
+                Pages without signup
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Paths visited by people who still have no account.
+              </p>
+              <div className="mt-4 h-[min(480px,70vh)] w-full min-w-0">
+                {unconvertedPaths.length === 0 ? (
+                  <p className="text-sm text-muted">No data in this window.</p>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      layout="vertical"
+                      data={unconvertedPaths}
+                      margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                    >
+                      <CartesianGrid
+                        stroke={CHART_COLORS.grid}
+                        strokeDasharray="3 3"
+                        horizontal={false}
+                      />
+                      <XAxis
+                        type="number"
+                        tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
+                        allowDecimals={false}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="name"
+                        width={140}
+                        tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
+                        tickFormatter={(v: string) =>
+                          v.length > 22 ? `${v.slice(0, 20)}…` : v
+                        }
+                      />
+                      <Tooltip
+                        contentStyle={tooltipStyle}
+                        formatter={(value, name) => {
+                          const v = value as number | string | undefined;
+                          const text =
+                            typeof v === "number"
+                              ? v.toLocaleString()
+                              : v != null
+                                ? String(v)
+                                : "—";
+                          return [
+                            text,
+                            name === "visitors" ? "Visitors" : "Pageviews",
+                          ];
+                        }}
+                      />
+                      <Bar
+                        dataKey="visitors"
+                        name="visitors"
+                        fill={CHART_COLORS.fill}
+                        radius={[0, 4, 4, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+            </section>
+          </div>
+
           <section>
             <h2 className="font-semibold tracking-tight">User metrics</h2>
             <p className="mt-1 text-sm text-muted">

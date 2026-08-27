@@ -14,7 +14,8 @@ export default async function GrowthDashboardPage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Growth metrics</h1>
       <p className="mt-2 text-sm text-muted">
-        Lifetime counters plus range-scoped user and API activity from Supabase.
+        Lifetime counters plus range-scoped visits, signups, and API activity
+        from Supabase.
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <MetricCard label="Total API calls" value={stats.totalCalls.toLocaleString()} />

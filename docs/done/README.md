@@ -15,6 +15,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
 | [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |
 | [Link headers (RFC 8288)](./link-headers.md) | Homepage `Link` headers for agent discovery (`api-catalog`, `service-desc`, `service-doc`, `describedby`) |
+| [Auth.md discovery](./auth-md.md) | `/auth.md` + OAuth PRM/AS metadata; GitHub signup → API key (discovery only) |
 
 ## Verification commands (pSEO)
 

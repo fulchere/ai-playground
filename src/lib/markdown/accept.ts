@@ -77,6 +77,7 @@ export function prefersMarkdown(acceptHeader: string | null): boolean {
 const SKIP_EXACT = new Set([
   "/llms.txt",
   "/openapi.json",
+  "/auth.md",
   "/robots.txt",
   "/sitemap.xml",
   "/favicon.ico",

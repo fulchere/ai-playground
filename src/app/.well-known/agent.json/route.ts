@@ -18,6 +18,7 @@ export async function GET() {
       type: "api_key",
       header: "Authorization",
       format: "Bearer fk_live_...",
+      auth_md: `${APP_URL}/auth.md`,
     },
     x402: {
       enabled: true,

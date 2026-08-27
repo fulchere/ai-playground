@@ -68,7 +68,7 @@ export default function DocsPage() {
         REST API reference for ForgeKit. Try endpoints inline, no API key required for demo.
       </p>
 
-      <div className="mt-8 flex gap-4">
+      <div className="mt-8 flex flex-wrap gap-4">
         <Link
           href="/openapi.json"
           className="rounded-lg border border-border px-4 py-2 text-sm hover:border-accent"
@@ -80,6 +80,12 @@ export default function DocsPage() {
           className="rounded-lg border border-border px-4 py-2 text-sm hover:border-accent"
         >
           llms.txt
+        </Link>
+        <Link
+          href="/auth.md"
+          className="rounded-lg border border-border px-4 py-2 text-sm hover:border-accent"
+        >
+          auth.md
         </Link>
       </div>
 

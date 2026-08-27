@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { WWW_AUTHENTICATE_RESOURCE_METADATA } from "@/lib/discovery/auth-md";
 
 export type ProblemDetails = {
   type: string;
@@ -24,13 +25,16 @@ export function problemResponse(
 
 export const errors = {
   unauthorized: (detail = "Invalid or missing API key") =>
-    problemResponse({
-      type: "https://useforgekit.dev/errors/unauthorized",
-      title: "Unauthorized",
-      status: 401,
-      detail,
-      code: "UNAUTHORIZED",
-    }),
+    problemResponse(
+      {
+        type: "https://useforgekit.dev/errors/unauthorized",
+        title: "Unauthorized",
+        status: 401,
+        detail,
+        code: "UNAUTHORIZED",
+      },
+      { "WWW-Authenticate": WWW_AUTHENTICATE_RESOURCE_METADATA },
+    ),
   forbidden: (detail: string) =>
     problemResponse({
       type: "https://useforgekit.dev/errors/forbidden",

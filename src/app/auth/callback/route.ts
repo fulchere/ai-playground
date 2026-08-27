@@ -20,6 +20,7 @@ import {
   persistTrustCheck,
 } from "@/lib/trust/signup-trust";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
+import { VISITOR_COOKIE, parseVisitorId } from "@/lib/analytics/visits";
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -42,18 +43,24 @@ export async function GET(request: Request) {
         const service = createServiceClient();
         const cookieStore = await cookies();
         const refCode = cookieStore.get("fk_ref")?.value;
+        const visitorId = parseVisitorId(
+          cookieStore.get(VISITOR_COOKIE)?.value,
+        );
         const signupIp = extractSignupIp(request);
 
         const { data: profile } = await service
           .from("profiles")
-          .select("created_at, referred_by, trust_status")
+          .select("created_at, referred_by, trust_status, visitor_id")
           .eq("id", userId)
           .single();
 
-        await service
-          .from("profiles")
-          .update({ last_active_at: now })
-          .eq("id", userId);
+        const profileUpdate: { last_active_at: string; visitor_id?: string } = {
+          last_active_at: now,
+        };
+        if (visitorId && !profile?.visitor_id) {
+          profileUpdate.visitor_id = visitorId;
+        }
+        await service.from("profiles").update(profileUpdate).eq("id", userId);
 
         await grantAdminIfEligible(
           service,

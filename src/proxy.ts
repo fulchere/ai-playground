@@ -12,6 +12,11 @@ import {
   MARKDOWN_PATH_HEADER,
 } from "@/lib/markdown/origin";
 import { HOMEPAGE_LINK_HEADER } from "@/lib/discovery/link-headers";
+import {
+  VISITOR_COOKIE,
+  parseVisitorId,
+  visitorCookieOptions,
+} from "@/lib/analytics/visits";
 
 function withVaryAccept(response: NextResponse): NextResponse {
   const existing = response.headers.get("Vary");
@@ -34,6 +39,21 @@ function withHomepageLink(
   if (pathname === "/") {
     response.headers.append("Link", HOMEPAGE_LINK_HEADER);
   }
+  return response;
+}
+
+function withVisitorCookie(
+  request: NextRequest,
+  response: NextResponse,
+): NextResponse {
+  if (parseVisitorId(request.cookies.get(VISITOR_COOKIE)?.value)) {
+    return response;
+  }
+  response.cookies.set(
+    VISITOR_COOKIE,
+    crypto.randomUUID(),
+    visitorCookieOptions(),
+  );
   return response;
 }
 
@@ -73,9 +93,12 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isSupabaseConfigured()) {
-    return withHomepageLink(
-      withVaryAccept(NextResponse.next({ request })),
-      pathname,
+    return withVisitorCookie(
+      request,
+      withHomepageLink(
+        withVaryAccept(NextResponse.next({ request })),
+        pathname,
+      ),
     );
   }
 
@@ -117,7 +140,10 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return withHomepageLink(withVaryAccept(supabaseResponse), pathname);
+  return withVisitorCookie(
+    request,
+    withHomepageLink(withVaryAccept(supabaseResponse), pathname),
+  );
 }
 
 export const config = {
