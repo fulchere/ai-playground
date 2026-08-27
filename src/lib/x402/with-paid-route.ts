@@ -12,6 +12,8 @@ import {
   X402_AGENT_AUTH,
   x402RouteConfig,
 } from "@/lib/x402/server";
+import type { DeclareDiscoveryExtensionInput } from "@x402/extensions/bazaar";
+import { getRouteDiscovery } from "@/lib/x402/discovery";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -42,7 +44,23 @@ type PaidRouteOptions = {
   price: string;
   description: string;
   mimeType?: string;
+  discovery?: DeclareDiscoveryExtensionInput;
 };
+
+function buildRouteConfig(
+  operation: OperationType,
+  method: "GET" | "POST",
+  options: PaidRouteOptions,
+) {
+  const discovery =
+    options.discovery ?? getRouteDiscovery(operation, method);
+  return x402RouteConfig({
+    price: options.price,
+    description: options.description,
+    mimeType: options.mimeType,
+    discovery,
+  });
+}
 
 /**
  * Dual-path: API key → credit metering via withApiAuth;
@@ -52,6 +70,7 @@ export function withPaidRoute(
   operation: OperationType,
   handler: ApiHandler,
   options: PaidRouteOptions,
+  method: "GET" | "POST" = "POST",
 ) {
   const apiKeyHandler = withApiAuth(operation, handler);
 
@@ -97,7 +116,7 @@ export function withPaidRoute(
 
       const wrapped = withX402(
         x402Handler,
-        x402RouteConfig(options),
+        buildRouteConfig(operation, method, options),
         server,
       );
 

@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = buildMetadata({
+  title: "Privacy Policy",
+  description: "ForgeKit privacy policy — how we collect and use data.",
+  path: "/privacy",
+});
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
+      <p className="mt-2 text-sm text-muted">Last updated: August 27, 2026</p>
+
+      <div className="prose prose-neutral mt-10 max-w-none dark:prose-invert">
+        <p>
+          ForgeKit (&quot;we&quot;, &quot;us&quot;) operates{" "}
+          <Link href="/">useforgekit.dev</Link>, a developer utility API platform.
+          This policy describes how we handle personal and usage data.
+        </p>
+
+        <h2>Information we collect</h2>
+        <ul>
+          <li>
+            <strong>Account data:</strong> GitHub OAuth profile (name, email, avatar)
+            when you sign up.
+          </li>
+          <li>
+            <strong>API usage:</strong> Request metadata (endpoint, timestamps, credit
+            consumption) for billing and rate limiting.
+          </li>
+          <li>
+            <strong>Payment data:</strong> Stripe customer IDs and subscription status.
+            We do not store full card numbers.
+          </li>
+          <li>
+            <strong>Support email:</strong> Messages sent to{" "}
+            <a href="mailto:ops@useforgekit.dev">ops@useforgekit.dev</a> or{" "}
+            <a href="mailto:hello@useforgekit.dev">hello@useforgekit.dev</a>.
+          </li>
+        </ul>
+
+        <h2>How we use data</h2>
+        <ul>
+          <li>Provide and improve API services, dashboards, and billing.</li>
+          <li>Prevent abuse, fraud, and security incidents.</li>
+          <li>Send product emails you opt into (lifecycle, usage alerts).</li>
+          <li>Comply with legal obligations.</li>
+        </ul>
+
+        <h2>Third-party services</h2>
+        <p>
+          We use Supabase (database/auth), Stripe (payments), Resend (email),
+          Vercel (hosting), Cloudflare (CDN/DNS), and optional analytics providers.
+          Each has its own privacy policy.
+        </p>
+
+        <h2>Data retention</h2>
+        <p>
+          Account and usage logs are retained while your account is active. You may
+          request deletion by emailing{" "}
+          <a href="mailto:ops@useforgekit.dev">ops@useforgekit.dev</a>.
+        </p>
+
+        <h2>Your rights</h2>
+        <p>
+          Depending on jurisdiction, you may request access, correction, or deletion
+          of personal data. Contact us at{" "}
+          <a href="mailto:ops@useforgekit.dev">ops@useforgekit.dev</a>.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          ForgeKit ·{" "}
+          <a href="mailto:ops@useforgekit.dev">ops@useforgekit.dev</a>
+        </p>
+      </div>
+
+      <p className="mt-12 text-sm text-muted">
+        See also our <Link href="/terms">Terms of Service</Link>.
+      </p>
+    </main>
+  );
+}

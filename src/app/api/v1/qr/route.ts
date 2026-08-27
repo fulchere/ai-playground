@@ -161,4 +161,5 @@ export const GET = withPaidRoute(
     description: "ForgeKit QR code generation",
     mimeType: "image/png",
   },
+  "GET",
 );

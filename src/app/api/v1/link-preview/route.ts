@@ -105,4 +105,5 @@ export const GET = withPaidRoute(
     description: "ForgeKit link preview metadata",
     mimeType: "application/json",
   },
+  "GET",
 );

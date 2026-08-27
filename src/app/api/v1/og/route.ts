@@ -70,4 +70,5 @@ export const GET = withPaidRoute(
     description: "ForgeKit OG image generation",
     mimeType: "image/png",
   },
+  "GET",
 );

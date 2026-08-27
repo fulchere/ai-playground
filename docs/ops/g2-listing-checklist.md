@@ -1,6 +1,12 @@
 # G2 listing checklist
 
-Manual ops for Growth P3 G2/Capterra. Run in parallel with indexation monitoring.
+Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklist.md](./entity-profiles-checklist.md).
+
+## Pre-flight
+
+- [ ] **Privacy policy page** at `/privacy` (G2 reviewers check this — blocker)
+- [ ] Route `ops@useforgekit.dev` → `forgekitagentic@agentmail.to` for domain verification emails
+- [ ] Logo exports: 400px PNG (G2), SVG grid logo for G2 Grids, banner 1260×240
 
 ## Claim profile
 
@@ -28,7 +34,11 @@ Manual ops for Growth P3 G2/Capterra. Run in parallel with indexation monitoring
 
 - [x] "Review us on G2" link on `/docs` (points to G2 reviews URL — update href after claim)
 - [ ] After velocity emails live: ask first 5–10 upgraders for reviews
-- [ ] **Defer paid G2/Capterra** until ≥70% indexation + 20 organic reviews
+- [ ] **Defer paid G2/Capterra tiers** until ≥70% indexation + 20 organic reviews
+
+## G2 Digital Markets (separate from G2.com)
+
+G2 and G2 Digital Markets use **separate accounts and review pools**. After G2 claim, also submit at [app.g2digitalmarkets.com/get-listed/start](https://app.g2digitalmarkets.com/get-listed/start). Listing publishes on **Capterra first**; add GetApp and Software Advice from the same vendor cabinet later.
 
 ## Post-claim
 

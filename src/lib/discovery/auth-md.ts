@@ -12,7 +12,7 @@ export const WWW_AUTHENTICATE_RESOURCE_METADATA = `Bearer FAKESECRET_g3h4i5j6k7l
  */
 export function getProtectedResourceMetadata() {
   return {
-    resource: `${APP_URL}/api/v1`,
+    resource: APP_URL,
     resource_name: SITE_NAME,
     authorization_servers: [APP_URL],
     scopes_supported: ["api"],

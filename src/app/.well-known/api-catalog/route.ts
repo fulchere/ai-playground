@@ -29,6 +29,21 @@ function catalogBody(): string {
           },
         ],
       },
+      {
+        anchor: `${APP_URL}/mcp`,
+        "service-desc": [
+          {
+            href: `${APP_URL}/.well-known/mcp/server-card.json`,
+            type: "application/json",
+          },
+        ],
+        "service-doc": [
+          {
+            href: `${APP_URL}/docs`,
+            type: "text/html",
+          },
+        ],
+      },
     ],
   });
 }

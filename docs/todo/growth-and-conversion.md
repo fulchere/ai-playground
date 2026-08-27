@@ -30,9 +30,13 @@ pSEO comparison/alternative/integration pages are **shipped** — see [done reco
 ## P3 — Scale
 
 - [x] Expansion revenue emails (usage velocity) — [done](../done/expansion-revenue-emails.md)
-- [ ] G2 / Capterra listing + review collection — [ops checklist](../ops/g2-listing-checklist.md); review link on `/docs`
-- [ ] Build-in-public content calendar
+- [ ] G2 / Capterra listing + review collection — [ops checklist](../ops/g2-listing-checklist.md); review link on `/docs`; tracked in [discoverability](./discoverability.md) Phase 0D + Phase 7
+- [ ] Build-in-public content calendar — overlaps [discoverability](./discoverability.md) Phase 4 launch sequence
 - [ ] GSC feedback loop tied to content pruning (overlaps [pseo-operations](./pseo-operations.md))
+
+## Discoverability (cross-track)
+
+Full dual-track plan: [discoverability.md](./discoverability.md) (Phase 0 active) + [discoverability-backlog.md](./discoverability-backlog.md) (Phases 1–7). Agent ops inbox: `forgekitagentic@agentmail.to` (send/receive verified).
 
 ## Already in repo (not growth-loop backlog)
 

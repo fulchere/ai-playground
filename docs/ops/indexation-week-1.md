@@ -39,6 +39,7 @@ Rotation at 300/day will reach full corpus in ~5 days. True index rate not meani
 ## Actions this week
 
 - [x] Baseline log created
+- [x] Engineering: discoverability Phase 0 shipped (well-known URIs, Bazaar code, privacy, robots) — see [discoverability-phase0.md](../done/discoverability-phase0.md)
 - [ ] Monitor `/dashboard/pseo` next Monday
 - [ ] Re-run when GSC shows first impressions (week 2–3)
 

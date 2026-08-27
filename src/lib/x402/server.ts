@@ -1,7 +1,13 @@
 import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import type { RouteConfig } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
+import {
+  bazaarResourceServerExtension,
+  declareDiscoveryExtension,
+  type DeclareDiscoveryExtensionInput,
+} from "@x402/extensions/bazaar";
 import type { ApiAuthContext } from "@/lib/api/auth";
+import { APP_URL } from "@/lib/seo/constants";
 
 const DEFAULT_MAINNET_FACILITATOR = "https://facilitator.payai.network";
 const DEFAULT_TESTNET_FACILITATOR = "https://x402.org/facilitator";
@@ -87,10 +93,9 @@ export async function getX402ResourceServer(): Promise<x402ResourceServer> {
     cachedKey = cacheKey;
     serverPromise = (async () => {
       const facilitator = await buildFacilitator(facilitatorUrl);
-      cachedServer = new x402ResourceServer(facilitator).register(
-        network,
-        new ExactEvmScheme(),
-      );
+      cachedServer = new x402ResourceServer(facilitator)
+        .register(network, new ExactEvmScheme())
+        .registerExtension(bazaarResourceServerExtension);
       return cachedServer;
     })();
   }
@@ -102,6 +107,7 @@ export function x402RouteConfig(opts: {
   price: string;
   description: string;
   mimeType?: string;
+  discovery?: DeclareDiscoveryExtensionInput;
 }): RouteConfig {
   const payTo = getX402PayTo();
   if (!payTo) {
@@ -110,14 +116,20 @@ export function x402RouteConfig(opts: {
     );
   }
 
-  return {
+  const config: RouteConfig = {
     accepts: {
       scheme: "exact",
       price: opts.price,
       network: getX402Network(),
       payTo,
     },
-    description: opts.description,
+    description: opts.description.slice(0, 500),
     mimeType: opts.mimeType ?? "application/json",
   };
+
+  if (opts.discovery) {
+    config.extensions = declareDiscoveryExtension(opts.discovery);
+  }
+
+  return config;
 }
