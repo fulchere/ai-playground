@@ -33,13 +33,6 @@ export function HeroSection() {
           animate="show"
           className="text-left"
         >
-          <motion.p
-            variants={heroItem}
-            className="flex items-center gap-2 font-mono text-xs text-muted"
-          >
-            <span className="accent-dot-round" aria-hidden />
-            POST /api/v1/screenshot · MCP · REST
-          </motion.p>
           <motion.h1
             variants={heroItem}
             className="mt-4 text-4xl font-semibold tracking-[-0.02em] sm:text-5xl lg:text-[2.75rem] lg:leading-[1.1]"
