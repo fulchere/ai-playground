@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { getPublicStats } from "@/lib/stats/public-stats";
 
 export const instant = false;
 
 export default async function GrowthDashboardPage() {
   await connection();
+  await requireAdminPage("/dashboard/growth");
   const stats = await getPublicStats();
 
   return (

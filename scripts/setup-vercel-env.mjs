@@ -77,6 +77,7 @@ const toSync = {
   INDEXNOW_KEY: local.INDEXNOW_KEY,
   GOOGLE_SERVICE_ACCOUNT_JSON: gscJson?.startsWith("{") ? gscJson : undefined,
   GSC_SITE_URL: local.GSC_SITE_URL ?? "sc-domain:useforgekit.dev",
+  ADMIN_EMAILS: local.ADMIN_EMAILS ?? "fulchere@msu.edu",
 };
 
 console.log("\nSyncing to Vercel Production…");

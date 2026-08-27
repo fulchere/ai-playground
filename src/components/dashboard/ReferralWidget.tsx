@@ -7,14 +7,22 @@ import { trackGrowthEvent } from "@/lib/analytics/events";
 export function ReferralWidget() {
   const [code, setCode] = useState<string | null>(null);
   const [stats, setStats] = useState({ pending: 0, granted: 0 });
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    fetch("/api/dashboard/referral")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) {
+    Promise.all([
+      fetch("/api/dashboard/referral"),
+      fetch("/api/dashboard/admin"),
+    ])
+      .then(async ([refRes, adminRes]) => {
+        if (refRes.ok) {
+          const data = await refRes.json();
           setCode(data.referralCode);
           setStats({ pending: data.pending ?? 0, granted: data.granted ?? 0 });
+        }
+        if (adminRes.ok) {
+          const admin = await adminRes.json();
+          setIsAdmin(admin.isAdmin === true);
         }
       })
       .catch(() => null);
@@ -46,9 +54,19 @@ export function ReferralWidget() {
       <p className="mt-4 text-xs text-muted">
         Pending: {stats.pending} · Granted: {stats.granted}
       </p>
-      <Link href="/dashboard/growth" className="mt-2 inline-block text-xs text-accent">
-        View growth metrics →
-      </Link>
+      {isAdmin ? (
+        <div className="mt-3 flex flex-wrap gap-3 text-xs">
+          <Link href="/dashboard/admin" className="text-accent hover:underline">
+            Admin →
+          </Link>
+          <Link href="/dashboard/growth" className="text-accent hover:underline">
+            Growth metrics →
+          </Link>
+          <Link href="/dashboard/pseo" className="text-accent hover:underline">
+            pSEO ops →
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }

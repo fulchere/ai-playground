@@ -1,0 +1,185 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+type AdminUser = {
+  id: string;
+  email: string | null;
+  referral_code: string | null;
+  is_admin: boolean;
+  subscription_tier: string;
+  created_at: string;
+  last_active_at: string | null;
+};
+
+export function AdminUserPanel() {
+  const [query, setQuery] = useState("");
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const loadUsers = useCallback(async (q?: string) => {
+    setError(null);
+    setSearching(true);
+    try {
+      const params = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+      const res = await fetch(`/api/admin/users${params}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to load users");
+        return;
+      }
+      setUsers(data.users ?? []);
+    } catch {
+      setError("Failed to load users");
+    } finally {
+      setSearching(false);
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadUsers();
+  }, [loadUsers]);
+
+  async function toggleAdmin(user: AdminUser) {
+    setUpdatingId(user.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isAdmin: !user.is_admin }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Update failed");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)),
+      );
+      if (!query.trim() && !data.user.is_admin) {
+        setUsers((prev) => prev.filter((u) => u.id !== user.id));
+      }
+    } catch {
+      setError("Update failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  return (
+    <div className="mt-8 space-y-6">
+      <section className="border border-border bg-card p-6">
+        <h2 className="font-semibold">Look up users</h2>
+        <p className="mt-1 text-sm text-muted">
+          Search by email, referral code (FK-…), or user UUID.
+        </p>
+        <form
+          className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void loadUsers(query);
+          }}
+        >
+          <div className="flex-1">
+            <Label htmlFor="user-search">Search</Label>
+            <Input
+              id="user-search"
+              placeholder="email@example.com or FK-ABC12345"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="mt-1.5"
+            />
+          </div>
+          <Button type="submit" disabled={searching}>
+            {searching ? "Searching…" : "Search"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={searching}
+            onClick={() => {
+              setQuery("");
+              void loadUsers();
+            }}
+          >
+            Show admins
+          </Button>
+        </form>
+      </section>
+
+      {error ? (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          {error}
+        </p>
+      ) : null}
+
+      <section className="border border-border bg-card p-6">
+        <h2 className="font-semibold">
+          {query.trim() ? "Results" : "Current admins"}
+        </h2>
+        {loading ? (
+          <p className="mt-4 text-sm text-muted">Loading…</p>
+        ) : users.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">No users found.</p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="py-2 pr-4 font-medium">Email</th>
+                  <th className="py-2 pr-4 font-medium">Referral</th>
+                  <th className="py-2 pr-4 font-medium">Tier</th>
+                  <th className="py-2 pr-4 font-medium">Admin</th>
+                  <th className="py-2 font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user.id} className="border-b border-border/50">
+                    <td className="py-3 pr-4">
+                      <p>{user.email ?? "—"}</p>
+                      <p className="font-mono text-xs text-muted">{user.id}</p>
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-xs">
+                      {user.referral_code ?? "—"}
+                    </td>
+                    <td className="py-3 pr-4">{user.subscription_tier}</td>
+                    <td className="py-3 pr-4">
+                      {user.is_admin ? (
+                        <span className="text-green-500">Yes</span>
+                      ) : (
+                        <span className="text-muted">No</span>
+                      )}
+                    </td>
+                    <td className="py-3">
+                      <Button
+                        size="sm"
+                        variant={user.is_admin ? "outline" : "default"}
+                        disabled={updatingId === user.id}
+                        onClick={() => void toggleAdmin(user)}
+                      >
+                        {updatingId === user.id
+                          ? "Saving…"
+                          : user.is_admin
+                            ? "Revoke admin"
+                            : "Grant admin"}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

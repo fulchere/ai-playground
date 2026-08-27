@@ -8,6 +8,7 @@ import {
 } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/send";
 import { applyReferralSignupBonus } from "@/lib/referral";
+import { grantAdminIfEligible } from "@/lib/auth/admin";
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -41,6 +42,12 @@ export async function GET(request: Request) {
           .from("profiles")
           .update({ last_active_at: now })
           .eq("id", userId);
+
+        await grantAdminIfEligible(
+          service,
+          userId,
+          sessionData.user.email,
+        );
 
         if (refCode && !profile?.referred_by) {
           const { data: referrer } = await service

@@ -88,6 +88,7 @@ Manual E2E:
 
 ## Known limitations
 
-- Admin dashboards (`/dashboard/pseo`, `/dashboard/growth`) are not separately gated
+- Admin dashboards (`/dashboard/admin`, `/dashboard/pseo`, `/dashboard/growth`) require `profiles.is_admin = true`
+- Grant via `ADMIN_EMAILS` env (auto on login), admin UI at `/dashboard/admin`, or `ADMIN_USER_IDS` UUID allowlist
 - Preview deploys need Supabase redirect URLs for preview domains
 - GitHub private email → profile `email` may be null

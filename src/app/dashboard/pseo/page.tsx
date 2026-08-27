@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
+import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { getPseoDbStats, getJsonIndexableTotal } from "@/lib/pseo/db-stats";
 import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
+
+export const instant = false;
 
 function pct(value: number | null, digits = 1): string {
   if (value === null) return "—";
@@ -196,7 +200,10 @@ function PseoDashboardFallback() {
   );
 }
 
-export default function PseoMonitoringDashboard() {
+export default async function PseoMonitoringDashboard() {
+  await connection();
+  await requireAdminPage("/dashboard/pseo");
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
       <h1 className="text-2xl font-bold">pSEO Monitoring</h1>
