@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { motion } from "motion/react";
 import {
@@ -10,6 +11,10 @@ import {
   type BillingInterval,
   type TierId,
 } from "@/lib/pricing";
+import {
+  X402_HOME_SAMPLES,
+  X402_NETWORK_LABEL,
+} from "@/lib/marketing/x402-home";
 import { UsageCalculator } from "@/components/pricing/UsageCalculator";
 import { EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion";
 
@@ -18,6 +23,7 @@ const FEATURE_ROWS = [
   { label: "Watermark-free", key: "watermark" as const },
   { label: "Rate limit", key: "rate" as const },
   { label: "MCP access", key: "mcp" as const },
+  { label: "x402 pay-per-call", key: "x402" as const },
   { label: "Priority queue + SLA", key: "priority" as const },
 ];
 
@@ -155,6 +161,23 @@ export function PricingSection() {
       </motion.div>
 
       <p className="mt-8 text-sm text-muted">
+        <span className="font-medium text-foreground">Agent / x402 pricing.</span>{" "}
+        Pay per request with USDC on {X402_NETWORK_LABEL}. QR from{" "}
+        {X402_HOME_SAMPLES.qr}, OG from {X402_HOME_SAMPLES.og}, screenshot from{" "}
+        {X402_HOME_SAMPLES.screenshot}. No account required.{" "}
+        <Link href="/docs" className="text-accent hover:underline">
+          Docs
+        </Link>
+        {" · "}
+        <Link
+          href="/.well-known/agent.json"
+          className="text-accent hover:underline"
+        >
+          agent.json
+        </Link>
+      </p>
+
+      <p className="mt-4 text-sm text-muted">
         12,000 renders for $49 vs $79 at ScreenshotOne. Same volume, all APIs included.
       </p>
 
@@ -191,6 +214,8 @@ function FeatureComparison() {
         return `${tier.rateLimitPerMin}/min`;
       case "mcp":
         return tier.mcpAccess ? "✓" : "-";
+      case "x402":
+        return "✓";
       case "priority":
         return tier.priorityQueue ? tier.sla ?? "✓" : "-";
     }

@@ -44,7 +44,8 @@ export function HeroSection() {
             className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted"
           >
             One credit pool, one API key. Ship with REST or connect agents via MCP.
-            250 free credits, no card required.{" "}
+            Pay per call with x402 USDC on Base — no signup required. 250 free credits,
+            no card required.{" "}
             <Link href="/docs" className="text-foreground underline-offset-4 hover:underline">
               Read the docs
             </Link>
