@@ -1,18 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { FraudKpiGrid } from "@/components/dashboard/FraudKpiGrid";
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-type FraudSummary = {
-  blockedTotal: number;
-  blockedLast24h: number;
-  blockedLast7d: number;
-  topReasons: { reason: string; count: number }[];
-  creditsPrevented: number;
-  blockRatePercent: number;
-};
+import { EMPTY_FRAUD_SUMMARY } from "@/lib/dashboard/fraud-placeholders";
+import type { FraudSummaryDisplay } from "@/lib/dashboard/fraud-placeholders";
 
 type FraudLog = {
   id: string;
@@ -39,15 +34,19 @@ function reasonLabel(code: string | null): string {
 }
 
 export function AdminFraudPanel() {
-  const [summary, setSummary] = useState<FraudSummary | null>(null);
+  const [summary, setSummary] = useState<FraudSummaryDisplay | null>(null);
   const [logs, setLogs] = useState<FraudLog[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [since, setSince] = useState("7d");
   const [selected, setSelected] = useState<FraudLog | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const pending = !loaded;
+  const effectiveSummary = summary ?? EMPTY_FRAUD_SUMMARY;
 
   const sinceIso = useCallback(() => {
     const days = since === "24h" ? 1 : since === "30d" ? 30 : 7;
@@ -56,7 +55,7 @@ export function AdminFraudPanel() {
 
   const loadFraud = useCallback(async () => {
     setError(null);
-    setLoading(true);
+    setFetching(true);
     try {
       const params = new URLSearchParams({
         status: "blocked",
@@ -69,13 +68,14 @@ export function AdminFraudPanel() {
         setError(data.error ?? "Failed to load fraud log");
         return;
       }
-      setSummary(data.summary ?? null);
+      setSummary(data.summary ?? EMPTY_FRAUD_SUMMARY);
       setLogs(data.logs ?? []);
       setTotal(data.total ?? 0);
+      setLoaded(true);
     } catch {
       setError("Failed to load fraud log");
     } finally {
-      setLoading(false);
+      setFetching(false);
     }
   }, [query, sinceIso]);
 
@@ -106,36 +106,25 @@ export function AdminFraudPanel() {
     }
   }
 
+  const refreshLabel =
+    fetching && !loaded
+      ? "Loading…"
+      : fetching
+        ? "Refreshing…"
+        : "Refresh";
+
   return (
-    <div className="mt-8 space-y-6">
+    <div
+      className={`mt-8 space-y-6${fetching && loaded ? " opacity-90" : ""}`}
+      aria-busy={fetching}
+    >
       <section className="border border-border bg-card p-6">
         <p className="text-sm text-muted">
           Signups blocked from receiving free credits. Review signals and unblock
           false positives.
         </p>
 
-        {summary ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-border bg-background p-3">
-              <p className="text-xs text-muted">Blocked (24h)</p>
-              <p className="text-xl font-semibold">{summary.blockedLast24h}</p>
-            </div>
-            <div className="rounded-lg border border-border bg-background p-3">
-              <p className="text-xs text-muted">Blocked (7d)</p>
-              <p className="text-xl font-semibold">{summary.blockedLast7d}</p>
-            </div>
-            <div className="rounded-lg border border-border bg-background p-3">
-              <p className="text-xs text-muted">Credits prevented</p>
-              <p className="text-xl font-semibold">
-                {summary.creditsPrevented.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-lg border border-border bg-background p-3">
-              <p className="text-xs text-muted">Block rate</p>
-              <p className="text-xl font-semibold">{summary.blockRatePercent}%</p>
-            </div>
-          </div>
-        ) : null}
+        <FraudKpiGrid summary={effectiveSummary} pending={pending} />
 
         <form
           className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
@@ -167,8 +156,8 @@ export function AdminFraudPanel() {
               <option value="30d">Last 30 days</option>
             </select>
           </div>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Loading…" : "Refresh"}
+          <Button type="submit" disabled={fetching && !loaded}>
+            {refreshLabel}
           </Button>
         </form>
       </section>
@@ -181,71 +170,69 @@ export function AdminFraudPanel() {
 
       <section className="border border-border bg-card p-6">
         <h3 className="font-semibold">
-          Blocked signups ({total})
+          Blocked signups (
+          <AnimatedNumber value={total} pending={pending} />)
         </h3>
-        {loading ? (
-          <p className="mt-4 text-sm text-muted">Loading…</p>
-        ) : logs.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">
-            No blocked signups in this period.
-          </p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border text-left">
-                  <th className="py-2 pr-4 font-medium">Blocked at</th>
-                  <th className="py-2 pr-4 font-medium">Account</th>
-                  <th className="py-2 pr-4 font-medium">Reason</th>
-                  <th className="py-2 pr-4 font-medium">Signals</th>
-                  <th className="py-2 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logs.map((log) => (
-                  <tr key={log.id} className="border-b border-border/50">
-                    <td className="py-3 pr-4 text-xs text-muted">
-                      {formatDate(log.createdAt)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <p>{log.email ?? log.githubUsername ?? "-"}</p>
-                      <p className="font-mono text-xs text-muted">{log.userId}</p>
-                    </td>
-                    <td className="py-3 pr-4 text-xs">
-                      {reasonLabel(log.blockReason)}
-                    </td>
-                    <td className="py-3 pr-4 text-xs text-muted">
-                      {log.signupIp ? `IP ${log.signupIp}` : "-"}
-                      {log.referrerEmail ? (
-                        <span className="block">via {log.referrerEmail}</span>
-                      ) : null}
-                    </td>
-                    <td className="py-3">
-                      <div className="flex flex-wrap gap-2">
+        <div className="relative mt-4 min-h-[200px] overflow-x-auto">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="py-2 pr-4 font-medium">Blocked at</th>
+                <th className="py-2 pr-4 font-medium">Account</th>
+                <th className="py-2 pr-4 font-medium">Reason</th>
+                <th className="py-2 pr-4 font-medium">Signals</th>
+                <th className="py-2 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((log) => (
+                <tr key={log.id} className="border-b border-border/50">
+                  <td className="py-3 pr-4 text-xs text-muted">
+                    {formatDate(log.createdAt)}
+                  </td>
+                  <td className="py-3 pr-4">
+                    <p>{log.email ?? log.githubUsername ?? "-"}</p>
+                    <p className="font-mono text-xs text-muted">{log.userId}</p>
+                  </td>
+                  <td className="py-3 pr-4 text-xs">
+                    {reasonLabel(log.blockReason)}
+                  </td>
+                  <td className="py-3 pr-4 text-xs text-muted">
+                    {log.signupIp ? `IP ${log.signupIp}` : "-"}
+                    {log.referrerEmail ? (
+                      <span className="block">via {log.referrerEmail}</span>
+                    ) : null}
+                  </td>
+                  <td className="py-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setSelected(log)}
+                      >
+                        Details
+                      </Button>
+                      {log.trustStatus === "blocked" ? (
                         <Button
                           size="sm"
-                          variant="outline"
-                          onClick={() => setSelected(log)}
+                          disabled={updatingId === log.userId}
+                          onClick={() => void unblock(log.userId)}
                         >
-                          Details
+                          {updatingId === log.userId ? "Saving…" : "Unblock"}
                         </Button>
-                        {log.trustStatus === "blocked" ? (
-                          <Button
-                            size="sm"
-                            disabled={updatingId === log.userId}
-                            onClick={() => void unblock(log.userId)}
-                          >
-                            {updatingId === log.userId ? "Saving…" : "Unblock"}
-                          </Button>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {loaded && logs.length === 0 && (
+            <p className="pointer-events-none absolute inset-x-0 top-12 text-center text-sm text-muted">
+              No blocked signups in this period.
+            </p>
+          )}
+        </div>
       </section>
 
       {selected ? (

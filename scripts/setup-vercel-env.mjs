@@ -60,6 +60,12 @@ if (!local.INDEXNOW_KEY) {
   console.log("Add to .env.local: INDEXNOW_KEY=" + local.INDEXNOW_KEY);
 }
 
+if (!local.UNSUBSCRIBE_SECRET) {
+  local.UNSUBSCRIBE_SECRET = randomBytes(32).toString("hex");
+  console.log(`Generated UNSUBSCRIBE_SECRET: ${local.UNSUBSCRIBE_SECRET}`);
+  console.log("Add to .env.local: UNSUBSCRIBE_SECRET=" + local.UNSUBSCRIBE_SECRET);
+}
+
 let gscJson = local.GOOGLE_SERVICE_ACCOUNT_JSON;
 if (gscJson && !gscJson.startsWith("{") && existsSync(resolve(ROOT, gscJson))) {
   gscJson = readFileSync(resolve(ROOT, gscJson), "utf8");
@@ -72,6 +78,8 @@ const toSync = {
     local.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? local.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_SERVICE_ROLE_KEY: local.SUPABASE_SERVICE_ROLE_KEY,
   RESEND_API_KEY: local.RESEND_API_KEY,
+  RESEND_WEBHOOK_SECRET: local.RESEND_WEBHOOK_SECRET,
+  UNSUBSCRIBE_SECRET: local.UNSUBSCRIBE_SECRET,
   EMAIL_FROM: local.EMAIL_FROM,
   CRON_SECRET: local.CRON_SECRET,
   INDEXNOW_KEY: local.INDEXNOW_KEY,

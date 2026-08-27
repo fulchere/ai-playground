@@ -29,8 +29,8 @@ pSEO comparison/alternative/integration pages are **shipped** — see [done reco
 
 ## P3 — Scale
 
-- [ ] Expansion revenue emails (usage velocity)
-- [ ] G2 / Capterra listing + review collection
+- [x] Expansion revenue emails (usage velocity) — [done](../done/expansion-revenue-emails.md)
+- [ ] G2 / Capterra listing + review collection — [ops checklist](../ops/g2-listing-checklist.md); review link on `/docs`
 - [ ] Build-in-public content calendar
 - [ ] GSC feedback loop tied to content pruning (overlaps [pseo-operations](./pseo-operations.md))
 

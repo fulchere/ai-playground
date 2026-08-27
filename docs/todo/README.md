@@ -10,10 +10,10 @@ Work derived from playbooks that is **not yet done** or only partially implement
 
 ## Suggested order
 
-1. **Indexation ramp** — monitor `/dashboard/pseo` weekly; pilot gate ≥70% before prune/enrich at scale
-2. **CWV pass on tool hubs** — LCP/INP on `/tools/*` (baseline in [done/cwv-baseline.md](../done/cwv-baseline.md))
+1. **Indexation ramp** — weekly ops in [ops/README.md](../ops/README.md); pilot gate ≥70% before prune/enrich at scale
+2. **CWV pass on tool hubs** — shipped [done/cwv-tool-hubs-pass.md](../done/cwv-tool-hubs-pass.md)
 3. **pSEO P2 remainder** — quarterly prune execute (after gate), i18n eval (`publish_queue` shipped — [done/pseo-publish-queue.md](../done/pseo-publish-queue.md))
-4. **Growth P3** — expansion emails, G2/Capterra, build-in-public
+4. **Growth P3** — expansion emails shipped [done/expansion-revenue-emails.md](../done/expansion-revenue-emails.md); G2 claim [ops/g2-listing-checklist.md](../ops/g2-listing-checklist.md)
 5. **Optional DB-at-build** — only if JSON drift becomes a problem
 
 Move items to [`../done/`](../done/) when shipped and add a dated record file.

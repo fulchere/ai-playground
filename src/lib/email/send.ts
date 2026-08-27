@@ -4,12 +4,19 @@ import {
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
 import { emailFrom, getResendClient, isEmailConfigured } from "./client";
+import {
+  buildUnsubscribeUrl,
+  generateUnsubscribeToken,
+  isMarketingSuppressed,
+} from "./unsubscribe";
 import { WelcomeEmail } from "./templates/welcome";
 import { ActivationNudgeEmail } from "./templates/activation-nudge";
 import { MilestoneEmail } from "./templates/milestone";
 import { UseCaseInspirationEmail } from "./templates/use-case-inspiration";
 import { UsageAlertEmail } from "./templates/usage-alert";
 import { WinbackEmail } from "./templates/winback";
+import { ExpansionVelocityEmail } from "./templates/expansion-velocity";
+import { ExpansionVelocityFollowupEmail } from "./templates/expansion-velocity-followup";
 
 export type EmailTemplate =
   | "welcome"
@@ -22,7 +29,9 @@ export type EmailTemplate =
   | "winback-miss-you"
   | "winback-key-active"
   | "winback-pro-features"
-  | "winback-50-off";
+  | "winback-50-off"
+  | "expansion-velocity"
+  | "expansion-velocity-followup";
 
 const MARKETING_TEMPLATES = new Set<EmailTemplate>([
   "activation-nudge",
@@ -31,6 +40,8 @@ const MARKETING_TEMPLATES = new Set<EmailTemplate>([
   "winback-key-active",
   "winback-pro-features",
   "winback-50-off",
+  "expansion-velocity",
+  "expansion-velocity-followup",
 ]);
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
@@ -38,6 +49,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 async function renderTemplate(
   template: EmailTemplate,
   data: Record<string, unknown>,
+  unsubscribeUrl?: string,
 ): Promise<{ subject: string; html: string }> {
   const dashboardUrl = `${APP_URL}/dashboard`;
   const docsUrl = `${APP_URL}/docs`;
@@ -54,7 +66,9 @@ async function renderTemplate(
     case "activation-nudge":
       return {
         subject: "Make your first API call",
-        html: await render(ActivationNudgeEmail({ dashboardUrl })),
+        html: await render(
+          ActivationNudgeEmail({ dashboardUrl, unsubscribeUrl }),
+        ),
       };
     case "milestone":
       return {
@@ -64,7 +78,9 @@ async function renderTemplate(
     case "use-case-inspiration":
       return {
         subject: "Three ways teams use ForgeKit",
-        html: await render(UseCaseInspirationEmail({ docsUrl })),
+        html: await render(
+          UseCaseInspirationEmail({ docsUrl, unsubscribeUrl }),
+        ),
       };
     case "usage-75":
       return {
@@ -103,30 +119,77 @@ async function renderTemplate(
       return {
         subject: "We miss you at ForgeKit",
         html: await render(
-          WinbackEmail({ variant: "miss-you", ctaUrl: dashboardUrl }),
+          WinbackEmail({
+            variant: "miss-you",
+            ctaUrl: dashboardUrl,
+            unsubscribeUrl,
+          }),
         ),
       };
     case "winback-key-active":
       return {
         subject: "Your API key is still active",
         html: await render(
-          WinbackEmail({ variant: "key-active", ctaUrl: dashboardUrl }),
+          WinbackEmail({
+            variant: "key-active",
+            ctaUrl: dashboardUrl,
+            unsubscribeUrl,
+          }),
         ),
       };
     case "winback-pro-features":
       return {
         subject: "Unlock Pro features again",
         html: await render(
-          WinbackEmail({ variant: "pro-features", ctaUrl: upgradeUrl }),
+          WinbackEmail({
+            variant: "pro-features",
+            ctaUrl: upgradeUrl,
+            unsubscribeUrl,
+          }),
         ),
       };
     case "winback-50-off":
       return {
         subject: "50% off to come back",
         html: await render(
-          WinbackEmail({ variant: "50-off", ctaUrl: upgradeUrl }),
+          WinbackEmail({
+            variant: "50-off",
+            ctaUrl: upgradeUrl,
+            unsubscribeUrl,
+          }),
         ),
       };
+    case "expansion-velocity": {
+      const campaign = "velocity_t0";
+      return {
+        subject: `You made ${Number(data.thisWeekCalls ?? 0).toLocaleString()} API calls this week`,
+        html: await render(
+          ExpansionVelocityEmail({
+            thisWeekCalls: Number(data.thisWeekCalls ?? 0),
+            lastWeekCalls: Number(data.lastWeekCalls ?? 0),
+            wowPct: data.wowPct != null ? Number(data.wowPct) : null,
+            topOperation:
+              typeof data.topOperation === "string" ? data.topOperation : null,
+            upgradeUrl: `${upgradeUrl}&utm_source=email&utm_campaign=${campaign}`,
+            unsubscribeUrl,
+          }),
+        ),
+      };
+    }
+    case "expansion-velocity-followup": {
+      const campaign = "velocity_t3";
+      return {
+        subject: "Still scaling? Starter fits your pace",
+        html: await render(
+          ExpansionVelocityFollowupEmail({
+            topOperation:
+              typeof data.topOperation === "string" ? data.topOperation : null,
+            upgradeUrl: `${upgradeUrl}&utm_source=email&utm_campaign=${campaign}`,
+            unsubscribeUrl,
+          }),
+        ),
+      };
+    }
   }
 }
 
@@ -142,7 +205,11 @@ export async function sendEmail(options: {
 
   const supabase = createServiceClient();
 
-  if (!options.skipDedup) {
+  const isExpansionTemplate =
+    options.template === "expansion-velocity" ||
+    options.template === "expansion-velocity-followup";
+
+  if (!options.skipDedup && !isExpansionTemplate) {
     const { data: existing } = await supabase
       .from("email_sends")
       .select("id")
@@ -152,25 +219,6 @@ export async function sendEmail(options: {
       .maybeSingle();
     if (existing) {
       return { sent: false, skipReason: "already_sent" };
-    }
-  }
-
-  if (MARKETING_TEMPLATES.has(options.template)) {
-    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { count } = await supabase
-      .from("email_sends")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", options.userId)
-      .gte("sent_at", weekAgo)
-      .in("template", [...MARKETING_TEMPLATES]);
-    if ((count ?? 0) >= 2) {
-      await supabase.from("email_sends").insert({
-        user_id: options.userId,
-        template: options.template,
-        skip_reason: "frequency_cap",
-        metadata: options.data ?? {},
-      });
-      return { sent: false, skipReason: "frequency_cap" };
     }
   }
 
@@ -184,9 +232,43 @@ export async function sendEmail(options: {
     return { sent: false, skipReason: "no_email" };
   }
 
+  if (MARKETING_TEMPLATES.has(options.template)) {
+    if (await isMarketingSuppressed(options.userId, profile.email)) {
+      await supabase.from("email_sends").insert({
+        user_id: options.userId,
+        template: options.template,
+        skip_reason: "opted_out",
+        metadata: options.data ?? {},
+      });
+      return { sent: false, skipReason: "opted_out" };
+    }
+
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const { count } = await supabase
+      .from("email_sends")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", options.userId)
+      .gte("sent_at", weekAgo)
+      .in("template", [...MARKETING_TEMPLATES])
+      .is("skip_reason", null);
+    if ((count ?? 0) >= 2) {
+      await supabase.from("email_sends").insert({
+        user_id: options.userId,
+        template: options.template,
+        skip_reason: "frequency_cap",
+        metadata: options.data ?? {},
+      });
+      return { sent: false, skipReason: "frequency_cap" };
+    }
+  }
+
+  const token = generateUnsubscribeToken(options.userId);
+  const unsubscribeUrl = token ? buildUnsubscribeUrl(token) : undefined;
+
   const { subject, html } = await renderTemplate(
     options.template,
     options.data ?? {},
+    MARKETING_TEMPLATES.has(options.template) ? unsubscribeUrl : undefined,
   );
 
   if (!isEmailConfigured()) {
@@ -200,11 +282,18 @@ export async function sendEmail(options: {
   }
 
   const resend = getResendClient()!;
+  const headers: Record<string, string> = {};
+  if (MARKETING_TEMPLATES.has(options.template) && unsubscribeUrl) {
+    headers["List-Unsubscribe"] = `<${unsubscribeUrl}>`;
+    headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
+  }
+
   const result = await resend.emails.send({
     from: emailFrom(),
     to: profile.email,
     subject,
     html,
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
   });
 
   if (result.error) {

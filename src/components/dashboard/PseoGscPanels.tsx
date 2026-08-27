@@ -1,21 +1,32 @@
+"use client";
+
+import { AnimatedNumber, AnimatedText } from "@/components/motion/AnimatedNumber";
+import { PseoMetricCard } from "@/components/dashboard/PseoMetricCard";
+import { pctDisplay } from "@/components/dashboard/PilotGateBadge";
 import type { GscInspectionSummary } from "@/lib/pseo/gsc-persistence";
 import type { GscSitemapEntry } from "@/lib/gsc/sitemaps";
 import type { CruxOriginSummary } from "@/lib/gsc/crux";
-import type { GscCannibalizationRow, GscDimensionRow, GscQueryRow } from "@/lib/gsc/search-analytics";
+import type {
+  GscCannibalizationRow,
+  GscDimensionRow,
+  GscQueryRow,
+} from "@/lib/gsc/search-analytics";
 import type { PseoPathEngagement } from "@/lib/pseo/gsc-dashboard";
 
-function pct(value: number | null, digits = 1): string {
-  if (value === null) return "-";
-  return `${(value * 100).toFixed(digits)}%`;
+function pctScale(value: number | null): number | null {
+  if (value === null) return null;
+  return Math.round(value * 1_000_000) / 100;
 }
 
-export function PseoSitemapsTable({ sitemaps }: { sitemaps: GscSitemapEntry[] }) {
-  if (!sitemaps.length) {
-    return <p className="text-sm text-muted">No sitemaps registered in GSC yet.</p>;
-  }
-
+export function PseoSitemapsTable({
+  sitemaps,
+  loaded = true,
+}: {
+  sitemaps: GscSitemapEntry[];
+  loaded?: boolean;
+}) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative min-h-[80px] overflow-x-auto">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-border">
@@ -36,7 +47,9 @@ export function PseoSitemapsTable({ sitemaps }: { sitemaps: GscSitemapEntry[] })
               <td className="py-2 text-xs text-muted">
                 {s.lastDownloaded ? new Date(s.lastDownloaded).toLocaleDateString() : "-"}
               </td>
-              <td className="py-2">{s.submittedUrls.toLocaleString()}</td>
+              <td className="py-2">
+                <AnimatedNumber value={s.submittedUrls} />
+              </td>
               <td className="py-2 text-xs">
                 {s.isPending ? (
                   <span className="text-yellow-400">Pending</span>
@@ -52,6 +65,11 @@ export function PseoSitemapsTable({ sitemaps }: { sitemaps: GscSitemapEntry[] })
           ))}
         </tbody>
       </table>
+      {loaded && sitemaps.length === 0 && (
+        <p className="pointer-events-none absolute inset-0 flex items-center text-sm text-muted">
+          No sitemaps registered in GSC yet.
+        </p>
+      )}
     </div>
   );
 }
@@ -59,47 +77,61 @@ export function PseoSitemapsTable({ sitemaps }: { sitemaps: GscSitemapEntry[] })
 export function PseoInspectionPanel({
   inspection,
   impressionIndexRate,
+  loaded = true,
 }: {
   inspection: GscInspectionSummary;
   impressionIndexRate: number | null;
+  loaded?: boolean;
 }) {
-  if (!inspection.inspectedCount) {
-    return (
-      <p className="text-sm text-muted">
-        No URL Inspection data yet. The daily cron will inspect priority pages and rotate through the corpus.
-      </p>
-    );
-  }
+  const hasData = inspection.inspectedCount > 0;
 
   return (
-    <div className="space-y-4">
+    <div className="relative min-h-[120px] space-y-4">
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-lg border border-border p-3">
           <p className="text-xs text-muted">True index (PASS)</p>
           <p className="mt-1 text-lg font-bold font-mono">
-            {pct(inspection.trueIndexRate, 1)}
+            <AnimatedNumber
+              value={pctScale(inspection.trueIndexRate)}
+              format={(n) => `${(n / 100).toFixed(1)}%`}
+            />
           </p>
-          <p className="text-xs text-muted">{inspection.passCount} / inspected</p>
+          <p className="text-xs text-muted">
+            <AnimatedNumber value={inspection.passCount} /> / inspected
+          </p>
         </div>
         <div className="rounded-lg border border-border p-3">
           <p className="text-xs text-muted">Impression index</p>
-          <p className="mt-1 text-lg font-bold font-mono">{pct(impressionIndexRate, 1)}</p>
+          <p className="mt-1 text-lg font-bold font-mono">
+            <AnimatedNumber
+              value={pctScale(impressionIndexRate)}
+              format={(n) => `${(n / 100).toFixed(1)}%`}
+            />
+          </p>
           <p className="text-xs text-muted">Pages w/ ≥1 impression</p>
         </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted">Stale crawl (&gt;30d)</p>
-          <p className="mt-1 text-lg font-bold">{inspection.staleCrawlCount}</p>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <p className="text-xs text-muted">Fetch errors</p>
-          <p className="mt-1 text-lg font-bold">{inspection.fetchErrorCount}</p>
-        </div>
+        <PseoMetricCard
+          label="Stale crawl (>30d)"
+          value={inspection.staleCrawlCount}
+          valueClassName="mt-1 text-lg font-bold"
+        />
+        <PseoMetricCard
+          label="Fetch errors"
+          value={inspection.fetchErrorCount}
+          valueClassName="mt-1 text-lg font-bold"
+        />
       </div>
+
+      {loaded && !hasData && (
+        <p className="text-sm text-muted">
+          No URL Inspection data yet. The daily cron will inspect priority pages and rotate through the corpus.
+        </p>
+      )}
 
       {inspection.lastRun && (
         <p className="text-xs text-muted">
           Last inspection run: {new Date(inspection.lastRun).toLocaleString()} ·{" "}
-          {inspection.inspectedCount} URLs in DB
+          <AnimatedNumber value={inspection.inspectedCount} /> URLs in DB
         </p>
       )}
 
@@ -110,7 +142,9 @@ export function PseoInspectionPanel({
             {inspection.coverageStates.slice(0, 8).map((c) => (
               <li key={c.state} className="flex justify-between gap-4">
                 <span className="text-muted">{c.state}</span>
-                <span className="font-mono">{c.count}</span>
+                <span className="font-mono">
+                  <AnimatedNumber value={c.count} />
+                </span>
               </li>
             ))}
           </ul>
@@ -156,6 +190,8 @@ export function PseoTrafficExtras({
   crux: CruxOriginSummary;
   pathEngagement: PseoPathEngagement[];
 }) {
+  const cruxPlaceholders = ["LCP", "INP", "CLS", "TTFB"];
+
   return (
     <div className="space-y-8">
       {topQueries.length > 0 && (
@@ -175,9 +211,13 @@ export function PseoTrafficExtras({
               {topQueries.map((q) => (
                 <tr key={q.query} className="border-b border-border/50">
                   <td className="max-w-xs truncate py-2">{q.query}</td>
-                  <td className="py-2">{q.clicks}</td>
-                  <td className="py-2">{q.impressions}</td>
-                  <td className="py-2 font-mono text-xs">{pct(q.ctr, 2)}</td>
+                  <td className="py-2">
+                    <AnimatedNumber value={q.clicks} />
+                  </td>
+                  <td className="py-2">
+                    <AnimatedNumber value={q.impressions} />
+                  </td>
+                  <td className="py-2 font-mono text-xs">{pctDisplay(q.ctr, 2)}</td>
                   <td className="py-2 font-mono text-xs">{q.position.toFixed(1)}</td>
                 </tr>
               ))}
@@ -215,7 +255,8 @@ export function PseoTrafficExtras({
                 <li key={d.key} className="flex justify-between">
                   <span>{d.key}</span>
                   <span className="font-mono text-xs">
-                    {d.clicks} clk · {d.impressions} impr.
+                    <AnimatedNumber value={d.clicks} /> clk ·{" "}
+                    <AnimatedNumber value={d.impressions} /> impr.
                   </span>
                 </li>
               ))}
@@ -231,7 +272,8 @@ export function PseoTrafficExtras({
                 <li key={d.key} className="flex justify-between">
                   <span>{d.key}</span>
                   <span className="font-mono text-xs">
-                    {d.clicks} clk · {d.impressions} impr.
+                    <AnimatedNumber value={d.clicks} /> clk ·{" "}
+                    <AnimatedNumber value={d.impressions} /> impr.
                   </span>
                 </li>
               ))}
@@ -244,8 +286,9 @@ export function PseoTrafficExtras({
         <section>
           <h3 className="text-sm font-semibold">Image search</h3>
           <p className="mt-2 text-sm text-muted">
-            {imageSearch.clicks} clicks · {imageSearch.impressions} impressions ·{" "}
-            {imageSearch.pagesInSearch} pages
+            <AnimatedNumber value={imageSearch.clicks} /> clicks ·{" "}
+            <AnimatedNumber value={imageSearch.impressions} /> impressions ·{" "}
+            <AnimatedNumber value={imageSearch.pagesInSearch} /> pages
           </p>
         </section>
       )}
@@ -258,7 +301,8 @@ export function PseoTrafficExtras({
               <li key={a.key} className="flex justify-between gap-4">
                 <span className="font-mono text-xs">{a.key}</span>
                 <span className="text-muted">
-                  {a.clicks} clk · {a.impressions} impr.
+                  <AnimatedNumber value={a.clicks} /> clk ·{" "}
+                  <AnimatedNumber value={a.impressions} /> impr.
                 </span>
               </li>
             ))}
@@ -270,12 +314,13 @@ export function PseoTrafficExtras({
         <section>
           <h3 className="text-sm font-semibold">Recent hourly activity</h3>
           <p className="mt-1 text-xs text-muted">Last ~48h via GSC hourly API</p>
-          <ul className="mt-2 max-h-32 overflow-y-auto space-y-1 text-xs font-mono">
+          <ul className="mt-2 max-h-32 space-y-1 overflow-y-auto text-xs font-mono">
             {hourlyFresh.slice(-12).map((h) => (
               <li key={h.hour} className="flex justify-between">
                 <span>{h.hour}</span>
                 <span>
-                  {h.clicks} clk · {h.impressions} impr.
+                  <AnimatedNumber value={h.clicks} /> clk ·{" "}
+                  <AnimatedNumber value={h.impressions} /> impr.
                 </span>
               </li>
             ))}
@@ -291,7 +336,9 @@ export function PseoTrafficExtras({
           </p>
         )}
         {crux.status === "no-data" && (
-          <p className="mt-2 text-sm text-muted">No CrUX data for origin yet (needs Chrome traffic).</p>
+          <p className="mt-2 text-sm text-muted">
+            No CrUX data for origin yet (needs Chrome traffic).
+          </p>
         )}
         {crux.status === "error" && (
           <p className="mt-2 text-sm text-red-400">{crux.error}</p>
@@ -305,7 +352,7 @@ export function PseoTrafficExtras({
               {crux.metrics.map((m) => (
                 <div key={m.key} className="rounded border border-border p-3">
                   <p className="text-xs text-muted">{m.label}</p>
-                  <p className="mt-1 font-mono text-sm">{m.display}</p>
+                  <AnimatedText value={m.display} className="mt-1 block font-mono text-sm" />
                   <p
                     className={`mt-1 text-xs ${
                       m.rating === "good"
@@ -321,6 +368,16 @@ export function PseoTrafficExtras({
               ))}
             </div>
           </>
+        )}
+        {crux.status !== "ok" && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-4">
+            {cruxPlaceholders.map((label) => (
+              <div key={label} className="rounded border border-border p-3">
+                <p className="text-xs text-muted">{label}</p>
+                <AnimatedText value="—" className="mt-1 block font-mono text-sm" />
+              </div>
+            ))}
+          </div>
         )}
       </section>
 
@@ -339,8 +396,12 @@ export function PseoTrafficExtras({
               {pathEngagement.map((p) => (
                 <tr key={p.pathPrefix} className="border-b border-border/50">
                   <td className="py-2 font-mono text-xs">{p.pathPrefix}</td>
-                  <td className="py-2">{p.pageviews}</td>
-                  <td className="py-2">{p.uniqueVisitors}</td>
+                  <td className="py-2">
+                    <AnimatedNumber value={p.pageviews} />
+                  </td>
+                  <td className="py-2">
+                    <AnimatedNumber value={p.uniqueVisitors} />
+                  </td>
                 </tr>
               ))}
             </tbody>

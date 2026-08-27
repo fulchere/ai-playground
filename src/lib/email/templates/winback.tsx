@@ -4,6 +4,7 @@ import { BaseEmail } from "./base";
 export function WinbackEmail(props: {
   variant: "miss-you" | "key-active" | "pro-features" | "50-off";
   ctaUrl: string;
+  unsubscribeUrl?: string;
 }) {
   const titles = {
     "miss-you": "We miss you at ForgeKit",
@@ -24,6 +25,7 @@ export function WinbackEmail(props: {
       preview={titles[props.variant]}
       title={titles[props.variant]}
       cta={{ label: "Open dashboard", href: props.ctaUrl }}
+      unsubscribeUrl={props.unsubscribeUrl}
     >
       <Text>{bodies[props.variant]}</Text>
     </BaseEmail>

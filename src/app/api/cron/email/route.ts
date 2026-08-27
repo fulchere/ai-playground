@@ -4,6 +4,10 @@ import {
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/send";
+import {
+  getFollowupCandidates,
+  getVelocityCandidates,
+} from "@/lib/email/velocity";
 import { grantEscrowedReferrals } from "@/lib/referral";
 import { isCronAuthorized } from "@/lib/cron/auth";
 
@@ -18,6 +22,45 @@ export async function GET(request: Request) {
 
   const supabase = createServiceClient();
   let sent = 0;
+  let velocitySent = 0;
+  let followupSent = 0;
+
+  for (const candidate of await getVelocityCandidates(50)) {
+    const result = await sendEmail({
+      userId: candidate.userId,
+      template: "expansion-velocity",
+      skipDedup: true,
+      data: {
+        thisWeekCalls: candidate.thisWeekCalls,
+        lastWeekCalls: candidate.lastWeekCalls,
+        wowPct: candidate.wowPct,
+        topOperation: candidate.topOperation,
+        triggerReason: candidate.triggerReason,
+      },
+    });
+    if (result.sent) {
+      sent++;
+      velocitySent++;
+    }
+  }
+
+  for (const candidate of await getFollowupCandidates(50)) {
+    const result = await sendEmail({
+      userId: candidate.userId,
+      template: "expansion-velocity-followup",
+      data: {
+        topOperation: candidate.topOperation,
+        thisWeekCalls: candidate.thisWeekCalls,
+        lastWeekCalls: candidate.lastWeekCalls,
+        wowPct: candidate.wowPct,
+        triggerReason: candidate.triggerReason,
+      },
+    });
+    if (result.sent) {
+      sent++;
+      followupSent++;
+    }
+  }
 
   const { data: nudgeCandidates } = await supabase
     .from("profiles")
@@ -127,5 +170,11 @@ export async function GET(request: Request) {
 
   const referralsGranted = await grantEscrowedReferrals();
 
-  return NextResponse.json({ ok: true, sent, referralsGranted });
+  return NextResponse.json({
+    ok: true,
+    sent,
+    velocitySent,
+    followupSent,
+    referralsGranted,
+  });
 }

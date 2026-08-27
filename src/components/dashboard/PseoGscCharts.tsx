@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { PLACEHOLDER_POSITION_BUCKETS } from "@/lib/dashboard/pseo-placeholders";
 
 const COLORS = {
   axis: "#8a8a93",
@@ -36,6 +37,7 @@ export function PseoGscCharts({
   dateSeries,
   positionBuckets,
   snapshotHistory,
+  loaded = true,
 }: {
   dateSeries: DatePoint[];
   positionBuckets: Bucket[];
@@ -46,6 +48,7 @@ export function PseoGscCharts({
     impressions: number;
     clicks: number;
   }>;
+  loaded?: boolean;
 }) {
   const tooltipStyle = {
     backgroundColor: COLORS.tooltipBg,
@@ -76,96 +79,106 @@ export function PseoGscCharts({
     [snapshotHistory],
   );
 
-  if (!dailyChart.length && !positionBuckets.some((b) => b.count > 0)) {
-    return (
-      <p className="text-sm text-muted">
-        No GSC time-series data yet. Check back after Google starts serving impressions.
-      </p>
-    );
-  }
+  const bucketData =
+    positionBuckets.some((b) => b.count > 0)
+      ? positionBuckets
+      : PLACEHOLDER_POSITION_BUCKETS;
+
+  const hasDaily = dailyChart.length > 0;
+  const hasBuckets = positionBuckets.some((b) => b.count > 0);
+  const hasHistory = historyChart.length > 1;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      {dailyChart.length > 0 && (
-        <div className="rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">28-day performance</p>
-          <div className="mt-4 h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dailyChart}>
-                <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fill: COLORS.axis, fontSize: 11 }} />
-                <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="impressions"
-                  stroke={COLORS.impressions}
-                  fill={COLORS.impressions}
-                  fillOpacity={0.15}
-                  name="Impressions"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="clicks"
-                  stroke={COLORS.clicks}
-                  fill={COLORS.clicks}
-                  fillOpacity={0.15}
-                  name="Clicks"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      <div className="rounded-lg border border-border p-4">
+        <p className="text-sm font-medium">28-day performance</p>
+        <div className="relative mt-4 h-48">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={dailyChart}>
+              <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
+              <XAxis dataKey="label" tick={{ fill: COLORS.axis, fontSize: 11 }} />
+              <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area
+                type="monotone"
+                dataKey="impressions"
+                stroke={COLORS.impressions}
+                fill={COLORS.impressions}
+                fillOpacity={0.15}
+                name="Impressions"
+              />
+              <Area
+                type="monotone"
+                dataKey="clicks"
+                stroke={COLORS.clicks}
+                fill={COLORS.clicks}
+                fillOpacity={0.15}
+                name="Clicks"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+          {loaded && !hasDaily && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              No GSC time-series data yet. Check back after Google starts serving impressions.
+            </p>
+          )}
         </div>
-      )}
+      </div>
 
-      {positionBuckets.some((b) => b.count > 0) && (
-        <div className="rounded-lg border border-border p-4">
-          <p className="text-sm font-medium">Position buckets (pages w/ impressions)</p>
-          <div className="mt-4 h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={positionBuckets}>
-                <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
-                <XAxis dataKey="bucket" tick={{ fill: COLORS.axis, fontSize: 11 }} />
-                <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="count" fill={COLORS.position} name="Pages" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+      <div className="rounded-lg border border-border p-4">
+        <p className="text-sm font-medium">Position buckets (pages w/ impressions)</p>
+        <div className="relative mt-4 h-48">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={bucketData}>
+              <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
+              <XAxis dataKey="bucket" tick={{ fill: COLORS.axis, fontSize: 11 }} />
+              <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="count" fill={COLORS.position} name="Pages" />
+            </BarChart>
+          </ResponsiveContainer>
+          {loaded && !hasBuckets && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              No position data yet.
+            </p>
+          )}
         </div>
-      )}
+      </div>
 
-      {historyChart.length > 1 && (
-        <div className="rounded-lg border border-border p-4 lg:col-span-2">
-          <p className="text-sm font-medium">Index rate history (daily snapshots)</p>
-          <div className="mt-4 h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={historyChart}>
-                <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fill: COLORS.axis, fontSize: 11 }} />
-                <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} unit="%" />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="indexPct"
-                  stroke={COLORS.impressions}
-                  fill={COLORS.impressions}
-                  fillOpacity={0.1}
-                  name="Impression index %"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="trueIndexPct"
-                  stroke={COLORS.clicks}
-                  fill={COLORS.clicks}
-                  fillOpacity={0.1}
-                  name="URL Inspection PASS %"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      <div className="rounded-lg border border-border p-4 lg:col-span-2">
+        <p className="text-sm font-medium">Index rate history (daily snapshots)</p>
+        <div className="relative mt-4 h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={historyChart}>
+              <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" />
+              <XAxis dataKey="label" tick={{ fill: COLORS.axis, fontSize: 11 }} />
+              <YAxis tick={{ fill: COLORS.axis, fontSize: 11 }} unit="%" />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area
+                type="monotone"
+                dataKey="indexPct"
+                stroke={COLORS.impressions}
+                fill={COLORS.impressions}
+                fillOpacity={0.1}
+                name="Impression index %"
+              />
+              <Area
+                type="monotone"
+                dataKey="trueIndexPct"
+                stroke={COLORS.clicks}
+                fill={COLORS.clicks}
+                fillOpacity={0.1}
+                name="URL Inspection PASS %"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+          {loaded && !hasHistory && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              Not enough snapshot history yet.
+            </p>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

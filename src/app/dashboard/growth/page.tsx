@@ -6,6 +6,7 @@ import {
   GrowthTopMetricsShell,
 } from "@/components/dashboard/GrowthTopMetrics";
 import { GrowthUserCharts } from "@/components/dashboard/GrowthUserCharts";
+import { VelocityCandidatesCard } from "@/components/dashboard/VelocityCandidatesCard";
 
 export const instant = false;
 
@@ -23,6 +24,8 @@ export default async function GrowthDashboardPage() {
       <Suspense fallback={<GrowthTopMetricsShell pending />}>
         <GrowthTopMetrics />
       </Suspense>
+
+      <VelocityCandidatesCard />
 
       <GrowthUserCharts />
 

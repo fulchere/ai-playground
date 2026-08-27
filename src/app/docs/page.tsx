@@ -87,6 +87,14 @@ export default function DocsPage() {
         >
           auth.md
         </Link>
+        <a
+          href="https://www.g2.com/products/forgekit/reviews"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg border border-border px-4 py-2 text-sm hover:border-accent"
+        >
+          Review us on G2
+        </a>
       </div>
 
       <TestimonialsStrip />

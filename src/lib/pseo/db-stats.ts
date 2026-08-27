@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { getAllPublishedSlugs, HUB_PATHS, STATIC_PATHS } from "@/lib/pseo/data";
 
@@ -13,7 +14,7 @@ export type PseoDbStats = {
   competitorCount: number;
 };
 
-export async function getPseoDbStats(): Promise<PseoDbStats> {
+async function fetchPseoDbStats(): Promise<PseoDbStats> {
   if (!isSupabaseServiceConfigured()) {
     return jsonFallbackStats();
   }
@@ -65,6 +66,8 @@ export async function getPseoDbStats(): Promise<PseoDbStats> {
     return jsonFallbackStats();
   }
 }
+
+export const getPseoDbStats = cache(fetchPseoDbStats);
 
 function jsonFallbackStats(): PseoDbStats {
   const slugs = getAllPublishedSlugs();

@@ -5,6 +5,7 @@ import {
   Head,
   Heading,
   Html,
+  Link,
   Preview,
   Section,
   Text,
@@ -15,9 +16,18 @@ type BaseEmailProps = {
   title: string;
   children: React.ReactNode;
   cta?: { label: string; href: string };
+  unsubscribeUrl?: string;
 };
 
-export function BaseEmail({ preview, title, children, cta }: BaseEmailProps) {
+const POSTAL_ADDRESS = "ForgeKit, San Francisco, CA 94107";
+
+export function BaseEmail({
+  preview,
+  title,
+  children,
+  cta,
+  unsubscribeUrl,
+}: BaseEmailProps) {
   return (
     <Html>
       <Head />
@@ -43,8 +53,15 @@ export function BaseEmail({ preview, title, children, cta }: BaseEmailProps) {
             </Button>
           ) : null}
           <Text style={{ color: "#71717a", fontSize: "12px", marginTop: "32px" }}>
-            ForgeKit: utility APIs for developers
+            {POSTAL_ADDRESS}
           </Text>
+          {unsubscribeUrl ? (
+            <Text style={{ color: "#71717a", fontSize: "12px", marginTop: "8px" }}>
+              <Link href={unsubscribeUrl} style={{ color: "#71717a" }}>
+                Unsubscribe from marketing emails
+              </Link>
+            </Text>
+          ) : null}
         </Container>
       </Body>
     </Html>
