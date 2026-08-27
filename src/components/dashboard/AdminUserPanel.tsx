@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,8 @@ type AdminUser = {
   included_credits: number;
 };
 
+type ListMode = "all" | "admins" | "search";
+
 function trustBadge(status: string): string {
   if (status === "trusted") return "Trusted";
   if (status === "blocked") return "Blocked";
@@ -29,23 +32,31 @@ function trustBadge(status: string): string {
 export function AdminUserPanel() {
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [mode, setMode] = useState<ListMode>("all");
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  const loadUsers = useCallback(async (q?: string) => {
+  const loadUsers = useCallback(async (opts?: { q?: string; adminsOnly?: boolean }) => {
     setError(null);
     setSearching(true);
     try {
-      const params = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-      const res = await fetch(`/api/admin/users${params}`);
+      const params = new URLSearchParams();
+      if (opts?.q?.trim()) params.set("q", opts.q.trim());
+      else if (opts?.adminsOnly) params.set("admins", "1");
+
+      const qs = params.toString();
+      const res = await fetch(`/api/admin/users${qs ? `?${qs}` : ""}`);
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Failed to load users");
         return;
       }
       setUsers(data.users ?? []);
+      if (opts?.q?.trim()) setMode("search");
+      else if (opts?.adminsOnly) setMode("admins");
+      else setMode("all");
     } catch {
       setError("Failed to load users");
     } finally {
@@ -75,7 +86,7 @@ export function AdminUserPanel() {
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, ...data.user } : u)),
       );
-      if (!query.trim() && !data.user.is_admin) {
+      if (mode === "admins" && !data.user.is_admin) {
         setUsers((prev) => prev.filter((u) => u.id !== user.id));
       }
     } catch {
@@ -118,18 +129,26 @@ export function AdminUserPanel() {
     }
   }
 
+  const heading =
+    mode === "search"
+      ? "Results"
+      : mode === "admins"
+        ? "Current admins"
+        : "All users";
+
   return (
     <div className="mt-8 space-y-6">
       <section className="border border-border bg-card p-6">
         <h2 className="font-semibold">Look up users</h2>
         <p className="mt-1 text-sm text-muted">
-          Search by email, referral code (FK-…), or user UUID.
+          Search by email, referral code (FK-…), or user UUID. Default list shows
+          the 100 most recent accounts.
         </p>
         <form
           className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
           onSubmit={(e) => {
             e.preventDefault();
-            void loadUsers(query);
+            void loadUsers({ q: query });
           }}
         >
           <div className="flex-1">
@@ -154,7 +173,18 @@ export function AdminUserPanel() {
               void loadUsers();
             }}
           >
-            Show admins
+            Show all
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={searching}
+            onClick={() => {
+              setQuery("");
+              void loadUsers({ adminsOnly: true });
+            }}
+          >
+            Admins only
           </Button>
         </form>
       </section>
@@ -166,9 +196,7 @@ export function AdminUserPanel() {
       ) : null}
 
       <section className="border border-border bg-card p-6">
-        <h2 className="font-semibold">
-          {query.trim() ? "Results" : "Current admins"}
-        </h2>
+        <h2 className="font-semibold">{heading}</h2>
         {loading ? (
           <p className="mt-4 text-sm text-muted">Loading…</p>
         ) : users.length === 0 ? (
@@ -211,12 +239,12 @@ export function AdminUserPanel() {
                         </p>
                       ) : null}
                       {user.trust_status === "blocked" ? (
-                        <a
-                          href="#fraud-log"
+                        <Link
+                          href="/dashboard/admin/fraud"
                           className="text-xs text-accent hover:underline"
                         >
                           View in fraud log →
-                        </a>
+                        </Link>
                       ) : null}
                     </td>
                     <td className="py-3 pr-4 font-mono text-xs">

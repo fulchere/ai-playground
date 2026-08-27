@@ -6,6 +6,7 @@ import {
 } from "@/lib/supabase/service";
 import {
   listAdminProfiles,
+  listRecentProfiles,
   searchProfilesForAdmin,
 } from "@/lib/auth/admin-users";
 
@@ -22,12 +23,18 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim() ?? "";
+  const adminsOnly = searchParams.get("admins") === "1";
 
   try {
     const service = createServiceClient();
-    const users = q
-      ? await searchProfilesForAdmin(service, q)
-      : await listAdminProfiles(service);
+    let users;
+    if (q) {
+      users = await searchProfilesForAdmin(service, q);
+    } else if (adminsOnly) {
+      users = await listAdminProfiles(service);
+    } else {
+      users = await listRecentProfiles(service);
+    }
     return NextResponse.json({ users });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Search failed";

@@ -88,3 +88,20 @@ export async function listAdminProfiles(
   if (error) throw new Error(error.message);
   return (data ?? []) as AdminUserRow[];
 }
+
+/** Recent profiles for the default Users table (admins + everyone else). */
+export async function listRecentProfiles(
+  service: SupabaseClient,
+  limit = 100,
+): Promise<AdminUserRow[]> {
+  const { data, error } = await service
+    .from("profiles")
+    .select(
+      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at, trust_status, trust_block_reason, github_username, signup_ip, included_credits",
+    )
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  return (data ?? []) as AdminUserRow[];
+}
