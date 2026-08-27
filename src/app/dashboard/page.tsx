@@ -17,6 +17,8 @@ type ApiKey = {
 };
 
 type UsageData = {
+  email: string | null;
+  createdAt: string | null;
   tierName: string;
   creditsUsed: number;
   includedCredits: number;
@@ -24,6 +26,14 @@ type UsageData = {
   alert: string | null;
   recentUsage: Array<{ operation: string; credits: number; created_at: string }>;
 };
+
+function formatJoined(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -87,13 +97,25 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <h1 className="text-2xl font-bold">My account</h1>
         <form action="/auth/signout" method="POST">
           <Button type="submit" variant="ghost" size="sm">
             Sign out
           </Button>
         </form>
       </div>
+
+      {usage ? (
+        <div className="mt-8 border border-border bg-card p-6">
+          <p className="text-sm text-muted">Account</p>
+          <p className="mt-1 text-lg font-medium">{usage.email ?? "Signed in"}</p>
+          {usage.createdAt ? (
+            <p className="mt-1 text-sm text-muted">
+              Joined {formatJoined(usage.createdAt)}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {usage && (
         <div className="mt-8 border border-border bg-card p-6">
@@ -158,8 +180,11 @@ export default function DashboardPage() {
             placeholder="Key name"
             value={keyName}
             onChange={(e) => setKeyName(e.target.value)}
+            className="min-w-0 flex-1"
           />
-          <Button onClick={createKey}>Create key</Button>
+          <Button onClick={createKey} className="shrink-0 whitespace-nowrap px-5">
+            Create key
+          </Button>
         </div>
         {newKey && (
           <div className="mt-4 border border-accent/30 bg-accent-muted/30 p-4">

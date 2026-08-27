@@ -13,7 +13,7 @@ export function isAdminRoute(pathname: string): boolean {
 /** Comma-separated allowlist from env (checked on each login). */
 export function getAdminAllowlistEmails(): string[] {
   const raw = process.env.ADMIN_EMAILS?.trim();
-  if (!raw) return ["fulchere@msu.edu"];
+  if (!raw) return ["fulchere@msu.edu", "fulcherethan@gmail.com"];
   return raw
     .split(",")
     .map((e) => e.trim().toLowerCase())

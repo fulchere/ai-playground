@@ -16,50 +16,29 @@ const TOOLS = [
   { href: "/tools/json-validator", label: "JSON Validator" },
 ];
 
-type HeaderUser = {
-  email: string | null;
-  createdAt: string | null;
-};
-
-function formatCreatedAt(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export function SiteHeader() {
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [user, setUser] = useState<HeaderUser | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured()) {
+      setSignedIn(false);
+      return;
+    }
 
     const supabase = createClient();
 
-    function applyUser(authUser: {
-      email?: string | null;
-      created_at?: string;
-    } | null) {
-      if (!authUser) {
-        setUser(null);
-        return;
-      }
-      setUser({
-        email: authUser.email ?? null,
-        createdAt: authUser.created_at ?? null,
-      });
-    }
-
     void supabase.auth.getUser().then(({ data }) => {
-      applyUser(data.user);
+      setSignedIn(Boolean(data.user));
+      setEmail(data.user?.email ?? null);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      applyUser(session?.user ?? null);
+      setSignedIn(Boolean(session?.user));
+      setEmail(session?.user?.email ?? null);
     });
 
     return () => subscription.unsubscribe();
@@ -114,28 +93,27 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          {user ? (
+          {signedIn === true ? (
             <>
-              <div className="min-w-0 max-w-[10rem] text-right sm:max-w-[14rem]">
-                <p className="truncate text-xs text-foreground sm:text-sm">
-                  {user.email ?? "Signed in"}
-                </p>
-                {user.createdAt ? (
-                  <p className="truncate text-[10px] text-muted sm:text-xs">
-                    Joined {formatCreatedAt(user.createdAt)}
-                  </p>
-                ) : null}
-              </div>
+              <p className="hidden max-w-[12rem] truncate text-sm text-muted sm:block">
+                {email}
+              </p>
+              <Link
+                href="/dashboard"
+                className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
+              >
+                My account
+              </Link>
               <form action="/auth/signout" method="POST">
                 <button
                   type="submit"
-                  className="btn-primary pressable inline-flex rounded-md px-3.5 py-1.5 text-sm font-medium"
+                  className="text-sm text-muted transition-colors duration-150 hover:text-foreground"
                 >
                   Sign out
                 </button>
               </form>
             </>
-          ) : (
+          ) : signedIn === false ? (
             <>
               <Link
                 href="/login"
@@ -150,7 +128,7 @@ export function SiteHeader() {
                 Start free
               </Link>
             </>
-          )}
+          ) : null}
         </div>
       </div>
     </header>

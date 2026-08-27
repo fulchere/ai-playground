@@ -37,6 +37,8 @@ export async function GET() {
   else if (usagePercent >= 50) alert = "50_percent";
 
   return NextResponse.json({
+    email: user.email ?? null,
+    createdAt: profile.created_at ?? user.created_at ?? null,
     tier: profile.subscription_tier,
     tierName: tier.name,
     creditsUsed,
