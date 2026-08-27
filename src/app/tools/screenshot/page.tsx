@@ -10,8 +10,8 @@ export const metadata: Metadata = buildMetadata({
   path: "/tools/screenshot",
 });
 
-export default function ScreenshotToolPage() {
-  const relatedLinks = getScreenshotLinks("google-com");
+export default async function ScreenshotToolPage() {
+  const relatedLinks = await getScreenshotLinks("google-com");
 
   return (
     <ToolContentShell

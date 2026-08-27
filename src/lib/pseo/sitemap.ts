@@ -4,6 +4,8 @@ import {
   STATIC_PATHS,
   THREE_WAY_COMPARISONS,
 } from "@/lib/pseo/data";
+import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
+import { isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { APP_URL, MAX_URLS_PER_SITEMAP, type SitemapSegment } from "@/lib/seo/constants";
 import { contentHash, hashToLastmod } from "@/lib/seo/metadata";
 
@@ -12,11 +14,11 @@ export type SitemapEntry = {
   lastModified?: string;
 };
 
-function entry(path: string, hashSource?: string): SitemapEntry {
+function entry(path: string, lastModified?: string, hashSource?: string): SitemapEntry {
   const hash = contentHash(hashSource ?? path);
   return {
     url: `${APP_URL}${path}`,
-    lastModified: hashToLastmod(hash),
+    lastModified: lastModified ?? hashToLastmod(hash),
   };
 }
 
@@ -28,7 +30,7 @@ export function getHubSitemapEntries(): SitemapEntry[] {
   return HUB_PATHS.map((p) => entry(p));
 }
 
-export function getSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
+function jsonSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
   switch (segment) {
     case "static":
       return getStaticSitemapEntries();
@@ -37,39 +39,79 @@ export function getSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
     case "screenshots":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "screenshot")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     case "pdf-conversions":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "pdf")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     case "qr-codes":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "qr")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     case "comparisons": {
       const twoWay = getAllPublishedSlugs()
         .filter((e) => e.template === "comparison")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
       const threeWay = THREE_WAY_COMPARISONS.map(({ a, b }) =>
-        entry(`/comparisons/${a}-vs-${b}-vs-forgekit`, `${a}-${b}`),
+        entry(`/comparisons/${a}-vs-${b}-vs-forgekit`, undefined, `${a}-${b}`),
       );
       return [...twoWay, ...threeWay];
     }
     case "alternatives":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "alternative")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     case "integrations":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "integration")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     case "best-api":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "best_api")
-        .map((e) => entry(e.path, e.slug));
+        .map((e) => entry(e.path, undefined, e.slug));
     default:
       return [];
   }
+}
+
+const SEGMENT_TEMPLATES: Partial<Record<SitemapSegment, string>> = {
+  screenshots: "screenshot",
+  "pdf-conversions": "pdf",
+  "qr-codes": "qr",
+  comparisons: "comparison",
+  alternatives: "alternative",
+  integrations: "integration",
+  "best-api": "best_api",
+};
+
+async function dbSegmentEntries(segment: SitemapSegment): Promise<SitemapEntry[] | null> {
+  if (!isSupabaseServiceConfigured()) return null;
+
+  if (segment === "static") return getStaticSitemapEntries();
+  if (segment === "hubs") return getHubSitemapEntries();
+
+  const template = SEGMENT_TEMPLATES[segment];
+  if (!template) return null;
+
+  const paths = await getPublishedPagePaths();
+  const entries = paths
+    .filter((p) => p.template === template)
+    .map((p) => entry(p.path, p.updatedAt?.slice(0, 10)));
+
+  if (segment === "comparisons") {
+    const threeWay = THREE_WAY_COMPARISONS.map(({ a, b }) =>
+      entry(`/comparisons/${a}-vs-${b}-vs-forgekit`, undefined, `${a}-${b}`),
+    );
+    return [...entries, ...threeWay];
+  }
+
+  return entries;
+}
+
+export async function getSegmentEntries(segment: SitemapSegment): Promise<SitemapEntry[]> {
+  const fromDb = await dbSegmentEntries(segment);
+  if (fromDb) return fromDb;
+  return jsonSegmentEntries(segment);
 }
 
 export function shardEntries(entries: SitemapEntry[], maxPerShard = MAX_URLS_PER_SITEMAP): SitemapEntry[][] {
@@ -110,7 +152,7 @@ ${sitemaps}
 </sitemapindex>`;
 }
 
-export function getAllSitemapChildPaths(): string[] {
+export async function getAllSitemapChildPaths(): Promise<string[]> {
   const paths: string[] = [];
   const segments: SitemapSegment[] = [
     "static",
@@ -125,7 +167,7 @@ export function getAllSitemapChildPaths(): string[] {
   ];
 
   for (const segment of segments) {
-    const entries = getSegmentEntries(segment);
+    const entries = await getSegmentEntries(segment);
     const shards = shardEntries(entries);
     if (shards.length <= 1) {
       paths.push(`/sitemaps/${segment}.xml`);
@@ -150,8 +192,8 @@ export function resolveSegmentUrl(segmentParam: string): { segment: string; shar
   return null;
 }
 
-export function getShardedSegmentEntries(segment: string, shard?: number): SitemapEntry[] {
-  const entries = getSegmentEntries(segment as SitemapSegment);
+export async function getShardedSegmentEntries(segment: string, shard?: number): Promise<SitemapEntry[]> {
+  const entries = await getSegmentEntries(segment as SitemapSegment);
   const shards = shardEntries(entries);
   if (shard !== undefined) {
     return shards[shard - 1] ?? [];

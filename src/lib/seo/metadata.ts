@@ -8,15 +8,22 @@ export type PageMetaInput = {
   path: string;
   ogImage?: string;
   noIndex?: boolean;
+  /** Draft pages: noindex but allow follow for discovery QA */
+  draftNoIndex?: boolean;
 };
 
 export function buildMetadata(input: PageMetaInput): Metadata {
   const url = `${APP_URL}${input.path}`;
+  const robots = input.draftNoIndex
+    ? { index: false, follow: true }
+    : input.noIndex
+      ? { index: false, follow: false }
+      : undefined;
   return {
     title: input.title,
     description: input.description,
     alternates: { canonical: url },
-    robots: input.noIndex ? { index: false, follow: false } : undefined,
+    robots,
     openGraph: {
       title: input.title,
       description: input.description,

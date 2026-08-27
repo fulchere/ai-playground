@@ -13,10 +13,11 @@ import {
   getHubLink,
   pickSiblings,
 } from "./link-graph";
+import { filterPublishedLinks } from "./page-status";
 
 export { buildLinkGraph } from "./link-graph";
 
-export function getScreenshotLinks(slug: string): InternalLink[] {
+export async function getScreenshotLinks(slug: string): Promise<InternalLink[]> {
   const targets = getScreenshotTargets();
   const hub = getHubLink("screenshot")!;
   const siblings = pickSiblings(targets, slug, 4, (t) => `${t.name} Screenshot`, (t) => `/screenshots/${t.slug}`);
@@ -29,10 +30,10 @@ export function getScreenshotLinks(slug: string): InternalLink[] {
       type: "cross_category" as const,
     }));
   const editorial = EDITORIAL_LINKS.screenshot ?? [];
-  return [hub, ...siblings, ...crossCategory, ...editorial];
+  return filterPublishedLinks([hub, ...siblings, ...crossCategory, ...editorial]);
 }
 
-export function getComparisonLinks(slug: string): InternalLink[] {
+export async function getComparisonLinks(slug: string): Promise<InternalLink[]> {
   const competitors = getCompetitors();
   const hub = getHubLink("comparison")!;
   const siblings = pickSiblings(
@@ -43,41 +44,41 @@ export function getComparisonLinks(slug: string): InternalLink[] {
     (c) => `/comparisons/${c.slug}-vs-forgekit`,
   );
   const editorial = EDITORIAL_LINKS.comparison ?? [];
-  return [hub, ...siblings, ...editorial];
+  return filterPublishedLinks([hub, ...siblings, ...editorial]);
 }
 
-export function getPdfLinks(slug: string): InternalLink[] {
+export async function getPdfLinks(slug: string): Promise<InternalLink[]> {
   const formats = getPdfFormats();
   const hub = getHubLink("pdf")!;
   const siblings = pickSiblings(formats, slug, 4, (f) => f.title, (f) => `/pdf/${f.slug}`);
   const editorial = EDITORIAL_LINKS.pdf ?? [];
-  return [hub, ...siblings, ...editorial];
+  return filterPublishedLinks([hub, ...siblings, ...editorial]);
 }
 
-export function getQrLinks(slug: string): InternalLink[] {
+export async function getQrLinks(slug: string): Promise<InternalLink[]> {
   const cases = getQrUseCases();
   const hub = getHubLink("qr")!;
   const siblings = pickSiblings(cases, slug, 4, (q) => q.title, (q) => `/qr-codes/${q.slug}`);
   const editorial = EDITORIAL_LINKS.qr ?? [];
-  return [hub, ...siblings, ...editorial];
+  return filterPublishedLinks([hub, ...siblings, ...editorial]);
 }
 
-export function getIntegrationLinks(slug: string): InternalLink[] {
+export async function getIntegrationLinks(slug: string): Promise<InternalLink[]> {
   const items = getIntegrations();
   const hub = getHubLink("integration")!;
   const siblings = pickSiblings(items, slug, 4, (i) => i.name, (i) => `/integrations/${i.slug}`);
-  return [hub, ...siblings];
+  return filterPublishedLinks([hub, ...siblings]);
 }
 
-export function getBestApiLinks(utility: string, language: string): InternalLink[] {
+export async function getBestApiLinks(utility: string, language: string): Promise<InternalLink[]> {
   const entries = getBestApiEntries();
   const slug = `${utility}-for-${language}`;
   const hub = getHubLink("best_api")!;
   const siblings = pickSiblings(entries, slug, 4, (e) => e.title, (e) => `/best-api/${e.utility}/${e.language}`);
-  return [hub, ...siblings];
+  return filterPublishedLinks([hub, ...siblings]);
 }
 
-export function getAlternativeLinks(slug: string): InternalLink[] {
+export async function getAlternativeLinks(slug: string): Promise<InternalLink[]> {
   const competitors = getCompetitors();
   const hub = getHubLink("alternative")!;
   const siblings = pickSiblings(
@@ -87,17 +88,17 @@ export function getAlternativeLinks(slug: string): InternalLink[] {
     (c) => `ForgeKit vs ${c.name}`,
     (c) => `/alternatives/${c.slug}`,
   );
-  return [hub, ...siblings];
+  return filterPublishedLinks([hub, ...siblings]);
 }
 
-export function buildIncomingLinkMap(): Map<string, number> {
+export async function buildIncomingLinkMap(): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
 
   for (const path of [...HUB_PATHS, ...getCompetitors().flatMap((c) => [`/comparisons/${c.slug}-vs-forgekit`, `/alternatives/${c.slug}`])]) {
     counts.set(path, (counts.get(path) ?? 0) + 1);
   }
 
-  const linkFns: Array<() => InternalLink[]> = [];
+  const linkFns: Array<() => Promise<InternalLink[]>> = [];
   for (const t of getScreenshotTargets()) linkFns.push(() => getScreenshotLinks(t.slug));
   for (const c of getCompetitors()) {
     linkFns.push(() => getComparisonLinks(c.slug));
@@ -109,7 +110,7 @@ export function buildIncomingLinkMap(): Map<string, number> {
   for (const b of getBestApiEntries()) linkFns.push(() => getBestApiLinks(b.utility, b.language));
 
   for (const fn of linkFns) {
-    for (const link of fn()) {
+    for (const link of await fn()) {
       counts.set(link.href, (counts.get(link.href) ?? 0) + 1);
     }
   }

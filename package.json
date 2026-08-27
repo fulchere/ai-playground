@@ -16,17 +16,21 @@
     "pseo:refresh-benchmarks": "node scripts/pseo/refresh-benchmarks.mjs",
     "pseo:generate-seeds": "node scripts/pseo/generate-screenshot-targets.mjs && node scripts/pseo/generate-qr-use-cases.mjs && node scripts/pseo/generate-integrations.mjs && node scripts/pseo/generate-best-api.mjs",
     "pseo:refresh-jobs": "node scripts/pseo/refresh-jobs.mjs",
-    "pseo:prune": "node scripts/pseo/prune-pages.mjs",
+    "pseo:prune": "npx tsx scripts/pseo/prune-pages.ts",
     "pseo:enrich": "node scripts/pseo/enrich-top-pages.mjs",
     "pseo:schema-ci": "node scripts/pseo/schema-ci.mjs",
     "pseo:i18n-eval": "node scripts/pseo/i18n-eval.mjs",
     "pseo:seed": "npx tsx scripts/pseo/seed-db.ts",
+    "pseo:publish": "npx tsx scripts/pseo/publish.ts",
     "email:test": "node scripts/test-resend.mjs",
     "cron:test": "node scripts/test-cron.mjs",
     "auth:test": "node scripts/test-auth.mjs",
     "api:test": "node scripts/api-validation.mjs",
     "browserless:dev": "bash scripts/browserless-dev.sh",
-    "auth:setup": "node scripts/setup-github-oauth.mjs"
+    "auth:setup": "node scripts/setup-github-oauth.mjs",
+    "stripe:verify-env": "npx tsx scripts/verify-stripe-env.ts",
+    "stripe:setup-catalog": "npx tsx scripts/setup-stripe-catalog.ts",
+    "stripe:setup-billing": "npx tsx scripts/setup-stripe-billing.ts --write-env"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1119.0",

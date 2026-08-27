@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries, getBestApiEntry } from "@/lib/pseo/data";
 import { getBestApiLinks } from "@/lib/pseo/links";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { utility, language } = await params;
   const entry = getBestApiEntry(utility, language);
   if (!entry) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: entry.title,
     description: entry.description,
     path: `/best-api/${utility}/${language}`,
@@ -33,7 +33,7 @@ export default async function BestApiPage({ params }: Props) {
   if (!entry) notFound();
 
   const langName = language === "nodejs" ? "Node.js" : language === "csharp" ? "C#" : language.charAt(0).toUpperCase() + language.slice(1);
-  const links = getBestApiLinks(utility, language);
+  const links = await getBestApiLinks(utility, language);
   const schema = webPage({
     name: entry.title,
     description: entry.description,

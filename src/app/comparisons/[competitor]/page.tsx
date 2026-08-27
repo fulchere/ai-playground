@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ComparisonCta } from "@/components/pseo/ComparisonCta";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { comparisonPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
 import { getComparisonLinks } from "@/lib/pseo/links";
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const a = getCompetitor(match[1]);
     const b = getCompetitor(match[2]);
     if (!a || !b) return {};
-    return buildMetadata({
+    return buildPseoMetadata({
       title: `${a.name} vs ${b.name} vs ForgeKit (2026)`,
       description: `Three-way comparison of ${a.name}, ${b.name}, and ForgeKit.`,
       path: `/comparisons/${param}`,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = param.replace(/-vs-forgekit$/, "");
   const c = getCompetitor(slug);
   if (!c) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: `${c.name} vs ForgeKit: Comparison (2026)`,
     description: `Compare ${c.name} and ForgeKit on pricing, speed, features, and developer experience.`,
     path: `/comparisons/${param}`,
@@ -134,7 +134,7 @@ export default async function ComparisonPage({ params }: Props) {
   const rows = comparisonTableRows(competitor);
   const pricing = pricingComparison(competitor);
   const migration = migrationCodeExample(competitor);
-  const links = getComparisonLinks(slug);
+  const links = await getComparisonLinks(slug);
 
   const schema = comparisonPage({
     title: `${competitor.name} vs ForgeKit`,

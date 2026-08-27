@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getQrUseCase, getQrUseCases } from "@/lib/pseo/data";
 import { getQrLinks } from "@/lib/pseo/links";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { useCase: slug } = await params;
   const q = getQrUseCase(slug);
   if (!q) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: q.title,
     description: q.description,
     path: `/qr-codes/${slug}`,
@@ -30,7 +30,7 @@ export default async function QrUseCasePage({ params }: Props) {
   const useCase = getQrUseCase(slug);
   if (!useCase) notFound();
 
-  const links = getQrLinks(slug);
+  const links = await getQrLinks(slug);
   const schema = webApplication({
     name: useCase.title,
     description: useCase.description,

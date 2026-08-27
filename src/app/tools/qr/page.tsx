@@ -10,7 +10,8 @@ export const metadata: Metadata = buildMetadata({
   path: "/tools/qr",
 });
 
-export default function QrToolPage() {
+export default async function QrToolPage() {
+  const relatedLinks = await getQrLinks("restaurant-menu");
   return (
     <ToolContentShell
       toolName="QR Code Generator"
@@ -19,7 +20,7 @@ export default function QrToolPage() {
       hubName="QR Codes"
       description="Generate QR codes from text or URLs."
       tldr="0.25 credits per QR code. SVG and PNG output with custom styling."
-      relatedLinks={getQrLinks("restaurant-menu")}
+      relatedLinks={relatedLinks}
       codeExamples={{
         node: `await fetch("https://useforgekit.dev/api/v1/qr", { method: "POST", headers: { Authorization: "Bearer fk_live_..." }, body: JSON.stringify({ data: "https://example.com", size: 512 }) });`,
         python: `requests.post("https://useforgekit.dev/api/v1/qr", headers={"Authorization": "Bearer fk_live_..."}, json={"data": "https://example.com"})`,

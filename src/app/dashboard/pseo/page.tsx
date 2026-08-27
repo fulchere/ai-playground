@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { PseoGscCharts } from "@/components/dashboard/PseoGscCharts";
+import { PseoPublishQueuePanel } from "@/components/dashboard/PseoPublishQueuePanel";
 import {
   PseoInspectionPanel,
   PseoSitemapsTable,
@@ -9,6 +10,9 @@ import {
 } from "@/components/dashboard/PseoGscPanels";
 import { getPseoDbStats, getJsonIndexableTotal } from "@/lib/pseo/db-stats";
 import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
+import { getPublishQueueStats } from "@/lib/pseo/publish-queue";
+import { decidePublishCadence } from "@/lib/pseo/pilot-gate";
+import { buildPruneReport } from "@/lib/pseo/prune-candidates";
 
 export const instant = false;
 
@@ -59,6 +63,12 @@ function PilotGateBadge({
 async function PseoDashboardContent() {
   const stats = await getPseoDbStats();
   const gsc = await getGscDashboardData(stats);
+  const queueStats = await getPublishQueueStats();
+  const pruneReport = await buildPruneReport(0);
+  const cadence =
+    gsc.configured
+      ? decidePublishCadence(gsc.pilotGate.indexation.current, gsc.segments)
+      : decidePublishCadence(null);
 
   const segments = Object.entries(stats.byTemplate)
     .filter(([t]) => t !== "hub")
@@ -104,6 +114,12 @@ async function PseoDashboardContent() {
           Last updated: {new Date(stats.lastUpdated).toLocaleString()}
         </p>
       )}
+
+      <PseoPublishQueuePanel
+        stats={queueStats}
+        cadence={cadence}
+        pruneCandidateCount={pruneReport.configured ? pruneReport.candidateCount : null}
+      />
 
       <section className="mt-10">
         <h2 className="text-lg font-semibold">Google Search Console</h2>

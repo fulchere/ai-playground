@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getPdfFormat, getPdfFormats } from "@/lib/pseo/data";
 import { getPdfLinks } from "@/lib/pseo/links";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { format: slug } = await params;
   const f = getPdfFormat(slug);
   if (!f) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: f.title,
     description: f.description,
     path: `/pdf/${slug}`,
@@ -30,7 +30,7 @@ export default async function PdfFormatPage({ params }: Props) {
   const format = getPdfFormat(slug);
   if (!format) notFound();
 
-  const links = getPdfLinks(slug);
+  const links = await getPdfLinks(slug);
   const schema = webApplication({
     name: format.title,
     description: format.description,

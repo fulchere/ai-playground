@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { article, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegration, getIntegrations } from "@/lib/pseo/data";
 import { getIntegrationLinks } from "@/lib/pseo/links";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tech: slug } = await params;
   const i = getIntegration(slug);
   if (!i) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: `ForgeKit + ${i.name} Integration Guide`,
     description: i.description,
     path: `/integrations/${slug}`,
@@ -30,7 +30,7 @@ export default async function IntegrationPage({ params }: Props) {
   const integration = getIntegration(slug);
   if (!integration) notFound();
 
-  const links = getIntegrationLinks(slug);
+  const links = await getIntegrationLinks(slug);
   const schema = article({
     headline: `ForgeKit ${integration.name} Integration`,
     description: integration.description,

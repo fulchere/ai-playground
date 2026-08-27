@@ -13,8 +13,8 @@
 
 - [x] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing) — GitHub Actions monthly + Vercel `/api/cron/pseo-refresh` for DB benchmarks
 - [x] Cron for screenshot data-point refresh (load times, mobile scores) — GitHub Actions weekly (`pseo:refresh-jobs`)
-- [ ] `publish_queue` batch cadence for staged rollouts
-- [ ] Quarterly `pseo:prune` sprint (bottom 20% performers)
+- [x] `publish_queue` batch cadence for staged rollouts — see [pseo-publish-queue.md](../done/pseo-publish-queue.md)
+- [ ] Quarterly `pseo:prune` sprint (bottom 20% performers) — dry-run tooling shipped; execute after pilot gate ≥70%
 
 ## P2 — Enrichment & quality
 

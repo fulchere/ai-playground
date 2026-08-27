@@ -18,6 +18,10 @@
       "schedule": "0 7 * * *"
     },
     {
+      "path": "/api/cron/pseo-publish",
+      "schedule": "0 10 * * *"
+    },
+    {
       "path": "/api/cron/pseo-refresh",
       "schedule": "0 6 * * 0"
     }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors } from "@/lib/pseo/data";
 import { getAlternativeLinks } from "@/lib/pseo/links";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { competitor: slug } = await params;
   const c = getCompetitor(slug);
   if (!c) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: `ForgeKit Alternative to ${c.name}`,
     description: `Looking for a ${c.name} alternative? ForgeKit offers managed screenshots, PDFs, and QR codes with MCP support.`,
     path: `/alternatives/${slug}`,
@@ -31,7 +31,7 @@ export default async function AlternativePage({ params }: Props) {
   if (!competitor) notFound();
 
   const migration = migrationCodeExample(competitor);
-  const links = getAlternativeLinks(slug);
+  const links = await getAlternativeLinks(slug);
   const schema = webPage({
     name: `ForgeKit Alternative to ${competitor.name}`,
     description: competitor.verdict ?? "",

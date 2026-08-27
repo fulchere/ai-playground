@@ -12,7 +12,7 @@ Work derived from playbooks that is **not yet done** or only partially implement
 
 1. **Indexation ramp** — monitor `/dashboard/pseo` weekly; pilot gate ≥70% before prune/enrich at scale
 2. **CWV pass on tool hubs** — LCP/INP on `/tools/*` (baseline in [done/cwv-baseline.md](../done/cwv-baseline.md))
-3. **pSEO P2 remainder** — publish_queue cadence, quarterly prune, i18n eval
+3. **pSEO P2 remainder** — quarterly prune execute (after gate), i18n eval (`publish_queue` shipped — [done/pseo-publish-queue.md](../done/pseo-publish-queue.md))
 4. **Growth P3** — expansion emails, G2/Capterra, build-in-public
 5. **Optional DB-at-build** — only if JSON drift becomes a problem
 

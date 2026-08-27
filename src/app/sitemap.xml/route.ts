@@ -4,7 +4,7 @@ import {
 } from "@/lib/pseo/sitemap";
 
 export async function GET() {
-  const childPaths = getAllSitemapChildPaths();
+  const childPaths = await getAllSitemapChildPaths();
   const xml = buildSitemapIndexXml(childPaths);
 
   return new Response(xml, {

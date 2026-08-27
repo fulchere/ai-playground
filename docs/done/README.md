@@ -7,6 +7,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO platform & database seed](./pseo-platform-and-seed.md) | Static pSEO corpus, Supabase schema, seed pipeline, dashboard, CI scripts |
 | [Growth & conversion](./growth-and-conversion.md) | Badges, alerts, email, referrals, widgets, shareable results |
 | [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
+| [pSEO publish queue](./pseo-publish-queue.md) | Staged rollout: publish_queue worker, sitemap/noindex gating, pilot-gate auto-pause |
 | [GitHub OAuth auth](./github-oauth-auth.md) | Supabase GitHub login, session guards, referral on signup |
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
@@ -20,6 +21,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Link headers (RFC 8288)](./link-headers.md) | Homepage `Link` headers for agent discovery (`api-catalog`, `service-desc`, `service-doc`, `describedby`) |
 | [Auth.md discovery](./auth-md.md) | `/auth.md` + OAuth PRM/AS metadata; GitHub signup → API key (discovery only) |
 | [Google SEO & Quality APIs Research](./google-seo-apis-research.md) | Comprehensive programmatic inventory, parameters, quotas, and feasibility planner for a 1,500-page pSEO site |
+| [Stripe billing (production)](./stripe-billing-production.md) | Catalog setup, Customer Portal, webhook, Vercel env vars, dashboard billing UX |
 
 ## Verification commands (pSEO)
 

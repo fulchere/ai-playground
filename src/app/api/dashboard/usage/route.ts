@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth/session-api";
 import { getTierById } from "@/lib/pricing";
+import { isStripeConfigured } from "@/lib/stripe/client";
 
 export async function GET() {
   const session = await requireSessionUser();
@@ -46,6 +47,8 @@ export async function GET() {
     usagePercent,
     alert,
     subscriptionStatus: profile.subscription_status,
+    hasBillingAccount: Boolean(profile.stripe_customer_id),
+    stripeConfigured: isStripeConfigured(),
     recentUsage: recentUsage ?? [],
   });
 }

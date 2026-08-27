@@ -62,9 +62,14 @@ Full checklist: [docs/done/github-oauth-auth.md](docs/done/github-oauth-auth.md)
 
 ### Stripe setup
 
+Production checklist: [docs/done/stripe-billing-production.md](docs/done/stripe-billing-production.md)
+
 ```bash
-STRIPE_SECRET_KEY=sk_test_... npx tsx scripts/setup-stripe-catalog.ts
-stripe listen --forward-to localhost:3000/api/stripe/webhook
+npm run stripe:setup-catalog   # products, prices, meter
+npm run stripe:setup-billing   # webhook + Customer Portal via API
+npm run stripe:verify-env
+node scripts/setup-vercel-env.mjs
+npx vercel --prod
 ```
 
 ## API endpoints

@@ -7,6 +7,7 @@ export type PublishedPagePath = {
   template: string;
   url: string;
   priority: boolean;
+  updatedAt?: string;
 };
 
 const PRIORITY_TEMPLATES = new Set(["hub", "comparison", "alternative"]);
@@ -17,24 +18,25 @@ export async function getPublishedPagePaths(): Promise<PublishedPagePath[]> {
       const supabase = createServiceClient();
       const { data, error } = await supabase
         .from("pages")
-        .select("template, attributes")
+        .select("template, attributes, updated_at")
         .eq("status", "published");
 
       if (!error && data?.length) {
-        return data
-          .map((row) => {
-            const attrs = row.attributes as { path?: string } | null;
-            const path = attrs?.path;
-            if (!path) return null;
-            const template = row.template as string;
-            return {
-              path,
-              template,
-              url: `${APP_URL}${path}`,
-              priority: PRIORITY_TEMPLATES.has(template),
-            };
-          })
-          .filter((x): x is PublishedPagePath => x !== null);
+        const paths: PublishedPagePath[] = [];
+        for (const row of data) {
+          const attrs = row.attributes as { path?: string } | null;
+          const path = attrs?.path;
+          if (!path) continue;
+          const template = row.template as string;
+          paths.push({
+            path,
+            template,
+            url: `${APP_URL}${path}`,
+            priority: PRIORITY_TEMPLATES.has(template),
+            updatedAt: row.updated_at as string | undefined,
+          });
+        }
+        return paths;
       }
     } catch {
       // fall through to JSON

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import type { TierId } from "@/lib/pricing";
 
 type ApiKey = {
   id: string;
@@ -19,11 +20,14 @@ type ApiKey = {
 type UsageData = {
   email: string | null;
   createdAt: string | null;
+  tier: TierId;
   tierName: string;
   creditsUsed: number;
   includedCredits: number;
   usagePercent: number;
   alert: string | null;
+  hasBillingAccount: boolean;
+  stripeConfigured: boolean;
   recentUsage: Array<{ operation: string; credits: number; created_at: string }>;
 };
 
@@ -87,8 +91,22 @@ export default function DashboardPage() {
     setPortalLoading(true);
     try {
       const res = await fetch("/api/stripe/portal", { method: "POST" });
-      const data = await res.json();
-      if (data.url) window.location.href = data.url;
+      const data = (await res.json()) as { url?: string; error?: string };
+
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      if (res.status === 503) {
+        toast.error("Billing is not configured. Contact support.");
+      } else if (res.status === 404) {
+        toast.error("No billing account — subscribe from Pricing first.");
+      } else {
+        toast.error(data.error ?? "Could not open billing portal. Try again.");
+      }
+    } catch {
+      toast.error("Could not open billing portal. Try again.");
     } finally {
       setPortalLoading(false);
     }
@@ -161,15 +179,24 @@ export default function DashboardPage() {
               </p>
             )}
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            onClick={openBillingPortal}
-            disabled={portalLoading}
-          >
-            {portalLoading ? "Loading…" : "Manage billing"}
-          </Button>
+          {usage.hasBillingAccount ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4"
+              onClick={openBillingPortal}
+              disabled={portalLoading}
+            >
+              {portalLoading ? "Loading…" : "Manage billing"}
+            </Button>
+          ) : usage.tier !== "developer" ? (
+            <p className="mt-4 text-sm text-muted">
+              Billing is managed through Stripe after you subscribe.{" "}
+              <Link href="/#pricing" className="text-accent underline-offset-4 hover:underline">
+                View pricing
+              </Link>
+            </p>
+          ) : null}
         </div>
       )}
 

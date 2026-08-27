@@ -5,6 +5,8 @@
  *   npx tsx scripts/pseo/seed-db.ts
  *   npx tsx scripts/pseo/seed-db.ts --dry-run
  *   npx tsx scripts/pseo/seed-db.ts --truncate
+ *   npx tsx scripts/pseo/seed-db.ts --staged
+ *   npx tsx scripts/pseo/seed-db.ts --staged --dry-run
  */
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
@@ -25,12 +27,14 @@ import {
   type PageDataPointRow,
 } from "../../src/lib/pseo/seed-mappers";
 import { buildLinkGraph, type LinkGraphEntry } from "../../src/lib/pseo/link-graph";
+import { buildStagedSeedPlan } from "../../src/lib/pseo/staged-seed";
 import type { Competitor, ScreenshotTarget, PdfFormat, QrUseCase, Integration, BestApiEntry } from "../../src/lib/pseo/types";
 
 const ROOT = join(import.meta.dirname, "../..");
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has("--dry-run");
 const truncate = args.has("--truncate");
+const staged = args.has("--staged");
 const emitSql = args.has("--emit-sql");
 const emitSqlDir = args.has("--emit-sql-dir");
 
@@ -178,7 +182,7 @@ async function main() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  const bundle = buildSeedBundle({
+  let bundle = buildSeedBundle({
     competitors: competitorsJson as Competitor[],
     screenshots: screenshotTargetsJson as ScreenshotTarget[],
     pdfFormats: pdfFormatsJson as PdfFormat[],
@@ -186,6 +190,12 @@ async function main() {
     integrations: integrationsJson as Integration[],
     bestApi: bestApiJson as BestApiEntry[],
   });
+
+  let stagedPlan: ReturnType<typeof buildStagedSeedPlan> | null = null;
+  if (staged) {
+    stagedPlan = buildStagedSeedPlan(bundle.pages);
+    bundle = { ...bundle, pages: stagedPlan.pages };
+  }
 
   const linkGraph = buildLinkGraph({
     competitors: competitorsJson as Competitor[],
@@ -212,7 +222,13 @@ async function main() {
 
   console.log("Seed bundle:", JSON.stringify(summary, null, 2));
 
-  if (dryRun) {
+  if (stagedPlan) {
+    console.log("Staged rollout:", JSON.stringify(stagedPlan.summary, null, 2));
+    if (dryRun) {
+      console.log("Dry run — no writes.");
+      return;
+    }
+  } else if (dryRun) {
     console.log("Dry run — no writes.");
     return;
   }
@@ -275,8 +291,18 @@ async function main() {
     if (error) throw error;
   }
 
-  const { data: pageRows, error: fetchErr } = await supabase.from("pages").select("id, slug, template");
-  if (fetchErr || !pageRows) throw fetchErr ?? new Error("Failed to fetch pages");
+  const pageRows: Array<{ id: string; slug: string; template: string }> = [];
+  const pageBatchSize = 1000;
+  for (let from = 0; ; from += pageBatchSize) {
+    const { data, error } = await supabase
+      .from("pages")
+      .select("id, slug, template")
+      .range(from, from + pageBatchSize - 1);
+    if (error) throw error;
+    if (!data?.length) break;
+    pageRows.push(...data);
+    if (data.length < pageBatchSize) break;
+  }
 
   const bundleBySlug = new Map(bundle.pages.map((p) => [p.slug, p]));
   const idByKey = new Map<string, string>();
@@ -322,6 +348,31 @@ async function main() {
   for (const batch of chunk(linkRows, 500)) {
     const { error } = await supabase.from("page_links").upsert(batch, { onConflict: "source_page_id,target_page_id,link_type" });
     if (error) throw error;
+  }
+
+  if (staged && stagedPlan) {
+    console.log("Replacing publish_queue for staged rollout...");
+    await supabase.from("publish_queue").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+    const queueRows = stagedPlan.queueEntries
+      .map((entry) => {
+        const pageId = idByKey.get(entry.page_key);
+        if (!pageId) return null;
+        return {
+          page_id: pageId,
+          scheduled_for: entry.scheduled_for,
+          batch_id: entry.batch_id,
+          status: "pending",
+        };
+      })
+      .filter((row): row is { page_id: string; scheduled_for: string; batch_id: string; status: string } => row !== null);
+
+    for (const batch of chunk(queueRows, 500)) {
+      const { error } = await supabase.from("publish_queue").insert(batch);
+      if (error) throw error;
+    }
+
+    console.log(`  publish_queue: ${queueRows.length} entries`);
   }
 
   console.log("Seed complete.");

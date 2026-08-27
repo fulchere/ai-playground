@@ -10,7 +10,8 @@ export const metadata: Metadata = buildMetadata({
   path: "/tools/pdf",
 });
 
-export default function PdfToolPage() {
+export default async function PdfToolPage() {
+  const relatedLinks = await getPdfLinks("html-to-pdf");
   return (
     <ToolContentShell
       toolName="HTML to PDF"
@@ -19,7 +20,7 @@ export default function PdfToolPage() {
       hubName="PDF Conversion"
       description="Convert a URL or HTML string to a PDF document."
       tldr="Render any URL or HTML as a print-ready PDF via headless Chrome."
-      relatedLinks={getPdfLinks("html-to-pdf")}
+      relatedLinks={relatedLinks}
       codeExamples={{
         node: `await fetch("https://useforgekit.dev/api/v1/pdf", {
   method: "POST",

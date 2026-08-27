@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: Props) {
     return new Response("Not found", { status: 404 });
   }
 
-  const entries = getShardedSegmentEntries(resolved.segment, resolved.shard);
+  const entries = await getShardedSegmentEntries(resolved.segment, resolved.shard);
   const xml = buildSitemapXml(entries);
 
   return new Response(xml, {

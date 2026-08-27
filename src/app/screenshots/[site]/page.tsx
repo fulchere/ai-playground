@@ -5,7 +5,7 @@ import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ScreenshotLcpImage } from "@/components/pseo/ScreenshotLcpImage";
 import { ScreenshotPreviewLazy } from "@/components/pseo/ScreenshotPreviewLazy";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
 import { getScreenshotLinks } from "@/lib/pseo/links";
@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { site: slug } = await params;
   if (CATEGORY_HUBS.includes(slug as typeof CATEGORY_HUBS[number])) {
-    return buildMetadata({
+    return buildPseoMetadata({
       title: `${slug.charAt(0).toUpperCase() + slug.slice(1)} Website Screenshots`,
       description: `Screenshot API guides for ${slug} websites.`,
       path: `/screenshots/${slug}`,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const t = getScreenshotTarget(slug);
   if (!t) return {};
-  return buildMetadata({
+  return buildPseoMetadata({
     title: `${t.name} Screenshot: Capture ${t.domain} via API`,
     description: `Screenshot ${t.domain} with ForgeKit. Load time ${t.loadTimeMs}ms, tech stack: ${t.techStack?.join(", ")}. API config tips included.`,
     path: `/screenshots/${slug}`,
@@ -71,7 +71,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
   if (!target) notFound();
 
   const dataPoints = screenshotPageDataPoints(target);
-  const links = getScreenshotLinks(slug);
+  const links = await getScreenshotLinks(slug);
   const schema = webApplication({
     name: `${target.name} Screenshot API`,
     description: `Capture screenshots of ${target.domain} programmatically.`,
