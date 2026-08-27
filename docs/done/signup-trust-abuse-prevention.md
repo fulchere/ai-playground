@@ -1,0 +1,67 @@
+# Signup trust & credit abuse prevention
+
+**Status:** Shipped  
+**Playbook:** [Growth Loops §1C anti-fraud](../playbooks/growth-loops-playbook.md)
+
+## Summary
+
+Throwaway GitHub accounts are blocked from receiving free credits at signup. Trust signals are evaluated in the OAuth callback; blocked accounts get 0 credits and no referral attribution. Admins can review and unblock via `/dashboard/admin#fraud-log`.
+
+## What shipped
+
+| Piece | Path |
+|-------|------|
+| Migration | `supabase/migrations/20250829000000_signup_trust.sql` |
+| Trust rules | `src/lib/trust/signup-trust.ts` |
+| GitHub profile fetch | `src/lib/trust/github-profile.ts` |
+| Disposable domains | `src/lib/trust/disposable-domains.ts` |
+| Auth callback gate | `src/app/auth/callback/route.ts` |
+| Referral hardening | `src/lib/referral.ts` |
+| API usage block | `src/lib/api/usage.ts` |
+| IP rate limits | `src/lib/rate-limit/redis.ts`, `/r/[code]`, `/api/auth/set-ref` |
+| Fraud admin API | `src/app/api/admin/fraud/route.ts` |
+| Fraud dashboard | `src/components/dashboard/AdminFraudPanel.tsx` |
+
+## Block rules
+
+- GitHub account &lt; 7 days old
+- Empty account (&lt;30 days, 0 repos, 0 followers)
+- No verified email and anonymous/noreply email
+- Disposable email domain
+- ≥2 other signups from same IP in 24h
+- Signup IP matches referrer IP
+- Referrer ≥5 signup referrals in 7 days
+
+## Credits flow
+
+1. `handle_new_user` creates profile with **0 credits**, `trust_status = pending`
+2. OAuth callback evaluates trust → grants **250** if trusted
+3. Referral bonus (+250) only if referee is trusted
+4. Referrer activation (+1000) escrow rejected if either party blocked
+
+## Admin
+
+- **Fraud log:** `/dashboard/admin#fraud-log` — summary stats, blocked account table, signal drill-down, unblock
+- **User lookup:** trust status column + unblock from user search
+
+## Env
+
+```bash
+# Optional — shared rate limits across Vercel instances (falls back to in-memory locally)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+```
+
+## Apply migration
+
+```bash
+supabase db push
+# or apply via Supabase Dashboard SQL editor
+```
+
+## Verification
+
+1. Sign up with a brand-new GitHub account → 0 credits, `trust_status = blocked`, row in fraud log
+2. Sign up with established GitHub account → 250 credits, `trust_status = trusted`
+3. Admin unblock → 250 credits granted, API usage works
+4. Blocked user API call → `ACCOUNT_BLOCKED`

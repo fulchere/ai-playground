@@ -9,6 +9,17 @@ import {
 import { sendEmail } from "@/lib/email/send";
 import { applyReferralSignupBonus } from "@/lib/referral";
 import { grantAdminIfEligible } from "@/lib/auth/admin";
+import { fetchGitHubPublicProfile } from "@/lib/trust/github-profile";
+import {
+  evaluateSignupTrust,
+  extractSignupIp,
+  grantBaseCredits,
+  loadTrustContext,
+  mergeGitHubProfile,
+  parseGitHubMetadata,
+  persistTrustCheck,
+} from "@/lib/trust/signup-trust";
+import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -31,10 +42,11 @@ export async function GET(request: Request) {
         const service = createServiceClient();
         const cookieStore = await cookies();
         const refCode = cookieStore.get("fk_ref")?.value;
+        const signupIp = extractSignupIp(request);
 
         const { data: profile } = await service
           .from("profiles")
-          .select("created_at, referred_by")
+          .select("created_at, referred_by, trust_status")
           .eq("id", userId)
           .single();
 
@@ -49,28 +61,119 @@ export async function GET(request: Request) {
           sessionData.user.email,
         );
 
-        if (refCode && !profile?.referred_by) {
-          const { data: referrer } = await service
-            .from("profiles")
-            .select("id")
-            .eq("referral_code", refCode)
-            .neq("id", userId)
-            .maybeSingle();
-          if (referrer) {
-            await service
-              .from("profiles")
-              .update({ referred_by: referrer.id })
-              .eq("id", userId);
-            await applyReferralSignupBonus(userId);
-          }
-        }
-
         const createdAt = profile?.created_at
           ? new Date(profile.created_at).getTime()
           : Date.now();
         const isNewUser = Date.now() - createdAt < 5 * 60 * 1000;
+        const needsTrustCheck =
+          isNewUser || profile?.trust_status === "pending";
+
+        if (needsTrustCheck) {
+          const ip = getClientIp(request);
+          const { allowed } = await checkIpRateLimit(
+            "signup",
+            ip,
+            5,
+            24 * 60 * 60,
+          );
+          if (!allowed) {
+            await persistTrustCheck(service, {
+              trusted: false,
+              reason: "signup_ip_velocity",
+              signals: {
+                userId,
+                email: sessionData.user.email ?? null,
+                emailVerified: false,
+                githubId: null,
+                githubUsername: null,
+                githubAccountCreatedAt: null,
+                githubPublicRepos: null,
+                githubFollowers: null,
+                signupIp,
+                referrerId: null,
+                referrerSignupIp: null,
+                recentSignupsFromIp: 99,
+                referrerSignupsLast7d: 0,
+              },
+            });
+          } else {
+            const ghMeta = parseGitHubMetadata(sessionData.user);
+            const ghProfile = ghMeta.githubUsername
+              ? await fetchGitHubPublicProfile(ghMeta.githubUsername)
+              : null;
+            const ghFields = mergeGitHubProfile(
+              {
+                githubAccountCreatedAt: null,
+                githubPublicRepos: null,
+                githubFollowers: null,
+              },
+              ghProfile,
+            );
+
+            let referrerId: string | null = null;
+            if (refCode && !profile?.referred_by) {
+              const { data: referrer } = await service
+                .from("profiles")
+                .select("id")
+                .eq("referral_code", refCode)
+                .neq("id", userId)
+                .maybeSingle();
+              referrerId = referrer?.id ?? null;
+            }
+
+            const signals = await loadTrustContext(service, {
+              userId,
+              email: sessionData.user.email ?? null,
+              emailVerified: ghMeta.emailVerified,
+              githubId: ghMeta.githubId,
+              githubUsername: ghMeta.githubUsername,
+              ...ghFields,
+              signupIp,
+              referrerId,
+            });
+
+            const evaluation = evaluateSignupTrust(signals);
+            await persistTrustCheck(service, evaluation);
+
+            if (evaluation.trusted) {
+              await grantBaseCredits(service, userId);
+
+              if (referrerId && !profile?.referred_by) {
+                await service
+                  .from("profiles")
+                  .update({ referred_by: referrerId })
+                  .eq("id", userId);
+                await applyReferralSignupBonus(userId);
+              }
+            }
+          }
+        } else if (profile?.trust_status === "trusted") {
+          if (refCode && !profile.referred_by) {
+            const { data: referrer } = await service
+              .from("profiles")
+              .select("id")
+              .eq("referral_code", refCode)
+              .neq("id", userId)
+              .maybeSingle();
+            if (referrer) {
+              await service
+                .from("profiles")
+                .update({ referred_by: referrer.id })
+                .eq("id", userId);
+              await applyReferralSignupBonus(userId);
+            }
+          }
+        }
+
         if (isNewUser) {
-          await sendEmail({ userId, template: "welcome" });
+          const { data: afterTrust } = await service
+            .from("profiles")
+            .select("trust_status")
+            .eq("id", userId)
+            .single();
+          if (afterTrust?.trust_status === "trusted") {
+            await sendEmail({ userId, template: "welcome" });
+          }
         }
       }
 

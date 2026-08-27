@@ -59,6 +59,9 @@ export function ReferralWidget() {
           <Link href="/dashboard/admin" className="text-accent hover:underline">
             Admin →
           </Link>
+          <Link href="/dashboard/admin#fraud-log" className="text-accent hover:underline">
+            Fraud log →
+          </Link>
           <Link href="/dashboard/growth" className="text-accent hover:underline">
             Growth metrics →
           </Link>

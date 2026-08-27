@@ -44,6 +44,16 @@ export async function recordUsage(
 
   const supabase = createServiceClient();
 
+  const { data: trustRow } = await supabase
+    .from("profiles")
+    .select("trust_status")
+    .eq("id", auth.userId)
+    .single();
+
+  if (trustRow?.trust_status === "blocked") {
+    return { ok: false, error: "ACCOUNT_BLOCKED", usagePercent: 100 };
+  }
+
   const { data: profileRow } = await supabase
     .from("profiles")
     .select(

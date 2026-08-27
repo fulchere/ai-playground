@@ -13,6 +13,7 @@
 ## P1 — Growth loops (weeks 5–8) ✅
 
 - [x] Referral program (credits for referrals)
+- [x] Referral anti-fraud (GitHub trust gate, IP velocity, fraud admin dashboard) — [done](../done/signup-trust-abuse-prevention.md)
 - [x] Embeddable widgets with attribution
 - [x] Shareable playground result URLs
 - [x] Customer testimonial collection + homepage/docs placement

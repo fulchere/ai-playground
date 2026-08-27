@@ -8,6 +8,11 @@ export type AdminUserRow = {
   subscription_tier: string;
   created_at: string;
   last_active_at: string | null;
+  trust_status: string;
+  trust_block_reason: string | null;
+  github_username: string | null;
+  signup_ip: string | null;
+  included_credits: number;
 };
 
 const UUID_RE =
@@ -28,7 +33,7 @@ export async function searchProfilesForAdmin(
   let builder = service
     .from("profiles")
     .select(
-      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at",
+      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at, trust_status, trust_block_reason, github_username, signup_ip, included_credits",
     )
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -59,7 +64,7 @@ export async function setProfileAdmin(
     .update({ is_admin: isAdmin })
     .eq("id", userId)
     .select(
-      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at",
+      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at, trust_status, trust_block_reason, github_username, signup_ip, included_credits",
     )
     .single();
 
@@ -74,7 +79,7 @@ export async function listAdminProfiles(
   const { data, error } = await service
     .from("profiles")
     .select(
-      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at",
+      "id, email, referral_code, is_admin, subscription_tier, created_at, last_active_at, trust_status, trust_block_reason, github_username, signup_ip, included_credits",
     )
     .eq("is_admin", true)
     .order("created_at", { ascending: true })

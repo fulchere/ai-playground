@@ -8,6 +8,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Growth & conversion](./growth-and-conversion.md) | Badges, alerts, email, referrals, widgets, shareable results |
 | [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
 | [GitHub OAuth auth](./github-oauth-auth.md) | Supabase GitHub login, session guards, referral on signup |
+| [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 
 ## Verification commands (pSEO)

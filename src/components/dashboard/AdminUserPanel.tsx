@@ -13,7 +13,18 @@ type AdminUser = {
   subscription_tier: string;
   created_at: string;
   last_active_at: string | null;
+  trust_status: string;
+  trust_block_reason: string | null;
+  github_username: string | null;
+  signup_ip: string | null;
+  included_credits: number;
 };
+
+function trustBadge(status: string): string {
+  if (status === "trusted") return "Trusted";
+  if (status === "blocked") return "Blocked";
+  return "Pending";
+}
 
 export function AdminUserPanel() {
   const [query, setQuery] = useState("");
@@ -69,6 +80,39 @@ export function AdminUserPanel() {
       }
     } catch {
       setError("Update failed");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function unblockUser(user: AdminUser) {
+    setUpdatingId(user.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/fraud/${user.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "unblock" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Unblock failed");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === user.id
+            ? {
+                ...u,
+                trust_status: "trusted",
+                trust_block_reason: null,
+                included_credits: data.profile?.included_credits ?? u.included_credits,
+              }
+            : u,
+        ),
+      );
+    } catch {
+      setError("Unblock failed");
     } finally {
       setUpdatingId(null);
     }
@@ -131,22 +175,49 @@ export function AdminUserPanel() {
           <p className="mt-4 text-sm text-muted">No users found.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
+            <table className="w-full min-w-[800px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border text-left">
                   <th className="py-2 pr-4 font-medium">Email</th>
+                  <th className="py-2 pr-4 font-medium">Trust</th>
                   <th className="py-2 pr-4 font-medium">Referral</th>
                   <th className="py-2 pr-4 font-medium">Tier</th>
                   <th className="py-2 pr-4 font-medium">Admin</th>
-                  <th className="py-2 font-medium">Action</th>
+                  <th className="py-2 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
                   <tr key={user.id} className="border-b border-border/50">
                     <td className="py-3 pr-4">
-                      <p>{user.email ?? "—"}</p>
+                      <p>{user.email ?? user.github_username ?? "—"}</p>
                       <p className="font-mono text-xs text-muted">{user.id}</p>
+                    </td>
+                    <td className="py-3 pr-4">
+                      <p
+                        className={
+                          user.trust_status === "blocked"
+                            ? "text-red-400"
+                            : user.trust_status === "trusted"
+                              ? "text-green-500"
+                              : "text-muted"
+                        }
+                      >
+                        {trustBadge(user.trust_status)}
+                      </p>
+                      {user.trust_block_reason ? (
+                        <p className="text-xs text-muted">
+                          {user.trust_block_reason.replace(/_/g, " ")}
+                        </p>
+                      ) : null}
+                      {user.trust_status === "blocked" ? (
+                        <a
+                          href="#fraud-log"
+                          className="text-xs text-accent hover:underline"
+                        >
+                          View in fraud log →
+                        </a>
+                      ) : null}
                     </td>
                     <td className="py-3 pr-4 font-mono text-xs">
                       {user.referral_code ?? "—"}
@@ -160,18 +231,30 @@ export function AdminUserPanel() {
                       )}
                     </td>
                     <td className="py-3">
-                      <Button
-                        size="sm"
-                        variant={user.is_admin ? "outline" : "default"}
-                        disabled={updatingId === user.id}
-                        onClick={() => void toggleAdmin(user)}
-                      >
-                        {updatingId === user.id
-                          ? "Saving…"
-                          : user.is_admin
-                            ? "Revoke admin"
-                            : "Grant admin"}
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant={user.is_admin ? "outline" : "default"}
+                          disabled={updatingId === user.id}
+                          onClick={() => void toggleAdmin(user)}
+                        >
+                          {updatingId === user.id
+                            ? "Saving…"
+                            : user.is_admin
+                              ? "Revoke admin"
+                              : "Grant admin"}
+                        </Button>
+                        {user.trust_status === "blocked" ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={updatingId === user.id}
+                            onClick={() => void unblockUser(user)}
+                          >
+                            Unblock
+                          </Button>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}
