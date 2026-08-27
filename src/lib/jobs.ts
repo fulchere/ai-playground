@@ -5,6 +5,11 @@ import {
   watermarkSvgLabel,
 } from "@/lib/badge";
 import {
+  buildBrowserlessBody,
+  buildBrowserlessUrl,
+  type CaptureJobPayload,
+} from "@/lib/capture/browserless";
+import {
   CaptureTooLargeError,
   readBodyCapped,
 } from "@/lib/capture/read-capped";
@@ -148,7 +153,8 @@ async function processJob(job: RenderJob) {
   await persistJob(job);
 
   const watermark = Boolean(job.payload.watermark);
-  const { url, html } = job.payload as { url?: string; html?: string };
+  const payload = job.payload as CaptureJobPayload & { watermark?: boolean };
+  const { url, html } = payload;
 
   try {
     let renderHtml = html;
@@ -157,17 +163,32 @@ async function processJob(job: RenderJob) {
     }
 
     const browserlessUrl = process.env.BROWSERLESS_URL?.trim();
+    const canRender = Boolean(browserlessUrl && (url || renderHtml));
 
-    if (browserlessUrl && url) {
-      const endpoint =
-        job.type === "screenshot"
-          ? `${browserlessUrl}/screenshot?token=${process.env.BROWSERLESS_TOKEN ?? ""}`
-          : `${browserlessUrl}/pdf?token=${process.env.BROWSERLESS_TOKEN ?? ""}`;
+    if (canRender && browserlessUrl) {
+      const capturePayload: CaptureJobPayload = {
+        ...payload,
+        html: renderHtml,
+        paperFormat:
+          job.type === "pdf"
+            ? ((job.payload.format as "A4" | "Letter" | undefined) ?? "A4")
+            : undefined,
+      };
+
+      const endpoint = buildBrowserlessUrl(
+        browserlessUrl,
+        job.type,
+        process.env.BROWSERLESS_TOKEN ?? "",
+        {
+          blockCookieBanners: Boolean(payload.blockCookieBanners),
+          blockAds: Boolean(payload.blockAds),
+        },
+      );
 
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, html: renderHtml }),
+        body: JSON.stringify(buildBrowserlessBody(job.type, capturePayload)),
       });
 
       if (!res.ok || !res.body) {
@@ -206,7 +227,8 @@ async function processJob(job: RenderJob) {
       }
     } else if (job.type === "screenshot") {
       const badge = watermark ? watermarkSvgLabel("Made with ForgeKit") : "";
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${url ?? "no url"}</text>${badge}</svg>`;
+      const label = url ?? (renderHtml ? "html-body" : "no url");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect fill="#18181b" width="800" height="450"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${label}</text>${badge}</svg>`;
       const sharp = (await import("sharp")).default;
       const png = Buffer.from(await sharp(Buffer.from(svg)).png().toBuffer());
       const result = await processScreenshotCapture({

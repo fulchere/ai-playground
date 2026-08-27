@@ -1,54 +1,10 @@
-import * as cheerio from "cheerio";
-import { withApiAuth } from "@/lib/api/middleware";
 import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
 import { linkPreviewSchema } from "@/lib/schemas/api";
 import { assertSafeUrl } from "@/lib/ssrf";
-
-export const POST = withApiAuth("linkPreview", async ({ auth, request }) => {
-  const body = await request.json();
-  const parsed = linkPreviewSchema.safeParse(body);
-  if (!parsed.success) {
-    return errors.badRequest(parsed.error.message);
-  }
-
-  try {
-    assertSafeUrl(parsed.data.url);
-  } catch (e) {
-    return errors.badRequest(e instanceof Error ? e.message : "Invalid URL");
-  }
-
-  const usage = await recordUsage(
-    auth,
-    "linkPreview",
-    1,
-    request.headers.get("idempotency-key") ?? undefined,
-  );
-  if (!usage.ok) return errors.quotaExceeded();
-
-  const result = await fetchLinkPreview(parsed.data.url);
-  return Response.json(result);
-});
-
-export const GET = withApiAuth("linkPreview", async ({ auth, request }) => {
-  const url = new URL(request.url).searchParams.get("url");
-  if (!url) return errors.badRequest("url query param required");
-
-  const parsed = linkPreviewSchema.safeParse({ url });
-  if (!parsed.success) return errors.badRequest(parsed.error.message);
-
-  try {
-    assertSafeUrl(parsed.data.url);
-  } catch (e) {
-    return errors.badRequest(e instanceof Error ? e.message : "Invalid URL");
-  }
-
-  const usage = await recordUsage(auth, "linkPreview", 1);
-  if (!usage.ok) return errors.quotaExceeded();
-
-  const result = await fetchLinkPreview(parsed.data.url);
-  return Response.json(result);
-});
+import { X402_PRICES } from "@/lib/x402/prices";
+import { withPaidRoute } from "@/lib/x402/with-paid-route";
+import * as cheerio from "cheerio";
 
 async function fetchLinkPreview(targetUrl: string) {
   const res = await fetch(targetUrl, {
@@ -85,3 +41,68 @@ function resolveFavicon($: cheerio.CheerioAPI, base: string): string | null {
     return href;
   }
 }
+
+export const POST = withPaidRoute(
+  "linkPreview",
+  async ({ auth, request, x402Paid }) => {
+    const body = await request.json();
+    const parsed = linkPreviewSchema.safeParse(body);
+    if (!parsed.success) {
+      return errors.badRequest(parsed.error.message);
+    }
+
+    try {
+      assertSafeUrl(parsed.data.url);
+    } catch (e) {
+      return errors.badRequest(e instanceof Error ? e.message : "Invalid URL");
+    }
+
+    if (!x402Paid) {
+      const usage = await recordUsage(
+        auth,
+        "linkPreview",
+        1,
+        request.headers.get("idempotency-key") ?? undefined,
+      );
+      if (!usage.ok) return errors.quotaExceeded();
+    }
+
+    const result = await fetchLinkPreview(parsed.data.url);
+    return Response.json(result);
+  },
+  {
+    price: X402_PRICES.linkPreview,
+    description: "ForgeKit link preview metadata",
+    mimeType: "application/json",
+  },
+);
+
+export const GET = withPaidRoute(
+  "linkPreview",
+  async ({ auth, request, x402Paid }) => {
+    const url = new URL(request.url).searchParams.get("url");
+    if (!url) return errors.badRequest("url query param required");
+
+    const parsed = linkPreviewSchema.safeParse({ url });
+    if (!parsed.success) return errors.badRequest(parsed.error.message);
+
+    try {
+      assertSafeUrl(parsed.data.url);
+    } catch (e) {
+      return errors.badRequest(e instanceof Error ? e.message : "Invalid URL");
+    }
+
+    if (!x402Paid) {
+      const usage = await recordUsage(auth, "linkPreview", 1);
+      if (!usage.ok) return errors.quotaExceeded();
+    }
+
+    const result = await fetchLinkPreview(parsed.data.url);
+    return Response.json(result);
+  },
+  {
+    price: X402_PRICES.linkPreview,
+    description: "ForgeKit link preview metadata",
+    mimeType: "application/json",
+  },
+);

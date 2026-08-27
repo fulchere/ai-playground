@@ -18,6 +18,11 @@ const VALID_OPERATIONS: OperationType[] = [
   "qr",
   "linkPreview",
   "jsonValidate",
+  "shipPack",
+  "shipVerify",
+  "moneyAllocate",
+  "businessDays",
+  "qrDecode",
 ];
 
 /**

@@ -46,7 +46,7 @@ export function getAuthMdBody(): string {
 
 This document tells AI agents how to obtain credentials for **${SITE_NAME}** (\`${APP_URL}\`).
 
-ForgeKit is a developer utility API (screenshots, PDFs, OG images, QR codes, link previews, JSON validation, and MCP). Agents that call the REST API or MCP need an API key, or they can pay per request with x402 on selected endpoints.
+ForgeKit is a developer utility API (screenshots, PDFs, OG images, QR codes, link previews, JSON validation, ShipPack/ShipVerify, deterministic compute, and MCP). Agents that call the REST API or MCP need an API key, or they can pay per request with x402 USDC on Base (all product routes).
 
 There is **no** \`POST /agent/auth\` registration API and **no** OAuth access-token issuer. Registration is browser GitHub OAuth; credentials are \`fk_live_\` API keys.
 
@@ -103,7 +103,7 @@ Docs: \`${APP_URL}/docs\` · OpenAPI: \`${APP_URL}/openapi.json\` · MCP: \`${AP
 
 ## Alternate: x402 (no account)
 
-\`/api/v1/qr\` and \`/api/v1/og\` accept HTTP 402 / x402 payments (USDC on Base, \`eip155:8453\`) without an API key. Unauthenticated calls return payment requirements; settle with \`PAYMENT-SIGNATURE\`. API keys still work for credit metering on those routes.
+All product \`/api/v1/*\` routes accept HTTP 402 / x402 payments (USDC on Base, \`eip155:8453\`) without an API key. Unauthenticated calls return payment requirements; settle with \`PAYMENT-SIGNATURE\`. API keys still work for credit metering. See \`/.well-known/agent.json\` for the price table.
 
 ## What is not supported
 

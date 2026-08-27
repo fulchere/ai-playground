@@ -1,24 +1,25 @@
 # x402 Agent Payments
 
-**Shipped:** 2026-08-26  
+**Shipped:** 2026-08-26 (expanded dual-rail 2026-08-26)  
 **Protocol:** [x402](https://x402.org) via [`@x402/next`](https://www.npmjs.com/package/@x402/next)
 
 ## What shipped
 
-Replaced the previous stub (any `PAYMENT-SIGNATURE` accepted) with real facilitator verify/settle.
+Real facilitator verify/settle via `@x402/next`. **All product routes** support dual-path: API key → credits, else x402.
 
 | Surface | Behavior |
 |--------|----------|
-| `/api/v1/qr` | API key → credits; else x402 `$0.001` USDC |
-| `/api/v1/og` | API key → credits; else x402 `$0.003` USDC |
+| All `/api/v1/*` product routes | API key → credits; else x402 (see [`prices.ts`](../../src/lib/x402/prices.ts)) |
 | `GET /api`, `GET /api/v1` | Pure x402 discovery roots (scanner probes these for 402) |
-| Screenshot / PDF | API key only (unchanged) |
 
 Implementation:
 
 - [`src/lib/x402/server.ts`](../../src/lib/x402/server.ts) — facilitator + `ExactEvmScheme` resource server
 - [`src/lib/x402/with-paid-route.ts`](../../src/lib/x402/with-paid-route.ts) — dual-path wrapper around `withX402`
+- [`src/lib/x402/prices.ts`](../../src/lib/x402/prices.ts) — canonical USDC price table
 - Discovery: [`.well-known/agent.json`](../../src/app/.well-known/agent.json/route.ts) uses CAIP-2 `eip155:8453`
+
+See also: [agent-api-opportunities.md](./agent-api-opportunities.md) for new endpoints.
 
 ## Env
 
@@ -38,15 +39,6 @@ Facilitator selection:
 
 ## Verify
 
-Local smoke (with `X402_PAY_TO_ADDRESS` set):
-
-```bash
-curl -i http://localhost:3000/api
-# Expect: HTTP 402 + payment-required header (base64 PaymentRequired JSON)
-```
-
-After deploy with env set:
-
 ```bash
 curl -i "https://useforgekit.dev/api"
 curl -i "https://useforgekit.dev/api/v1/qr?data=https://example.com"
@@ -55,14 +47,12 @@ curl -i "https://useforgekit.dev/api/v1/qr?data=https://example.com"
 curl -sS -X POST https://isitagentready.com/api/scan \
   -H 'Content-Type: application/json' \
   -d '{"url":"https://useforgekit.dev"}'
-# Expect checks.commerce.x402.status === "pass"
+# Expect checks.commerce.x402.status === "pass"  (verified 2026-08-26)
 ```
-
-**Note:** isitagentready probes `GET /api` and `GET /api/v1` for 402 (not only QR/OG).
 
 ## Ops checklist
 
-- [ ] Set `X402_PAY_TO_ADDRESS` in `.env.local` + Vercel Production (your Base wallet)
+- [x] Set `X402_PAY_TO_ADDRESS` in `.env.local` + Vercel Production
 - [ ] Optional: CDP keys for Coinbase facilitator settlement
-- [ ] Redeploy after env sync (`npm run pseo:setup-vercel-env` then redeploy)
-- [ ] Re-run isitagentready scan and confirm `checks.commerce.x402.status === "pass"`
+- [ ] Redeploy after shipping new dual-rail routes
+- [x] isitagentready `checks.commerce.x402.status === "pass"` (on `/api` discovery)

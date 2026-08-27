@@ -8,15 +8,25 @@ export type OperationType =
   | "og"
   | "qr"
   | "linkPreview"
-  | "jsonValidate";
+  | "jsonValidate"
+  | "shipPack"
+  | "shipVerify"
+  | "moneyAllocate"
+  | "businessDays"
+  | "qrDecode";
 
 /** Credit cost per operation (unified credit pool). */
 export const CREDIT_WEIGHTS: Record<OperationType, number> = {
   qr: 0.25,
+  qrDecode: 0.25,
+  moneyAllocate: 0.25,
+  businessDays: 0.25,
   og: 0.5,
   linkPreview: 0.5,
   jsonValidate: 0.5,
+  shipPack: 0.5,
   screenshot: 1.0,
+  shipVerify: 1.0,
   pdf: 2.5,
 };
 

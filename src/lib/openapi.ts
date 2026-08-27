@@ -1,10 +1,12 @@
+import { X402_PRICES } from "@/lib/x402/prices";
+
 export const OPENAPI_SPEC = {
   openapi: "3.1.0",
   info: {
     title: "ForgeKit API",
-    version: "1.0.0",
+    version: "1.1.0",
     description:
-      "Developer utility APIs for screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.",
+      "Curated agent media + shipping utilities. Dual billing: API key credits or x402 USDC.",
   },
   servers: [{ url: "https://useforgekit.dev/api/v1" }],
   security: [{ bearerAuth: [] }],
@@ -13,7 +15,7 @@ export const OPENAPI_SPEC = {
       bearerAuth: {
         type: "http",
         scheme: "bearer",
-        description: "API key (fk_live_... or pk_live_... for embeds)",
+        description: "API key (fk_live_... or pk_live_... for embeds). Omit for x402.",
       },
     },
     schemas: {
@@ -51,32 +53,59 @@ export const OPENAPI_SPEC = {
           template: { type: "string", enum: ["default", "gradient", "minimal"] },
         },
       },
+      ScreenshotRequest: {
+        type: "object",
+        properties: {
+          url: { type: "string", format: "uri" },
+          html: { type: "string", description: "Raw HTML body (HTML → image)" },
+          fullPage: { type: "boolean", default: false },
+          blockCookieBanners: { type: "boolean", default: false },
+          blockAds: { type: "boolean", default: false },
+          maxHeight: { type: "integer" },
+          selector: { type: "string" },
+          device: { type: "string", enum: ["desktop", "iphone-15", "pixel-7"] },
+          format: { type: "string", enum: ["png", "jpeg", "webp"] },
+        },
+      },
     },
   },
   paths: {
     "/screenshot": {
       post: {
-        summary: "Capture screenshot (async)",
+        summary: "Capture screenshot from URL or HTML (async)",
+        description: `x402 ${X402_PRICES.screenshot} or API key credits`,
         requestBody: {
           content: {
             "application/json": {
-              schema: {
-                type: "object",
-                required: ["url"],
-                properties: { url: { type: "string", format: "uri" } },
-              },
+              schema: { $ref: "#/components/schemas/ScreenshotRequest" },
             },
           },
         },
         responses: {
-          "202": { description: "Job created", content: { "application/json": { schema: { $ref: "#/components/schemas/JobCreated" } } } },
-          "429": { description: "Quota exceeded", content: { "application/json": { schema: { $ref: "#/components/schemas/QuotaExceeded" } } } },
+          "202": {
+            description: "Job created",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/JobCreated" },
+              },
+            },
+          },
+          "402": { description: "Payment required (x402)" },
+          "429": {
+            description: "Quota exceeded",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/QuotaExceeded" },
+              },
+            },
+          },
         },
       },
     },
     "/pdf": {
       post: {
-        summary: "Generate PDF (async)",
+        summary: "Generate PDF from URL or HTML (async)",
+        description: `x402 ${X402_PRICES.pdf} or API key credits`,
         requestBody: {
           content: {
             "application/json": {
@@ -85,6 +114,9 @@ export const OPENAPI_SPEC = {
                 properties: {
                   url: { type: "string", format: "uri" },
                   html: { type: "string" },
+                  format: { type: "string", enum: ["A4", "Letter"] },
+                  blockCookieBanners: { type: "boolean" },
+                  blockAds: { type: "boolean" },
                 },
               },
             },
@@ -92,6 +124,7 @@ export const OPENAPI_SPEC = {
         },
         responses: {
           "202": { description: "Job created" },
+          "402": { description: "Payment required (x402)" },
           "429": { description: "Quota exceeded" },
         },
       },
@@ -99,36 +132,86 @@ export const OPENAPI_SPEC = {
     "/og": {
       get: {
         summary: "Generate OG image",
+        description: `x402 ${X402_PRICES.og}`,
         parameters: [
           { name: "title", in: "query", schema: { type: "string" } },
           { name: "description", in: "query", schema: { type: "string" } },
         ],
-        responses: { "200": { description: "PNG image" } },
+        responses: { "200": { description: "PNG image" }, "402": { description: "x402" } },
       },
       post: {
         summary: "Generate OG image",
-        requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/OgRequest" } } } },
-        responses: { "200": { description: "PNG image" } },
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/OgRequest" },
+            },
+          },
+        },
+        responses: { "200": { description: "PNG image" }, "402": { description: "x402" } },
       },
     },
     "/qr": {
       get: {
         summary: "Generate QR code",
-        parameters: [{ name: "data", in: "query", required: true, schema: { type: "string" } }],
-        responses: { "200": { description: "PNG or SVG" } },
+        description: `x402 ${X402_PRICES.qr}`,
+        parameters: [
+          { name: "data", in: "query", required: true, schema: { type: "string" } },
+        ],
+        responses: { "200": { description: "PNG or SVG" }, "402": { description: "x402" } },
       },
       post: {
         summary: "Generate QR code",
-        requestBody: { content: { "application/json": { schema: { $ref: "#/components/schemas/QrRequest" } } } },
-        responses: { "200": { description: "PNG or SVG" } },
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/QrRequest" },
+            },
+          },
+        },
+        responses: { "200": { description: "PNG or SVG" }, "402": { description: "x402" } },
+      },
+    },
+    "/qr/decode": {
+      post: {
+        summary: "Decode QR from image",
+        description: `x402 ${X402_PRICES.qrDecode}`,
+        responses: { "200": { description: "Decoded payload JSON" }, "402": { description: "x402" } },
       },
     },
     "/link-preview": {
-      get: { summary: "Extract link metadata" },
+      get: { summary: "Extract link metadata", description: `x402 ${X402_PRICES.linkPreview}` },
       post: { summary: "Extract link metadata" },
     },
     "/json/validate": {
-      post: { summary: "Validate JSON against schema" },
+      post: {
+        summary: "Validate JSON against schema",
+        description: `x402 ${X402_PRICES.jsonValidate}`,
+      },
+    },
+    "/ship-pack": {
+      post: {
+        summary: "Generate agent discovery file pack",
+        description: `robots.txt, sitemap, llms.txt, ai.txt, web manifest — x402 ${X402_PRICES.shipPack}`,
+      },
+    },
+    "/ship-verify": {
+      post: {
+        summary: "Post-ship verification gate",
+        description: `OG/robots/llms/SEO checklist scored JSON — x402 ${X402_PRICES.shipVerify}`,
+      },
+    },
+    "/compute/money/allocate": {
+      post: {
+        summary: "Exact money split (largest remainder)",
+        description: `x402 ${X402_PRICES.moneyAllocate}`,
+      },
+    },
+    "/compute/business-days": {
+      post: {
+        summary: "Add or count business days",
+        description: `x402 ${X402_PRICES.businessDays}`,
+      },
     },
     "/jobs/{id}": {
       get: { summary: "Poll async job status" },

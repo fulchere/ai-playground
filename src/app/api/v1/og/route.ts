@@ -2,6 +2,7 @@ import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
 import { renderOgImage } from "@/lib/og-image";
 import { ogSchema } from "@/lib/schemas/api";
+import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
 
 export const POST = withPaidRoute(
@@ -32,7 +33,7 @@ export const POST = withPaidRoute(
     });
   },
   {
-    price: "$0.003",
+    price: X402_PRICES.og,
     description: "ForgeKit OG image generation",
     mimeType: "image/png",
   },
@@ -65,7 +66,7 @@ export const GET = withPaidRoute(
     });
   },
   {
-    price: "$0.003",
+    price: X402_PRICES.og,
     description: "ForgeKit OG image generation",
     mimeType: "image/png",
   },

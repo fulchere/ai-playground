@@ -10,6 +10,7 @@ import {
 } from "@/lib/badge";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
+import { X402_PRICES } from "@/lib/x402/prices";
 
 function qrHeaders(opts: {
   contentType: string;
@@ -126,7 +127,7 @@ export const POST = withPaidRoute(
     return renderQr(auth, parsed.data, { immutable: false });
   },
   {
-    price: "$0.001",
+    price: X402_PRICES.qr,
     description: "ForgeKit QR code generation",
     mimeType: "image/png",
   },
@@ -156,7 +157,7 @@ export const GET = withPaidRoute(
     return renderQr(auth, parsed.data, { immutable: true });
   },
   {
-    price: "$0.001",
+    price: X402_PRICES.qr,
     description: "ForgeKit QR code generation",
     mimeType: "image/png",
   },

@@ -14,6 +14,17 @@ const TOOLS = [
     },
   },
   {
+    name: "decode_qr",
+    description: "Decode a QR code from imageBase64 or imageUrl",
+    inputSchema: {
+      type: "object",
+      properties: {
+        imageBase64: { type: "string" },
+        imageUrl: { type: "string" },
+      },
+    },
+  },
+  {
     name: "generate_og_image",
     description: "Generate an Open Graph image URL",
     inputSchema: {
@@ -48,11 +59,82 @@ const TOOLS = [
   },
   {
     name: "capture_screenshot",
-    description: "Capture a screenshot of a URL (async job)",
+    description:
+      "Capture a screenshot from url or html. Supports blockCookieBanners, blockAds, device, selector.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string" },
+        html: { type: "string" },
+        fullPage: { type: "boolean" },
+        blockCookieBanners: { type: "boolean" },
+        blockAds: { type: "boolean" },
+        device: { type: "string", enum: ["desktop", "iphone-15", "pixel-7"] },
+        selector: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "render_pdf",
+    description: "Render a PDF from url or html (async job)",
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string" },
+        html: { type: "string" },
+        format: { type: "string", enum: ["A4", "Letter"] },
+      },
+    },
+  },
+  {
+    name: "ship_pack",
+    description: "Generate robots.txt, sitemap, llms.txt, ai.txt, and web manifest for a site",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        url: { type: "string" },
+        description: { type: "string" },
+        logoUrl: { type: "string" },
+      },
+      required: ["name", "url"],
+    },
+  },
+  {
+    name: "ship_verify",
+    description: "Score a published URL for OG/robots/llms/SEO agent-readiness",
     inputSchema: {
       type: "object",
       properties: { url: { type: "string" } },
       required: ["url"],
+    },
+  },
+  {
+    name: "allocate_money",
+    description: "Split a money total by weights so parts sum exactly (largest remainder)",
+    inputSchema: {
+      type: "object",
+      properties: {
+        total: { type: "string" },
+        weights: { type: "array", items: { type: "number" } },
+        decimals: { type: "number" },
+      },
+      required: ["total", "weights"],
+    },
+  },
+  {
+    name: "business_days",
+    description: "Add N business days or count between two dates (US/GB/DE/CA/AU holidays)",
+    inputSchema: {
+      type: "object",
+      properties: {
+        start: { type: "string" },
+        n: { type: "number" },
+        end: { type: "string" },
+        country: { type: "string" },
+        extraHolidays: { type: "array", items: { type: "string" } },
+      },
+      required: ["start"],
     },
   },
 ];
@@ -60,7 +142,7 @@ const TOOLS = [
 export async function GET() {
   return Response.json({
     name: "forgekit",
-    version: "1.0.0",
+    version: "1.1.0",
     protocol: "mcp",
     transport: "streamable-http",
     tools: TOOLS,
@@ -100,7 +182,10 @@ export async function POST(request: Request) {
   });
 }
 
-async function callTool(name: string, args: Record<string, unknown>): Promise<string> {
+async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+): Promise<string> {
   switch (name) {
     case "generate_qr": {
       const res = await fetch(`${APP_URL}/api/v1/qr`, {
@@ -110,9 +195,19 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
       });
       return res.ok ? "QR code generated" : await res.text();
     }
+    case "decode_qr": {
+      const res = await fetch(`${APP_URL}/api/v1/qr/decode`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
     case "generate_og_image": {
       const title = String(args.title ?? "");
-      const desc = args.description ? `&description=${encodeURIComponent(String(args.description))}` : "";
+      const desc = args.description
+        ? `&description=${encodeURIComponent(String(args.description))}`
+        : "";
       return `OG image: ${APP_URL}/api/v1/og?title=${encodeURIComponent(title)}${desc}`;
     }
     case "extract_link_preview": {
@@ -135,7 +230,47 @@ async function callTool(name: string, args: Record<string, unknown>): Promise<st
       const res = await fetch(`${APP_URL}/api/v1/screenshot`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: args.url }),
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "render_pdf": {
+      const res = await fetch(`${APP_URL}/api/v1/pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "ship_pack": {
+      const res = await fetch(`${APP_URL}/api/v1/ship-pack`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "ship_verify": {
+      const res = await fetch(`${APP_URL}/api/v1/ship-verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "allocate_money": {
+      const res = await fetch(`${APP_URL}/api/v1/compute/money/allocate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "business_days": {
+      const res = await fetch(`${APP_URL}/api/v1/compute/business-days`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(args),
       });
       return JSON.stringify(await res.json(), null, 2);
     }
