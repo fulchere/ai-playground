@@ -1,6 +1,10 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
-import { getPublicStats } from "@/lib/stats/public-stats";
+import {
+  GrowthTopMetrics,
+  GrowthTopMetricsShell,
+} from "@/components/dashboard/GrowthTopMetrics";
 import { GrowthUserCharts } from "@/components/dashboard/GrowthUserCharts";
 
 export const instant = false;
@@ -8,7 +12,6 @@ export const instant = false;
 export default async function GrowthDashboardPage() {
   await connection();
   await requireAdminPage("/dashboard/growth");
-  const stats = await getPublicStats();
 
   return (
     <>
@@ -17,12 +20,9 @@ export default async function GrowthDashboardPage() {
         Per-API usage, credits, and x402 commerce — plus signups, visits, and
         funnel activity.
       </p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <MetricCard label="Total API calls" value={stats.totalCalls.toLocaleString()} />
-        <MetricCard label="Active devs (30d)" value={stats.activeDevs30d.toLocaleString()} />
-        <MetricCard label="Badge impressions" value={stats.badgeImpressions.toLocaleString()} />
-        <MetricCard label="Updated" value={new Date(stats.updatedAt).toLocaleString()} />
-      </div>
+      <Suspense fallback={<GrowthTopMetricsShell pending />}>
+        <GrowthTopMetrics />
+      </Suspense>
 
       <GrowthUserCharts />
 
@@ -36,14 +36,5 @@ export default async function GrowthDashboardPage() {
         </ul>
       </section>
     </>
-  );
-}
-
-function MetricCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border border-border bg-card p-6">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{value}</p>
-    </div>
   );
 }

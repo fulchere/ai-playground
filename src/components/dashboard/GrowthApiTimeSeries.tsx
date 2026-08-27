@@ -30,12 +30,13 @@ type CallsOverTimePoint = {
 
 export function GrowthApiTimeSeries({
   callsOverTime,
-  operations,
   operationLabels,
+  loaded = true,
 }: {
   callsOverTime: CallsOverTimePoint[];
   operations: Array<{ name: string; count: number }>;
   operationLabels: Record<string, string>;
+  loaded?: boolean;
 }) {
   const tooltipStyle = {
     backgroundColor: CHART_COLORS.tooltipBg,
@@ -92,61 +93,63 @@ export function GrowthApiTimeSeries({
       </div>
 
       <div className="border border-border bg-card p-4">
-        <div className="h-64">
-          {dailyTotals.length === 0 ? (
-            <p className="text-sm text-muted">No API activity in this window.</p>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dailyTotals}>
-                <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                <YAxis tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area
-                  type="monotone"
-                  dataKey="apiKey"
-                  name="API key"
-                  stackId="1"
-                  stroke={CHART_COLORS.apiKey}
-                  fill={CHART_COLORS.apiKey}
-                  fillOpacity={0.6}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="x402"
-                  name="x402 settled"
-                  stackId="1"
-                  stroke={CHART_COLORS.x402}
-                  fill={CHART_COLORS.x402}
-                  fillOpacity={0.6}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+        <div className="relative h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={dailyTotals}>
+              <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
+              <XAxis dataKey="label" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+              <YAxis tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Area
+                type="monotone"
+                dataKey="apiKey"
+                name="API key"
+                stackId="1"
+                stroke={CHART_COLORS.apiKey}
+                fill={CHART_COLORS.apiKey}
+                fillOpacity={0.6}
+              />
+              <Area
+                type="monotone"
+                dataKey="x402"
+                name="x402 settled"
+                stackId="1"
+                stroke={CHART_COLORS.x402}
+                fill={CHART_COLORS.x402}
+                fillOpacity={0.6}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+          {loaded && dailyTotals.length === 0 && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              No API activity in this window.
+            </p>
           )}
         </div>
       </div>
 
       <div className="border border-border bg-card p-4">
         <h3 className="text-sm font-semibold">Calls by operation (API key vs x402)</h3>
-        <div className="mt-3 h-72">
-          {groupedOps.length === 0 ? (
-            <p className="text-sm text-muted">No data.</p>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={groupedOps} layout="vertical" margin={{ left: 4, right: 16 }}>
-                <CartesianGrid stroke={CHART_COLORS.grid} horizontal={false} />
-                <XAxis type="number" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={100}
-                  tick={{ fill: CHART_COLORS.axis, fontSize: 9 }}
-                />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="apiKey" name="API key" stackId="a" fill={CHART_COLORS.apiKey} />
-                <Bar dataKey="x402" name="x402" stackId="a" fill={CHART_COLORS.x402} radius={[0, 4, 4, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+        <div className="relative mt-3 h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={groupedOps} layout="vertical" margin={{ left: 4, right: 16 }}>
+              <CartesianGrid stroke={CHART_COLORS.grid} horizontal={false} />
+              <XAxis type="number" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={100}
+                tick={{ fill: CHART_COLORS.axis, fontSize: 9 }}
+              />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="apiKey" name="API key" stackId="a" fill={CHART_COLORS.apiKey} />
+              <Bar dataKey="x402" name="x402" stackId="a" fill={CHART_COLORS.x402} radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+          {loaded && groupedOps.length === 0 && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              No data.
+            </p>
           )}
         </div>
       </div>

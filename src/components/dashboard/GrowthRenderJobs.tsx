@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
+
 type JobStats = {
   pending: number;
   processing: number;
@@ -9,8 +11,10 @@ type JobStats = {
 
 export function GrowthRenderJobs({
   renderJobs,
+  pending = false,
 }: {
   renderJobs: Record<string, JobStats>;
+  pending?: boolean;
 }) {
   const screenshot = renderJobs.screenshot ?? {
     pending: 0,
@@ -46,27 +50,35 @@ export function GrowthRenderJobs({
           <div>
             <dt className="text-muted">Completed</dt>
             <dd className="font-mono text-lg tabular-nums text-green-500">
-              {stats.completed.toLocaleString()}
+              <AnimatedNumber value={stats.completed} pending={pending} />
             </dd>
           </div>
           <div>
             <dt className="text-muted">Failed</dt>
             <dd className="font-mono text-lg tabular-nums text-red-400">
-              {stats.failed.toLocaleString()}
+              <AnimatedNumber value={stats.failed} pending={pending} />
             </dd>
           </div>
           <div>
             <dt className="text-muted">Pending</dt>
-            <dd className="font-mono tabular-nums">{stats.pending}</dd>
+            <dd className="font-mono tabular-nums">
+              <AnimatedNumber value={stats.pending} pending={pending} />
+            </dd>
           </div>
           <div>
             <dt className="text-muted">Processing</dt>
-            <dd className="font-mono tabular-nums">{stats.processing}</dd>
+            <dd className="font-mono tabular-nums">
+              <AnimatedNumber value={stats.processing} pending={pending} />
+            </dd>
           </div>
         </dl>
         {successRate != null && (
           <p className="mt-2 text-xs text-muted">
-            {successRate}% completion rate in window
+            <AnimatedNumber
+              value={successRate}
+              format={(n) => `${n}% completion rate in window`}
+              pending={pending}
+            />
           </p>
         )}
       </div>

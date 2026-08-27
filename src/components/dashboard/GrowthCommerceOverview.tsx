@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { formatUsdcMicro } from "@/lib/api/catalog";
 
 export type CommerceOverviewProps = {
@@ -19,43 +20,50 @@ export type CommerceOverviewProps = {
     conversionPct: number | null;
   };
   lifetimeByOperation: Record<string, number>;
+  pending?: boolean;
 };
 
 export function GrowthCommerceOverview({
   catalogMetrics,
   x402Summary,
   lifetimeByOperation,
+  pending = false,
 }: CommerceOverviewProps) {
   const apiKeyCalls = catalogMetrics.reduce((s, m) => s + m.apiKeyCalls, 0);
   const creditsUsed = catalogMetrics.reduce((s, m) => s + m.creditsUsed, 0);
-  const uniqueUsers = new Set(
-    catalogMetrics.filter((m) => m.uniqueUsers > 0).map((m) => m.uniqueUsers),
-  );
   const totalBillable = apiKeyCalls + x402Summary.settled;
   const lifetimeCalls = Object.values(lifetimeByOperation).reduce(
     (s, n) => s + Number(n),
     0,
   );
 
-  const cards = [
+  const cards: Array<{
+    label: string;
+    value: number;
+    hint: string;
+    format?: (n: number) => string;
+  }> = [
     {
       label: "Billable API calls",
-      value: totalBillable.toLocaleString(),
+      value: totalBillable,
       hint: "API key + x402 settled",
     },
     {
       label: "Credits consumed",
-      value: creditsUsed.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+      value: creditsUsed,
+      format: (n: number) =>
+        n.toLocaleString(undefined, { maximumFractionDigits: 1 }),
       hint: "API key path",
     },
     {
       label: "x402 USDC volume",
-      value: formatUsdcMicro(x402Summary.usdcMicro),
+      value: x402Summary.usdcMicro,
+      format: formatUsdcMicro,
       hint: "Settled only",
     },
     {
       label: "x402 settlements",
-      value: x402Summary.settled.toLocaleString(),
+      value: x402Summary.settled,
       hint:
         x402Summary.conversionPct != null
           ? `${x402Summary.conversionPct}% challenge→settle`
@@ -63,19 +71,17 @@ export function GrowthCommerceOverview({
     },
     {
       label: "402 challenges",
-      value: x402Summary.challenges.toLocaleString(),
+      value: x402Summary.challenges,
       hint: `${x402Summary.failed} failed verify/settle`,
     },
     {
       label: "Active API users",
-      value: catalogMetrics
-        .reduce((s, m) => s + m.uniqueUsers, 0)
-        .toLocaleString(),
+      value: catalogMetrics.reduce((s, m) => s + m.uniqueUsers, 0),
       hint: "Sum of per-op unique users",
     },
     {
       label: "Lifetime API calls",
-      value: lifetimeCalls.toLocaleString(),
+      value: lifetimeCalls,
       hint: "All-time from public_stats",
     },
   ];
@@ -91,7 +97,11 @@ export function GrowthCommerceOverview({
           <div key={card.label} className="border border-border bg-card p-4">
             <dt className="font-mono text-xs text-muted">{card.label}</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-              {card.value}
+              <AnimatedNumber
+                value={card.value}
+                format={card.format}
+                pending={pending}
+              />
             </dd>
             <dd className="mt-0.5 text-[10px] text-muted">{card.hint}</dd>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { formatUsdcMicro } from "@/lib/api/catalog";
 
 export type CatalogMetricRow = {
@@ -33,8 +34,10 @@ const CATEGORY_ORDER = ["media", "shipping", "compute"] as const;
 
 export function GrowthApiCatalogTable({
   rows,
+  pending = false,
 }: {
   rows: CatalogMetricRow[];
+  pending?: boolean;
 }) {
   const [sortKey, setSortKey] = useState<SortKey>("apiKeyCalls");
   const [sortAsc, setSortAsc] = useState(false);
@@ -145,27 +148,57 @@ export function GrowthApiCatalogTable({
                       {row.x402Price}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.apiKeyCalls.toLocaleString()}
+                      <AnimatedNumber
+                        value={row.apiKeyCalls}
+                        pending={pending}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.creditsUsed.toLocaleString(undefined, {
-                        maximumFractionDigits: 1,
-                      })}
+                      <AnimatedNumber
+                        value={row.creditsUsed}
+                        format={(n) =>
+                          n.toLocaleString(undefined, {
+                            maximumFractionDigits: 1,
+                          })
+                        }
+                        pending={pending}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.x402Settled.toLocaleString()}
+                      <AnimatedNumber
+                        value={row.x402Settled}
+                        pending={pending}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {formatUsdcMicro(row.x402UsdcMicro)}
+                      <AnimatedNumber
+                        value={row.x402UsdcMicro}
+                        format={formatUsdcMicro}
+                        pending={pending}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.x402Challenges.toLocaleString()}
+                      <AnimatedNumber
+                        value={row.x402Challenges}
+                        pending={pending}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.conversionPct != null ? `${row.conversionPct}%` : "—"}
+                      {row.conversionPct != null ? (
+                        <AnimatedNumber
+                          value={row.conversionPct}
+                          format={(n) => `${n}%`}
+                          pending={pending}
+                        />
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums text-muted">
-                      {row.lifetimeCalls.toLocaleString()}
+                      <AnimatedNumber
+                        value={row.lifetimeCalls}
+                        pending={pending}
+                      />
                     </td>
                   </tr>
                 ))}

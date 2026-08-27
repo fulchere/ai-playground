@@ -19,6 +19,15 @@ import { GrowthApiTimeSeries } from "@/components/dashboard/GrowthApiTimeSeries"
 import { GrowthCommerceOverview } from "@/components/dashboard/GrowthCommerceOverview";
 import { GrowthRenderJobs } from "@/components/dashboard/GrowthRenderJobs";
 import { GrowthX402Panel } from "@/components/dashboard/GrowthX402Panel";
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
+import {
+  EMPTY_RENDER_JOBS,
+  EMPTY_SUMMARY,
+  EMPTY_VISIT_SUMMARY,
+  EMPTY_X402_DISCOVERY,
+  EMPTY_X402_SUMMARY,
+  PLACEHOLDER_CATALOG_ROWS,
+} from "@/lib/dashboard/growth-placeholders";
 
 const RANGE_OPTIONS = [
   { days: 1, label: "Today" },
@@ -274,7 +283,8 @@ export function GrowthUserCharts() {
   const rangeRef = useRef(range);
   rangeRef.current = range;
 
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [visitSummary, setVisitSummary] = useState<VisitSummary | null>(null);
@@ -303,7 +313,7 @@ export function GrowthUserCharts() {
   } | null>(null);
 
   const load = useCallback(async (days: number) => {
-    setLoading(true);
+    setFetching(true);
     setError(null);
     try {
       const data = await fetchJson<GrowthPayload>(
@@ -329,10 +339,11 @@ export function GrowthUserCharts() {
       setCallsOverTime(data.callsOverTime ?? []);
       setRenderJobs(data.renderJobs ?? {});
       setLifetimeByOperation(data.lifetimeByOperation ?? {});
+      setLoaded(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load growth metrics");
     } finally {
-      setLoading(false);
+      setFetching(false);
     }
   }, []);
 
@@ -370,13 +381,23 @@ export function GrowthUserCharts() {
     return { matrix: m, maxActivity: max };
   }, [activity]);
 
+  const pending = !loaded;
+  const effectiveSummary = summary ?? EMPTY_SUMMARY;
+  const effectiveVisitSummary = visitSummary ?? EMPTY_VISIT_SUMMARY;
+  const effectiveCatalog =
+    catalogMetrics.length > 0 ? catalogMetrics : PLACEHOLDER_CATALOG_ROWS;
+  const effectiveX402Summary = x402?.summary ?? EMPTY_X402_SUMMARY;
+  const effectiveX402Discovery = x402?.discovery ?? EMPTY_X402_DISCOVERY;
+  const effectiveRenderJobs =
+    Object.keys(renderJobs).length > 0 ? renderJobs : EMPTY_RENDER_JOBS;
+
   const operationLabels = useMemo(() => {
     const labels: Record<string, string> = { discovery: "API discovery" };
-    for (const row of catalogMetrics) {
+    for (const row of effectiveCatalog) {
       labels[row.operation] = row.label;
     }
     return labels;
-  }, [catalogMetrics]);
+  }, [effectiveCatalog]);
 
   const tooltipStyle = {
     backgroundColor: CHART_COLORS.tooltipBg,
@@ -386,7 +407,10 @@ export function GrowthUserCharts() {
   };
 
   return (
-    <div className="mt-12 space-y-8">
+    <div
+      className={`mt-12 space-y-8${fetching && loaded ? " opacity-90" : ""}`}
+      aria-busy={fetching}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted">Range:</span>
         {RANGE_OPTIONS.map((opt) => {
@@ -399,8 +423,7 @@ export function GrowthUserCharts() {
                 setRange(opt.days);
                 void load(opt.days);
               }}
-              disabled={loading}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
                 active
                   ? "btn-primary"
                   : "border border-border bg-card text-muted hover:text-foreground"
@@ -418,74 +441,87 @@ export function GrowthUserCharts() {
         </p>
       )}
 
-      {loading && <p className="text-sm text-muted">Loading…</p>}
+      <GrowthCommerceOverview
+        catalogMetrics={effectiveCatalog}
+        x402Summary={effectiveX402Summary}
+        lifetimeByOperation={lifetimeByOperation}
+        pending={pending}
+      />
+      <GrowthApiCatalogTable rows={effectiveCatalog} pending={pending} />
+      <GrowthX402Panel
+        summary={effectiveX402Summary}
+        byOperation={x402?.byOperation ?? []}
+        overTime={x402?.overTime ?? []}
+        recent={x402?.recent ?? []}
+        discovery={effectiveX402Discovery}
+        operationLabels={operationLabels}
+        pending={pending}
+        loaded={loaded}
+      />
+      <GrowthApiTimeSeries
+        callsOverTime={callsOverTime}
+        operations={operations}
+        operationLabels={operationLabels}
+        loaded={loaded}
+      />
+      <GrowthRenderJobs renderJobs={effectiveRenderJobs} pending={pending} />
 
-      {!loading && summary && visitSummary && (
-        <>
-          {catalogMetrics.length > 0 && x402 && (
-            <>
-              <GrowthCommerceOverview
-                catalogMetrics={catalogMetrics}
-                x402Summary={x402.summary}
-                lifetimeByOperation={lifetimeByOperation}
+      <section>
+        <h2 className="font-semibold tracking-tight">Site visits</h2>
+        <p className="mt-1 text-sm text-muted">
+          Anonymous page views vs signups for the selected UTC window.
+          Dashboard and API traffic are excluded.
+        </p>
+        <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="border border-border bg-card p-4">
+            <dt className="font-mono text-xs text-muted">Unique visitors</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+              <AnimatedNumber
+                value={effectiveVisitSummary.uniqueVisitors}
+                pending={pending}
               />
-              <GrowthApiCatalogTable rows={catalogMetrics} />
-              <GrowthX402Panel
-                summary={x402.summary}
-                byOperation={x402.byOperation}
-                overTime={x402.overTime}
-                recent={x402.recent}
-                discovery={x402.discovery}
-                operationLabels={operationLabels}
+            </dd>
+          </div>
+          <div className="border border-border bg-card p-4">
+            <dt className="font-mono text-xs text-muted">Pageviews</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+              <AnimatedNumber
+                value={effectiveVisitSummary.pageviews}
+                pending={pending}
               />
-              <GrowthApiTimeSeries
-                callsOverTime={callsOverTime}
-                operations={operations}
-                operationLabels={operationLabels}
+            </dd>
+          </div>
+          <div className="border border-border bg-card p-4">
+            <dt className="font-mono text-xs text-muted">Did not sign up</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+              <AnimatedNumber
+                value={effectiveVisitSummary.unconvertedVisitors}
+                pending={pending}
               />
-              <GrowthRenderJobs renderJobs={renderJobs} />
-            </>
-          )}
-
-          <section>
-            <h2 className="font-semibold tracking-tight">Site visits</h2>
-            <p className="mt-1 text-sm text-muted">
-              Anonymous page views vs signups for the selected UTC window.
-              Dashboard and API traffic are excluded.
-            </p>
-            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Unique visitors</dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {visitSummary.uniqueVisitors.toLocaleString()}
-                </dd>
-              </div>
-              <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Pageviews</dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {visitSummary.pageviews.toLocaleString()}
-                </dd>
-              </div>
-              <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Did not sign up</dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {visitSummary.unconvertedVisitors.toLocaleString()}
-                </dd>
-                <dd className="mt-0.5 text-[10px] text-muted">
-                  Visitors in this window with no matching account
-                </dd>
-              </div>
-              <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Visit → signup</dt>
-                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {visitSummary.conversionPct.toLocaleString()}%
-                </dd>
-                <dd className="mt-0.5 text-[10px] text-muted">
-                  {visitSummary.convertedVisitors.toLocaleString()} converted
-                </dd>
-              </div>
-            </dl>
-          </section>
+            </dd>
+            <dd className="mt-0.5 text-[10px] text-muted">
+              Visitors in this window with no matching account
+            </dd>
+          </div>
+          <div className="border border-border bg-card p-4">
+            <dt className="font-mono text-xs text-muted">Visit → signup</dt>
+            <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+              <AnimatedNumber
+                value={effectiveVisitSummary.conversionPct}
+                format={(n) => `${n.toLocaleString()}%`}
+                pending={pending}
+              />
+            </dd>
+            <dd className="mt-0.5 text-[10px] text-muted">
+              <AnimatedNumber
+                value={effectiveVisitSummary.convertedVisitors}
+                pending={pending}
+              />{" "}
+              converted
+            </dd>
+          </div>
+        </dl>
+      </section>
 
           <div className="grid gap-8 lg:grid-cols-2">
             <section className="min-w-0 border border-border bg-card p-4">
@@ -604,59 +640,60 @@ export function GrowthUserCharts() {
               <p className="mt-1 text-sm text-muted">
                 Paths visited by people who still have no account.
               </p>
-              <div className="mt-4 h-[min(480px,70vh)] w-full min-w-0">
-                {unconvertedPaths.length === 0 ? (
-                  <p className="text-sm text-muted">No data in this window.</p>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      layout="vertical"
-                      data={unconvertedPaths}
-                      margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
-                    >
-                      <CartesianGrid
-                        stroke={CHART_COLORS.grid}
-                        strokeDasharray="3 3"
-                        horizontal={false}
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
-                        allowDecimals={false}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="name"
-                        width={140}
-                        tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
-                        tickFormatter={(v: string) =>
-                          v.length > 22 ? `${v.slice(0, 20)}…` : v
-                        }
-                      />
-                      <Tooltip
-                        contentStyle={tooltipStyle}
-                        formatter={(value, name) => {
-                          const v = value as number | string | undefined;
-                          const text =
-                            typeof v === "number"
-                              ? v.toLocaleString()
-                              : v != null
-                                ? String(v)
-                                : "—";
-                          return [
-                            text,
-                            name === "visitors" ? "Visitors" : "Pageviews",
-                          ];
-                        }}
-                      />
-                      <Bar
-                        dataKey="visitors"
-                        name="visitors"
-                        fill={CHART_COLORS.fill}
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+              <div className="relative mt-4 h-[min(480px,70vh)] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    layout="vertical"
+                    data={unconvertedPaths}
+                    margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      stroke={CHART_COLORS.grid}
+                      strokeDasharray="3 3"
+                      horizontal={false}
+                    />
+                    <XAxis
+                      type="number"
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
+                      allowDecimals={false}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={140}
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
+                      tickFormatter={(v: string) =>
+                        v.length > 22 ? `${v.slice(0, 20)}…` : v
+                      }
+                    />
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(value, name) => {
+                        const v = value as number | string | undefined;
+                        const text =
+                          typeof v === "number"
+                            ? v.toLocaleString()
+                            : v != null
+                              ? String(v)
+                              : "—";
+                        return [
+                          text,
+                          name === "visitors" ? "Visitors" : "Pageviews",
+                        ];
+                      }}
+                    />
+                    <Bar
+                      dataKey="visitors"
+                      name="visitors"
+                      fill={CHART_COLORS.fill}
+                      radius={[0, 4, 4, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+                {loaded && unconvertedPaths.length === 0 && (
+                  <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+                    No data in this window.
+                  </p>
                 )}
               </div>
             </section>
@@ -671,13 +708,19 @@ export function GrowthUserCharts() {
               <div className="border border-border bg-card p-4">
                 <dt className="font-mono text-xs text-muted">New signups</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {summary.signups.toLocaleString()}
+                  <AnimatedNumber
+                    value={effectiveSummary.signups}
+                    pending={pending}
+                  />
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">
                 <dt className="font-mono text-xs text-muted">Unique active</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {summary.uniqueActive.toLocaleString()}
+                  <AnimatedNumber
+                    value={effectiveSummary.uniqueActive}
+                    pending={pending}
+                  />
                 </dd>
                 <dd className="mt-0.5 text-[10px] text-muted">
                   Distinct users with an API call (UTC window)
@@ -686,13 +729,19 @@ export function GrowthUserCharts() {
               <div className="border border-border bg-card p-4">
                 <dt className="font-mono text-xs text-muted">Unique operations</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {summary.uniqueOperations.toLocaleString()}
+                  <AnimatedNumber
+                    value={effectiveSummary.uniqueOperations}
+                    pending={pending}
+                  />
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">
                 <dt className="font-mono text-xs text-muted">Avg signups / day</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
-                  {summary.avgSignupsPerDay.toLocaleString()}
+                  <AnimatedNumber
+                    value={effectiveSummary.avgSignupsPerDay}
+                    pending={pending}
+                  />
                 </dd>
               </div>
             </dl>
@@ -781,44 +830,45 @@ export function GrowthUserCharts() {
               <p className="mt-1 text-sm text-muted">
                 API calls by operation in the selected window.
               </p>
-              <div className="mt-4 h-[min(480px,70vh)] w-full min-w-0">
-                {operations.length === 0 ? (
-                  <p className="text-sm text-muted">No data in this window.</p>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      layout="vertical"
-                      data={operations}
-                      margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
-                    >
-                      <CartesianGrid
-                        stroke={CHART_COLORS.grid}
-                        strokeDasharray="3 3"
-                        horizontal={false}
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
-                        allowDecimals={false}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="name"
-                        width={120}
-                        tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
-                        tickFormatter={(v: string) =>
-                          v.length > 18 ? `${v.slice(0, 16)}…` : v
-                        }
-                      />
-                      <Tooltip contentStyle={tooltipStyle} />
-                      <Bar
-                        dataKey="count"
-                        name="Calls"
-                        fill={CHART_COLORS.fill}
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+              <div className="relative mt-4 h-[min(480px,70vh)] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    layout="vertical"
+                    data={operations}
+                    margin={{ top: 4, right: 16, left: 4, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      stroke={CHART_COLORS.grid}
+                      strokeDasharray="3 3"
+                      horizontal={false}
+                    />
+                    <XAxis
+                      type="number"
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 11 }}
+                      allowDecimals={false}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={120}
+                      tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
+                      tickFormatter={(v: string) =>
+                        v.length > 18 ? `${v.slice(0, 16)}…` : v
+                      }
+                    />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar
+                      dataKey="count"
+                      name="Calls"
+                      fill={CHART_COLORS.fill}
+                      radius={[0, 4, 4, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+                {loaded && operations.length === 0 && (
+                  <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+                    No data in this window.
+                  </p>
                 )}
               </div>
             </section>
@@ -902,8 +952,6 @@ export function GrowthUserCharts() {
               )}
             </div>
           </section>
-        </>
-      )}
     </div>
   );
 }

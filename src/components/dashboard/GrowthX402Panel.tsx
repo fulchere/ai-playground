@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { formatUsdcMicro } from "@/lib/api/catalog";
 
 const CHART_COLORS = {
@@ -60,6 +61,8 @@ type X402PanelProps = {
     failed: number;
   };
   operationLabels: Record<string, string>;
+  pending?: boolean;
+  loaded?: boolean;
 };
 
 export function GrowthX402Panel({
@@ -69,6 +72,8 @@ export function GrowthX402Panel({
   recent,
   discovery,
   operationLabels,
+  pending = false,
+  loaded = true,
 }: X402PanelProps) {
   const tooltipStyle = {
     backgroundColor: CHART_COLORS.tooltipBg,
@@ -93,6 +98,8 @@ export function GrowthX402Panel({
     usdc: r.usdcMicro / 1_000_000,
   }));
 
+  const productChallenges = Math.max(0, summary.challenges - discovery.challenges);
+
   return (
     <section className="space-y-6">
       <div>
@@ -107,29 +114,37 @@ export function GrowthX402Panel({
         <div className="border border-border bg-card p-4">
           <dt className="font-mono text-xs text-muted">402 challenges</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums">
-            {summary.challenges.toLocaleString()}
+            <AnimatedNumber value={summary.challenges} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
           <dt className="font-mono text-xs text-muted">Settlements</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-green-500">
-            {summary.settled.toLocaleString()}
+            <AnimatedNumber value={summary.settled} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
           <dt className="font-mono text-xs text-muted">Failed</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-red-400">
-            {summary.failed.toLocaleString()}
+            <AnimatedNumber value={summary.failed} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
           <dt className="font-mono text-xs text-muted">USDC volume</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums">
-            {formatUsdcMicro(summary.usdcMicro)}
+            <AnimatedNumber
+              value={summary.usdcMicro}
+              format={formatUsdcMicro}
+              pending={pending}
+            />
           </dd>
           {summary.conversionPct != null && (
             <dd className="mt-0.5 text-[10px] text-muted">
-              {summary.conversionPct}% challenge→settle
+              <AnimatedNumber
+                value={summary.conversionPct}
+                format={(n) => `${n}% challenge→settle`}
+                pending={pending}
+              />
             </dd>
           )}
         </div>
@@ -142,16 +157,13 @@ export function GrowthX402Panel({
             <div className="flex justify-between">
               <dt className="text-muted">/api, /api/v1 challenges</dt>
               <dd className="font-mono tabular-nums">
-                {discovery.challenges.toLocaleString()}
+                <AnimatedNumber value={discovery.challenges} pending={pending} />
               </dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Product route challenges</dt>
               <dd className="font-mono tabular-nums">
-                {Math.max(
-                  0,
-                  summary.challenges - discovery.challenges,
-                ).toLocaleString()}
+                <AnimatedNumber value={productChallenges} pending={pending} />
               </dd>
             </div>
           </dl>
@@ -159,24 +171,25 @@ export function GrowthX402Panel({
 
         <div className="border border-border bg-card p-4">
           <h3 className="text-sm font-semibold">USDC by operation</h3>
-          <div className="mt-3 h-48">
-            {usdcByOp.length === 0 ? (
-              <p className="text-sm text-muted">No x402 settlements yet.</p>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={usdcByOp} layout="vertical" margin={{ left: 4, right: 8 }}>
-                  <CartesianGrid stroke={CHART_COLORS.grid} horizontal={false} />
-                  <XAxis type="number" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={90}
-                    tick={{ fill: CHART_COLORS.axis, fontSize: 9 }}
-                  />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Bar dataKey="usdc" name="USDC" fill={CHART_COLORS.settled} radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+          <div className="relative mt-3 h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={usdcByOp} layout="vertical" margin={{ left: 4, right: 8 }}>
+                <CartesianGrid stroke={CHART_COLORS.grid} horizontal={false} />
+                <XAxis type="number" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={90}
+                  tick={{ fill: CHART_COLORS.axis, fontSize: 9 }}
+                />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="usdc" name="USDC" fill={CHART_COLORS.settled} radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+            {loaded && usdcByOp.length === 0 && (
+              <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+                No x402 settlements yet.
+              </p>
             )}
           </div>
         </div>
@@ -184,63 +197,59 @@ export function GrowthX402Panel({
 
       <div className="border border-border bg-card p-4">
         <h3 className="text-sm font-semibold">Settlements over time</h3>
-        <div className="mt-3 h-56">
-          {overTimeChart.length === 0 ? (
-            <p className="text-sm text-muted">No x402 activity in this window.</p>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={overTimeChart}>
-                <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                <YAxis yAxisId="left" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
-                />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="settled"
-                  name="Settlements"
-                  stroke={CHART_COLORS.settled}
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="challenges"
-                  name="402 challenges"
-                  stroke={CHART_COLORS.challenge}
-                  strokeWidth={1.5}
-                  dot={false}
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="usdc"
-                  name="USDC"
-                  stroke={CHART_COLORS.fill}
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+        <div className="relative mt-3 h-56">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={overTimeChart}>
+              <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" />
+              <XAxis dataKey="label" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+              <YAxis yAxisId="left" tick={{ fill: CHART_COLORS.axis, fontSize: 10 }} />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                tick={{ fill: CHART_COLORS.axis, fontSize: 10 }}
+              />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Line
+                yAxisId="left"
+                type="monotone"
+                dataKey="settled"
+                name="Settlements"
+                stroke={CHART_COLORS.settled}
+                strokeWidth={2}
+                dot={false}
+              />
+              <Line
+                yAxisId="left"
+                type="monotone"
+                dataKey="challenges"
+                name="402 challenges"
+                stroke={CHART_COLORS.challenge}
+                strokeWidth={1.5}
+                dot={false}
+              />
+              <Line
+                yAxisId="right"
+                type="monotone"
+                dataKey="usdc"
+                name="USDC"
+                stroke={CHART_COLORS.fill}
+                strokeWidth={2}
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+          {loaded && overTimeChart.length === 0 && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted">
+              No x402 activity in this window.
+            </p>
           )}
         </div>
       </div>
 
       <div className="border border-border bg-card p-4">
         <h3 className="text-sm font-semibold">Recent settlements</h3>
-        {recent.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">
-            No settlements yet. 402 challenges from agent scanners still appear in
-            the funnel above.
-          </p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
+        <div className="relative mt-3 min-h-[120px]">
+          <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-wider text-muted">
@@ -274,7 +283,13 @@ export function GrowthX402Panel({
               </tbody>
             </table>
           </div>
-        )}
+          {loaded && recent.length === 0 && (
+            <p className="pointer-events-none absolute inset-x-0 top-10 text-sm text-muted">
+              No settlements yet. 402 challenges from agent scanners still appear in
+              the funnel above.
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );
