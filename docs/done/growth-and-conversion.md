@@ -39,7 +39,8 @@
 
 ## Metrics
 
-- `/dashboard/growth` admin summary page
+- `/dashboard/growth` admin summary page (lifetime KPIs + range-scoped user charts)
+- User charts: signups over time, top operations, API activity heatmap (Today / 30d / All time) via `GET /api/admin/growth` and RPCs in `20260827000000_growth_user_metrics.sql`
 - Events: `badge_*`, `docs_*`, `share_result_created`, `referral_link_copied`
 
 ## Env vars added

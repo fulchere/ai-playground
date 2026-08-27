@@ -1,0 +1,103 @@
+import { NextRequest, NextResponse } from "next/server";
+import { withX402 } from "@x402/next";
+import { extractApiKey, type ApiAuthContext } from "@/lib/api/auth";
+import { errors } from "@/lib/api/errors";
+import { withApiAuth, type ApiHandler } from "@/lib/api/middleware";
+import type { OperationType } from "@/lib/pricing";
+import {
+  getX402ResourceServer,
+  isX402Configured,
+  X402_AGENT_AUTH,
+  x402RouteConfig,
+} from "@/lib/x402/server";
+
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE, PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT",
+  "Access-Control-Expose-Headers":
+    "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-ForgeKit-X402, X-ForgeKit-Operation",
+};
+
+function withCors(response: Response): Response {
+  for (const [k, v] of Object.entries(CORS_HEADERS)) {
+    response.headers.set(k, v);
+  }
+  return response;
+}
+
+function toNextResponse(response: Response): NextResponse {
+  if (response instanceof NextResponse) return response;
+  return new NextResponse(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
+type PaidRouteOptions = {
+  price: string;
+  description: string;
+  mimeType?: string;
+};
+
+/**
+ * Dual-path: API key → credit metering via withApiAuth;
+ * otherwise real x402 (402 challenge or verify+settle via facilitator).
+ */
+export function withPaidRoute(
+  operation: OperationType,
+  handler: ApiHandler,
+  options: PaidRouteOptions,
+) {
+  const apiKeyHandler = withApiAuth(operation, handler);
+
+  return async (request: Request): Promise<Response> => {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (extractApiKey(request)) {
+      return apiKeyHandler(request);
+    }
+
+    if (!isX402Configured()) {
+      return withCors(
+        errors.internal(
+          "x402 is not configured. Set X402_PAY_TO_ADDRESS (Base wallet).",
+        ),
+      );
+    }
+
+    try {
+      const server = await getX402ResourceServer();
+      const x402Handler = async (req: NextRequest) => {
+        const response = await handler({
+          auth: X402_AGENT_AUTH as ApiAuthContext,
+          request: req,
+          x402Paid: true,
+        });
+        const next = toNextResponse(response);
+        next.headers.set("X-ForgeKit-Operation", operation);
+        next.headers.set("X-ForgeKit-X402", "true");
+        return next;
+      };
+
+      const wrapped = withX402(
+        x402Handler,
+        x402RouteConfig(options),
+        server,
+      );
+
+      const nextReq =
+        request instanceof NextRequest
+          ? request
+          : new NextRequest(request.url, request);
+      return withCors(await wrapped(nextReq));
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "x402 error";
+      return withCors(errors.internal(detail));
+    }
+  };
+}

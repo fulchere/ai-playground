@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import QRCode from "qrcode";
-import { withApiAuth } from "@/lib/api/middleware";
 import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
 import { qrSchema } from "@/lib/schemas/api";
@@ -10,6 +9,7 @@ import {
   watermarkSvgLabel,
 } from "@/lib/badge";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
+import { withPaidRoute } from "@/lib/x402/with-paid-route";
 
 function qrHeaders(opts: {
   contentType: string;
@@ -104,7 +104,7 @@ async function renderQr(
   });
 }
 
-export const POST = withApiAuth(
+export const POST = withPaidRoute(
   "qr",
   async ({ auth, request, x402Paid }) => {
     const body = await request.json();
@@ -125,10 +125,14 @@ export const POST = withApiAuth(
 
     return renderQr(auth, parsed.data, { immutable: false });
   },
-  { x402: true, allowAnonymous: true },
+  {
+    price: "$0.001",
+    description: "ForgeKit QR code generation",
+    mimeType: "image/png",
+  },
 );
 
-export const GET = withApiAuth(
+export const GET = withPaidRoute(
   "qr",
   async ({ auth, request, x402Paid }) => {
     const url = new URL(request.url);
@@ -151,5 +155,9 @@ export const GET = withApiAuth(
 
     return renderQr(auth, parsed.data, { immutable: true });
   },
-  { x402: true, allowAnonymous: true },
+  {
+    price: "$0.001",
+    description: "ForgeKit QR code generation",
+    mimeType: "image/png",
+  },
 );

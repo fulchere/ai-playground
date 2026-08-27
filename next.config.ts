@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HOMEPAGE_LINK_HEADER } from "./src/lib/discovery/link-headers";
 
 const nextConfig: NextConfig = {
   images: {
@@ -39,6 +40,10 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/",
+        headers: [{ key: "Link", value: HOMEPAGE_LINK_HEADER }],
+      },
       {
         // Cache separate HTML vs markdown variants (Accept negotiation)
         source: "/:path*",

@@ -11,18 +11,6 @@ export type ApiHandlerContext = {
 
 export type ApiHandler = (ctx: ApiHandlerContext) => Promise<Response>;
 
-const X402_AGENT_AUTH: ApiAuthContext = {
-  userId: "x402-agent",
-  apiKeyId: null,
-  tierId: "build",
-  watermark: false,
-  stripeCustomerId: null,
-  creditsUsed: 0,
-  includedCredits: Infinity,
-  keyType: "secret",
-  allowedOrigins: [],
-};
-
 const demoRateLimit = new Map<string, { count: number; resetAt: number }>();
 const DEMO_LIMIT = 10;
 const DEMO_WINDOW_MS = 60 * 60 * 1000;
@@ -50,14 +38,14 @@ async function authenticateDemoKey(
 export function withApiAuth(
   operation: OperationType,
   handler: ApiHandler,
-  options?: { allowAnonymous?: boolean; x402?: boolean },
+  options?: { allowAnonymous?: boolean },
 ) {
   return async (request: Request): Promise<Response> => {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers":
-        "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE",
+        "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE, PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT",
     };
 
     if (request.method === "OPTIONS") {
@@ -67,7 +55,6 @@ export function withApiAuth(
     const apiKey = extractApiKey(request);
     const origin = request.headers.get("origin");
     let auth = await authenticateApiKey(apiKey, { origin, operation });
-    let x402Paid = false;
 
     if (!auth && options?.allowAnonymous) {
       const ip =
@@ -78,46 +65,25 @@ export function withApiAuth(
       }
     }
 
-    if (!auth && options?.x402) {
-      const paymentSig = request.headers.get("PAYMENT-SIGNATURE");
-      if (paymentSig) {
-        auth = { ...X402_AGENT_AUTH };
-        x402Paid = true;
-      }
-    }
-
-    if (!auth && !options?.allowAnonymous) {
-      if (options?.x402) {
-        const res = errors.paymentRequired(
-          `x402 payment required. Price: ${operation === "qr" ? "$0.001" : "$0.003"} USDC on Base. Send PAYMENT-SIGNATURE header after payment.`,
-        );
-        Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
-        return res;
-      }
+    if (!auth) {
       const res = errors.unauthorized();
       Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
       return res;
     }
 
-    if (auth && auth.userId !== "x402-agent") {
-      const rl = checkRateLimit(auth.userId, auth.tierId);
-      if (!rl.allowed) {
-        const res = errors.rateLimited(rl.retryAfter ?? 60);
-        Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
-        return res;
-      }
+    const rl = checkRateLimit(auth.userId, auth.tierId);
+    if (!rl.allowed) {
+      const res = errors.rateLimited(rl.retryAfter ?? 60);
+      Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
+      return res;
     }
 
     try {
-      if (!auth) {
-        return errors.unauthorized();
-      }
-      const response = await handler({ auth, request, x402Paid });
+      const response = await handler({ auth, request, x402Paid: false });
       Object.entries(corsHeaders).forEach(([k, v]) =>
         response.headers.set(k, v),
       );
       response.headers.set("X-ForgeKit-Operation", operation);
-      if (x402Paid) response.headers.set("X-ForgeKit-X402", "true");
       return response;
     } catch (err) {
       const detail = err instanceof Error ? err.message : "Unknown error";

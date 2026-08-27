@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { getPublicStats } from "@/lib/stats/public-stats";
+import { GrowthUserCharts } from "@/components/dashboard/GrowthUserCharts";
 
 export const instant = false;
 
@@ -13,7 +14,7 @@ export default async function GrowthDashboardPage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Growth metrics</h1>
       <p className="mt-2 text-sm text-muted">
-        Funnel events tracked via Vercel Analytics. Connect PostHog for deeper analysis.
+        Lifetime counters plus range-scoped user and API activity from Supabase.
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <MetricCard label="Total API calls" value={stats.totalCalls.toLocaleString()} />
@@ -21,6 +22,9 @@ export default async function GrowthDashboardPage() {
         <MetricCard label="Badge impressions" value={stats.badgeImpressions.toLocaleString()} />
         <MetricCard label="Updated" value={new Date(stats.updatedAt).toLocaleString()} />
       </div>
+
+      <GrowthUserCharts />
+
       <section className="mt-12">
         <h2 className="font-semibold">Target funnels</h2>
         <ul className="mt-4 space-y-2 text-sm text-muted">

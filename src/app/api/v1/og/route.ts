@@ -1,10 +1,10 @@
-import { withApiAuth } from "@/lib/api/middleware";
 import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
 import { renderOgImage } from "@/lib/og-image";
 import { ogSchema } from "@/lib/schemas/api";
+import { withPaidRoute } from "@/lib/x402/with-paid-route";
 
-export const POST = withApiAuth(
+export const POST = withPaidRoute(
   "og",
   async ({ auth, request, x402Paid }) => {
     const body = await request.json();
@@ -31,10 +31,14 @@ export const POST = withApiAuth(
       watermark: auth.watermark,
     });
   },
-  { x402: true, allowAnonymous: true },
+  {
+    price: "$0.003",
+    description: "ForgeKit OG image generation",
+    mimeType: "image/png",
+  },
 );
 
-export const GET = withApiAuth(
+export const GET = withPaidRoute(
   "og",
   async ({ auth, request, x402Paid }) => {
     const url = new URL(request.url);
@@ -60,5 +64,9 @@ export const GET = withApiAuth(
       watermark: auth.watermark,
     });
   },
-  { x402: true, allowAnonymous: true },
+  {
+    price: "$0.003",
+    description: "ForgeKit OG image generation",
+    mimeType: "image/png",
+  },
 );

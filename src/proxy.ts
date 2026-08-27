@@ -11,6 +11,7 @@ import {
   MARKDOWN_INTERNAL_VALUE,
   MARKDOWN_PATH_HEADER,
 } from "@/lib/markdown/origin";
+import { HOMEPAGE_LINK_HEADER } from "@/lib/discovery/link-headers";
 
 function withVaryAccept(response: NextResponse): NextResponse {
   const existing = response.headers.get("Vary");
@@ -22,6 +23,16 @@ function withVaryAccept(response: NextResponse): NextResponse {
       .some((p) => p.trim().toLowerCase() === "accept")
   ) {
     response.headers.append("Vary", "Accept");
+  }
+  return response;
+}
+
+function withHomepageLink(
+  response: NextResponse,
+  pathname: string,
+): NextResponse {
+  if (pathname === "/") {
+    response.headers.append("Link", HOMEPAGE_LINK_HEADER);
   }
   return response;
 }
@@ -40,27 +51,32 @@ export async function proxy(request: NextRequest) {
     response.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     response.headers.set(
       "Access-Control-Allow-Headers",
-      "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE",
+      "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE, PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT",
     );
     return response;
   }
 
+  const pathname = request.nextUrl.pathname;
+
   if (shouldRewriteToMarkdown(request)) {
-    const pathWithSearch =
-      request.nextUrl.pathname + request.nextUrl.search;
+    const pathWithSearch = pathname + request.nextUrl.search;
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname = "/api/internal/markdown";
     rewriteUrl.search = "";
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set(MARKDOWN_INTERNAL_HEADER, MARKDOWN_INTERNAL_VALUE);
     requestHeaders.set(MARKDOWN_PATH_HEADER, pathWithSearch);
-    return NextResponse.rewrite(rewriteUrl, {
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl, {
       request: { headers: requestHeaders },
     });
+    return withHomepageLink(withVaryAccept(rewriteResponse), pathname);
   }
 
   if (!isSupabaseConfigured()) {
-    return withVaryAccept(NextResponse.next({ request }));
+    return withHomepageLink(
+      withVaryAccept(NextResponse.next({ request })),
+      pathname,
+    );
   }
 
   let supabaseResponse = NextResponse.next({ request });
@@ -86,7 +102,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
   const isProtected = pathname.startsWith("/dashboard");
 
   if (isProtected && !user) {
@@ -102,7 +117,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  return withVaryAccept(supabaseResponse);
+  return withHomepageLink(withVaryAccept(supabaseResponse), pathname);
 }
 
 export const config = {

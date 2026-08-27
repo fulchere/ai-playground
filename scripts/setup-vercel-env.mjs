@@ -85,6 +85,11 @@ const toSync = {
   R2_SECRET_ACCESS_KEY: local.R2_SECRET_ACCESS_KEY,
   R2_BUCKET: local.R2_BUCKET ?? "forgekit-binaries",
   R2_PUBLIC_BASE_URL: local.R2_PUBLIC_BASE_URL ?? "https://cdn.useforgekit.dev",
+  X402_PAY_TO_ADDRESS: local.X402_PAY_TO_ADDRESS,
+  X402_NETWORK: local.X402_NETWORK ?? "eip155:8453",
+  X402_FACILITATOR_URL: local.X402_FACILITATOR_URL,
+  CDP_API_KEY_ID: local.CDP_API_KEY_ID,
+  CDP_API_KEY_SECRET: local.CDP_API_KEY_SECRET,
 };
 
 console.log("\nSyncing to Vercel Production…");

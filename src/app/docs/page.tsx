@@ -128,7 +128,8 @@ export default function DocsPage() {
         <h2 className="text-xl font-semibold">MCP Server</h2>
         <p className="mt-2 text-sm text-muted">
           AI agents can connect via MCP at{" "}
-          <code className="font-mono">/mcp</code>. Requires Build tier ($49/mo) or x402 payment.
+          <code className="font-mono">/mcp</code>. Requires Build tier ($49/mo).
+          QR and OG also accept x402 (USDC on Base) without an API key.
         </p>
       </section>
     </div>

@@ -33,7 +33,9 @@ Free tier: 250 credits/mo. Paid from $19/mo. See ${APP_URL}/#pricing
 
 ## x402 (Agent Payments)
 
-QR: $0.001/call | OG: $0.003/call | USDC on Base | PAYMENT-SIGNATURE header
+QR and OG accept HTTP 402 / x402 (USDC on Base, network eip155:8453).
+Unauthenticated calls return payment requirements; settle with PAYMENT-SIGNATURE.
+Prices: QR $0.001 | OG $0.003. API keys still work for credit metering.
 `;
 
 export async function GET() {

@@ -21,9 +21,11 @@ export async function GET() {
     },
     x402: {
       enabled: true,
+      network: "eip155:8453",
+      currency: "USDC",
       endpoints: {
-        "/api/v1/qr": { price: "$0.001", currency: "USDC", network: "base" },
-        "/api/v1/og": { price: "$0.003", currency: "USDC", network: "base" },
+        "/api/v1/qr": { price: "$0.001", currency: "USDC", network: "eip155:8453" },
+        "/api/v1/og": { price: "$0.003", currency: "USDC", network: "eip155:8453" },
       },
     },
     mcp: `${APP_URL}/mcp`,
