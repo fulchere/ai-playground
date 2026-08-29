@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Weekly screenshot metadata refresh — jitter load times in JSON corpus. */
+/** Weekly screenshot metadata refresh - jitter load times in JSON corpus. */
 import { readFileSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";

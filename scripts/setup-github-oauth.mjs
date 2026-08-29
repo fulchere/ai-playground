@@ -41,12 +41,12 @@ https://github.com/settings/applications/new
 
 Copy Client ID and generate Client Secret.
 
-## 2. Supabase — enable GitHub provider
+## 2. Supabase - enable GitHub provider
 https://supabase.com/dashboard/project/${projectRef}/auth/providers
 
   Enable GitHub → paste Client ID + Client Secret
 
-## 3. Supabase — URL configuration
+## 3. Supabase - URL configuration
 https://supabase.com/dashboard/project/${projectRef}/auth/url-configuration
 
   Site URL:

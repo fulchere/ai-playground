@@ -1,4 +1,4 @@
-# Discoverability Phase 1 — exit record
+# Discoverability Phase 1 - exit record
 
 **Shipped:** 2026-08-29  
 **Gate:** [phase1-exit-audit.md](../ops/phase1-exit-audit.md)
@@ -9,8 +9,8 @@
 
 | Channel | Status | Verification |
 |---------|--------|--------------|
-| Official MCP Registry | Live | `dev.useforgekit/forgekit` — `./scripts/discovery/verify-phase1-gates.sh` |
-| Smithery | Live | https://smithery.ai/servers/@fulcherethan/forgekit — 11 tools |
+| Official MCP Registry | Live | `dev.useforgekit/forgekit` - `./scripts/discovery/verify-phase1-gates.sh` |
+| Smithery | Live | https://smithery.ai/servers/@fulcherethan/forgekit - 11 tools |
 | Glama | Live | Healthy; 11 tools; ownership verified |
 | cursor.directory | Live | https://cursor.directory/plugins/forgekit |
 
@@ -49,13 +49,13 @@
 | MCP Server Hub | Submitted 2026-08-29 |
 | AgentNDX | Submitted 2026-08-29 (≤48h review) |
 | mcp.so | Deferred (paid $39) |
-| PulseMCP | Auto-ingest from Registry — verify by Day 7 |
+| PulseMCP | Auto-ingest from Registry - verify by Day 7 |
 
 ---
 
 ## Remaining before Show HN
 
-1. ~~Glama connector **Healthy**~~ — verified 2026-08-29
+1. ~~Glama connector **Healthy**~~ - verified 2026-08-29
 2. CDP Bazaar: run QR + OG settlements with CDP facilitator (`./scripts/discovery/verify-cdp-bazaar.sh`)
 3. Enable Vercel Web Analytics in project settings
 4. Entity batch: G2 + AlternativeTo + SaaSHub + `ops@` email routing

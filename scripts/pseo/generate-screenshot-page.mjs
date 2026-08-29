@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Screenshot page data pipeline — capture metadata for a target site */
+/** Screenshot page data pipeline - capture metadata for a target site */
 const slug = process.argv[2];
 if (!slug) {
   console.log("Usage: node scripts/pseo/generate-screenshot-page.mjs <slug>");

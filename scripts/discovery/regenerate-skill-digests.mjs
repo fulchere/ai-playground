@@ -23,5 +23,5 @@ while ((match = bodyRegex.exec(source)) !== null) {
 }
 
 console.log(
-  "\nDigests are computed at module load in agent-skills.ts — edit SKILL_BODIES there.",
+  "\nDigests are computed at module load in agent-skills.ts - edit SKILL_BODIES there.",
 );

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Pilot gate — reads GSC report when configured */
+/** Pilot gate - reads GSC report when configured */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 import { execSync } from "child_process";

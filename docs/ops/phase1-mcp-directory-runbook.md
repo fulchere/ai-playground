@@ -1,4 +1,4 @@
-# Phase 1 — MCP directory runbook
+# Phase 1 - MCP directory runbook
 
 Day-by-day checklist for the Agent Discovery Blitz. **Do not start until Week 0 exit gates pass.**
 
@@ -8,13 +8,13 @@ Day-by-day checklist for the Agent Discovery Blitz. **Do not start until Week 0 
 
 **Listing headline (use everywhere):**
 
-> Agent-native developer utility API — hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
+> Agent-native developer utility API - hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
 
 **Verification inbox:** `forgekitagentic@agentmail.to` (poll via AgentMail API)
 
 ---
 
-## Week 0 — Exit gates (hard prerequisites)
+## Week 0 - Exit gates (hard prerequisites)
 
 | # | Gate | Runbook | Verify |
 |---|------|---------|--------|
@@ -33,9 +33,9 @@ chmod +x scripts/discovery/verify-phase1-gates.sh
 
 ---
 
-## Day 1 AM — Official MCP Registry (P0)
+## Day 1 AM - Official MCP Registry (P0)
 
-**09:00 — Probe suite**
+**09:00 - Probe suite**
 
 ```bash
 curl -s https://useforgekit.dev/.well-known/mcp/server-card.json | jq .tools | length   # 11
@@ -44,13 +44,13 @@ curl -s -o /dev/null -w "%{http_code}" -X POST https://useforgekit.dev/mcp \
   -d '{"jsonrpc":"2.0","method":"initialize","id":1}'                              # 401
 ```
 
-**09:30 — Publish** → [mcp-registry-publish.md](./mcp-registry-publish.md)
+**09:30 - Publish** → [mcp-registry-publish.md](./mcp-registry-publish.md)
 
 Passive: PulseMCP auto-ingests from registry. Email `hello@pulsemcp.com` if not listed by Day 7.
 
 ---
 
-## Day 1 PM — Smithery + Glama (P0)
+## Day 1 PM - Smithery + Glama (P0)
 
 **Smithery** → [smithery-publish.md](./smithery-publish.md)  
 **Gate:** Smithery page shows **11 tools** before Glama.
@@ -60,7 +60,7 @@ Passive: PulseMCP auto-ingests from registry. Email `hello@pulsemcp.com` if not 
 
 ---
 
-## Day 2 — cursor.directory + agent directories (P1)
+## Day 2 - cursor.directory + agent directories (P1)
 
 **cursor.directory** → [cursor-directory-submit.md](./cursor-directory-submit.md)  
 **Agent dirs** → [agent-directories-submit.md](./agent-directories-submit.md)
@@ -71,7 +71,7 @@ Passive: PulseMCP auto-ingests from registry. Email `hello@pulsemcp.com` if not 
 
 ---
 
-## Days 3–5 — Secondary MCP directories (P1–P2)
+## Days 3–5 - Secondary MCP directories (P1–P2)
 
 | Day | Platform | URL |
 |-----|----------|-----|
@@ -83,7 +83,7 @@ Passive: PulseMCP auto-ingests from registry. Email `hello@pulsemcp.com` if not 
 
 ---
 
-## Week 2 — Optimization
+## Week 2 - Optimization
 
 | Day | Task |
 |-----|------|
@@ -117,7 +117,7 @@ Respond to OTPs within **4 hours**.
 
 ## Explicit non-goals (Phase 1)
 
-- Anthropic Connectors Directory (OAuth 2.1 — defer)
+- Anthropic Connectors Directory (OAuth 2.1 - defer)
 - MCPFind (blocked until npm package)
 - x402.org partners-data PR (sunsetted mid-2026)
 - Phase 4 Show HN before P0 listings show 11 tools live

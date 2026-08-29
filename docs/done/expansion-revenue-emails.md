@@ -4,11 +4,11 @@ Shipped Growth P3 usage-velocity expansion emails with Phase 0 deliverability co
 
 ## What shipped
 
-### Phase 0 — Deliverability
+### Phase 0 - Deliverability
 
 - Tables: `marketing_opt_out`, `email_suppressions`, `email_unsubscribe_tokens`
-- `GET/POST /api/email/unsubscribe` — RFC 8058 one-click unsubscribe
-- `POST /api/resend/webhook` — bounce/complaint → `email_suppressions`
+- `GET/POST /api/email/unsubscribe` - RFC 8058 one-click unsubscribe
+- `POST /api/resend/webhook` - bounce/complaint → `email_suppressions`
 - Marketing sends: opt-out check, `List-Unsubscribe` headers, footer link in `BaseEmail`
 
 ### Velocity trigger
@@ -73,4 +73,4 @@ select * from growth_velocity_candidates(5);
 
 ## Playbook reference
 
-[growth-loops-playbook.md](../playbooks/growth-loops-playbook.md) §4 — `velocity_accelerating` trigger (refined with min 100 calls + sustained surge).
+[growth-loops-playbook.md](../playbooks/growth-loops-playbook.md) §4 - `velocity_accelerating` trigger (refined with min 100 calls + sustained surge).

@@ -132,7 +132,7 @@ export async function buildPruneReport(limit = 50): Promise<PruneReport> {
     candidateCount: candidates.length,
     candidates: candidates.slice(0, limit),
     note: executeAllowed
-      ? "Pilot gate passed — review candidates before executing prune"
+      ? "Pilot gate passed - review candidates before executing prune"
       : "Dry-run only until indexation ≥70%",
   };
 }

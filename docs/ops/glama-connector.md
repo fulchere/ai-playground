@@ -10,9 +10,9 @@ Submit ForgeKit to [Glama MCP Connectors](https://glama.ai/mcp/connectors).
 
 1. Add Server → Connector
 2. **Name:** ForgeKit
-3. **Description:** Agent-native developer utility API — hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
+3. **Description:** Agent-native developer utility API - hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
 4. **URL:** `https://useforgekit.dev/mcp`
-5. **Sandbox API key:** `fk_live_...` test key — Glama does **not** pay x402 during scan
+5. **Sandbox API key:** `fk_live_...` test key - Glama does **not** pay x402 during scan
 
 ---
 
@@ -39,7 +39,7 @@ curl -s https://useforgekit.dev/.well-known/glama.json | jq .
 
 ## Gate
 
-- [x] Status **Healthy** — verified 2026-08-29 11:06 UTC (test profile: API Key + Bearer; 11 tools introspected)
+- [x] Status **Healthy** - verified 2026-08-29 11:06 UTC (test profile: API Key + Bearer; 11 tools introspected)
 - [x] Tools introspected (11)
 - [x] Connector claimed via glama.json email match (ownership verified)
 - [ ] Badge embeddable (for awesome-mcp-servers PR, Week 2)
@@ -52,7 +52,7 @@ Glama's health check uses a non-browser HTTP client. Cloudflare **Browser Integr
 
 **Fix:** Cloudflare page rule on `*useforgekit.dev/mcp*` → Browser Integrity Check **Off** (zone `useforgekit.dev`).
 
-**App fix (deployed):** `notifications/initialized` handler in `src/app/mcp/route.ts` — Glama sends this after `initialize`; without it the probe returned `-32601 Method not found`.
+**App fix (deployed):** `notifications/initialized` handler in `src/app/mcp/route.ts` - Glama sends this after `initialize`; without it the probe returned `-32601 Method not found`.
 
 ---
 

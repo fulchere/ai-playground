@@ -1,4 +1,4 @@
-# API Validation Report — 2026-08-27
+# API Validation Report - 2026-08-27
 
 **Environment:** `http://localhost:3000` (local dev)  
 **Auth:** API key + x402 402 challenges (dual-auth)  
@@ -46,13 +46,13 @@
 
 ### x402 Full Settlement
 
-**Partial** — No test wallet configured locally. All 11 endpoints + `/api` + `/api/v1` return valid 402 challenges with `PAYMENT-REQUIRED` header. Full USDC settlement requires Base Sepolia wallet + `@x402/evm` client.
+**Partial** - No test wallet configured locally. All 11 endpoints + `/api` + `/api/v1` return valid 402 challenges with `PAYMENT-REQUIRED` header. Full USDC settlement requires Base Sepolia wallet + `@x402/evm` client.
 
 ### Known Local Limitations
 
-1. **PDF generation** — Requires `BROWSERLESS_URL` + `BROWSERLESS_TOKEN` for job completion. Job creation (202) and polling work; jobs fail with explicit error when Browserless is absent.
-2. **Screenshot** — Works locally without Browserless (uses alternate render path).
-3. **OG GET without title** — Defaults to `"ForgeKit"` (200), not 400. POST without title correctly returns 400.
+1. **PDF generation** - Requires `BROWSERLESS_URL` + `BROWSERLESS_TOKEN` for job completion. Job creation (202) and polling work; jobs fail with explicit error when Browserless is absent.
+2. **Screenshot** - Works locally without Browserless (uses alternate render path).
+3. **OG GET without title** - Defaults to `"ForgeKit"` (200), not 400. POST without title correctly returns 400.
 
 ### Credit Weights Verified
 

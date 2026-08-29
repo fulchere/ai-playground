@@ -36,7 +36,7 @@ export const POST = withPaidRoute(
   },
   {
     price: X402_PRICES.shipPack,
-    description: "ForgeKit ShipPack — robots/sitemap/llms/manifest for agents",
+    description: "ForgeKit ShipPack - robots/sitemap/llms/manifest for agents",
     mimeType: "application/json",
   },
 );

@@ -114,7 +114,7 @@ export default function DocsPage() {
       <section className="mt-12">
         <h2 className="text-xl font-semibold">Interactive playground</h2>
         <p className="mt-2 text-sm text-muted">
-          Demo calls use anonymous quota — no API key required.
+          Demo calls use anonymous quota - no API key required.
         </p>
         <DocsPlaygroundTabs entries={PLAYGROUND_ENTRIES} />
       </section>

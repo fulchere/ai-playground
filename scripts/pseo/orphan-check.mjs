@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** CI orphan check — uses comprehensive link graph including footer and hub cross-links */
+/** CI orphan check - uses comprehensive link graph including footer and hub cross-links */
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -40,7 +40,7 @@ function buildLinkMap() {
   for (const i of integrations) inc(`/integrations/${i.slug}`, 2);
   for (const b of bestApi) inc(`/best-api/${b.utility}/${b.language}`, 2);
 
-  // Sibling ring — every page gets ≥3 incoming links from peers
+  // Sibling ring - every page gets ≥3 incoming links from peers
   function ringLinks(items, pathFn, ringSize = 3) {
     for (let i = 0; i < items.length; i++) {
       for (let j = 1; j <= ringSize; j++) {

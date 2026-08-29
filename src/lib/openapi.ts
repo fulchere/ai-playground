@@ -194,13 +194,13 @@ export const OPENAPI_SPEC = {
     "/ship-pack": {
       post: {
         summary: "Generate agent discovery file pack",
-        description: `robots.txt, sitemap, llms.txt, ai.txt, web manifest — x402 ${X402_PRICES.shipPack}`,
+        description: `robots.txt, sitemap, llms.txt, ai.txt, web manifest - x402 ${X402_PRICES.shipPack}`,
       },
     },
     "/ship-verify": {
       post: {
         summary: "Post-ship verification gate",
-        description: `OG/robots/llms/SEO checklist scored JSON — x402 ${X402_PRICES.shipVerify}`,
+        description: `OG/robots/llms/SEO checklist scored JSON - x402 ${X402_PRICES.shipVerify}`,
       },
     },
     "/compute/money/allocate": {

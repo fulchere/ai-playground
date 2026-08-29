@@ -1,4 +1,4 @@
-# Discoverability — Phase 0 (Active)
+# Discoverability - Phase 0 (Active)
 
 **Backlog (Phases 1–7):** [discoverability-backlog.md](./discoverability-backlog.md)  
 **Plan:** [ForgeKit Discoverability Blitz](file:///Users/ethanfulcher/.cursor/plans/forgekit_discoverability_blitz_82a43470.plan.md)  
@@ -32,14 +32,14 @@ curl -s -H "Authorization: Bearer $AGENTMAIL_API_KEY" \
 |-------|------|-------|
 | API catalog (RFC 9727) | `/.well-known/api-catalog` | Linkset → OpenAPI + docs |
 | Agent manifest | `/.well-known/agent.json` | Includes x402 endpoint map |
-| MCP summary | `/.well-known/mcp.json` | **Wrong shape** — fails isitagentready; needs P0 fix |
+| MCP summary | `/.well-known/mcp.json` | **Wrong shape** - fails isitagentready; needs P0 fix |
 | OAuth metadata | `/.well-known/oauth-*` | For future OAuth 2.1 |
 | llms.txt, OpenAPI, MCP server | `/llms.txt`, `/openapi.json`, `/mcp` | Core agent discovery |
 | CDP facilitator wiring | `src/lib/x402/server.ts` | Activates when `CDP_API_KEY_*` set |
 
 ---
 
-## Phase 0A — Indexation (ops, ongoing)
+## Phase 0A - Indexation (ops, ongoing)
 
 Continue [indexation-week-1.md](../ops/indexation-week-1.md). Target ≥50% impression index rate before paid ads or pSEO prune.
 
@@ -48,13 +48,13 @@ Continue [indexation-week-1.md](../ops/indexation-week-1.md). Target ≥50% impr
 
 ---
 
-## Phase 0B — Agent-readiness well-known URIs
+## Phase 0B - Agent-readiness well-known URIs
 
 **Runbook:** [well-known-uris-checklist.md](../ops/well-known-uris-checklist.md) (verified Aug 2026)
 
 **Live baseline:** isitagentready **Level 2 (Bot-Aware)**. Target: **Level 4+**.
 
-### P0 — MCP discovery (fastest Level 4 lift)
+### P0 - MCP discovery (fastest Level 4 lift)
 
 | Task | Status |
 |------|--------|
@@ -64,7 +64,7 @@ Continue [indexation-week-1.md](../ops/indexation-week-1.md). Target ≥50% impr
 
 **Probe order (isitagentready):** `server-card.json` → `server-cards.json` → `mcp.json`
 
-### P1 — Remaining endpoints
+### P1 - Remaining endpoints
 
 | Endpoint | Spec | Status |
 |----------|------|--------|
@@ -72,9 +72,9 @@ Continue [indexation-week-1.md](../ops/indexation-week-1.md). Target ≥50% impr
 | `/.well-known/x402.json` + `/.well-known/x402` | Community scanner manifest (≠ `agent.json` x402 block) | [ ] |
 | api-catalog MCP linkset entry | Optional cross-discovery | [ ] |
 
-### P2 — MCP Registry (ops)
+### P2 - MCP Registry (ops)
 
-Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-only — `remotes` in `server.json`, no npm package.
+Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-only - `remotes` in `server.json`, no npm package.
 
 - [ ] `server.json` in repo + DNS TXT + `mcp-publisher publish`
 - [ ] Optional: `/mcp/server-card` + `/.well-known/mcp/catalog.json` (SEP-2127 forward-compat)
@@ -82,10 +82,10 @@ Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-on
 
 ### Corrections from research
 
-- `api-catalog` **passing** — no build required (optional MCP linkset entry only)
+- `api-catalog` **passing** - no build required (optional MCP linkset entry only)
 - **Three coexisting MCP paths:** SEP-1649 `server-card.json` (aggregators now), lightweight `mcp.json` (fallback), SEP-2127 `/mcp/server-card` (forward-compat)
-- `x402.json` does **not** index CDP Bazaar — that's Phase 0C (402 + bazaar extension)
-- Static tools in server-card required — runtime `tools/list` alone fails Smithery when auth blocks scan
+- `x402.json` does **not** index CDP Bazaar - that's Phase 0C (402 + bazaar extension)
+- Static tools in server-card required - runtime `tools/list` alone fails Smithery when auth blocks scan
 
 - [ ] Complete P0 + P1 endpoints
 - [ ] Publish MCP Registry
@@ -93,18 +93,18 @@ Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-on
 
 ---
 
-## Phase 0C — x402 Bazaar extension
+## Phase 0C - x402 Bazaar extension
 
 **Runbook:** [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) (verified Aug 2026)
 
-**Live status:** Valid x402 402s on QR/OG, but **not Bazaar-indexed** — CDP validate returns `bazaarExtension: null`.
+**Live status:** Valid x402 402s on QR/OG, but **not Bazaar-indexed** - CDP validate returns `bazaarExtension: null`.
 
 ### Prerequisites
 
 - [ ] `npm i @x402/extensions@^2.23.0` (not in package.json today)
 - [ ] Register `bazaarResourceServerExtension` on `x402ResourceServer` in `src/lib/x402/server.ts`
 - [ ] Extend `x402RouteConfig()` + `with-paid-route.ts` with `discovery` option
-- [ ] Per-route `declareDiscoveryExtension({ inputSchema, output, bodyType? })` — metadata is **per-route**, not global
+- [ ] Per-route `declareDiscoveryExtension({ inputSchema, output, bodyType? })` - metadata is **per-route**, not global
 
 ### Env (Vercel prod)
 
@@ -114,13 +114,13 @@ Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-on
 | `CDP_API_KEY_SECRET` | CDP facilitator | [ ] |
 | `X402_PAY_TO_ADDRESS` | Already set | ✅ |
 | `X402_NETWORK` | `eip155:8453` | ✅ |
-| `X402_FACILITATOR_URL` | **Must be unset** — PayAI does NOT index to CDP Bazaar | [ ] verify |
+| `X402_FACILITATOR_URL` | **Must be unset** - PayAI does NOT index to CDP Bazaar | [ ] verify |
 
-`CDP_WALLET_SECRET` **not needed** — ForgeKit uses manual pay-to address.
+`CDP_WALLET_SECRET` **not needed** - ForgeKit uses manual pay-to address.
 
 ### Indexing trigger
 
-Settlement through **CDP facilitator only** (verify alone insufficient). Agentic.market and AgentKit `x402_discover` mirror CDP Bazaar — no separate registration.
+Settlement through **CDP facilitator only** (verify alone insufficient). Agentic.market and AgentKit `x402_discover` mirror CDP Bazaar - no separate registration.
 
 - **Minimum viable:** QR + OG settlements (~$0.004 USDC)
 - **Full:** all 11 x402 routes
@@ -135,7 +135,7 @@ Settlement through **CDP facilitator only** (verify alone insufficient). Agentic
 
 ---
 
-## Phase 0D — Entity profiles (ops)
+## Phase 0D - Entity profiles (ops)
 
 **Runbook:** [entity-profiles-checklist.md](../ops/entity-profiles-checklist.md) (verified Aug 2026)
 
@@ -145,16 +145,16 @@ Monitor **`forgekitagentic@agentmail.to`** via AgentMail API. Batch submit in on
 
 | Blocker | Action | Status |
 |---------|--------|--------|
-| Domain email routing | Route `ops@useforgekit.dev` → `forgekitagentic@agentmail.to` (Cloudflare Email Routing). Platforms require `@useforgekit.dev` for domain-match — `@agentmail.to` alone fails. | [ ] |
+| Domain email routing | Route `ops@useforgekit.dev` → `forgekitagentic@agentmail.to` (Cloudflare Email Routing). Platforms require `@useforgekit.dev` for domain-match - `@agentmail.to` alone fails. | [ ] |
 | Privacy policy page | G2/GDM require privacy policy on site. Ship `/privacy` (+ `/terms`) before G2 submit. | [ ] |
-| Logo + copy kit | Export PNGs (400/512/280/256px); tagline, 150–300 word description, screenshots — [g2-listing-checklist.md](../ops/g2-listing-checklist.md) | [ ] |
+| Logo + copy kit | Export PNGs (400/512/280/256px); tagline, 150–300 word description, screenshots - [g2-listing-checklist.md](../ops/g2-listing-checklist.md) | [ ] |
 
 ### Corrections from research
 
-- **G2 ≠ G2 Digital Markets** — separate logins and review pools
-- **GDM** — Capterra publishes first; GetApp/Software Advice added later from same cabinet
-- **AlternativeTo** — free queue is **months**; **$5 priority** = 1–2 business days. Use "Suggest new application" (not `/manage/new/` — 404)
-- **Lead with API platform positioning** — avoid "online tools" framing (AlternativeTo auto-decline risk)
+- **G2 ≠ G2 Digital Markets** - separate logins and review pools
+- **GDM** - Capterra publishes first; GetApp/Software Advice added later from same cabinet
+- **AlternativeTo** - free queue is **months**; **$5 priority** = 1–2 business days. Use "Suggest new application" (not `/manage/new/` - 404)
+- **Lead with API platform positioning** - avoid "online tools" framing (AlternativeTo auto-decline risk)
 
 ### Submit order
 
@@ -177,7 +177,7 @@ Monitor **`forgekitagentic@agentmail.to`** via AgentMail API. Batch submit in on
 
 ---
 
-## Phase 0E — AI crawler allowlist + GEO baseline
+## Phase 0E - AI crawler allowlist + GEO baseline
 
 **Runbook:** [ai-crawler-geo-checklist.md](../ops/ai-crawler-geo-checklist.md) (verified Aug 2026)
 
@@ -185,7 +185,7 @@ Monitor **`forgekitagentic@agentmail.to`** via AgentMail API. Batch submit in on
 
 ### robots.ts change
 
-Add dedicated rule for AI search crawlers. **Must repeat disallows** — bot-specific groups don't inherit from `*`:
+Add dedicated rule for AI search crawlers. **Must repeat disallows** - bot-specific groups don't inherit from `*`:
 
 `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `bingbot`, `Googlebot`, `Google-Extended`, `Amzn-SearchBot`, `Applebot`, `DuckAssistBot`, `Bytespider` (optional)
 
@@ -194,7 +194,7 @@ Keep `Content-Signal: ai-train=yes, search=yes, ai-input=yes`. Verify WAF isn't 
 - [ ] Add explicit AI search crawler group to `src/app/robots.ts`
 - [ ] Verify `curl https://useforgekit.dev/robots.txt` after deploy
 
-### Otterly.ai — pricing correction
+### Otterly.ai - pricing correction
 
 | Plan | Cost | Prompts |
 |------|------|---------|

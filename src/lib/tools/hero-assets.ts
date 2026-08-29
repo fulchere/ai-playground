@@ -13,7 +13,7 @@ export type ToolHeroAsset = {
   alt: string;
 };
 
-/** Public static paths — avoids _next/image pipeline for faster LCP paint. */
+/** Public static paths - avoids _next/image pipeline for faster LCP paint. */
 export const TOOL_HERO_ASSETS: Record<ToolSlug, ToolHeroAsset> = {
   screenshot: {
     src: "/marketing/home/hero-poster.webp",

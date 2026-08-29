@@ -109,7 +109,7 @@ export default function DashboardPage() {
       if (res.status === 503) {
         toast.error("Billing is not configured. Contact support.");
       } else if (res.status === 404) {
-        toast.error("No billing account — subscribe from Pricing first.");
+        toast.error("No billing account - subscribe from Pricing first.");
       } else {
         toast.error(data.error ?? "Could not open billing portal. Try again.");
       }

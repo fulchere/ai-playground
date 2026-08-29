@@ -30,7 +30,7 @@ const KEY = process.env.INDEXNOW_KEY;
 
 async function main() {
   if (!KEY) {
-    console.log("INDEXNOW_KEY not set — skipping IndexNow ping");
+    console.log("INDEXNOW_KEY not set - skipping IndexNow ping");
     process.exit(0);
   }
 
@@ -55,7 +55,7 @@ async function main() {
     body: JSON.stringify(body),
   });
 
-  console.log(`IndexNow: ${res.status} — pinged ${urls.length} URLs`);
+  console.log(`IndexNow: ${res.status} - pinged ${urls.length} URLs`);
   process.exit(res.ok ? 0 : 1);
 }
 

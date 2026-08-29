@@ -1,6 +1,6 @@
 ---
 name: forgekit-taste
-description: ForgeKit visual taste — quiet dark developer-tool UI. Use when building or reviewing any ForgeKit page, component, or layout. Encodes tokens, forbidden patterns, and component recipes so output does not regress to AI slop.
+description: ForgeKit visual taste - quiet dark developer-tool UI. Use when building or reviewing any ForgeKit page, component, or layout. Encodes tokens, forbidden patterns, and component recipes so output does not regress to AI slop.
 ---
 
 # ForgeKit Taste
@@ -23,11 +23,11 @@ ForgeKit is a utility API product (screenshots, PDFs, OG images, QR, JSON). It i
 | `--color-border` | `#242728` | Hairlines |
 | `--color-card` | `#0d0d0d` | Elevated surface |
 | `--color-surface-raised` | `#101111` | Raised panels |
-| `--color-accent` | `#f97316` | **1px ticks & dots only** — not button fills |
+| `--color-accent` | `#f97316` | **1px ticks & dots only** - not button fills |
 | `--color-accent-hover` | `#ea580c` | Hover on accent |
 | `--color-accent-muted` | `#431407` | Accent tint backgrounds |
 
-Depth = surface ladder + 1px borders. **No drop shadows** on panels. Orange accent is a **1px tick or dot** (Linear-style), not a CTA fill — primary buttons use `.btn-primary` (white fill + inset orange tick).
+Depth = surface ladder + 1px borders. **No drop shadows** on panels. Orange accent is a **1px tick or dot** (Linear-style), not a CTA fill - primary buttons use `.btn-primary` (white fill + inset orange tick).
 
 ## Typography
 
@@ -70,18 +70,18 @@ Depth = surface ladder + 1px borders. **No drop shadows** on panels. Orange acce
 | Popovers / dropdowns | 150–200ms |
 | Modals / drawers | 200–500ms |
 
-UI animations stay **under 300ms**. Never `ease-in` on UI. Never `scale(0)` — start from `scale(0.95–0.97)` + opacity.
+UI animations stay **under 300ms**. Never `ease-in` on UI. Never `scale(0)` - start from `scale(0.95–0.97)` + opacity.
 
 ## Forbidden patterns
 
 Delete on sight:
 
 - Geist, Inter, Plus Jakarta, Space Grotesk as primary UI face
-- shadcn zinc hexes (`#09090b`, `#18181b`, `#27272a`) — use ForgeKit ink palette
+- shadcn zinc hexes (`#09090b`, `#18181b`, `#27272a`) - use ForgeKit ink palette
 - Purple/indigo gradients, glassmorphism, mesh/aurora backgrounds
 - Two-CTA heroes (primary + outline secondary)
 - 6× icon+title+blurb feature grids
-- Boxed TL;DR callout cards — use a dek line under the title
+- Boxed TL;DR callout cards - use a dek line under the title
 - Letter-in-a-square logos
 - `transition: all`
 - Motion `x`/`y`/`scale` shorthands (use full `transform` string)
@@ -97,7 +97,7 @@ Delete on sight:
 
 ### Button
 
-Primary actions use `.btn-primary` — white fill, dark text, **inset 1px orange tick** on the left. Not orange fills.
+Primary actions use `.btn-primary` - white fill, dark text, **inset 1px orange tick** on the left. Not orange fills.
 
 ```css
 .btn-primary {
@@ -133,7 +133,7 @@ Modals stay `transform-origin: center`.
 
 ### Social proof
 
-- One quote or mono stats line — never a 3-up identical card grid.
+- One quote or mono stats line - never a 3-up identical card grid.
 
 ## Review format
 

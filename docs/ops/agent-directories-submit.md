@@ -24,7 +24,7 @@ Review: ≤48h. Requires public GitHub repo.
 
 ## Agent Native Registry
 
-No public form — email **alex@agentnativeregistry.com** with:
+No public form - email **alex@agentnativeregistry.com** with:
 
 - Tool URL: https://useforgekit.dev
 - MCP endpoint: https://useforgekit.dev/mcp
@@ -57,7 +57,7 @@ curl -X POST https://x402-list.com/api/v1/submit \
 
 Review: 7-day window; 1 submission per email per 7 days.
 
-**Note:** x402.org `partners-data` PR is **sunsetted** (mid-2026) — use CDP Bazaar + x402-list only.
+**Note:** x402.org `partners-data` PR is **sunsetted** (mid-2026) - use CDP Bazaar + x402-list only.
 
 ---
 
@@ -65,15 +65,15 @@ Review: 7-day window; 1 submission per email per 7 days.
 
 ### llmstxt.site
 
-https://llmstxt.site/submit — batch with [entity-copy-kit.md](./entity-copy-kit.md)
+https://llmstxt.site/submit - batch with [entity-copy-kit.md](./entity-copy-kit.md)
 
 ### llmstxt.info
 
-https://llmstxt.info/submit/ — Standard (€0), 48h review; category **Entwickler-Tools**
+https://llmstxt.info/submit/ - Standard (€0), 48h review; category **Entwickler-Tools**
 
 ---
 
-## Days 3–5 — Secondary MCP directories
+## Days 3–5 - Secondary MCP directories
 
 | Platform | URL | Notes |
 |----------|-----|-------|
@@ -81,15 +81,15 @@ https://llmstxt.info/submit/ — Standard (€0), 48h review; category **Entwick
 | MCP Server Hub | https://mcpserverhub.net/submit | Low traffic; completist |
 | PulseMCP | Auto from Registry | Email hello@pulsemcp.com if missing by Day 7 |
 
-**Blocked:** MCPFind — requires published npm package.
+**Blocked:** MCPFind - requires published npm package.
 
 ---
 
 ## Week 2 deferrals
 
-- [awesome-mcp-servers PR](https://github.com/punkpeye/awesome-mcp-servers) — after Glama claim + badge
+- [awesome-mcp-servers PR](https://github.com/punkpeye/awesome-mcp-servers) - after Glama claim + badge
 - [awesome-copilot external plugin issue](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml)
-- [Claude plugin directory](https://claude.ai/admin-settings/directory/submissions/plugins/new) — 2–4 week review
+- [Claude plugin directory](https://claude.ai/admin-settings/directory/submissions/plugins/new) - 2–4 week review
 
 ---
 
@@ -101,6 +101,6 @@ https://llmstxt.info/submit/ — Standard (€0), 48h review; category **Entwick
 | x402-list | 2026-08-29 | pending review |
 | llmstxt.site | | |
 | llmstxt.info | | |
-| mcp.so | | (paid $39 — defer) |
+| mcp.so | | (paid $39 - defer) |
 | MCP Server Hub | 2026-08-29 | pending |
 | PulseMCP | auto | check registry ingest |

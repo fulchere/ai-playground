@@ -41,13 +41,13 @@ Throwaway GitHub accounts are blocked from receiving free credits at signup. Tru
 
 ## Admin
 
-- **Fraud log:** `/dashboard/admin#fraud-log` — summary stats, blocked account table, signal drill-down, unblock
+- **Fraud log:** `/dashboard/admin#fraud-log` - summary stats, blocked account table, signal drill-down, unblock
 - **User lookup:** trust status column + unblock from user search
 
 ## Env
 
 ```bash
-# Optional — shared rate limits across Vercel instances (falls back to in-memory locally)
+# Optional - shared rate limits across Vercel instances (falls back to in-memory locally)
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 ```

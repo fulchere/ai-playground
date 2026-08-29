@@ -25,7 +25,7 @@ Create at [GitHub Developer Settings](https://github.com/settings/developers):
 | Homepage URL | `https://useforgekit.dev` |
 | Authorization callback URL | `https://xjzljygymdngcjtpmddt.supabase.co/auth/v1/callback` |
 
-**Do not** point GitHub callback to `useforgekit.dev` — Supabase handles the OAuth exchange.
+**Do not** point GitHub callback to `useforgekit.dev` - Supabase handles the OAuth exchange.
 
 ## Supabase configuration
 
@@ -90,6 +90,6 @@ Manual E2E:
 
 - Admin dashboards (`/dashboard/admin`, `/dashboard/pseo`, `/dashboard/growth`) require `profiles.is_admin = true`
 - Grant via `ADMIN_EMAILS` env (auto on login), admin UI at `/dashboard/admin`, or `ADMIN_USER_IDS` UUID allowlist. Default allowlist: `fulchere@msu.edu`, `fulcherethan@gmail.com`.
-- Signup trust gate blocks throwaway GitHub accounts from free credits — see [signup-trust-abuse-prevention.md](./signup-trust-abuse-prevention.md)
+- Signup trust gate blocks throwaway GitHub accounts from free credits - see [signup-trust-abuse-prevention.md](./signup-trust-abuse-prevention.md)
 - Preview deploys need Supabase redirect URLs for preview domains
 - GitHub private email → profile `email` may be null

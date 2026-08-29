@@ -29,22 +29,22 @@ Extended ForgeKit as a **curated agent media + shipping kit** with dual-rail bil
 
 Prices live in [`src/lib/x402/prices.ts`](../../src/lib/x402/prices.ts).
 
-### Tier 1 — HTML render + agent-clean screenshots
+### Tier 1 - HTML render + agent-clean screenshots
 
 - Screenshot accepts **`url` or `html`** (HTML → image).
 - Flags: `blockCookieBanners`, `blockAds`, `maxHeight`, `selector`, `device` (`desktop` | `iphone-15` | `pixel-7`).
 - PDF also accepts cookie/ad block flags; Browserless wiring in [`src/lib/capture/browserless.ts`](../../src/lib/capture/browserless.ts) + [`src/lib/jobs.ts`](../../src/lib/jobs.ts).
 
-### Tier 1 — ShipPack + ShipVerify
+### Tier 1 - ShipPack + ShipVerify
 
 - `POST /api/v1/ship-pack` → robots.txt, sitemap.xml, llms.txt, ai.txt, web manifest, favicon hints.
 - `POST /api/v1/ship-verify` → scored OG/robots/llms/SEO checklist JSON.
 
-### Tier 2 — Deterministic CPU micro-APIs
+### Tier 2 - Deterministic CPU micro-APIs
 
-- `POST /api/v1/compute/money/allocate` — largest-remainder exact split.
-- `POST /api/v1/compute/business-days` — add/count with US/GB/DE/CA/AU holidays.
-- `POST /api/v1/qr/decode` — image → QR payload (`jsqr` + sharp).
+- `POST /api/v1/compute/money/allocate` - largest-remainder exact split.
+- `POST /api/v1/compute/business-days` - add/count with US/GB/DE/CA/AU holidays.
+- `POST /api/v1/qr/decode` - image → QR payload (`jsqr` + sharp).
 
 ### Discovery / MCP
 
@@ -58,7 +58,7 @@ ForgeKit will **not** chase:
 - Agent email / SMS / virtual-card identity stacks (AgentMail, AliasKit)
 - CAPTCHA solvers, stealth browsers, residential proxies
 - “100 APIs one MCP” bazaar wrappers
-- Control-plane products (secrets vault, HITL, spend circuit-breakers) — separate product if ever
+- Control-plane products (secrets vault, HITL, spend circuit-breakers) - separate product if ever
 
 Positioning: **trusted small media/shipping kit**, not a phone book.
 

@@ -46,7 +46,7 @@ Verified Aug 2026 via [Well-known URIs research](cc551842-f7cb-4d41-9aa1-9b5a2e8
 
 **Requirements:**
 - Public 200, no auth (metadata only)
-- Static `tools[]` with `name`, `description`, `inputSchema` — reuse `TOOLS` from `src/app/mcp/route.ts`
+- Static `tools[]` with `name`, `description`, `inputSchema` - reuse `TOOLS` from `src/app/mcp/route.ts`
 - `authentication.required: true`, `schemes: ["bearer"]`
 - `transport.type: "streamable-http"`, `endpoint: "/mcp"`
 - Headers: `Cache-Control: public, max-age=3600`, `Access-Control-Allow-Origin: *`
@@ -122,13 +122,13 @@ Each skill needs hosted `SKILL.md` with YAML frontmatter + digest build script.
 
 ## 5. `/.well-known/x402.json` (P1)
 
-**No ratified standard** — community scanner manifest. Serve **identical JSON** at both:
+**No ratified standard** - community scanner manifest. Serve **identical JSON** at both:
 - `/.well-known/x402.json`
 - `/.well-known/x402`
 
 Derive from `agent.json` x402 block + `X402_PRICES`. Include `services[]` with `endpoint`, `method`, `price_usdc`, `network`, `owner`.
 
-**Note:** `agent.json` x402 block ≠ scanner manifest — keep both. CDP Bazaar indexes from 402 responses (Phase 0C), not x402.json.
+**Note:** `agent.json` x402 block ≠ scanner manifest - keep both. CDP Bazaar indexes from 402 responses (Phase 0C), not x402.json.
 
 - [ ] Create dual routes
 - [ ] Include `forgekitagentic@agentmail.to` in `owner.contact`
@@ -180,13 +180,13 @@ Refs: [MCP Registry quickstart](https://modelcontextprotocol.io/registry/quickst
 
 | Check | Status | Fix |
 |-------|--------|-----|
-| apiCatalog | ✅ | — |
+| apiCatalog | ✅ | - |
 | mcpServerCard | ❌ | P0 server-card + mcp.json |
 | agentSkills | ❌ | P1 index + SKILL.md |
-| oauthDiscovery | ✅ | — |
+| oauthDiscovery | ✅ | - |
 | oauthProtectedResource | ❌ | PRM `resource` must match scanned origin |
-| authMd | ✅ | — |
-| x402 | ✅ | — |
+| authMd | ✅ | - |
+| x402 | ✅ | - |
 | markdownNegotiation | ❌ | Separate track (markdown-for-agents) |
 
 ---

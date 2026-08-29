@@ -1,9 +1,9 @@
-# Growth & Conversion — Shipped
+# Growth & Conversion - Shipped
 
 **Completed:** 2025-08-26  
 **Plan:** Growth & Conversion Implementation Plan (10 subagent audits)
 
-## Phase 0 — Shared infrastructure
+## Phase 0 - Shared infrastructure
 
 - Migration `supabase/migrations/20250827000000_growth_loops.sql`: `email_sends`, `usage_alert_log`, `public_stats`, referral fields, `playground_results`, publishable keys
 - Email stack: Resend + React Email (`src/lib/email/`)
@@ -11,7 +11,7 @@
 - Analytics events via Vercel Analytics `track()` (`src/lib/analytics/events.ts`)
 - Image processing: `sharp` + `pdf-lib` in `src/lib/badge.ts`
 
-## P0 — Foundation
+## P0 - Foundation
 
 | Item | Implementation |
 |------|----------------|
@@ -20,7 +20,7 @@
 | Onboarding emails (4) | welcome (auth callback), milestone (first API call), activation-nudge + use-case-inspiration (cron) |
 | Docs playground | `src/components/docs/ApiPlayground.tsx` embedded in `/docs`; anonymous demo via `FORGEKIT_DEMO_API_KEY` |
 
-## P1 — Growth loops
+## P1 - Growth loops
 
 | Item | Implementation |
 |------|----------------|
@@ -30,7 +30,7 @@
 | Testimonials | `data/testimonials.json`, `TestimonialsStrip` on homepage + docs |
 | Live counter | `GET /api/public/stats`, `UsageCounter` in hero |
 
-## P2 — Partial
+## P2 - Partial
 
 | Item | Status |
 |------|--------|

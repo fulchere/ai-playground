@@ -370,7 +370,7 @@
       "category": "apiKey",
       "test": "resultUrl returns PDF",
       "pass": true,
-      "detail": "skipped — BROWSERLESS_URL not configured locally",
+      "detail": "skipped - BROWSERLESS_URL not configured locally",
       "ts": "2026-08-27T20:39:46.084Z"
     },
     {

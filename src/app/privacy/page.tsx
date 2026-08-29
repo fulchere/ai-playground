@@ -4,7 +4,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
-  description: "ForgeKit privacy policy — how we collect and use data.",
+  description: "ForgeKit privacy policy - how we collect and use data.",
   path: "/privacy",
 });
 

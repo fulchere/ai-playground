@@ -21,7 +21,7 @@ Strategy lives in playbooks; status lives in `done/` and `todo/`. See [`docs/REA
 1. Add or update a record in `docs/done/` (one file per major initiative).
 2. Check off or remove corresponding items in `docs/todo/`.
 3. Link the done record from `docs/done/README.md` if it is a new track.
-4. Do not edit playbooks to track status — playbooks stay evergreen strategy.
+4. Do not edit playbooks to track status - playbooks stay evergreen strategy.
 
 ## When planning or scoping
 

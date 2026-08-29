@@ -1,4 +1,4 @@
-# Cloudflare Email Routing — ops@useforgekit.dev
+# Cloudflare Email Routing - ops@useforgekit.dev
 
 Route domain verification email to the AgentMail ops inbox for Phase 0D entity profile submissions.
 

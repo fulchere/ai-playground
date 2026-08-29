@@ -92,7 +92,7 @@ export function GrowthApiCatalogTable({
     <section className="border border-border bg-card p-4">
       <h2 className="font-semibold tracking-tight">API catalog</h2>
       <p className="mt-1 text-sm text-muted">
-        All product endpoints — API key credits and x402 USDC side by side.
+        All product endpoints - API key credits and x402 USDC side by side.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
@@ -142,7 +142,7 @@ export function GrowthApiCatalogTable({
                       {row.endpoint}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
-                      {row.creditWeight ?? "—"}
+                      {row.creditWeight ?? "-"}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums">
                       {row.x402Price}
@@ -191,7 +191,7 @@ export function GrowthApiCatalogTable({
                           pending={pending}
                         />
                       ) : (
-                        "—"
+                        "-"
                       )}
                     </td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums text-muted">

@@ -660,7 +660,7 @@ export function GrowthUserCharts() {
                             ? v.toLocaleString()
                             : v != null
                               ? String(v)
-                              : "—";
+                              : "-";
                         const label =
                           name === "visitors"
                             ? "Visitors"
@@ -741,7 +741,7 @@ export function GrowthUserCharts() {
                             ? v.toLocaleString()
                             : v != null
                               ? String(v)
-                              : "—";
+                              : "-";
                         return [
                           text,
                           name === "visitors" ? "Visitors" : "Pageviews",
@@ -880,7 +880,7 @@ export function GrowthUserCharts() {
                             ? v.toLocaleString()
                             : v != null
                               ? String(v)
-                              : "—";
+                              : "-";
                         return [text, "Signups"];
                       }}
                       labelFormatter={(_label, payload) => {
@@ -988,7 +988,7 @@ export function GrowthUserCharts() {
                             key={hi}
                             className="aspect-square min-h-[14px] border border-border"
                             style={{ backgroundColor: interpolateHeat(t) }}
-                            title={`${ROW_LABELS[ri]} ${hi}:00 — ${count} calls`}
+                            title={`${ROW_LABELS[ri]} ${hi}:00 - ${count} calls`}
                             onMouseEnter={(e) =>
                               setHeatTooltip({
                                 row: ri,

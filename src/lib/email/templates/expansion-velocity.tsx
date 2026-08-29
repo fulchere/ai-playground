@@ -45,7 +45,7 @@ export function ExpansionVelocityEmail(props: {
         )}
       </Text>
       <Text>
-        That kind of {hint} volume is exactly what teams upgrade for — remove
+        That kind of {hint} volume is exactly what teams upgrade for - remove
         watermarks, get 2,500 credits/month, and higher rate limits on Starter.
       </Text>
     </BaseEmail>

@@ -1,7 +1,7 @@
 # pSEO Platform & Database Seed
 
 **Status:** Complete (Aug 2026)  
-**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) — Phases 1–3 largely implemented at pilot scale
+**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) - Phases 1–3 largely implemented at pilot scale
 
 ## Architecture (dual-source)
 
@@ -16,14 +16,14 @@ JSON ──► npm run pseo:seed ──► Supabase (~1,421 rows + links)
 Supabase ──► /dashboard/pseo (live counts)
 ```
 
-## Shipped — schema & security
+## Shipped - schema & security
 
 - [x] Supabase migrations: `pages`, `page_data_points`, `page_links`, `competitors`, `publish_queue`
 - [x] RLS on all pSEO tables; public read for published pages
 - [x] Security hardening migration (`20250826200000_security_hardening.sql`)
 - [x] Remote project seeded via `npm run pseo:seed`
 
-## Shipped — content corpus
+## Shipped - content corpus
 
 | Segment | JSON records | Routes |
 |---------|--------------|--------|
@@ -38,7 +38,7 @@ Supabase ──► /dashboard/pseo (live counts)
 
 **Build output:** ~1,493 static pages (includes tool pages, workflows, hubs).
 
-## Shipped — application code
+## Shipped - application code
 
 - [x] Page templates + `PageShell`, breadcrumbs, related links, schema/metadata helpers
 - [x] Link graph: `src/lib/pseo/link-graph.ts` + `links.ts`
@@ -47,7 +47,7 @@ Supabase ──► /dashboard/pseo (live counts)
 - [x] DB stats: `src/lib/pseo/db-stats.ts` → `/dashboard/pseo`
 - [x] Segmented sitemap: `/sitemap.xml` + `/sitemaps/[segment]`
 
-## Shipped — ops scripts (`npm run pseo:*`)
+## Shipped - ops scripts (`npm run pseo:*`)
 
 | Script | Purpose |
 |--------|---------|
@@ -60,7 +60,7 @@ Supabase ──► /dashboard/pseo (live counts)
 | `pseo:generate-seeds` | Regenerate JSON matrices |
 | `pseo:refresh-benchmarks` / `refresh-jobs` / `prune` / `enrich` | Operational hooks (not on cron yet) |
 
-## Shipped — env & docs
+## Shipped - env & docs
 
 - [x] `SUPABASE_SERVICE_ROLE_KEY` documented in `.env.example`
 - [x] Orphan check passed; build passes; security advisors clean (except intentional `publish_queue` INFO)

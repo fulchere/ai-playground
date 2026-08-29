@@ -51,7 +51,7 @@ const resend = new Resend(apiKey);
 const result = await resend.emails.send({
   from,
   to,
-  subject: "ForgeKit — Resend test",
+  subject: "ForgeKit - Resend test",
   html: `<p>If you received this, Resend is configured for <strong>useforgekit.dev</strong>.</p>`,
 });
 

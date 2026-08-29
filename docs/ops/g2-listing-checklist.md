@@ -4,13 +4,13 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 
 ## Pre-flight
 
-- [ ] **Privacy policy page** at `/privacy` (G2 reviewers check this — blocker)
+- [ ] **Privacy policy page** at `/privacy` (G2 reviewers check this - blocker)
 - [ ] Route `ops@useforgekit.dev` → `forgekitagentic@agentmail.to` for domain verification emails
 - [ ] Logo exports: 400px PNG (G2), SVG grid logo for G2 Grids, banner 1260×240
 
 ## Claim profile
 
-- [x] Submitted and **approved** 2026-08-29 — G2 assigning categories; direct profile link via email
+- [x] Submitted and **approved** 2026-08-29 - G2 assigning categories; direct profile link via email
 
 1. Go to https://www.g2.com/products/new
 2. Product name: **ForgeKit**
@@ -20,7 +20,7 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 
 ## Profile content
 
-**Tagline:** Utility APIs for developers — screenshots, PDFs, OG images, QR codes
+**Tagline:** Utility APIs for developers - screenshots, PDFs, OG images, QR codes
 
 **Description (150–300 words):** Pull from homepage + `/docs`. Mention:
 - Free tier (250 credits)
@@ -34,7 +34,7 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 
 ## Review collection
 
-- [x] "Review us on G2" link on `/docs` (points to G2 reviews URL — update href after claim)
+- [x] "Review us on G2" link on `/docs` (points to G2 reviews URL - update href after claim)
 - [ ] After velocity emails live: ask first 5–10 upgraders for reviews
 - [ ] **Defer paid G2/Capterra tiers** until ≥70% indexation + 20 organic reviews
 

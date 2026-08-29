@@ -33,4 +33,4 @@ curl -X POST https://useforgekit.dev/api/v1/screenshot \
 ## Auth
 
 - API key (Build tier): `Authorization: Bearer fk_live_...`
-- x402: not on screenshot route today — use API key
+- x402: not on screenshot route today - use API key

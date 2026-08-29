@@ -236,7 +236,7 @@ export function PseoTrafficExtras({
                 <ul className="mt-2 space-y-1 text-xs text-muted">
                   {c.pages.map((p) => (
                     <li key={p.page} className="truncate font-mono">
-                      {p.page} — {p.impressions} impr.
+                      {p.page} - {p.impressions} impr.
                     </li>
                   ))}
                 </ul>
@@ -374,7 +374,7 @@ export function PseoTrafficExtras({
             {cruxPlaceholders.map((label) => (
               <div key={label} className="rounded border border-border p-3">
                 <p className="text-xs text-muted">{label}</p>
-                <AnimatedText value="—" className="mt-1 block font-mono text-sm" />
+                <AnimatedText value="-" className="mt-1 block font-mono text-sm" />
               </div>
             ))}
           </div>

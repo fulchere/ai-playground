@@ -7,7 +7,7 @@ type ToolHeroImageProps = {
 
 /**
  * Above-fold LCP image for /tools/* pages (RSC).
- * Static public asset with fetchpriority=high — no next/image optimizer hop.
+ * Static public asset with fetchpriority=high - no next/image optimizer hop.
  */
 export function ToolHeroImage({ slug }: ToolHeroImageProps) {
   const { src, width, height, alt } = TOOL_HERO_ASSETS[slug];

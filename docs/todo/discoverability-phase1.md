@@ -1,4 +1,4 @@
-# Discoverability Phase 1 — Agent Discovery Blitz
+# Discoverability Phase 1 - Agent Discovery Blitz
 
 **Active:** Weeks 0–2 of Phase 1 plan  
 **Strategy:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)  
@@ -10,7 +10,7 @@
 
 ---
 
-## Week 0 — Exit gates
+## Week 0 - Exit gates
 
 | # | Gate | Doc | Status |
 |---|------|-----|--------|
@@ -33,22 +33,22 @@ Code: internal markdown fetch sends `x-vercel-protection-bypass` header when sec
 
 ---
 
-## Week 1 — Core cascade
+## Week 1 - Core cascade
 
-### Day 1 — Registry + Smithery + Glama
+### Day 1 - Registry + Smithery + Glama
 
 - [ ] Pre-flight probes pass
 - [ ] [MCP Registry publish](../ops/mcp-registry-publish.md)
-- [ ] [Smithery publish](../ops/smithery-publish.md) — gate: 11 tools
-- [ ] [Glama connector](../ops/glama-connector.md) — gate: Healthy + claimed
+- [ ] [Smithery publish](../ops/smithery-publish.md) - gate: 11 tools
+- [ ] [Glama connector](../ops/glama-connector.md) - gate: Healthy + claimed
 
-### Day 2 — cursor.directory + agent dirs
+### Day 2 - cursor.directory + agent dirs
 
 - [ ] Push `forgekit-agent-plugin` to GitHub; tag v1.0.0
 - [ ] [cursor.directory](../ops/cursor-directory-submit.md)
 - [ ] [Agent directories](../ops/agent-directories-submit.md): AgentNDX, x402-list, llmstxt.*
 
-### Days 3–5 — Secondary MCP dirs
+### Days 3–5 - Secondary MCP dirs
 
 - [ ] mcp.so
 - [ ] MCP Server Hub
@@ -56,7 +56,7 @@ Code: internal markdown fetch sends `x-vercel-protection-bypass` header when sec
 
 ---
 
-## Week 2 — Optimization
+## Week 2 - Optimization
 
 - [ ] Smithery score ≥80
 - [ ] awesome-mcp-servers PR (after Glama badge)
@@ -81,9 +81,9 @@ Code: internal markdown fetch sends `x-vercel-protection-bypass` header when sec
 ## Research corrections (Aug 2026)
 
 - cursor.directory primary path: **`/plugins/new`** (not `/mcp/new`)
-- x402.org `partners-data` PR **sunsetted** — use CDP Bazaar + x402-list
+- x402.org `partners-data` PR **sunsetted** - use CDP Bazaar + x402-list
 - PulseMCP **auto-ingests** from Official Registry; email only if missing
-- Anthropic Connectors Directory requires **OAuth 2.1 DCR** — defer to Phase 3
+- Anthropic Connectors Directory requires **OAuth 2.1 DCR** - defer to Phase 3
 - MCPFind blocked until **npm package** published
 - Official Registry publish is **instant**; directory ETL takes hours–7 days
 

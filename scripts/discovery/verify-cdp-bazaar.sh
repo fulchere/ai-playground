@@ -51,7 +51,7 @@ elif echo "$VALIDATE" | jq -e '.bazaarExtension.info != null' >/dev/null 2>&1; t
   echo "  bazaarExtension … OK (info present)"
   PASS=$((PASS + 1))
 else
-  echo "  bazaarExtension … FAIL (run CDP settlements — see docs/ops/x402-discovery-checklist.md)"
+  echo "  bazaarExtension … FAIL (run CDP settlements - see docs/ops/x402-discovery-checklist.md)"
   FAIL=$((FAIL + 1))
 fi
 

@@ -2,7 +2,7 @@
  * Base URL for same-origin HTML re-fetch during markdown conversion.
  * Prefer VERCEL_URL so the request stays on the deployment and does not
  * bounce through Cloudflare's edge (which could re-trigger negotiation).
- * In local/dev (no VERCEL_URL), use loopback — not NEXT_PUBLIC_APP_URL —
+ * In local/dev (no VERCEL_URL), use loopback - not NEXT_PUBLIC_APP_URL  - 
  * so we never hit the production Cloudflare zone from the converter.
  */
 export function markdownOriginBase(requestHost?: string | null): string {

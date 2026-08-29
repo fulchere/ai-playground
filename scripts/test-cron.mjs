@@ -109,7 +109,7 @@ async function readNdjsonStream(response) {
       }
 
       if (event.type === "ready") {
-        console.error(`Connected — inspecting up to ${event.limit} URL(s)...`);
+        console.error(`Connected - inspecting up to ${event.limit} URL(s)...`);
       } else if (event.type === "start") {
         console.error(`Inspecting up to ${event.limit} URL(s)...`);
       } else if (event.type === "progress") {

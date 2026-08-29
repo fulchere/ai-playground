@@ -35,7 +35,7 @@ When Deployment Protection is enabled, the inner HTML fetch can receive SSO redi
 
 1. Vercel → Project → Settings → Deployment Protection → **Protection Bypass for Automation** → generate secret
 2. Add env var `VERCEL_AUTOMATION_BYPASS_SECRET` to Production
-3. Redeploy — converter sends `x-vercel-protection-bypass` on upstream fetch
+3. Redeploy - converter sends `x-vercel-protection-bypass` on upstream fetch
 
 See [discoverability-phase1.md](../todo/discoverability-phase1.md) Week 0 gate #1.
 

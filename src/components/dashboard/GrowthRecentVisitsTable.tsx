@@ -29,12 +29,12 @@ type GrowthRecentVisitsTableProps = {
 };
 
 function truncate(value: string | null, max = 32): string {
-  if (!value) return "—";
+  if (!value) return "-";
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
 
 function shortId(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   return value.slice(0, 8);
 }
 
@@ -44,7 +44,7 @@ function formatLocation(
   country: string | null,
 ): string {
   const parts = [city, region, country].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "—";
+  return parts.length > 0 ? parts.join(", ") : "-";
 }
 
 export function GrowthRecentVisitsTable({
@@ -140,16 +140,16 @@ export function GrowthRecentVisitsTable({
                     {truncate(row.userEmail ?? row.userId, 24)}
                   </td>
                   <td className="px-2 py-2 font-mono text-xs">
-                    {row.referralCode ?? "—"}
+                    {row.referralCode ?? "-"}
                   </td>
                   <td className="px-2 py-2 font-mono text-xs">
-                    {row.clientIp ?? "—"}
+                    {row.clientIp ?? "-"}
                   </td>
                   <td className="px-2 py-2 text-xs">
                     {formatLocation(row.city, row.region, row.country)}
                   </td>
                   <td className="px-2 py-2 text-xs capitalize">
-                    {row.deviceType ?? "—"}
+                    {row.deviceType ?? "-"}
                   </td>
                   <td
                     className="max-w-[200px] px-2 py-2 font-mono text-xs text-muted"

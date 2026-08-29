@@ -9,16 +9,16 @@ Phases 2–7 are deferred until Phase 1 exit criteria pass.
 
 ---
 
-## Phase 1 — Agent discovery blitz (Weeks 1–2)
+## Phase 1 - Agent discovery blitz (Weeks 1–2)
 
 **Moved to:** [discoverability-phase1.md](./discoverability-phase1.md)
 
 Research corrections (Aug 2026):
 
 - cursor.directory primary path: **`/plugins/new`** (not legacy `/mcp/new`)
-- x402.org `partners-data` PR **sunsetted** (mid-2026) — use CDP Bazaar + x402-list
+- x402.org `partners-data` PR **sunsetted** (mid-2026) - use CDP Bazaar + x402-list
 - PulseMCP **auto-ingests** from Official Registry; email `hello@pulsemcp.com` only if missing by Day 7
-- Anthropic Connectors Directory requires **OAuth 2.1 DCR** — defer to Phase 3
+- Anthropic Connectors Directory requires **OAuth 2.1 DCR** - defer to Phase 3
 - Official Registry publish is **instant**; Smithery/Glama/PulseMCP ETL takes hours–7 days
 - MCPFind blocked until **npm package** published
 
@@ -37,7 +37,7 @@ Research corrections (Aug 2026):
 | P1 | PulseMCP | Auto-ingest + email hello@pulsemcp.com | [ ] |
 | P1 | mcp.so, MCP Server Hub | Various submit forms | [ ] |
 | P2 | awesome-mcp-servers PR | After Glama claim + badge | [ ] |
-| P3 | Anthropic Connectors Directory | Requires OAuth 2.1 — defer | [ ] |
+| P3 | Anthropic Connectors Directory | Requires OAuth 2.1 - defer | [ ] |
 
 ### Agent-native API directories
 
@@ -58,7 +58,7 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 ---
 
-## Phase 2 — Human API discovery (Weeks 2–4)
+## Phase 2 - Human API discovery (Weeks 2–4)
 
 ### Free API marketplaces
 
@@ -94,7 +94,7 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 ---
 
-## Phase 3 — Authority & GEO (Weeks 4–12)
+## Phase 3 - Authority & GEO (Weeks 4–12)
 
 ### Anchor asset: Open Screenshot Benchmark
 
@@ -106,7 +106,7 @@ Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Bro
 
 ### GEO content retrofits (20–30 pages, not 1,493)
 
-- [ ] Retrofit `/comparisons/*` (12 pages) — FAQPage schema, answer capsules, comparison tables
+- [ ] Retrofit `/comparisons/*` (12 pages) - FAQPage schema, answer capsules, comparison tables
 - [ ] New hubs: `/best-api/screenshot`, `/best-api/pdf`, `/best-api/qr`, `/best-api/og`
 - [ ] Organization schema with `sameAs[]` → Wikidata QID, G2, LinkedIn, GitHub
 
@@ -129,9 +129,9 @@ Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Bro
 
 ---
 
-## Phase 4 — Launch sequence
+## Phase 4 - Launch sequence
 
-Run **two parallel tracks** — human devs and agent builders.
+Run **two parallel tracks** - human devs and agent builders.
 
 | Week | Human track | Agent track |
 |------|-------------|-------------|
@@ -142,7 +142,7 @@ Run **two parallel tracks** — human devs and agent builders.
 
 **Skip for now:** r/selfhosted, Lobsters, Wikipedia (need 5+ Tier-1 press features first).
 
-- [ ] Pre-launch karma building (HN comments, Reddit replies — no promo)
+- [ ] Pre-launch karma building (HN comments, Reddit replies - no promo)
 - [ ] Launch kit: tagline, 5 screenshots, 30-sec demo video, maker comment drafts
 - [ ] Show HN (Tue–Thu, 8–10 AM PT)
 - [ ] Product Hunt (staggered 3–4 days after HN)
@@ -151,7 +151,7 @@ Run **two parallel tracks** — human devs and agent builders.
 
 ---
 
-## Phase 5 — Paid acquisition (after indexation ≥50%)
+## Phase 5 - Paid acquisition (after indexation ≥50%)
 
 At $19–$99/mo ACV, optimize for **activated users** (first API call), not raw clicks.
 
@@ -165,11 +165,11 @@ At $19–$99/mo ACV, optimize for **activated users** (first API call), not raw 
 | P3 | Stack Overflow | $30K × 3 months | defer |
 | P4 | LinkedIn | $5K+/mo | defer |
 
-**Winning keywords:** `"[competitor] alternative"`, `"screenshot API pricing"`, `"PDF API free tier"` — map to existing comparison pSEO pages.
+**Winning keywords:** `"[competitor] alternative"`, `"screenshot API pricing"`, `"PDF API free tier"` - map to existing comparison pSEO pages.
 
 ---
 
-## Phase 6 — Partner & affiliate (Weeks 6–12)
+## Phase 6 - Partner & affiliate (Weeks 6–12)
 
 | Channel | Commission | Status |
 |---------|------------|--------|
@@ -180,7 +180,7 @@ At $19–$99/mo ACV, optimize for **activated users** (first API call), not raw 
 
 ---
 
-## Phase 7 — Review site expansion
+## Phase 7 - Review site expansion
 
 G2 deferral policy (≥70% indexation + 20 organic reviews before paid tiers) remains in effect.
 
@@ -188,7 +188,7 @@ G2 deferral policy (≥70% indexation + 20 organic reviews before paid tiers) re
 |------------|------------------|-------|
 | G2, Capterra/GDM, AlternativeTo, SaaSHub, StackShare, Crozdesk, SourceForge | G2 Starter ($3K/yr) | TrustRadius ($30K), Gartner |
 
-Review ask workflow tied to velocity email upgraders — see [done/expansion-revenue-emails.md](../done/expansion-revenue-emails.md).
+Review ask workflow tied to velocity email upgraders - see [done/expansion-revenue-emails.md](../done/expansion-revenue-emails.md).
 
 ---
 

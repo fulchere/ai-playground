@@ -22,7 +22,7 @@ export function decidePublishCadence(
       paused: false,
       batchLimit: 50,
       excludedTemplates: [],
-      reason: "GSC index rate unavailable — default cadence",
+      reason: "GSC index rate unavailable - default cadence",
     };
   }
 
@@ -35,7 +35,7 @@ export function decidePublishCadence(
       paused: true,
       batchLimit: 0,
       excludedTemplates,
-      reason: `Indexation ${(indexRate * 100).toFixed(1)}% < 50% — publish paused`,
+      reason: `Indexation ${(indexRate * 100).toFixed(1)}% < 50% - publish paused`,
     };
   }
 
@@ -44,7 +44,7 @@ export function decidePublishCadence(
       paused: false,
       batchLimit: 25,
       excludedTemplates,
-      reason: `Indexation ${(indexRate * 100).toFixed(1)}% — reduced to 25/day`,
+      reason: `Indexation ${(indexRate * 100).toFixed(1)}% - reduced to 25/day`,
     };
   }
 
@@ -52,6 +52,6 @@ export function decidePublishCadence(
     paused: false,
     batchLimit: 50,
     excludedTemplates,
-    reason: `Indexation ${(indexRate * 100).toFixed(1)}% — normal cadence`,
+    reason: `Indexation ${(indexRate * 100).toFixed(1)}% - normal cadence`,
   };
 }

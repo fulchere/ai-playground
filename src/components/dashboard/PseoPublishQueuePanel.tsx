@@ -6,7 +6,7 @@ import type { PublishCadenceDecision } from "@/lib/pseo/pilot-gate";
 import type { PublishQueueStats } from "@/lib/pseo/publish-queue";
 
 function formatWhen(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleString();
 }
 
@@ -29,7 +29,7 @@ export function PseoPublishQueuePanel({
 
       {unavailable && (
         <p className="mt-3 rounded-lg border border-border p-4 text-sm text-muted">
-          Publish queue unavailable — run{" "}
+          Publish queue unavailable - run{" "}
           <code className="font-mono">npm run pseo:seed -- --staged</code> after
           migration.
         </p>
@@ -55,7 +55,7 @@ export function PseoPublishQueuePanel({
         <div className="rounded-lg border border-border p-4">
           <p className="text-xs text-muted">Next scheduled</p>
           <AnimatedText
-            value={stats?.next_scheduled_for ? formatWhen(stats.next_scheduled_for) : stats ? "—" : null}
+            value={stats?.next_scheduled_for ? formatWhen(stats.next_scheduled_for) : stats ? "-" : null}
             pending={pending}
             className="text-sm font-mono"
           />
@@ -76,7 +76,7 @@ export function PseoPublishQueuePanel({
             />
           ) : (
             <AnimatedText
-              value={pending ? null : "—"}
+              value={pending ? null : "-"}
               pending={pending}
               className="text-2xl font-bold"
             />

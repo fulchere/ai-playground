@@ -12,11 +12,11 @@ Run before Show HN planning (Phase 4). All items must pass.
 | # | Criterion | Command / check | Pass |
 |---|-----------|-----------------|------|
 | 1 | Official MCP Registry | `curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.useforgekit%2Fforgekit' \| jq -r '.servers[0].name'` → `dev.useforgekit/forgekit` | [x] |
-| 2 | Smithery — 11 tools | Visit Smithery listing; tools count = 11 | [x] |
+| 2 | Smithery - 11 tools | Visit Smithery listing; tools count = 11 | [x] |
 | 3 | Smithery config-schema | API key field maps to Authorization | [x] |
-| 4 | Glama — Healthy | Glama dashboard status Healthy | [x] |
-| 5 | Glama — claimed | glama.json email verified | [x] |
-| 6 | cursor.directory — safe | Scan status `safe` | [x] |
+| 4 | Glama - Healthy | Glama dashboard status Healthy | [x] |
+| 5 | Glama - claimed | glama.json email verified | [x] |
+| 6 | cursor.directory - safe | Scan status `safe` | [x] |
 
 ---
 

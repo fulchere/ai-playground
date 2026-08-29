@@ -1,4 +1,4 @@
-# CWV Baseline — Tool Hubs
+# CWV Baseline - Tool Hubs
 
 **Captured:** 2026-08-26 (pre-deploy of P1 fixes)  
 **Method:** Lighthouse mobile, production `useforgekit.dev`
@@ -8,8 +8,8 @@
 | Page | Perf score | LCP | CLS | TBT |
 |------|------------|-----|-----|-----|
 | `/tools/screenshot` | 87 | 3.9 s | 0 | 50 ms |
-| `/tools/pdf` | 94 | 3.0 s | 0 | — |
-| `/tools/qr` | 86 | 3.4 s | 0 | — |
+| `/tools/pdf` | 94 | 3.0 s | 0 | - |
+| `/tools/qr` | 86 | 3.4 s | 0 | - |
 
 **LCP element (screenshot):** H1 + hero text block (font-driven; no hero image on tool hubs).
 

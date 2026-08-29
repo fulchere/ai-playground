@@ -12,7 +12,7 @@
 - Added `.tool-workspace`, `.pressable`, `.tool-workspace-enter` utilities
 
 ### Agent skill
-- [`.agents/skills/forgekit-taste/SKILL.md`](../../.agents/skills/forgekit-taste/SKILL.md) — tokens, forbidden patterns, component recipes
+- [`.agents/skills/forgekit-taste/SKILL.md`](../../.agents/skills/forgekit-taste/SKILL.md) - tokens, forbidden patterns, component recipes
 
 ### Chrome & marketing
 - Header: wordmark only (no letter badge), origin-aware tools menu (`scale(0.97)` + opacity)
@@ -46,10 +46,10 @@ npm run build       # pass (1508 static pages)
 ```
 
 Browser (dev server):
-- `/` — single “Get API key” CTA, product frame hero, structural tools grid
-- `/tools/screenshot` — `tool-workspace`, tabbed code examples, no boxed TL;DR
-- `/comparisons/puppeteer-vs-forgekit` — 200 OK
-- `/login` — 200 OK, inherits tokens
+- `/` - single “Get API key” CTA, product frame hero, structural tools grid
+- `/tools/screenshot` - `tool-workspace`, tabbed code examples, no boxed TL;DR
+- `/comparisons/puppeteer-vs-forgekit` - 200 OK
+- `/login` - 200 OK, inherits tokens
 
 ## Not in scope (unchanged)
 - Light mode palette

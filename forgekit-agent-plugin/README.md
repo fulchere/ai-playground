@@ -2,7 +2,7 @@
 
 Agent-native developer utility bundle for [ForgeKit](https://useforgekit.dev).
 
-**Headline:** Agent-native developer utility API — hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
+**Headline:** Agent-native developer utility API - hosted MCP, x402 pay-per-call (USDC on Base), no signup required.
 
 ## Contents
 
@@ -38,4 +38,4 @@ Submit repo to [cursor.directory/plugins/new](https://cursor.directory/plugins/n
 
 ## License
 
-MIT — see [LICENSE](./LICENSE)
+MIT - see [LICENSE](./LICENSE)

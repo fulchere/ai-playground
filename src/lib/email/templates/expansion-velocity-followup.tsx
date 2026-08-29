@@ -31,7 +31,7 @@ export function ExpansionVelocityFollowupEmail(props: {
         {feature}.
       </Text>
       <Text>
-        Starter is $19/mo — 2,500 credits, no watermarks, and room to grow
+        Starter is $19/mo - 2,500 credits, no watermarks, and room to grow
         without hitting free-tier limits mid-sprint.
       </Text>
     </BaseEmail>

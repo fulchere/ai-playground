@@ -41,7 +41,7 @@ const checks = [];
 
 function record(name, ok, detail) {
   checks.push({ name, ok, detail });
-  console.log(`${ok ? "✓" : "✗"} ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(`${ok ? "✓" : "✗"} ${name}${detail ? ` - ${detail}` : ""}`);
 }
 
 record("NEXT_PUBLIC_SUPABASE_URL", Boolean(url), url ?? "missing");

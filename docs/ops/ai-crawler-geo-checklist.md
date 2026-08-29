@@ -24,7 +24,7 @@ Add a new `rules[]` entry:
     "Amzn-SearchBot",     // Alexa / Rufus
     "Applebot",           // Siri / Spotlight
     "DuckAssistBot",      // DuckDuckGo AI answers
-    "Bytespider",         // Optional — low US value; supplement with WAF if abused
+    "Bytespider",         // Optional - low US value; supplement with WAF if abused
   ],
   allow: "/",
   disallow: ["/api/", "/dashboard", "/auth/"],
@@ -40,10 +40,10 @@ Add a new `rules[]` entry:
 |-------|------|
 | `OAI-SearchBot` | ChatGPT Search (≠ `GPTBot` training) |
 | `Claude-SearchBot` | Claude search (≠ `ClaudeBot` training) |
-| `Google-Extended` | Policy token only — no HTTP traffic |
+| `Google-Extended` | Policy token only - no HTTP traffic |
 | `ChatGPT-User`, `Perplexity-User`, `Claude-User` | User-initiated; may ignore robots.txt |
 
-**Gap in current file:** Block 2 lists `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Googlebot` but omits `OAI-SearchBot`, `Claude-SearchBot`, `bingbot` — they fall through to `*` (allowed but undocumented).
+**Gap in current file:** Block 2 lists `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Googlebot` but omits `OAI-SearchBot`, `Claude-SearchBot`, `bingbot` - they fall through to `*` (allowed but undocumented).
 
 **Post-deploy:** `curl https://useforgekit.dev/robots.txt` and check Cloudflare/Vercel WAF isn't blocking AI crawlers independently.
 

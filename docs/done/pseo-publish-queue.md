@@ -1,17 +1,17 @@
 # pSEO publish queue (staged rollout)
 
 **Shipped:** 2026-08-27  
-**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) — staged indexation ramp
+**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) - staged indexation ramp
 
 ## What shipped
 
-- **Schema + RPCs** — `publish_queue` worker columns (`status`, `attempts`, locks) plus `pseo_publish_due_batch` (SKIP LOCKED), `pseo_publish_queue_stats`, stale-lock recovery (`supabase/migrations/20260830000000_publish_queue_worker.sql`)
-- **Staged seed** — `npm run pseo:seed -- --staged` sets non-hub pages to `draft`, retro-publishes top 140 densest pages, queues the rest at 50/day per template with `pilot-{date}-{template}-{nn}` batch IDs
-- **Publish worker** — `GET /api/cron/pseo-publish` (daily 10:00 UTC) + `npm run pseo:publish -- --dry-run`; pilot-gate auto-pause (<50%), reduced cadence (50–70%), per-template exclusion (<60%)
-- **IndexNow** — debounced ping (≤500 URLs) on each publish batch via `src/lib/pseo/indexnow.ts`
-- **Discovery gating** — sitemap reads DB `published` URLs when Supabase configured; draft pages emit `noindex, follow` via `buildPseoMetadata`; internal links filter to published paths
-- **Dashboard** — `/dashboard/pseo` publish queue panel + paused banner; prune candidate count (dry-run)
-- **Prune tooling** — `npm run pseo:prune` outputs GSC-backed candidates (90d); execute blocked until indexation ≥70%
+- **Schema + RPCs** - `publish_queue` worker columns (`status`, `attempts`, locks) plus `pseo_publish_due_batch` (SKIP LOCKED), `pseo_publish_queue_stats`, stale-lock recovery (`supabase/migrations/20260830000000_publish_queue_worker.sql`)
+- **Staged seed** - `npm run pseo:seed -- --staged` sets non-hub pages to `draft`, retro-publishes top 140 densest pages, queues the rest at 50/day per template with `pilot-{date}-{template}-{nn}` batch IDs
+- **Publish worker** - `GET /api/cron/pseo-publish` (daily 10:00 UTC) + `npm run pseo:publish -- --dry-run`; pilot-gate auto-pause (<50%), reduced cadence (50–70%), per-template exclusion (<60%)
+- **IndexNow** - debounced ping (≤500 URLs) on each publish batch via `src/lib/pseo/indexnow.ts`
+- **Discovery gating** - sitemap reads DB `published` URLs when Supabase configured; draft pages emit `noindex, follow` via `buildPseoMetadata`; internal links filter to published paths
+- **Dashboard** - `/dashboard/pseo` publish queue panel + paused banner; prune candidate count (dry-run)
+- **Prune tooling** - `npm run pseo:prune` outputs GSC-backed candidates (90d); execute blocked until indexation ≥70%
 
 ## Verification
 

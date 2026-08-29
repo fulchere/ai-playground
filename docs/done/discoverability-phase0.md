@@ -1,4 +1,4 @@
-# Discoverability Phase 0 — engineering shipped
+# Discoverability Phase 0 - engineering shipped
 
 **Date:** 2026-08-27  
 **Plan:** ForgeKit Discoverability Blitz Phase 0  
@@ -21,7 +21,7 @@
 
 **MCP auth:** `/mcp` returns **401** with RFC 9728 headers on unauthenticated `initialize` / `tools/call`. `tools/list` remains public.
 
-**Shared tools:** `src/lib/mcp/tools.ts` — single source for `/mcp` and server-card.
+**Shared tools:** `src/lib/mcp/tools.ts` - single source for `/mcp` and server-card.
 
 ### x402 Bazaar (0C)
 
@@ -42,7 +42,7 @@
 
 ### MCP Registry (0B P2 prep)
 
-- [server.json](../ops/mcp-registry/server.json) in repo — DNS TXT + `mcp-publisher publish` is manual ops
+- [server.json](../ops/mcp-registry/server.json) in repo - DNS TXT + `mcp-publisher publish` is manual ops
 
 ## Post-deploy ops (manual)
 

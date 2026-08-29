@@ -14,8 +14,8 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 
 ## Weekly checklist
 
-1. `/dashboard/pseo` — PilotGateBadge, segment table, URL Inspection panel
-2. `npm run pseo:gsc` — capture JSON (requires `GOOGLE_SERVICE_ACCOUNT_JSON`)
+1. `/dashboard/pseo` - PilotGateBadge, segment table, URL Inspection panel
+2. `npm run pseo:gsc` - capture JSON (requires `GOOGLE_SERVICE_ACCOUNT_JSON`)
 3. SQL: inspection rotation coverage (see week-1 log)
 4. **Do not:** prune execute, staged seed, delete `position_40_plus` pages until ≥70% indexation
 

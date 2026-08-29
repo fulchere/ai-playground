@@ -8,7 +8,7 @@ The `@vercel/analytics` SDK is mounted in `src/app/layout.tsx` via `<Analytics /
 
 1. Open [Vercel Dashboard](https://vercel.com) → **ai-playground** project
 2. **Analytics** tab → **Enable Web Analytics**
-3. Redeploy not required — SDK is already in production builds
+3. Redeploy not required - SDK is already in production builds
 
 ---
 
@@ -27,4 +27,4 @@ First-party visit tracking (`pseo_path_visits`) continues via `ToolsAwareVisitTr
 ## Status
 
 - [x] `<Analytics />` in `src/app/layout.tsx`
-- [x] Web Analytics enabled in Vercel dashboard (`useforgekit.dev` — verified 2026-08-29, production traffic recording)
+- [x] Web Analytics enabled in Vercel dashboard (`useforgekit.dev` - verified 2026-08-29, production traffic recording)

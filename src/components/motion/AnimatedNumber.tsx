@@ -70,7 +70,7 @@ type AnimatedTextProps = {
 export function AnimatedText({
   value,
   pending = false,
-  placeholder = "—",
+  placeholder = "-",
   className,
 }: AnimatedTextProps) {
   const reduceMotion = useReducedMotion();

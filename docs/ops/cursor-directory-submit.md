@@ -2,7 +2,7 @@
 
 Submit the ForgeKit agent plugin to [cursor.directory/plugins/new](https://cursor.directory/plugins/new).
 
-**Primary path:** `/plugins/new` (not legacy `/mcp/new`) — auto-scans repo for `.mcp.json`, `skills/*/SKILL.md`, `rules/*.mdc`.
+**Primary path:** `/plugins/new` (not legacy `/mcp/new`) - auto-scans repo for `.mcp.json`, `skills/*/SKILL.md`, `rules/*.mdc`.
 
 ---
 

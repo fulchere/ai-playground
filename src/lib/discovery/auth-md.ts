@@ -22,7 +22,7 @@ export function getProtectedResourceMetadata() {
 
 /**
  * OAuth Authorization Server metadata (RFC 8414) with auth.md agent_auth block.
- * Discovery only — register_uri is browser GitHub signup, not POST /agent/auth.
+ * Discovery only - register_uri is browser GitHub signup, not POST /agent/auth.
  */
 export function getAuthorizationServerMetadata() {
   return {
@@ -72,7 +72,7 @@ There is **no** \`POST /agent/auth\` registration API and **no** OAuth access-to
 2. Complete GitHub OAuth. ForgeKit uses the verified GitHub email; a signup trust gate may withhold free credits for throwaway accounts.
 3. After session cookies are set, mint an API key (see Provision).
 
-Agents cannot complete this step without a human. Do not probe \`POST /agent/auth\` — it does not exist.
+Agents cannot complete this step without a human. Do not probe \`POST /agent/auth\` - it does not exist.
 
 ## Provision
 
@@ -97,7 +97,7 @@ Send the API key as a Bearer token:
 Authorization: Bearer fk_live_...
 \`\`\`
 
-\`scopes_supported\` is \`["api"]\` — keys are not operation-scoped. Rate limits and monthly credits apply per account.
+\`scopes_supported\` is \`["api"]\` - keys are not operation-scoped. Rate limits and monthly credits apply per account.
 
 Docs: \`${APP_URL}/docs\` · OpenAPI: \`${APP_URL}/openapi.json\` · MCP: \`${APP_URL}/mcp\`
 

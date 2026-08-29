@@ -1,30 +1,30 @@
-# pSEO — Operations & Phase 2
+# pSEO - Operations & Phase 2
 
-**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) — Parts 3, 7–9, Phase 4
+**Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) - Parts 3, 7–9, Phase 4
 
-## P1 — Monitoring & pilot gate
+## P1 - Monitoring & pilot gate
 
 - [x] Set `GOOGLE_SERVICE_ACCOUNT_JSON` + add service account to GSC (local + Vercel via `npm run pseo:setup-vercel-env`)
-- [x] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data — **0% indexation expected until crawl ramp**
-- [x] Schedule `pseo:gsc` in CI or cron (weekly) — `GET /api/cron/pseo-gsc` in [vercel.json](../../vercel.json)
-- [x] IndexNow production key + post-deploy ping workflow — `INDEXNOW_KEY` + rewrite to `/api/indexnow-key`
+- [x] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data - **0% indexation expected until crawl ramp**
+- [x] Schedule `pseo:gsc` in CI or cron (weekly) - `GET /api/cron/pseo-gsc` in [vercel.json](../../vercel.json)
+- [x] IndexNow production key + post-deploy ping workflow - `INDEXNOW_KEY` + rewrite to `/api/indexnow-key`
 
-## P1 — Content freshness
+## P1 - Content freshness
 
-- [x] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing) — GitHub Actions monthly + Vercel `/api/cron/pseo-refresh` for DB benchmarks
-- [x] Cron for screenshot data-point refresh (load times, mobile scores) — GitHub Actions weekly (`pseo:refresh-jobs`)
-- [x] `publish_queue` batch cadence for staged rollouts — see [pseo-publish-queue.md](../done/pseo-publish-queue.md)
-- [ ] Quarterly `pseo:prune` sprint (bottom 20% performers) — dry-run tooling shipped; execute after pilot gate ≥70%
+- [x] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing) - GitHub Actions monthly + Vercel `/api/cron/pseo-refresh` for DB benchmarks
+- [x] Cron for screenshot data-point refresh (load times, mobile scores) - GitHub Actions weekly (`pseo:refresh-jobs`)
+- [x] `publish_queue` batch cadence for staged rollouts - see [pseo-publish-queue.md](../done/pseo-publish-queue.md)
+- [ ] Quarterly `pseo:prune` sprint (bottom 20% performers) - dry-run tooling shipped; execute after pilot gate ≥70%
 
-## P2 — Enrichment & quality
+## P2 - Enrichment & quality
 
 - [x] `pseo:enrich` for top pages (GSC impression ranking when configured)
 - [x] Enable quality-based `noindex` in seed (overlap heuristics in `seed-mappers.ts` for screenshot, qr, integration, best_api)
-- [x] Live screenshot previews on page — `ScreenshotPreview` on `/screenshots/[site]`
+- [x] Live screenshot previews on page - `ScreenshotPreview` on `/screenshots/[site]`
 - [x] A/B CTAs (`ComparisonCta` on comparison pages) in production
 - [ ] i18n eval pass (`pseo:i18n-eval`) before locale expansion
 
-## P2 — Architecture (optional)
+## P2 - Architecture (optional)
 
 Deferred intentionally to avoid breaking static build:
 
@@ -32,7 +32,7 @@ Deferred intentionally to avoid breaking static build:
 - [ ] Page components fetch from DB instead of JSON imports
 - [ ] Single canonical source (DB exports JSON for build, or JSON deprecated)
 
-## P3 — Scale & links
+## P3 - Scale & links
 
 - [ ] Expand screenshot corpus beyond 1,000 targets
 - [ ] PR / hub backlink campaign (`scripts/pseo/hub-backlinks.mjs`)

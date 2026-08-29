@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-ForgeKit wins SEO and conversion when tool pages feel instant: screenshot demos, PDF generators, and OG builders are heavy by nature, but the **shell must stay fast**. Google ranks on **field** Core Web Vitals (CrUX, p75, 28-day window)—not Lighthouse. INP replaced FID in March 2024; any checklist still citing FID is obsolete.
+ForgeKit wins SEO and conversion when tool pages feel instant: screenshot demos, PDF generators, and OG builders are heavy by nature, but the **shell must stay fast**. Google ranks on **field** Core Web Vitals (CrUX, p75, 28-day window) - not Lighthouse. INP replaced FID in March 2024; any checklist still citing FID is obsolete.
 
 | Metric | Good (pass) | Needs improvement | Poor |
 |--------|-------------|-------------------|------|
@@ -23,14 +23,14 @@ Field > lab. Optimize for mid-range Android on slow 4G; desktop will follow.
 
 ---
 
-## Part 1 — LCP (Largest Contentful Paint)
+## Part 1 - LCP (Largest Contentful Paint)
 
 LCP is usually the hero image, H1 + brand block, or a large demo preview on ForgeKit pages. Sub-2.5s requires parallel discovery of that resource + low TTFB + no font/CSS waterfall.
 
 ### 1.1 `next/image` rules for ForgeKit heroes
 
 ```tsx
-// app/(marketing)/page.tsx — Server Component
+// app/(marketing)/page.tsx - Server Component
 import Image from 'next/image'
 import hero from '@/public/marketing/hero-screenshot.webp'
 
@@ -122,7 +122,7 @@ const ScreenshotTool = dynamic(() => import('@/components/tools/ScreenshotTool')
 export default function ScreenshotPage() {
   return (
     <>
-      {/* LCP lives here — RSC, no client JS */}
+      {/* LCP lives here - RSC, no client JS */}
       <h1>Website Screenshot API</h1>
       <Image src={demoPreview} alt="" priority sizes="..." />
 
@@ -144,9 +144,9 @@ export default function ScreenshotPage() {
 
 ---
 
-## Part 2 — INP (Interaction to Next Paint)
+## Part 2 - INP (Interaction to Next Paint)
 
-INP measures **worst** (near-worst) interaction latency across the visit—not just the first click. Good ≤ 200 ms at p75.
+INP measures **worst** (near-worst) interaction latency across the visit - not just the first click. Good ≤ 200 ms at p75.
 
 ### 2.1 Why tool pages fail INP
 
@@ -260,7 +260,7 @@ export function encodePngInWorker(bitmap: ImageBitmap): Promise<Blob> {
 
 **Prefer for ForgeKit:**
 
-1. **Server-side generation** via API (Node Fluid Compute) for PDF/screenshot — client stays a thin form.
+1. **Server-side generation** via API (Node Fluid Compute) for PDF/screenshot - client stays a thin form.
 2. If client-side: **Web Worker** / OffscreenCanvas / cooperative yielding (`frameBudgetMs`).
 3. Never run html2canvas / jsPDF / large DOM serialize on the click stack without yielding.
 
@@ -280,7 +280,7 @@ export function encodePngInWorker(bitmap: ImageBitmap): Promise<Blob> {
 
 ---
 
-## Part 3 — CLS (Cumulative Layout Shift)
+## Part 3 - CLS (Cumulative Layout Shift)
 
 ### 3.1 Images & media
 
@@ -330,7 +330,7 @@ export function ToolShellSkeleton() {
 
 ---
 
-## Part 4 — TTFB on Vercel
+## Part 4 - TTFB on Vercel
 
 TTFB feeds LCP. Good diagnostic: ≤ 800 ms; ForgeKit static hubs should be far lower.
 
@@ -343,7 +343,7 @@ TTFB feeds LCP. Good diagnostic: ≤ 800 ms; ForgeKit static hubs should be far 
 | Screenshot/PDF **generation**, Puppeteer/Playwright, sharp, native modules, long CPU | **Node.js + Fluid Compute** | Full Node APIs; Edge is wrong for heavy CPU |
 | DB-backed SSR | Node in **region next to DB** | Avoid cross-region DB RTT |
 
-Independent benchmarks historically show Edge ~2× warm / ~9× cold vs classic serverless for tiny handlers—but **Edge ≠ faster for PDF/screenshot**. Use Node for generation APIs.
+Independent benchmarks historically show Edge ~2× warm / ~9× cold vs classic serverless for tiny handlers - but **Edge ≠ faster for PDF/screenshot**. Use Node for generation APIs.
 
 **Fluid Compute** (default on new Vercel projects since 2025): shared instances, bytecode caching (Node 20+), pre-warming on production → fewer cold starts. Prefer it for generation APIs.
 
@@ -396,7 +396,7 @@ export async function generateStaticParams() {
 
 ---
 
-## Part 5 — `next/font` best practices
+## Part 5 - `next/font` best practices
 
 ```tsx
 // app/layout.tsx
@@ -414,7 +414,7 @@ const sans = Inter({
 const display = Calistoga({
   weight: '400',
   subsets: ['latin'],
-  display: 'swap', // brand headline — pair with adjustFontFallback
+  display: 'swap', // brand headline - pair with adjustFontFallback
   variable: '--font-display',
   adjustFontFallback: true,
   preload: true,
@@ -450,7 +450,7 @@ Tailwind v4 / v3: map CSS variables in theme (`font-sans: var(--font-sans)`).
 
 ---
 
-## Part 6 — Critical CSS / Tailwind on Next.js 15
+## Part 6 - Critical CSS / Tailwind on Next.js 15
 
 ### 6.1 Reality check
 
@@ -458,8 +458,8 @@ App Router does **not** ship classic critical-CSS extraction (Critters is incomp
 
 ### 6.2 Tailwind-specific tactics
 
-1. **Keep the CSS small** — Tailwind purge/content paths correct; avoid huge plugin sets on marketing.
-2. **`experimental.inlineCss`** — inlines CSS into `<style>` for production; removes CSS request waterfall. Officially still experimental; strong fit for **atomic CSS / Tailwind** first-load; worse for returning visitors (no separate CSS cache) and large non-atomic bundles.
+1. **Keep the CSS small** - Tailwind purge/content paths correct; avoid huge plugin sets on marketing.
+2. **`experimental.inlineCss`** - inlines CSS into `<style>` for production; removes CSS request waterfall. Officially still experimental; strong fit for **atomic CSS / Tailwind** first-load; worse for returning visitors (no separate CSS cache) and large non-atomic bundles.
 
 ```ts
 // next.config.ts
@@ -487,7 +487,7 @@ export default nextConfig
 
 ---
 
-## Part 7 — Third-party scripts (analytics, Stripe)
+## Part 7 - Third-party scripts (analytics, Stripe)
 
 ### 7.1 `next/script` strategy map
 
@@ -559,7 +559,7 @@ export function getStripe() {
 ```
 
 ```tsx
-// app/(billing)/checkout/page.tsx — only this route loads Stripe
+// app/(billing)/checkout/page.tsx - only this route loads Stripe
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -578,7 +578,7 @@ export default function CheckoutPage() {
 }
 ```
 
-**Tradeoff:** `/pure` delays fraud signals until `loadStripe` runs—acceptable if checkout is a dedicated route; call as soon as checkout mounts (not on button click) to hide latency.
+**Tradeoff:** `/pure` delays fraud signals until `loadStripe` runs - acceptable if checkout is a dedicated route; call as soon as checkout mounts (not on button click) to hide latency.
 
 ### 7.3 Script rules for ForgeKit
 
@@ -589,7 +589,7 @@ export default function CheckoutPage() {
 
 ---
 
-## Part 8 — Realistic “on fire” targets (90+ mobile Lighthouse)
+## Part 8 - Realistic “on fire” targets (90+ mobile Lighthouse)
 
 ### 8.1 Lab vs field
 
@@ -614,11 +614,11 @@ export default function CheckoutPage() {
 |---------|-----------|-------------------|
 | Marketing / blog / pSEO | All green, LCP often &lt;1.5s | 95–100 achievable |
 | Tool shell (before generate) | All green | 90–95 |
-| During/after heavy generate | INP protected by workers | Lab won’t simulate generate well—use RUM |
+| During/after heavy generate | INP protected by workers | Lab won’t simulate generate well - use RUM |
 
 ---
 
-## Part 9 — Measuring
+## Part 9 - Measuring
 
 ### 9.1 Stack
 
@@ -682,7 +682,7 @@ export function WebVitals() {
 }
 ```
 
-For debug attribution (LCP element, INP event target), use the `web-vitals` package directly with attribution build in a client effect—wire route + tool name as dimensions.
+For debug attribution (LCP element, INP event target), use the `web-vitals` package directly with attribution build in a client effect - wire route + tool name as dimensions.
 
 ### 9.4 What to watch weekly
 
@@ -692,7 +692,7 @@ For debug attribution (LCP element, INP event target), use the `web-vitals` pack
 
 ---
 
-## Part 10 — Heavy tool pages (screenshot / PDF generators)
+## Part 10 - Heavy tool pages (screenshot / PDF generators)
 
 ### 10.1 Architecture that stays fast
 
@@ -798,7 +798,7 @@ export async function POST(req: Request) {
 
 ---
 
-## Quick reference — copy/paste defaults
+## Quick reference - copy/paste defaults
 
 ```ts
 // next.config.ts (ForgeKit baseline)
@@ -830,16 +830,16 @@ export default nextConfig
 
 ## Sources (2025–2026)
 
-- [web.dev — Optimize LCP](https://web.dev/articles/optimize-lcp)
-- [web.dev — Optimize INP](https://web.dev/articles/optimize-inp)
-- [web.dev — Font best practices](https://web.dev/articles/font-best-practices)
-- [Next.js — `inlineCss`](https://nextjs.org/docs/app/api-reference/config/next-config-js/inlineCss)
-- [Next.js — Scripts / `@next/third-parties`](https://nextjs.org/docs/app/guides/scripts)
-- [Vercel — Fluid Compute](https://vercel.com/docs/fluid-compute)
-- [Vercel — Function regions](https://vercel.com/docs/functions/configuring-functions/region)
-- [Vercel — Speed Insights](https://vercel.com/docs/speed-insights)
-- [Vercel — How CWV affect SEO](https://vercel.com/blog/how-core-web-vitals-affect-seo)
-- [Stripe.js — `loadStripe` /pure](https://github.com/stripe/stripe-js)
+- [web.dev - Optimize LCP](https://web.dev/articles/optimize-lcp)
+- [web.dev - Optimize INP](https://web.dev/articles/optimize-inp)
+- [web.dev - Font best practices](https://web.dev/articles/font-best-practices)
+- [Next.js - `inlineCss`](https://nextjs.org/docs/app/api-reference/config/next-config-js/inlineCss)
+- [Next.js - Scripts / `@next/third-parties`](https://nextjs.org/docs/app/guides/scripts)
+- [Vercel - Fluid Compute](https://vercel.com/docs/fluid-compute)
+- [Vercel - Function regions](https://vercel.com/docs/functions/configuring-functions/region)
+- [Vercel - Speed Insights](https://vercel.com/docs/speed-insights)
+- [Vercel - How CWV affect SEO](https://vercel.com/blog/how-core-web-vitals-affect-seo)
+- [Stripe.js - `loadStripe` /pure](https://github.com/stripe/stripe-js)
 
 ---
 

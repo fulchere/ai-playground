@@ -22,7 +22,7 @@ export function buildShipPack(input: ShipPackInput): ShipPackResult {
   const origin = new URL(input.url).origin;
   const desc =
     input.description?.trim() ||
-    `${input.name} — generated discovery files for agent-ready shipping.`;
+    `${input.name} - generated discovery files for agent-ready shipping.`;
 
   const robotsTxt = `User-Agent: *
 Allow: /
@@ -91,7 +91,7 @@ Allow: /
   const faviconHints = [
     `Place a square logo at ${origin}/icon.svg (or .png)`,
     input.logoUrl
-      ? `Source logo: ${input.logoUrl} — generate 16/32/180 ICO/PNG variants with sharp or RealFaviconGenerator`
+      ? `Source logo: ${input.logoUrl} - generate 16/32/180 ICO/PNG variants with sharp or RealFaviconGenerator`
       : "Provide logoUrl to include icon entries in the web manifest",
     `Link in HTML: <link rel="icon" href="/icon.svg" type="image/svg+xml">`,
   ];
@@ -219,7 +219,7 @@ export async function verifyShip(url: string): Promise<ShipVerifyResult> {
     checks.push({
       id: "og_image_loads",
       pass: false,
-      message: "Skipped — no og:image",
+      message: "Skipped - no og:image",
       evidence: null,
     });
   }

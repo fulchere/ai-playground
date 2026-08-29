@@ -71,7 +71,7 @@ async function main() {
     console.log(`STRIPE_PRICE_${envPrefix}_MONTHLY=${monthlyPrice.id}`);
     console.log(`STRIPE_PRICE_${envPrefix}_ANNUAL=${annualPrice.id}`);
 
-    // Overage metered price (optional — attach to subscription in Dashboard)
+    // Overage metered price (optional - attach to subscription in Dashboard)
     const overageRate =
       tier.id === "starter" ? 0.012 : tier.id === "build" ? 0.006 : 0.003;
     console.log(`# ${tier.name} overage: $${overageRate}/credit (configure in Stripe Dashboard)`);

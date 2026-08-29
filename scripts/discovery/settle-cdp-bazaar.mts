@@ -46,7 +46,7 @@ function requireEnv(name: string): string {
   const v = process.env[name]?.trim();
   if (!v) {
     throw new Error(
-      `Missing ${name}. Add CDP credentials to .env.local — see docs/ops/x402-discovery-checklist.md`,
+      `Missing ${name}. Add CDP credentials to .env.local - see docs/ops/x402-discovery-checklist.md`,
     );
   }
   return v;
@@ -66,7 +66,26 @@ async function settle(
   );
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(`${label} failed: ${res.status} ${body.slice(0, 300)}`);
+    const paymentRequired = res.headers.get("payment-required");
+    let hint = "";
+    if (res.status === 402 && paymentRequired) {
+      try {
+        const decoded = JSON.parse(
+          Buffer.from(paymentRequired, "base64").toString("utf8"),
+        ) as { error?: string };
+        if (decoded.error?.includes("execution reverted")) {
+          hint =
+            " — payer wallet likely has no USDC on Base; fund the address printed above (~$0.01)";
+        } else if (decoded.error) {
+          hint = ` — ${decoded.error}`;
+        }
+      } catch {
+        /* ignore decode errors */
+      }
+    }
+    throw new Error(
+      `${label} failed: ${res.status} ${body.slice(0, 300)}${hint}`,
+    );
   }
   return res;
 }

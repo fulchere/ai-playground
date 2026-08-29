@@ -38,7 +38,7 @@ export const POST = withPaidRoute(
   },
   {
     price: X402_PRICES.shipVerify,
-    description: "ForgeKit ShipVerify — post-ship SEO/OG/agent discovery gate",
+    description: "ForgeKit ShipVerify - post-ship SEO/OG/agent discovery gate",
     mimeType: "application/json",
   },
 );

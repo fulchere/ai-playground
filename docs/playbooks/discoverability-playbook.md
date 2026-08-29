@@ -2,7 +2,7 @@
 
 Evergreen strategy for human and agent discovery. **Status** lives in [`docs/todo/discoverability.md`](../todo/discoverability.md) (Phase 0) and [`docs/todo/discoverability-backlog.md`](../todo/discoverability-backlog.md) (Phases 1–7).
 
-## Phase 0 — Unblock everything
+## Phase 0 - Unblock everything
 
 Prerequisites before directory blitz, paid ads, or pSEO prune.
 
@@ -23,27 +23,27 @@ Prerequisites before directory blitz, paid ads, or pSEO prune.
 4. G2 + AlternativeTo + SaaSHub submitted
 5. Indexation baseline logged; ≥50% before Phase 5 paid
 
-## Phase 1 — Agent/MCP distribution (after Phase 0)
+## Phase 1 - Agent/MCP distribution (after Phase 0)
 
 Official MCP Registry → Smithery → Glama → cursor.directory → secondary directories. AgentNDX, x402-list, agent plugin repo.
 
-## Phase 2 — API marketplaces
+## Phase 2 - API marketplaces
 
 Postman, APIs.guru, RapidAPI, Zapier, n8n, Supabase catalog.
 
-## Phase 3 — Content & benchmarks
+## Phase 3 - Content & benchmarks
 
 Open benchmark repo, GEO retrofits, comparison hub schema.
 
-## Phase 4 — Launch
+## Phase 4 - Launch
 
 Show HN → Product Hunt → Reddit agent angle.
 
-## Phase 5 — Paid (gated)
+## Phase 5 - Paid (gated)
 
 Google Search + retargeting after ≥50% indexation.
 
-## Phase 6 — Affiliates
+## Phase 6 - Affiliates
 
 Rewardful/Tolt 20–25% × 12mo.
 
@@ -75,4 +75,4 @@ curl -X POST https://api.cdp.coinbase.com/platform/v2/x402/validate \
 
 - Do not scale paid ads before ≥50% GSC indexation
 - Do not submit MCP directories before server-card + Registry publish
-- PayAI facilitator does not index CDP Bazaar — use CDP keys in prod
+- PayAI facilitator does not index CDP Bazaar - use CDP keys in prod

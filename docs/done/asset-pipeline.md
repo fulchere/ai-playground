@@ -20,32 +20,32 @@ Product full PNGs never go through `/_next/image` as source of truth. Only `disp
 
 ## What shipped
 
-### Phase 0 — R2 + config
+### Phase 0 - R2 + config
 - `src/lib/storage/r2.ts` (`putObject`, `publicUrl`, immutable Cache-Control)
 - `next.config.ts` `images` allowlists (AVIF/WebP, 31d TTL, marketing + shot derivatives)
 - Env stubs: `R2_*` in `.env.example` + `scripts/setup-vercel-env.mjs`
 
-### Phase 1 — Marketing / CWV
+### Phase 1 - Marketing / CWV
 - IBM Plex Sans **variable** weight; mono preload off
 - `ForgeMark`, lucide named re-exports (`src/components/icons.ts`)
 - `apple-icon.png`, `favicon.ico`, schema logo → `/icon.svg`
 - Hero poster `public/marketing/home/hero-poster.webp` + poster-first `HeroLiveCapture`
 - Root `opengraph-image.tsx`
 
-### Phase 2 — Capture + headers
+### Phase 2 - Capture + headers
 - `src/lib/capture/{limits,read-capped,shot-pipeline}.ts`
 - Jobs write R2 (fallback data URL if unset); no base64 in durable job JSON when R2 is on
 - Screenshot/PDF/jobs: `maxDuration = 60`, `Cache-Control: private, no-store` (nodejs is default; explicit `runtime` omitted for `cacheComponents` compat)
 - QR/OG: Disposition, ETag, Cache-Control, nosniff
 - ToolShell / ApiPlayground / results accept `https:` previews
 
-### Phase 2b — Durable jobs
+### Phase 2b - Durable jobs
 - Migration `supabase/migrations/20250830000000_render_jobs.sql` (applied)
 - Jobs persist to `render_jobs`; processing via `after()` (survives response end)
 - Region pin: `vercel.json` → `iad1`
 - In-memory Map retained only as local fallback / hot cache
 
-### Phase 3 — pSEO LCP
+### Phase 3 - pSEO LCP
 - Server `ScreenshotLcpImage` (poster or seeded CDN `display.webp` + LQIP)
 - `LiveApiDemo` moved below fold on `/screenshots/[site]`
 - Live `ScreenshotPreview` is progressive enhancement only

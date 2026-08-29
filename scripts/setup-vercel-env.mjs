@@ -96,7 +96,7 @@ const toSync = {
   R2_PUBLIC_BASE_URL: local.R2_PUBLIC_BASE_URL ?? "https://cdn.useforgekit.dev",
   X402_PAY_TO_ADDRESS: local.X402_PAY_TO_ADDRESS,
   X402_NETWORK: local.X402_NETWORK ?? "eip155:8453",
-  // Omit X402_FACILITATOR_URL when CDP keys set — PayAI does not index CDP Bazaar
+  // Omit X402_FACILITATOR_URL when CDP keys set - PayAI does not index CDP Bazaar
   X402_FACILITATOR_URL:
     local.CDP_API_KEY_ID && local.CDP_API_KEY_SECRET
       ? undefined

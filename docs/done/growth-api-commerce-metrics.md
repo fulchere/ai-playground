@@ -1,4 +1,4 @@
-# Growth API + x402 commerce metrics — Shipped
+# Growth API + x402 commerce metrics - Shipped
 
 **Completed:** 2026-08-27  
 **Plan:** Growth dashboard: per-API + x402 commerce metrics
@@ -9,8 +9,8 @@ Expanded `/dashboard/growth` into a full API commerce dashboard. Admin nav label
 
 Tracks:
 
-- **API-key path** — `usage_events` via existing `recordUsage()` (calls, credits, unique users per operation)
-- **x402 path (self-logged v1)** — new `x402_events` table for `challenge` (HTTP 402), `settled` (2xx after payment), and `failed` (verify/settle errors)
+- **API-key path** - `usage_events` via existing `recordUsage()` (calls, credits, unique users per operation)
+- **x402 path (self-logged v1)** - new `x402_events` table for `challenge` (HTTP 402), `settled` (2xx after payment), and `failed` (verify/settle errors)
 
 ## What is tracked
 
@@ -72,7 +72,7 @@ supabase db push
 # Typecheck
 npm run typecheck
 
-# Trigger x402 challenge (no payment) — expect x402_events row with event_type=challenge
+# Trigger x402 challenge (no payment) - expect x402_events row with event_type=challenge
 curl -i "http://localhost:3000/api/v1/qr?data=test"
 
 # Admin API (requires admin session cookie)

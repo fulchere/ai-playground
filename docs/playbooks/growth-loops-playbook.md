@@ -1,6 +1,6 @@
 # ForgeKit Growth Loops Playbook
 
-> A complete, research-backed playbook for viral growth, built-in distribution, and automated conversion — tailored for a developer utility API/SaaS.
+> A complete, research-backed playbook for viral growth, built-in distribution, and automated conversion - tailored for a developer utility API/SaaS.
 
 ---
 
@@ -28,7 +28,7 @@
 
 **Proven results:**
 - **Tally** (form builder) grew to $2M ARR almost entirely on this loop. 3% of free users convert to the $29/mo paid plan.
-- **Webflow**'s "Made in Webflow" badge generated 100,000+ backlinks from unique domains — more than most companies achieve with years of SEO investment.
+- **Webflow**'s "Made in Webflow" badge generated 100,000+ backlinks from unique domains - more than most companies achieve with years of SEO investment.
 - **Calendly**'s booking page badge drives ~70% of new signups from existing user shares.
 - **Loom**'s watermarked videos turned every recording into a product demo for recipients.
 - **Senja** (testimonial tool) uses the same pattern on embedded widgets.
@@ -51,7 +51,7 @@ interface BadgeConfig {
 ```
 
 **Design rules:**
-1. Badge must be visible but professional — a quality stamp, not an ad
+1. Badge must be visible but professional - a quality stamp, not an ad
 2. Badge is clickable and links to a dedicated landing page with UTM params per output type
 3. Badge removal is the primary paid-plan incentive (not a punishment)
 4. Landing page is optimized for the specific use case the viewer just experienced
@@ -62,7 +62,7 @@ interface BadgeConfig {
 - Badge-to-signup conversion rate (target: >2%)
 - Free-to-paid conversion driven by badge removal desire
 
-**Expected impact:** ★★★★★ (Highest leverage — compounds indefinitely)
+**Expected impact:** ★★★★★ (Highest leverage - compounds indefinitely)
 
 ---
 
@@ -105,8 +105,8 @@ interface BadgeConfig {
 **Referral reward structure:**
 | Event | Referrer Gets | Referee Gets |
 |-------|--------------|--------------|
-| Signup | — | 500 free API calls |
-| First API call (activation) | 1,000 free API calls | — |
+| Signup | - | 500 free API calls |
+| First API call (activation) | 1,000 free API calls | - |
 | Upgrade to paid | 1 month free | 20% off first month |
 
 **Implementation approach:**
@@ -190,14 +190,14 @@ Every OG image generated via the API includes a small "Made with ForgeKit" text 
 └──────────────────────────────────┘
 ```
 
-**Distribution math:** If a free user's OG image appears in 100 tweet cards/day, and the badge click-through is 0.3%, that's 9 new visitors/day from one user. With 1,000 free users producing OG images, that's 9,000 visits/day — at zero marginal cost.
+**Distribution math:** If a free user's OG image appears in 100 tweet cards/day, and the badge click-through is 0.3%, that's 9 new visitors/day from one user. With 1,000 free users producing OG images, that's 9,000 visits/day - at zero marginal cost.
 
 ### 2B. PDF Footer Credits
 
 Every PDF generated on the free tier includes a minimal footer on the last page:
 
 ```
-Generated with ForgeKit — useforgekit.dev/pdf
+Generated with ForgeKit - useforgekit.dev/pdf
 ```
 
 **Key:** The footer links to a PDF-specific landing page that showcases ForgeKit's PDF generation capabilities with a live demo.
@@ -218,7 +218,7 @@ When ForgeKit-generated OG images appear in Slack, Discord, or iMessage previews
 | PDF footers | 10K–50K | 0.5% | 10–50 |
 | Screenshot watermarks | 50K–200K | 0.2% | 20–80 |
 | Embedded widgets | 100K–500K | 0.4% | 80–400 |
-| **Total** | **660K–2.75M** | — | **410–1,730** |
+| **Total** | **660K–2.75M** | - | **410–1,730** |
 
 ---
 
@@ -232,9 +232,9 @@ The critical insight from 2026 research: behavioral trigger emails generate **3.
 
 | # | Trigger | Email | CTA | Skip If |
 |---|---------|-------|-----|---------|
-| 1 | Signup (immediate) | Welcome + quick-start link | "Make your first API call in 60 seconds" | — |
+| 1 | Signup (immediate) | Welcome + quick-start link | "Make your first API call in 60 seconds" | - |
 | 2 | 24h post-signup, no API call | Activation nudge | "Here's a curl command to try right now" | User already made first API call |
-| 3 | First API call made | Milestone celebration | "Nice! Here are 3 things to try next" | — |
+| 3 | First API call made | Milestone celebration | "Nice! Here are 3 things to try next" | - |
 | 4 | 48h post-signup, no second API call | Use-case inspiration | "Here's how [Company X] uses ForgeKit" | User has made 2+ calls |
 | 5 | 7 days post-signup, activated | Weekly usage digest | Show usage stats + "Share ForgeKit, get credits" | User inactive |
 
@@ -260,8 +260,8 @@ async function onboardingCheck(userId: string) {
 | Threshold | Channel | Tone | Message |
 |-----------|---------|------|---------|
 | 50% of free tier used | In-app only | Informational | "You've used 500 of your 1,000 free API calls this month" |
-| 75% of free tier used | Email + in-app | Helpful | "You're at 75% — here's how teams like yours use Pro" |
-| 90% of free tier used | Email + in-app banner | Urgent | "You're almost at your limit — upgrade to keep building" |
+| 75% of free tier used | Email + in-app | Helpful | "You're at 75% - here's how teams like yours use Pro" |
+| 90% of free tier used | Email + in-app banner | Urgent | "You're almost at your limit - upgrade to keep building" |
 | 100% (limit hit) | Email + in-app modal + API 429 response | Action required | "You've hit your free limit. Upgrade now or wait until next month" |
 
 **Conversion benchmarks:**
@@ -272,7 +272,7 @@ async function onboardingCheck(userId: string) {
 
 | # | Trigger | Email |
 |---|---------|-------|
-| 1 | No login for 14 days | "We miss you — here's what's new" + new feature highlight |
+| 1 | No login for 14 days | "We miss you - here's what's new" + new feature highlight |
 | 2 | No login for 30 days | "Your API key is still active" + use-case reminder |
 | 3 | Downgraded 7 days ago | "Here's what you're missing on Pro" + specific feature comparison |
 | 4 | Churned 30 days ago | "Come back and get 50% off your first month back" |
@@ -281,9 +281,9 @@ async function onboardingCheck(userId: string) {
 
 | # | Trigger | Email |
 |---|---------|-------|
-| 1 | Second team member invited | "Teams that collaborate convert 2x faster — add more seats" |
-| 2 | User hits feature limit (not usage) | "Unlock [feature] on Pro — it's built for what you're doing" |
-| 3 | Usage growing 50% week-over-week | "You're growing fast — Pro scales with you" |
+| 1 | Second team member invited | "Teams that collaborate convert 2x faster - add more seats" |
+| 2 | User hits feature limit (not usage) | "Unlock [feature] on Pro - it's built for what you're doing" |
+| 3 | Usage growing 50% week-over-week | "You're growing fast - Pro scales with you" |
 
 ### Email Stack Recommendation
 
@@ -345,7 +345,7 @@ triggers:
 
 ### Smart Paywall Design
 
-Follow the Zoom/Slack/Dropbox pattern — limits trigger **after** the user has experienced value:
+Follow the Zoom/Slack/Dropbox pattern - limits trigger **after** the user has experienced value:
 
 | ✅ Good Limit | ❌ Bad Limit |
 |--------------|-------------|
@@ -356,7 +356,7 @@ Follow the Zoom/Slack/Dropbox pattern — limits trigger **after** the user has 
 
 **Key insight:** Set free-tier limits at the ~70th percentile of monthly active user usage distribution. This means 70% of users never hit the limit (they're happy free users spreading your brand), and 30% hit it regularly (they're your conversion candidates).
 
-**Expected impact:** ★★★★★ (Direct revenue driver — 8.2% conversion at limit vs 2.1% baseline)
+**Expected impact:** ★★★★★ (Direct revenue driver - 8.2% conversion at limit vs 2.1% baseline)
 
 ---
 
@@ -395,8 +395,8 @@ const stats = {
 
 **Format:**
 ```
-"ForgeKit generates all our OG images — saved us 40 hours/month."
-— [Logo] Sarah Chen, Engineering Lead at Vercel
+"ForgeKit generates all our OG images - saved us 40 hours/month."
+ -  [Logo] Sarah Chen, Engineering Lead at Vercel
 ```
 
 **Placement:** Logos alone increase conversions by ~15%. Logos paired with specific outcome quotes increase conversions by up to 34% (ProveSource).
@@ -409,8 +409,8 @@ const stats = {
 - Placed next to the claim it supports (not in a generic carousel)
 
 **What doesn't convert:**
-- Anonymous quotes ("A developer" — meaningless)
-- Vague praise ("Great tool!" — ignored)
+- Anonymous quotes ("A developer" - meaningless)
+- Vague praise ("Great tool!" - ignored)
 - Generic carousel at page bottom (nobody scrolls there)
 
 **Placement strategy:**
@@ -481,10 +481,10 @@ The build-in-public pattern is now a proven distribution channel for developer t
 **The concept:** Every public ForgeKit project, template, or configuration creates a new indexed page on your domain. As users create and share, the site's content footprint grows organically.
 
 **Examples of auto-generated pages:**
-- `useforgekit.dev/templates/og-image/dark-gradient` — A user-created OG image template
-- `useforgekit.dev/showcase/company-xyz` — A showcase page for a customer's implementation
-- `useforgekit.dev/tools/og-image-generator` — An interactive tool page
-- `useforgekit.dev/compare/forgekit-vs-cloudinary` — Auto-generated comparison pages
+- `useforgekit.dev/templates/og-image/dark-gradient` - A user-created OG image template
+- `useforgekit.dev/showcase/company-xyz` - A showcase page for a customer's implementation
+- `useforgekit.dev/tools/og-image-generator` - An interactive tool page
+- `useforgekit.dev/compare/forgekit-vs-cloudinary` - Auto-generated comparison pages
 
 ### 7B. The Programmatic SEO Pipeline
 
@@ -528,7 +528,7 @@ GSC Performance Data → Identify underperforming pages → Auto-enrich with AI 
 → Re-deploy → Measure again (monthly cycle)
 ```
 
-**Expected impact:** ★★★★☆ (Slow to start, massive compounding — 10x organic traffic within 12 months if executed well)
+**Expected impact:** ★★★★☆ (Slow to start, massive compounding - 10x organic traffic within 12 months if executed well)
 
 ---
 
@@ -561,15 +561,15 @@ Documentation is your primary marketing channel for developer tools. Developers 
 │  │  └───────────────────────────────┘      │     │
 │  │                                         │     │
 │  │  [📋 Copy curl] [🔗 Share result]       │     │
-│  │  [📝 Get API Key — Free]               │     │
+│  │  [📝 Get API Key - Free]               │     │
 │  └─────────────────────────────────────────┘     │
 └─────────────────────────────────────────────────┘
 ```
 
 **Growth mechanics:**
 1. **Zero-friction trial:** Visitors test the API with zero signup. They see real results immediately.
-2. **Shareable results:** Every playground result gets a unique URL. Developers share these in Slack, GitHub issues, and Stack Overflow — each share is a backlink + brand exposure.
-3. **Natural activation:** After testing, the CTA is "Get your own API key" — the visitor is already convinced.
+2. **Shareable results:** Every playground result gets a unique URL. Developers share these in Slack, GitHub issues, and Stack Overflow - each share is a backlink + brand exposure.
+3. **Natural activation:** After testing, the CTA is "Get your own API key" - the visitor is already convinced.
 
 ### 8B. Docs-to-Signup Funnel
 
@@ -588,7 +588,7 @@ Docs page view → Playground interaction → Result generated
 ### 8C. Documentation SEO
 
 Each API endpoint page should be individually indexable with:
-- Descriptive title: "Generate OG Images — ForgeKit API"
+- Descriptive title: "Generate OG Images - ForgeKit API"
 - Structured data: JSON-LD with `APIReference` schema
 - Code snippets in multiple languages (curl, Node, Python, Go)
 - FAQ sections answering common integration questions
@@ -683,16 +683,16 @@ Track these metrics weekly to measure growth loop health:
 
 ## Sources & References
 
-- Tally "Powered By" badge case study — SaaS Strats Newsletter
-- Webflow badge backlink data — FiguringOutWithAI
-- Calendly viral loop analysis — NativeViralLoop
-- Behavioral email conversion rates (3.8x) — Intercom SaaS engagement data
-- Usage-limit conversion rates (8.2% vs 2.1%) — Totango freemium benchmarks
-- Contextual prompt conversion (25–35% vs 2–5%) — PLG Handbook
-- Social proof conversion impact (up to 270%) — ProveSource 2026 statistics
-- Build-in-public founder revenue data — OnePC, Gallopeer, Postory
-- Programmatic SEO pipeline design — Inference AI, GrowthHackerDev
-- API documentation as growth channel — Strategic Nerds, Raze Growth
+- Tally "Powered By" badge case study - SaaS Strats Newsletter
+- Webflow badge backlink data - FiguringOutWithAI
+- Calendly viral loop analysis - NativeViralLoop
+- Behavioral email conversion rates (3.8x) - Intercom SaaS engagement data
+- Usage-limit conversion rates (8.2% vs 2.1%) - Totango freemium benchmarks
+- Contextual prompt conversion (25–35% vs 2–5%) - PLG Handbook
+- Social proof conversion impact (up to 270%) - ProveSource 2026 statistics
+- Build-in-public founder revenue data - OnePC, Gallopeer, Postory
+- Programmatic SEO pipeline design - Inference AI, GrowthHackerDev
+- API documentation as growth channel - Strategic Nerds, Raze Growth
 
 ---
 

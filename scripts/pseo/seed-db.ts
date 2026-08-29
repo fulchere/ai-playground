@@ -225,11 +225,11 @@ async function main() {
   if (stagedPlan) {
     console.log("Staged rollout:", JSON.stringify(stagedPlan.summary, null, 2));
     if (dryRun) {
-      console.log("Dry run — no writes.");
+      console.log("Dry run - no writes.");
       return;
     }
   } else if (dryRun) {
-    console.log("Dry run — no writes.");
+    console.log("Dry run - no writes.");
     return;
   }
 

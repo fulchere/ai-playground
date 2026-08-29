@@ -1,4 +1,4 @@
-/** Static MCP tool definitions — single source for /mcp and server-card.json. */
+/** Static MCP tool definitions - single source for /mcp and server-card.json. */
 export type McpTool = {
   name: string;
   description: string;

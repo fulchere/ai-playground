@@ -34,7 +34,7 @@ function addDays(ymd: Ymd, n: number): Ymd {
   return fromUtcDate(d);
 }
 
-/** Fixed + observed common holidays (not a full gov calendar — good enough for SLA tools). */
+/** Fixed + observed common holidays (not a full gov calendar - good enough for SLA tools). */
 function holidaySet(country: CountryCode, year: number): Set<string> {
   const set = new Set<string>();
   const add = (m: number, d: number) => set.add(formatYmd({ y: year, m, d }));

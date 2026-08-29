@@ -14,9 +14,9 @@ Show HN: MCP server for screenshots, PDFs, and OG images (pay-per-call or API ke
 
 ## Body
 
-Hi HN — I built ForgeKit because agents kept spinning up Puppeteer for one-off screenshots, PDFs, and OG images.
+Hi HN - I built ForgeKit because agents kept spinning up Puppeteer for one-off screenshots, PDFs, and OG images.
 
-**What it is:** A remote MCP server (`dev.useforgekit/forgekit`) with 11 tools — screenshot, PDF, OG image, QR, link preview, JSON validate, ShipPack/ShipVerify, and a few compute helpers.
+**What it is:** A remote MCP server (`dev.useforgekit/forgekit`) with 11 tools - screenshot, PDF, OG image, QR, link preview, JSON validate, ShipPack/ShipVerify, and a few compute helpers.
 
 **How to try it:**
 - **Cursor:** Add to Cursor from the docs install snippet, or Smithery `@fulcherethan/forgekit`

@@ -8,8 +8,8 @@
 
 ForgeKit has two asset worlds that must not share one strategy:
 
-1. **Marketing / docs UI** — brand photography, diagrams, icons, fonts. Optimize for LCP, CLS, and predictable CDN costs via `next/image` + `next/font`.
-2. **Product binaries** — screenshots, PDFs, OG PNGs, QR codes returned by APIs. Optimize for fidelity, streaming, cache-key stability, and egress — **not** through `/_next/image`.
+1. **Marketing / docs UI** - brand photography, diagrams, icons, fonts. Optimize for LCP, CLS, and predictable CDN costs via `next/image` + `next/font`.
+2. **Product binaries** - screenshots, PDFs, OG PNGs, QR codes returned by APIs. Optimize for fidelity, streaming, cache-key stability, and egress - **not** through `/_next/image`.
 
 Rule of thumb: **display** assets go through the image optimizer; **download / API / social-card** assets are generated once, stored (R2/S3/Blob), and served with explicit `Content-Type`, `Content-Disposition`, and CDN cache keys.
 
@@ -47,7 +47,7 @@ Rule of thumb: **display** assets go through the image optimizer; **download / A
 | Domains | Strict `remotePatterns` + `localPatterns` allowlists |
 
 ```tsx
-// Hero — marketing
+// Hero - marketing
 import hero from "@/public/marketing/hero.avif";
 
 <Image
@@ -62,7 +62,7 @@ import hero from "@/public/marketing/hero.avif";
 ```
 
 ```tsx
-// Card grid — marketing
+// Card grid - marketing
 <Image
   src={cardSrc}
   alt=""
@@ -88,7 +88,7 @@ Screenshots are **content fidelity assets**, not decorative photos. Re-encoding 
 | **C. Never optimize animated / huge full-page captures via next/image** | Full-page screenshots often exceed sensible transform budgets (and Vercel’s **10 MB** transformed-image limit). Store and stream instead. |
 
 ```tsx
-// SEO page preview — use a pre-baked display derivative, not the raw PNG
+// SEO page preview - use a pre-baked display derivative, not the raw PNG
 <Image
   src={`https://cdn.useforgekit.dev/shots/${slug}/display.webp`}
   alt={`Screenshot of ${hostname}`}
@@ -100,7 +100,7 @@ Screenshots are **content fidelity assets**, not decorative photos. Re-encoding 
   blurDataURL={meta.lqip} // stored at capture time
 />
 
-// “Open original” — skip next/image
+// “Open original” - skip next/image
 <a href={`https://cdn.useforgekit.dev/shots/${slug}/full.png`} download>
   Download PNG
 </a>
@@ -133,7 +133,7 @@ const nextConfig = {
     qualities: [60, 75, 90],               // Next 16: allowlist; default is often [75]
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60 * 60 * 24 * 31,    // 31 days — fewer re-transforms
+    minimumCacheTTL: 60 * 60 * 24 * 31,    // 31 days - fewer re-transforms
     remotePatterns: [
       {
         protocol: "https",
@@ -161,9 +161,9 @@ const nextConfig = {
 
 ### Quality
 
-- **60** — cards, thumbnails, decorative
-- **75** — default body/marketing (Next default; stay here)
-- **90** — hero photography only; never for screenshots (text looks soft before bytes shrink)
+- **60** - cards, thumbnails, decorative
+- **75** - default body/marketing (Next default; stay here)
+- **90** - hero photography only; never for screenshots (text looks soft before bytes shrink)
 
 Restrict with `qualities` so clients cannot explode the transform matrix via `/_next/image?q=…`.
 
@@ -198,14 +198,14 @@ Without `sizes`, responsive images often behave like **100vw**. Wrong `sizes` ro
 | **Downloads** | Anchor to CDN with `Content-Disposition: attachment` | User wants original file, not a resized derivative |
 
 ```tsx
-// SVG — do not pipe through optimizer
+// SVG - do not pipe through optimizer
 <img src="/brand/mark.svg" alt="ForgeKit" width={32} height={32} />
 
 // Or React icon
 import { Camera } from "lucide-react";
 ```
 
-**OG pattern (file convention — preferred for marketing routes):**
+**OG pattern (file convention - preferred for marketing routes):**
 
 ```tsx
 // app/(marketing)/opengraph-image.tsx
@@ -275,7 +275,7 @@ Hard limits: transformed image ≤ **10 MB**; source ≤ **8192×8192**; optimiz
 
 ### Defaults for ForgeKit marketing
 
-1. **`next/font` always** — self-hosts at build; no runtime `fonts.googleapis.com`  
+1. **`next/font` always** - self-hosts at build; no runtime `fonts.googleapis.com`  
 2. **Variable fonts** over 3–4 static weights  
 3. **Subset aggressively** (`latin` unless you need more)  
 4. Prefer **`next/font/local`** for brand fonts and CI determinism (Google fetch can flake builds)
@@ -326,13 +326,13 @@ export const display = localFont({
 
 ### `font-display`
 
-- **`swap`** — marketing headlines (fast text, minor swap)  
-- **`optional`** — body text when CLS/LCP sensitivity is extreme (may keep fallback on slow networks)  
+- **`swap`** - marketing headlines (fast text, minor swap)  
+- **`optional`** - body text when CLS/LCP sensitivity is extreme (may keep fallback on slow networks)  
 - Keep `adjustFontFallback: true` to minimize CLS on swap
 
 ### OG / ImageResponse fonts
 
-Load TTF/OTF once (module scope or cache), pass into `ImageResponse`. Do not rely on `next/font` CSS there — edge OG needs explicit font ArrayBuffers.
+Load TTF/OTF once (module scope or cache), pass into `ImageResponse`. Do not rely on `next/font` CSS there - edge OG needs explicit font ArrayBuffers.
 
 ---
 
@@ -343,7 +343,7 @@ Load TTF/OTF once (module scope or cache), pass into `ImageResponse`. Do not rel
 - Use **`preload`** on the **single** LCP image (replaces deprecated `priority`)  
 - Do **not** combine with conflicting `loading` / ad-hoc `fetchPriority` unless you know why  
 - For art-directed LCP (different mobile/desktop images), avoid dual `preload`; use `fetchPriority="high"` on the visible candidate  
-- Accurate `sizes` matters as much as preload — wrong candidate = slow LCP
+- Accurate `sizes` matters as much as preload - wrong candidate = slow LCP
 
 ```tsx
 <Image src={hero} alt="…" preload sizes="100vw" placeholder="blur" />
@@ -354,7 +354,7 @@ Load TTF/OTF once (module scope or cache), pass into `ImageResponse`. Do not rel
 - `next/font` injects `<link rel="preload">` when `preload: true` (default)  
 - Preload **only** fonts used in the first viewport (usually 1 variable family)  
 - Set `preload: false` on mono / secondary families  
-- Fonts are CORS mode — same-origin preloads still need correct handling (next/font does this)
+- Fonts are CORS mode - same-origin preloads still need correct handling (next/font does this)
 
 ### Budget
 
@@ -425,7 +425,7 @@ Avoid barrel re-exports that break ESM shaking. Prefer a small `icons.ts` that r
 
 | Source | Technique |
 | --- | --- |
-| Static import `jpg/png/webp/avif` | `placeholder="blur"` — Next generates `blurDataURL` at build |
+| Static import `jpg/png/webp/avif` | `placeholder="blur"` - Next generates `blurDataURL` at build |
 | Remote / CDN screenshots | Store ~8–16 px LQIP (base64) in `meta.json` at capture time |
 | CMS | Plaiceholder / Sharp thumbnail → persist beside asset; never compute on every request in the hot path |
 | Solid color | Tiny 1×1 data URL or CSS `background-color` matching dominant color |
@@ -438,7 +438,7 @@ Avoid barrel re-exports that break ESM shaking. Prefer a small `icons.ts` that r
   width={meta.width}
   height={meta.height}
   placeholder="blur"
-  blurDataURL={meta.lqip} // keep tiny — large data URIs bloat HTML
+  blurDataURL={meta.lqip} // keep tiny - large data URIs bloat HTML
   sizes="…"
 />
 ```
@@ -454,7 +454,7 @@ Skip blur for icons, SVGs, and tiny assets.
 | Path | Header |
 | --- | --- |
 | `/_next/static/*` | `public, max-age=31536000, immutable` (framework default) |
-| Hashed fonts / sprites | Same — content-addressed filenames |
+| Hashed fonts / sprites | Same - content-addressed filenames |
 | `/public` without hash | Short TTL or rename-on-change |
 
 ### `next/image` optimized responses
@@ -493,7 +493,7 @@ Use ISR / `revalidate` / Cache Components appropriately; don’t set `immutable`
 2. Never `await res.arrayBuffer()` into memory for multi‑MB PDFs/screenshots on the hot path when you can stream  
 3. Prefer **302/307 to CDN** for public artifacts; stream only when auth or one-time tokens require it  
 4. Set correct **`Content-Type`** and **`Content-Disposition`**  
-5. Design **CDN cache keys** from stable params (tenant, template, content hash) — not raw request noise
+5. Design **CDN cache keys** from stable params (tenant, template, content hash) - not raw request noise
 
 ### Content-Disposition
 
@@ -575,7 +575,7 @@ Rules:
 - Include every visual input in the key or `v` hash  
 - Exclude auth tokens from the cache key (authorize, then fetch stable object)  
 - `Vary` only on headers you truly need (avoid `Vary: *`)  
-- For POST generate APIs: return `{ url, expiresAt }` pointing at GET-able cached object — don’t cache POST bodies
+- For POST generate APIs: return `{ url, expiresAt }` pointing at GET-able cached object - don’t cache POST bodies
 
 ### Runtime choice
 
@@ -585,13 +585,13 @@ Rules:
 | Puppeteer/Playwright screenshots, PDF engines | Node (or dedicated worker) |
 | Streaming from R2 | Node or Edge fetch proxy |
 
-Keep heavy browsers **off** the Next request path when possible — queue + worker + object storage.
+Keep heavy browsers **off** the Next request path when possible - queue + worker + object storage.
 
 ### Payload hygiene
 
 - Cap screenshot dimensions and PDF page counts at the API layer  
 - Compress display WebP for web embeds; keep PNG for “original”  
-- QR: PNG or SVG; SVG often smaller and crisp — serve as `image/svg+xml` without raster optimizer  
+- QR: PNG or SVG; SVG often smaller and crisp - serve as `image/svg+xml` without raster optimizer  
 
 ---
 
@@ -690,7 +690,7 @@ export default nextConfig;
 
 ## Sources (2026)
 
-- [Next.js Image docs](https://nextjs.org/docs/app/api-reference/components/image) — `preload`, `qualities`, SVG guidance  
+- [Next.js Image docs](https://nextjs.org/docs/app/api-reference/components/image) - `preload`, `qualities`, SVG guidance  
 - [Next.js Font docs](https://nextjs.org/docs/app/api-reference/components/font)  
 - [Next.js streaming / Route Handlers](https://nextjs.org/docs/app/guides/streaming)  
 - [opengraph-image convention](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/opengraph-image)  

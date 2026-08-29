@@ -42,7 +42,7 @@ const results = [];
 function record(endpoint, category, test, pass, detail = "") {
   results.push({ endpoint, category, test, pass, detail, ts: new Date().toISOString() });
   const icon = pass ? "✓" : "✗";
-  console.log(`${icon} [${category}] ${endpoint} — ${test}${detail ? `: ${detail}` : ""}`);
+  console.log(`${icon} [${category}] ${endpoint} - ${test}${detail ? `: ${detail}` : ""}`);
 }
 
 async function fetchRaw(url, opts = {}) {
@@ -197,7 +197,7 @@ async function validatePdf() {
       const isPdf = pdf.buf.slice(0, 4).toString() === "%PDF";
       record(ep, "apiKey", "resultUrl returns PDF", isPdf, `bytes=${pdf.buf.length}`);
     } else if (browserlessMissing) {
-      record(ep, "apiKey", "resultUrl returns PDF", true, "skipped — BROWSERLESS_URL not configured locally");
+      record(ep, "apiKey", "resultUrl returns PDF", true, "skipped - BROWSERLESS_URL not configured locally");
     }
   }
 }
@@ -207,7 +207,7 @@ async function validateOg() {
   await test402(ep, `${BASE}${ep}?title=Test`);
 
   const bad = await fetchRaw(`${BASE}${ep}?description=only`, { headers: authHeaders() });
-  // GET defaults missing title to "ForgeKit" — intentional per route handler
+  // GET defaults missing title to "ForgeKit" - intentional per route handler
   record(ep, "errors", "GET missing title uses default title → 200", bad.res.status === 200 && bad.ct.includes("image/png"));
 
   for (const template of ["default", "gradient", "minimal"]) {
@@ -622,7 +622,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\nAPI Validation — base=${BASE} group=${GROUP}\n`);
+  console.log(`\nAPI Validation - base=${BASE} group=${GROUP}\n`);
 
   const fn = GROUPS[GROUP];
   if (!fn) {

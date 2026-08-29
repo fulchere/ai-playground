@@ -14,9 +14,9 @@ Real facilitator verify/settle via `@x402/next`. **All product routes** support 
 
 Implementation:
 
-- [`src/lib/x402/server.ts`](../../src/lib/x402/server.ts) — facilitator + `ExactEvmScheme` resource server
-- [`src/lib/x402/with-paid-route.ts`](../../src/lib/x402/with-paid-route.ts) — dual-path wrapper around `withX402`
-- [`src/lib/x402/prices.ts`](../../src/lib/x402/prices.ts) — canonical USDC price table
+- [`src/lib/x402/server.ts`](../../src/lib/x402/server.ts) - facilitator + `ExactEvmScheme` resource server
+- [`src/lib/x402/with-paid-route.ts`](../../src/lib/x402/with-paid-route.ts) - dual-path wrapper around `withX402`
+- [`src/lib/x402/prices.ts`](../../src/lib/x402/prices.ts) - canonical USDC price table
 - Discovery: [`.well-known/agent.json`](../../src/app/.well-known/agent.json/route.ts) uses CAIP-2 `eip155:8453`
 
 See also: [agent-api-opportunities.md](./agent-api-opportunities.md) for new endpoints.

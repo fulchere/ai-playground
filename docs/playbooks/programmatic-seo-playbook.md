@@ -4,7 +4,7 @@
 
 This playbook outlines a complete strategy for generating thousands of high-ranking pages for ForgeKit using programmatic SEO. Based on successful models (Zapier's 50,000+ integration pages generating 5.8M monthly visits, Wise's 60M+ monthly visits, Ahrefs' tool pages), we define page templates, content formulas, internal linking architecture, schema markup, sitemap strategies, and realistic traffic projections.
 
-The core formula: **Head Term × Modifiers = Pages**. Each page must contain unique, proprietary data that makes it independently useful — not just variable substitution in a template.
+The core formula: **Head Term × Modifiers = Pages**. Each page must contain unique, proprietary data that makes it independently useful - not just variable substitution in a template.
 
 ---
 
@@ -710,7 +710,7 @@ Since HowTo rich results are deprecated, use `WebApplication` schema but structu
 ### Schema Implementation Strategy
 
 1. **Use typed builders** (TypeScript/Zod), never string concatenation
-2. **Validate in CI** — sample 500 URLs through Rich Results Test API per deploy
+2. **Validate in CI** - sample 500 URLs through Rich Results Test API per deploy
 3. **Monitor GSC Enhancement reports** daily for regression
 4. **Limit to 3-4 schema types** that actually earn rich results for your vertical:
    - `WebApplication` (triggers software app rich result with stars)
@@ -727,7 +727,7 @@ Since HowTo rich results are deprecated, use `WebApplication` schema but structu
 Never use a single monolithic sitemap for 1,000+ URLs. Google allocates crawl budget, and floods of low-signal URLs train it to discount the whole directory.
 
 ```
-/sitemap.xml (sitemap index — auto-generated)
+/sitemap.xml (sitemap index - auto-generated)
 ├── /sitemap/screenshots.xml      (≤500 URLs)
 ├── /sitemap/pdf-conversions.xml   (≤100 URLs)
 ├── /sitemap/qr-codes.xml         (≤500 URLs)
@@ -742,7 +742,7 @@ Never use a single monolithic sitemap for 1,000+ URLs. Google allocates crawl bu
 ### Next.js Implementation
 
 ```typescript
-// app/sitemap.xml/route.ts — Sitemap Index
+// app/sitemap.xml/route.ts - Sitemap Index
 export async function GET() {
   const segments = [
     'screenshots', 'pdf-conversions', 'qr-codes',
@@ -765,7 +765,7 @@ export async function GET() {
 ```
 
 ```typescript
-// app/sitemaps/[segment].xml/route.ts — Individual Sitemaps
+// app/sitemaps/[segment].xml/route.ts - Individual Sitemaps
 export const revalidate = 3600; // ISR: regenerate hourly
 
 export async function GET(
@@ -806,10 +806,10 @@ export async function GET(
 ### Rules
 
 1. **Cap at 500 URLs per child sitemap** (not the 50K max) for better indexation rates
-2. **Only include published/indexed pages** — don't submit stubs or noindexed URLs
+2. **Only include published/indexed pages** - don't submit stubs or noindexed URLs
 3. **Submit sitemap URL in robots.txt**: `Sitemap: https://useforgekit.dev/sitemap.xml`
 4. **Re-submit after large batches** via GSC API
-5. **Monitor per-segment indexing rates** — if a segment drops below 60% indexed, investigate
+5. **Monitor per-segment indexing rates** - if a segment drops below 60% indexed, investigate
 
 ---
 
@@ -887,9 +887,9 @@ Optimistic estimate (month 12+, established authority):
 ### Phase 1: Foundation (Weeks 1-6)
 
 1. **Build 3 hub pages** (editorial quality):
-   - /screenshots — "Website Screenshot API"
-   - /pdf — "PDF Generation API"
-   - /qr-codes — "QR Code Generator API"
+   - /screenshots - "Website Screenshot API"
+   - /pdf - "PDF Generation API"
+   - /qr-codes - "QR Code Generator API"
 
 2. **Create first template**: Screenshot pages (highest volume)
    - Build data pipeline (screenshot generation, tech detection, load time measurement)

@@ -25,7 +25,7 @@ create trigger protect_profiles_is_admin
   before update on public.profiles
   for each row execute function public.protect_is_admin_column();
 
--- Bootstrap: grant admin to owner account (GitHub OAuth email may differ — also set via ADMIN_EMAILS on login)
+-- Bootstrap: grant admin to owner account (GitHub OAuth email may differ - also set via ADMIN_EMAILS on login)
 update public.profiles
 set is_admin = true
 where lower(email) = lower('fulchere@msu.edu');

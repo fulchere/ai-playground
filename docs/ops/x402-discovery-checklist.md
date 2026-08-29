@@ -69,7 +69,7 @@ Each route needs:
 
 ## Test plan (post-deploy)
 
-### Step 1 — Pre-flight (no payment)
+### Step 1 - Pre-flight (no payment)
 
 ```bash
 # CDP validate (free)
@@ -79,7 +79,7 @@ curl -X POST https://api.cdp.coinbase.com/platform/v2/x402/validate \
 # Expect: valid: true, bazaarExtension: { found: true }
 ```
 
-### Step 2 — Settle payments (CDP facilitator only)
+### Step 2 - Settle payments (CDP facilitator only)
 
 Minimum: GET `/api/v1/qr` ($0.001) + POST `/api/v1/og` ($0.003).
 
@@ -91,9 +91,9 @@ Minimum: GET `/api/v1/qr` ($0.001) + POST `/api/v1/og` ($0.003).
 npm run discovery:settle-bazaar
 ```
 
-Check `PAYMENT-RESPONSE` header on settle — facilitator success indexes the route (~10–15 min).
+Check `PAYMENT-RESPONSE` header on settle - facilitator success indexes the route (~10–15 min).
 
-### Step 3 — Poll catalog (10–15 min)
+### Step 3 - Poll catalog (10–15 min)
 
 ```bash
 curl "https://api.cdp.coinbase.com/platform/v2/x402/discovery/search?query=forgekit&limit=5"
@@ -101,7 +101,7 @@ curl "https://agentic.market/v1/services/search?q=forgekit"
 curl "https://x402-list.com/api/v1/services?q=forgekit"
 ```
 
-### Step 4 — Optional manual x402-list submit
+### Step 4 - Optional manual x402-list submit
 
 ```bash
 curl -X POST https://x402-list.com/api/v1/submit \
@@ -126,6 +126,6 @@ Free on `useforgekit.dev`. Submit after `/.well-known/x402.json` ships.
 | Assumption | Reality |
 |------------|---------|
 | Bazaar metadata in `server.ts` only | Register extension in server; **declare per route** |
-| PayAI facilitator indexes Bazaar | **No** — CDP facilitator required |
-| `CDP_WALLET_SECRET` needed | **No** — ForgeKit uses manual `X402_PAY_TO_ADDRESS` |
+| PayAI facilitator indexes Bazaar | **No** - CDP facilitator required |
+| `CDP_WALLET_SECRET` needed | **No** - ForgeKit uses manual `X402_PAY_TO_ADDRESS` |
 | x402-list requires manual submit | Auto-imports from Bazaar; submit is optional accelerator |
