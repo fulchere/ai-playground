@@ -2,7 +2,9 @@
 
 Verified Aug 2026 via [x402 Bazaar research](615b8f54-b38a-4d35-bafa-ddb883ae1784).
 
-**Live status:** ForgeKit returns valid x402 402s but is **not Bazaar-indexed** (`bazaarExtension: null` on CDP validate).
+**Live status:** ForgeKit returns valid x402 402s with Bazaar metadata. **Not yet indexed** (`index: null` on CDP validate) until CDP facilitator settlements run.
+
+**Code fix (2026-08-29):** `withPaidRoute` now registers the real path (not `*`) so CDP validate passes `bazaar.routeTemplate.matches_resource`.
 
 ---
 
@@ -10,9 +12,10 @@ Verified Aug 2026 via [x402 Bazaar research](615b8f54-b38a-4d35-bafa-ddb883ae178
 
 | Item | Status |
 |------|--------|
-| `npm i @x402/extensions@^2.23.0` (match `@x402/core` version) | [ ] |
+| `npm i @x402/extensions@^2.23.0` (match `@x402/core` version) | [x] |
 | `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` in Vercel prod | [ ] |
-| `X402_FACILITATOR_URL` **unset** in prod (PayAI does NOT index to CDP Bazaar) | [ ] |
+| `CDP_WALLET_SECRET` in local `.env.local` (buyer script only) | [ ] |
+| `X402_FACILITATOR_URL` **unset** in prod (PayAI does NOT index to CDP Bazaar) | [ ] verify |
 | `X402_PAY_TO_ADDRESS` + `X402_NETWORK=eip155:8453` | ✅ set |
 
 ---
@@ -80,9 +83,15 @@ curl -X POST https://api.cdp.coinbase.com/platform/v2/x402/validate \
 
 Minimum: GET `/api/v1/qr` ($0.001) + POST `/api/v1/og` ($0.003).
 
-Use CDP buyer quickstart or `npx skills add coinbase/agentic-wallet-skills`.
+```bash
+# 1. Create API key + wallet secret at https://portal.cdp.coinbase.com
+# 2. Add to .env.local: CDP_API_KEY_ID, CDP_API_KEY_SECRET, CDP_WALLET_SECRET
+# 3. Sync API keys to Vercel prod: node scripts/setup-vercel-env.mjs
+# 4. Redeploy, then:
+npm run discovery:settle-bazaar
+```
 
-Check `EXTENSION-RESPONSES` header on settle — `success` = accepted.
+Check `PAYMENT-RESPONSE` header on settle — facilitator success indexes the route (~10–15 min).
 
 ### Step 3 — Poll catalog (10–15 min)
 

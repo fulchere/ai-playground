@@ -1,5 +1,5 @@
 import { connection, NextRequest, NextResponse } from "next/server";
-import { withX402 } from "@x402/next";
+import { withX402FromHTTPServer, x402HTTPResourceServer } from "@x402/next";
 import { extractApiKey, type ApiAuthContext } from "@/lib/api/auth";
 import { errors } from "@/lib/api/errors";
 import { withApiAuth, type ApiHandler } from "@/lib/api/middleware";
@@ -120,11 +120,12 @@ export function withPaidRoute(
         return next;
       };
 
-      const wrapped = withX402(
-        x402Handler,
-        buildRouteConfig(operation, method, options),
-        server,
-      );
+      const routeConfig = buildRouteConfig(operation, method, options);
+      // withX402() registers routes as "*" which breaks Bazaar routeTemplate metadata.
+      const httpServer = new x402HTTPResourceServer(server, {
+        [routePath]: routeConfig,
+      });
+      const wrapped = withX402FromHTTPServer(x402Handler, httpServer);
 
       const nextReq =
         request instanceof NextRequest
