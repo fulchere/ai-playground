@@ -1,6 +1,6 @@
 # Vercel Web Analytics
 
-The `@vercel/analytics` SDK is mounted in `src/app/layout.tsx`. Analytics only records data after enabling in the Vercel project dashboard.
+The `@vercel/analytics` SDK is mounted in `src/app/layout.tsx` via `<Analytics />` from `@vercel/analytics/next` (Vercel’s recommended App Router setup). Custom events use `trackGrowthEvent()` in `src/lib/analytics/events.ts`. Analytics only records data after enabling in the Vercel project dashboard.
 
 ---
 
@@ -26,4 +26,5 @@ First-party visit tracking (`pseo_path_visits`) continues via `ToolsAwareVisitTr
 
 ## Status
 
-- [ ] Web Analytics enabled in Vercel dashboard (manual toggle)
+- [x] `<Analytics />` in `src/app/layout.tsx`
+- [ ] Web Analytics enabled in Vercel dashboard (manual toggle — you’re on the Get Started screen)
