@@ -34,12 +34,12 @@ Manual ops for discoverability Phase 0D. Verified Aug 2026 via [Entity profiles 
 |---|----------|-----------|-------------|-----------|--------|
 | 1 | Crunchbase | [crunchbase.com](https://www.crunchbase.com) → Create Profile → Organization | 20 min | Same day | [ ] |
 | 2 | Wellfound | [wellfound.com/onboarding/recruit](https://wellfound.com/onboarding/recruit) | 15 min | Same day (new profile) | [ ] |
-| 3 | SaaSHub | [saashub.com/services/submit](https://www.saashub.com/services/submit) | 20 min | 1–7 days | [ ] |
+| 3 | SaaSHub | [saashub.com/forgekit](https://www.saashub.com/forgekit) | 20 min | 1–7 days | [x] submitted 2026-08-29 — pending approval |
 | 4 | StackShare | [stackshare.io/tools/new](https://stackshare.io/tools/new) | 15 min | 1–3 days | [ ] |
 | 5 | Crozdesk | [vendor.revleads.com/user/signup](https://vendor.revleads.com/user/signup) | 40 min | 2–5 days | [ ] |
-| 6 | G2 | [g2.com/products/new](https://www.g2.com/products/new) | 75 min | 4–8 biz days | [ ] |
+| 6 | G2 | [g2.com/products/new](https://www.g2.com/products/new) | 75 min | 4–8 biz days | [x] approved 2026-08-29 |
 | 7 | G2 Digital Markets | [app.g2digitalmarkets.com/get-listed/start](https://app.g2digitalmarkets.com/get-listed/start) | 55 min | ~1–2 weeks (Capterra first) | [ ] |
-| 8 | AlternativeTo | [alternativeto.net](https://alternativeto.net) → Suggest new application | 25 min | Months (free) / 1–2 days ($5) | [ ] |
+| 8 | AlternativeTo | [alternativeto.net/manage-item/](https://alternativeto.net/manage-item/) | 25 min | Months (free) / 1–2 days ($5) | [x] submitted 2026-08-29 |
 | 9 | Wikidata | [wikidata.org](https://www.wikidata.org) — after Crunchbase + G2 URLs exist | 45 min | Same day create; community moderation | [ ] defer |
 
 ---

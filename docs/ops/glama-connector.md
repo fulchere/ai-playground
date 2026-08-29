@@ -39,14 +39,24 @@ curl -s https://useforgekit.dev/.well-known/glama.json | jq .
 
 ## Gate
 
-- [ ] Status **Healthy** (registry listing still shows "Not tested" — run connector test with sandbox API key)
-- [ ] Tools introspected (11)
+- [x] Status **Healthy** — verified 2026-08-29 11:06 UTC (test profile: API Key + Bearer; 11 tools introspected)
+- [x] Tools introspected (11)
 - [x] Connector claimed via glama.json email match (ownership verified)
 - [ ] Badge embeddable (for awesome-mcp-servers PR, Week 2)
+
+---
+
+## Infra (Glama health probe)
+
+Glama's health check uses a non-browser HTTP client. Cloudflare **Browser Integrity Check** on `useforgekit.dev` returned 403 for `POST /mcp` without a browser-like User-Agent.
+
+**Fix:** Cloudflare page rule on `*useforgekit.dev/mcp*` → Browser Integrity Check **Off** (zone `useforgekit.dev`).
+
+**App fix (deployed):** `notifications/initialized` handler in `src/app/mcp/route.ts` — Glama sends this after `initialize`; without it the probe returned `-32601 Method not found`.
 
 ---
 
 ## Status
 
 - [x] Connector exists at [glama.ai/mcp/connectors/dev.useforgekit/forgekit](https://glama.ai/mcp/connectors/dev.useforgekit/forgekit)
-- [ ] Healthy + claimed (add connector with `fk_live_...` key in Glama dashboard)
+- [x] Healthy + claimed (sandbox API key in Glama test profile)

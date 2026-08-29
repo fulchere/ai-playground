@@ -28,6 +28,7 @@ curl -s -H "Authorization: Bearer $AGENTMAIL_API_KEY" \
 
 ## Status
 
-- [ ] Cloudflare Email Routing enabled
-- [ ] `ops@useforgekit.dev` → `forgekitagentic@agentmail.to`
-- [ ] Test verification email received in AgentMail
+- [x] Cloudflare Email Routing enabled
+- [x] `forgekitagentic@agentmail.to` destination verified (2026-08-29)
+- [x] `ops@useforgekit.dev` → `forgekitagentic@agentmail.to` (rule updated via Cloudflare API)
+- [x] Test verification email received in AgentMail (2026-08-29)

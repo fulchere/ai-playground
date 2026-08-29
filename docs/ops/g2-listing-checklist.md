@@ -10,6 +10,8 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 
 ## Claim profile
 
+- [x] Submitted and **approved** 2026-08-29 — G2 assigning categories; direct profile link via email
+
 1. Go to https://www.g2.com/products/new
 2. Product name: **ForgeKit**
 3. Category: Developer Tools → API Management (or closest match)
@@ -28,7 +30,7 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 
 **Screenshots:** Dashboard, docs playground, sample API output (OG/QR)
 
-**Pricing:** Link to https://useforgekit.dev/pricing
+**Pricing:** Link to https://useforgekit.dev/#pricing
 
 ## Review collection
 

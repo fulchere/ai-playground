@@ -97,7 +97,7 @@ https://llmstxt.info/submit/ — Standard (€0), 48h review; category **Entwick
 
 | Platform | Submitted | Live |
 |----------|-----------|------|
-| AgentNDX | | |
+| AgentNDX | 2026-08-29 | pending review (≤48h) |
 | x402-list | 2026-08-29 | pending review |
 | llmstxt.site | | |
 | llmstxt.info | | |

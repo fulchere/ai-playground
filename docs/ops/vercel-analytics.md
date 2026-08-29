@@ -27,4 +27,4 @@ First-party visit tracking (`pseo_path_visits`) continues via `ToolsAwareVisitTr
 ## Status
 
 - [x] `<Analytics />` in `src/app/layout.tsx`
-- [ ] Web Analytics enabled in Vercel dashboard (manual toggle — you’re on the Get Started screen)
+- [x] Web Analytics enabled in Vercel dashboard (`useforgekit.dev` — verified 2026-08-29, production traffic recording)

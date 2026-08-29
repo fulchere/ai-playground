@@ -14,7 +14,7 @@ Run before Show HN planning (Phase 4). All items must pass.
 | 1 | Official MCP Registry | `curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.useforgekit%2Fforgekit' \| jq -r '.servers[0].name'` → `dev.useforgekit/forgekit` | [x] |
 | 2 | Smithery — 11 tools | Visit Smithery listing; tools count = 11 | [x] |
 | 3 | Smithery config-schema | API key field maps to Authorization | [x] |
-| 4 | Glama — Healthy | Glama dashboard status Healthy | [ ] |
+| 4 | Glama — Healthy | Glama dashboard status Healthy | [x] |
 | 5 | Glama — claimed | glama.json email verified | [x] |
 | 6 | cursor.directory — safe | Scan status `safe` | [x] |
 
@@ -24,7 +24,7 @@ Run before Show HN planning (Phase 4). All items must pass.
 
 | # | Criterion | Pass |
 |---|-----------|------|
-| 7 | AgentNDX submitted or live | [ ] |
+| 7 | AgentNDX submitted or live | [x] |
 | 8 | x402-list submitted or auto-imported | [x] |
 | 9 | ≥2 secondary MCP dirs (mcp.so, MCP Server Hub, PulseMCP) | [x] |
 
@@ -46,9 +46,9 @@ Run before Show HN planning (Phase 4). All items must pass.
 
 | # | Criterion | Pass |
 |---|-----------|------|
-| 15 | Zero pending verification emails in AgentMail | [ ] |
+| 15 | Zero pending verification emails in AgentMail | [x] |
 | 16 | Weekly metrics baseline logged | [x] |
-| 17 | Entity batch minimum (G2 + AlternativeTo + SaaSHub) submitted | [ ] |
+| 17 | Entity batch minimum (G2 + AlternativeTo + SaaSHub) submitted | [x] |
 
 ---
 
@@ -68,7 +68,7 @@ Target: `level >= 4`, `markdownNegotiation.status == "pass"`
 
 | Metric | W1 | W2 |
 |--------|----|----|
-| P0 listings live with tools visible | /3 | 2/3 (Glama pending Healthy) |
+| P0 listings live with tools visible | /3 | 3/3 |
 | P1 listings submitted | | x402-list, MCP Server Hub |
 | Smithery quality score | | ≥80 (polished Aug 28) |
 | Pending verification emails | 0 | TBD |
@@ -79,4 +79,4 @@ Target: `level >= 4`, `markdownNegotiation.status == "pass"`
 
 When all P0 + engineering items pass → see [discoverability-phase1.md](../done/discoverability-phase1.md).
 
-**Do not launch Show HN until P0 listings show 11 tools live and Glama is Healthy.**
+**P0 listings are live (3/3 with 11 tools).** Remaining Show HN blockers: CDP Bazaar settlements and any open ops items in the list above.
