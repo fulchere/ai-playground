@@ -15,6 +15,13 @@ export const springReveal = {
   bounce: 0,
 };
 
+/** Cursor tracking — responsive but not bouncy */
+export const springCursor = {
+  stiffness: 100,
+  damping: 20,
+  mass: 0.5,
+};
+
 export const tweenFade = {
   type: "tween" as const,
   duration: 0.25,
