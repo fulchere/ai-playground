@@ -6,6 +6,7 @@ import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getQrUseCase, getQrUseCases } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getQrLinks } from "@/lib/pseo/links";
 
 type Props = { params: Promise<{ useCase: string }> };
@@ -30,7 +31,6 @@ export default async function QrUseCasePage({ params }: Props) {
   const useCase = getQrUseCase(slug);
   if (!useCase) notFound();
 
-  const links = await getQrLinks(slug);
   const schema = webApplication({
     name: useCase.title,
     description: useCase.description,
@@ -46,7 +46,9 @@ export default async function QrUseCasePage({ params }: Props) {
       ]}
       title={useCase.title}
       tldr={useCase.description}
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getQrLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
       demo={
         <LiveApiDemo

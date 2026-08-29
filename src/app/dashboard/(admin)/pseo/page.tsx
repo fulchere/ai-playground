@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PseoGscShell, PseoStatsShell } from "@/components/dashboard/PseoDashboardShell";
-import { PseoGscCharts } from "@/components/dashboard/PseoGscCharts";
+import { PseoGscChartsLazy } from "@/components/dashboard/PseoGscChartsLazy";
 import { PseoGscTotalsLine } from "@/components/dashboard/PseoGscTotalsLine";
 import { PseoPublishQueuePanel } from "@/components/dashboard/PseoPublishQueuePanel";
 import {
@@ -132,7 +132,7 @@ async function PseoGscSection() {
             />
 
             <div className="mt-8">
-              <PseoGscCharts
+              <PseoGscChartsLazy
                 dateSeries={gsc.dateSeries}
                 positionBuckets={gsc.positionBuckets}
                 snapshotHistory={gsc.snapshotHistory}

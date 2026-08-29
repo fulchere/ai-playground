@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
+import bundleAnalyzer from "@next/bundle-analyzer";
 import { HOMEPAGE_LINK_HEADER } from "./src/lib/discovery/link-headers";
+
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
 
 const nextConfig: NextConfig = {
   images: {
@@ -70,10 +75,16 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: true,
     cachedNavigations: true,
     prefetchInlining: true,
+    optimizePackageImports: ["lucide-react", "recharts"],
+    staleTimes: {
+      dynamic: 30,
+      static: 300,
+    },
   },
+  partialPrefetching: true,
   cacheComponents: true,
   devIndicators: false,
   htmlLimitedBots: /Googlebot|GPTBot|ChatGPT-User|ClaudeBot|PerplexityBot|Applebot/i,
 };
 
-export default nextConfig;
+export default withBundleAnalyzer(nextConfig);

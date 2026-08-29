@@ -64,6 +64,15 @@ function shouldRewriteToMarkdown(request: NextRequest): boolean {
   return isMarkdownEligiblePath(request.nextUrl.pathname);
 }
 
+function needsSessionCheck(pathname: string): boolean {
+  return (
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/auth")
+  );
+}
+
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/api/")) {
     const response = NextResponse.next({ request });
@@ -93,6 +102,16 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isSupabaseConfigured()) {
+    return withVisitorCookie(
+      request,
+      withHomepageLink(
+        withVaryAccept(NextResponse.next({ request })),
+        pathname,
+      ),
+    );
+  }
+
+  if (!needsSessionCheck(pathname)) {
     return withVisitorCookie(
       request,
       withHomepageLink(

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { trackGrowthEvent } from "@/lib/analytics/events";
 
 const VARIANTS = [
@@ -26,12 +26,15 @@ function pickVariant(): (typeof VARIANTS)[number] {
 }
 
 export function ComparisonCta({ competitor, placement = "below_table" }: ComparisonCtaProps) {
-  const [variant, setVariant] = useState<(typeof VARIANTS)[number]>(VARIANTS[0]);
+  const variant = VARIANTS[0];
 
   useEffect(() => {
-    const chosen = pickVariant();
-    setVariant(chosen);
-    trackGrowthEvent("comparison_cta_view", { competitor, placement, variant: chosen.id });
+    const tracked = pickVariant();
+    trackGrowthEvent("comparison_cta_view", {
+      competitor,
+      placement,
+      variant: tracked.id,
+    });
   }, [competitor, placement]);
 
   return (

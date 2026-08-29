@@ -7,6 +7,7 @@ import { ComparisonCta } from "@/components/pseo/ComparisonCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { comparisonPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getComparisonLinks } from "@/lib/pseo/links";
 import {
   comparisonTableRows,
@@ -134,7 +135,6 @@ export default async function ComparisonPage({ params }: Props) {
   const rows = comparisonTableRows(competitor);
   const pricing = pricingComparison(competitor);
   const migration = migrationCodeExample(competitor);
-  const links = await getComparisonLinks(slug);
 
   const schema = comparisonPage({
     title: `${competitor.name} vs ForgeKit`,
@@ -153,7 +153,9 @@ export default async function ComparisonPage({ params }: Props) {
       title={`${competitor.name} vs ForgeKit`}
       tldr={competitor.verdict}
       lastVerified={competitor.lastVerified}
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getComparisonLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Compare output with ForgeKit" />}
     >

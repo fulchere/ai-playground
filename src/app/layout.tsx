@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteMotionChrome } from "@/components/layout/SiteMotionChrome";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { AppToaster } from "@/components/ui/sonner";
+import { DeferredClientShell } from "@/components/analytics/DeferredClientShell";
+import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { ToolsAwareVisitTracker } from "@/components/analytics/ToolsAwareVisitTracker";
 import "./globals.css";
 
@@ -57,10 +56,9 @@ export default function RootLayout({
             <SiteFooter />
           </SiteMotionChrome>
         </ThemeProvider>
-        <AppToaster />
+        <DeferredClientShell />
+        <WebVitalsReporter />
         <ToolsAwareVisitTracker />
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

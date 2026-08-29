@@ -4,17 +4,22 @@ import { usePathname } from "next/navigation";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 
-function isToolRoute(pathname: string | null): boolean {
-  return pathname?.startsWith("/tools/") ?? false;
+function isLightRoute(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return (
+    pathname.startsWith("/tools/") ||
+    pathname.startsWith("/docs") ||
+    pathname.startsWith("/dashboard")
+  );
 }
 
 /**
- * Skips motion/react chrome on /tools/* for lighter LCP and INP.
+ * Skips motion/react chrome on tool, docs, and dashboard routes for lighter LCP and INP.
  */
 export function SiteMotionChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  if (isToolRoute(pathname)) {
+  if (isLightRoute(pathname)) {
     return <>{children}</>;
   }
 

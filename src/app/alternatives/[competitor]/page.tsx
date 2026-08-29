@@ -5,6 +5,7 @@ import { PageShell } from "@/components/seo/PageShell";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getAlternativeLinks } from "@/lib/pseo/links";
 import { migrationCodeExample } from "@/lib/pseo/templates";
 
@@ -31,7 +32,6 @@ export default async function AlternativePage({ params }: Props) {
   if (!competitor) notFound();
 
   const migration = migrationCodeExample(competitor);
-  const links = await getAlternativeLinks(slug);
   const schema = webPage({
     name: `ForgeKit Alternative to ${competitor.name}`,
     description: competitor.verdict ?? "",
@@ -48,7 +48,9 @@ export default async function AlternativePage({ params }: Props) {
       title={`Best ${competitor.name} Alternative: ForgeKit`}
       tldr={competitor.verdict}
       lastVerified={competitor.lastVerified}
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getAlternativeLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
     >
       <section>

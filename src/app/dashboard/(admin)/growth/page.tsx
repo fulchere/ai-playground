@@ -3,7 +3,7 @@ import {
   GrowthTopMetrics,
   GrowthTopMetricsShell,
 } from "@/components/dashboard/GrowthTopMetrics";
-import { GrowthUserCharts } from "@/components/dashboard/GrowthUserCharts";
+import { GrowthUserChartsLazy } from "@/components/dashboard/GrowthUserChartsLazy";
 import { VelocityCandidatesCard } from "@/components/dashboard/VelocityCandidatesCard";
 import { VelocityCandidatesShell } from "@/components/dashboard/VelocityCandidatesShell";
 
@@ -23,7 +23,7 @@ export default function GrowthDashboardPage() {
         <VelocityCandidatesCard />
       </Suspense>
 
-      <GrowthUserCharts />
+      <GrowthUserChartsLazy />
 
       <section className="mt-12">
         <h2 className="font-semibold">Target funnels</h2>

@@ -42,7 +42,7 @@ export default function BestApiHubPage() {
                   <td className="py-2">{utility.replace(/-/g, " ")}</td>
                   <td className="py-2">
                     {entries.filter((e) => e.utility === utility).map((e) => (
-                      <Link key={e.slug} href={`/best-api/${e.utility}/${e.language}`} className="mr-2 text-accent hover:underline">
+                      <Link prefetch={false} key={e.slug} href={`/best-api/${e.utility}/${e.language}`} className="mr-2 text-accent hover:underline">
                         {e.language}
                       </Link>
                     ))}

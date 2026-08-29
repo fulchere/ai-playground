@@ -42,6 +42,7 @@ export default function ComparisonsHubPage() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {competitors.map((c) => (
             <Link
+              prefetch={false}
               key={c.slug}
               href={`/comparisons/${c.slug}-vs-forgekit`}
               className="rounded-lg border border-border p-4 hover:border-accent"

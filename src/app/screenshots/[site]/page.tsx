@@ -8,6 +8,7 @@ import { ScreenshotPreviewLazy } from "@/components/pseo/ScreenshotPreviewLazy";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getScreenshotLinks } from "@/lib/pseo/links";
 import { COMMUNITY_TIPS, screenshotPageDataPoints } from "@/lib/pseo/templates";
 
@@ -71,7 +72,6 @@ export default async function ScreenshotSitePage({ params }: Props) {
   if (!target) notFound();
 
   const dataPoints = screenshotPageDataPoints(target);
-  const links = await getScreenshotLinks(slug);
   const schema = webApplication({
     name: `${target.name} Screenshot API`,
     description: `Capture screenshots of ${target.domain} programmatically.`,
@@ -88,7 +88,9 @@ export default async function ScreenshotSitePage({ params }: Props) {
       title={`Screenshot API for ${target.domain}`}
       tldr={`Capture ${target.domain} programmatically. Average load time ${target.loadTimeMs}ms. Built with ${target.techStack?.join(", ")}. Mobile score: ${target.mobileScore}/100.`}
       lastVerified="2026-02-01"
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getScreenshotLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
       demo={
         <div>

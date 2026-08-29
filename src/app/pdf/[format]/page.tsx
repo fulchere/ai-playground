@@ -6,6 +6,7 @@ import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getPdfFormat, getPdfFormats } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getPdfLinks } from "@/lib/pseo/links";
 
 type Props = { params: Promise<{ format: string }> };
@@ -30,7 +31,6 @@ export default async function PdfFormatPage({ params }: Props) {
   const format = getPdfFormat(slug);
   if (!format) notFound();
 
-  const links = await getPdfLinks(slug);
   const schema = webApplication({
     name: format.title,
     description: format.description,
@@ -46,7 +46,9 @@ export default async function PdfFormatPage({ params }: Props) {
       ]}
       title={format.title}
       tldr={`Convert ${format.format} to PDF with ForgeKit's API. Full CSS and JavaScript rendering, async jobs, and webhook callbacks.`}
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getPdfLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
       demo={
         <LiveApiDemo

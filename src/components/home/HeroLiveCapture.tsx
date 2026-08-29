@@ -54,17 +54,7 @@ export function HeroLiveCapture() {
           {live ? "1 credit" : "…"}
         </span>
       </div>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- live capture may be data: or CDN URL
-        <img
-          src={src}
-          alt="Live screenshot capture of example.com via ForgeKit API"
-          width={HERO_WIDTH}
-          height={HERO_HEIGHT}
-          decoding="async"
-          className="aspect-[16/10] w-full object-cover object-top"
-        />
-      ) : (
+      <div className="relative aspect-[16/10] w-full">
         <Image
           src={heroPoster}
           alt="Screenshot capture of example.com via ForgeKit API"
@@ -74,9 +64,22 @@ export function HeroLiveCapture() {
           sizes="(max-width: 1023px) 100vw, 540px"
           quality={75}
           placeholder="blur"
-          className="aspect-[16/10] h-auto w-full object-cover object-top"
+          className="h-full w-full object-cover object-top"
         />
-      )}
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- live capture may be data: or CDN URL
+          <img
+            src={src}
+            alt=""
+            width={HERO_WIDTH}
+            height={HERO_HEIGHT}
+            decoding="async"
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300"
+            style={{ opacity: live ? 1 : 0 }}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

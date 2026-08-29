@@ -1,7 +1,8 @@
 import { getCursorDeeplink } from "@/lib/discovery/mcp-install.server";
 import { HeroSection } from "@/components/home/HeroSection";
+import { HeroStatic } from "@/components/home/HeroStatic";
 import { ToolsGrid } from "@/components/home/ToolsGrid";
-import { PricingSection } from "@/components/pricing/PricingSection";
+import { PricingSectionLazy } from "@/components/pricing/PricingSectionLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata = buildMetadata({
@@ -16,9 +17,11 @@ export default function HomePage() {
 
   return (
     <>
-      <HeroSection cursorDeeplink={cursorDeeplink} />
+      <HeroSection>
+        <HeroStatic cursorDeeplink={cursorDeeplink} />
+      </HeroSection>
       <ToolsGrid />
-      <PricingSection />
+      <PricingSectionLazy />
     </>
   );
 }

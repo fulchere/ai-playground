@@ -45,7 +45,7 @@ export default function IntegrationsHubPage() {
           <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((i) => (
               <li key={i.slug}>
-                <Link href={`/integrations/${i.slug}`} className="text-accent hover:underline">{i.name}</Link>
+                <Link prefetch={false} href={`/integrations/${i.slug}`} className="text-accent hover:underline">{i.name}</Link>
               </li>
             ))}
           </ul>

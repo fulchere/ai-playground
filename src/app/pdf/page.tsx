@@ -46,7 +46,7 @@ export default function PdfHubPage() {
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {formats.map((f) => (
             <li key={f.slug}>
-              <Link href={`/pdf/${f.slug}`} className="text-accent hover:underline">{f.title}</Link>
+              <Link prefetch={false} href={`/pdf/${f.slug}`} className="text-accent hover:underline">{f.title}</Link>
               <span className="ml-2 text-sm text-muted">- {f.description.slice(0, 60)}…</span>
             </li>
           ))}

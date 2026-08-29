@@ -45,7 +45,7 @@ export default function QrCodesHubPage() {
               <h3 className="font-semibold capitalize">{cat}</h3>
               <ul className="mt-2 text-sm">
                 {useCases.filter((u) => u.category === cat).slice(0, 3).map((u) => (
-                  <li key={u.slug}><Link href={`/qr-codes/${u.slug}`} className="text-muted hover:text-foreground">{u.title}</Link></li>
+                  <li key={u.slug}><Link prefetch={false} href={`/qr-codes/${u.slug}`} className="text-muted hover:text-foreground">{u.title}</Link></li>
                 ))}
               </ul>
             </div>
@@ -57,7 +57,7 @@ export default function QrCodesHubPage() {
         <h2>All use cases</h2>
         <ul className="mt-4 columns-2 gap-4 text-sm">
           {getQrUseCases().slice(0, 40).map((u) => (
-            <li key={u.slug}><Link href={`/qr-codes/${u.slug}`} className="text-accent hover:underline">{u.title}</Link></li>
+            <li key={u.slug}><Link prefetch={false} href={`/qr-codes/${u.slug}`} className="text-accent hover:underline">{u.title}</Link></li>
           ))}
         </ul>
       </section>

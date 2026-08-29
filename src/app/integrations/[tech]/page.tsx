@@ -5,6 +5,7 @@ import { PageShell } from "@/components/seo/PageShell";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { article, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegration, getIntegrations } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getIntegrationLinks } from "@/lib/pseo/links";
 import { COMMUNITY_TIPS } from "@/lib/pseo/templates";
 
@@ -30,7 +31,6 @@ export default async function IntegrationPage({ params }: Props) {
   const integration = getIntegration(slug);
   if (!integration) notFound();
 
-  const links = await getIntegrationLinks(slug);
   const schema = article({
     headline: `ForgeKit ${integration.name} Integration`,
     description: integration.description,
@@ -48,7 +48,9 @@ export default async function IntegrationPage({ params }: Props) {
       title={`ForgeKit + ${integration.name}`}
       tldr={integration.description}
       lastVerified="2026-02-01"
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getIntegrationLinks(slug)} />
+      }
       schemaScript={jsonLdScript(schema)}
     >
       <section>

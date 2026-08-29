@@ -31,7 +31,7 @@ export default function AlternativesHubPage() {
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {competitors.map((c) => (
             <li key={c.slug}>
-              <Link href={`/alternatives/${c.slug}`} className="text-accent hover:underline">
+              <Link prefetch={false} href={`/alternatives/${c.slug}`} className="text-accent hover:underline">
                 {c.name} alternative
               </Link>
             </li>

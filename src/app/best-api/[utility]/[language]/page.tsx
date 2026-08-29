@@ -5,6 +5,7 @@ import { PageShell } from "@/components/seo/PageShell";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries, getBestApiEntry } from "@/lib/pseo/data";
+import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getBestApiLinks } from "@/lib/pseo/links";
 
 type Props = { params: Promise<{ utility: string; language: string }> };
@@ -33,7 +34,6 @@ export default async function BestApiPage({ params }: Props) {
   if (!entry) notFound();
 
   const langName = language === "nodejs" ? "Node.js" : language === "csharp" ? "C#" : language.charAt(0).toUpperCase() + language.slice(1);
-  const links = await getBestApiLinks(utility, language);
   const schema = webPage({
     name: entry.title,
     description: entry.description,
@@ -49,7 +49,11 @@ export default async function BestApiPage({ params }: Props) {
       ]}
       title={entry.title}
       tldr={entry.description}
-      relatedLinks={links}
+      relatedLinksSlot={
+        <RelatedLinksSection
+          loader={() => getBestApiLinks(utility, language)}
+        />
+      }
       schemaScript={jsonLdScript(schema)}
     >
       <section>

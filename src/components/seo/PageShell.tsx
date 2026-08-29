@@ -11,6 +11,7 @@ export type PageShellProps = {
   lastVerified?: string;
   children: ReactNode;
   relatedLinks?: InternalLink[];
+  relatedLinksSlot?: ReactNode;
   schemaScript?: string;
   demo?: ReactNode;
 };
@@ -22,6 +23,7 @@ export function PageShell({
   lastVerified,
   children,
   relatedLinks,
+  relatedLinksSlot,
   schemaScript,
   demo,
 }: PageShellProps) {
@@ -47,9 +49,10 @@ export function PageShell({
       </header>
       {demo && <div className="mt-8">{demo}</div>}
       <div className="prose prose-invert mt-8 max-w-prose">{children}</div>
-      {relatedLinks && relatedLinks.length > 0 && (
-        <RelatedPages links={relatedLinks} />
-      )}
+      {relatedLinksSlot ??
+        (relatedLinks && relatedLinks.length > 0 ? (
+          <RelatedPages links={relatedLinks} />
+        ) : null)}
     </article>
   );
 }

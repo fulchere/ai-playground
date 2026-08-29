@@ -80,7 +80,7 @@ export default function ScreenshotsHubPage() {
         <ul className="columns-2 gap-4">
           {topTargets.map((t) => (
             <li key={t.slug}>
-              <Link href={`/screenshots/${t.slug}`} className="text-accent hover:underline">
+              <Link prefetch={false} href={`/screenshots/${t.slug}`} className="text-accent hover:underline">
                 {t.name} ({t.domain})
               </Link>
             </li>
@@ -95,7 +95,7 @@ export default function ScreenshotsHubPage() {
             <h3 className="font-semibold"><Link href="/screenshots/saas" className="hover:text-accent">SaaS</Link></h3>
             <ul className="mt-2 text-sm">
               {saas.map((t) => (
-                <li key={t.slug}><Link href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
+                <li key={t.slug}><Link prefetch={false} href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
               ))}
             </ul>
           </div>
@@ -103,7 +103,7 @@ export default function ScreenshotsHubPage() {
             <h3 className="font-semibold"><Link href="/screenshots/news" className="hover:text-accent">News</Link></h3>
             <ul className="mt-2 text-sm">
               {news.map((t) => (
-                <li key={t.slug}><Link href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
+                <li key={t.slug}><Link prefetch={false} href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
               ))}
             </ul>
           </div>
@@ -111,7 +111,7 @@ export default function ScreenshotsHubPage() {
             <h3 className="font-semibold"><Link href="/screenshots/ecommerce" className="hover:text-accent">E-commerce</Link></h3>
             <ul className="mt-2 text-sm">
               {ecommerce.map((t) => (
-                <li key={t.slug}><Link href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
+                <li key={t.slug}><Link prefetch={false} href={`/screenshots/${t.slug}`} className="text-muted hover:text-foreground">{t.name}</Link></li>
               ))}
             </ul>
           </div>
