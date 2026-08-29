@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminUsersShell } from "@/components/dashboard/AdminUsersShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -137,6 +138,19 @@ export function AdminUserPanel() {
 
   const heading = adminsOnly ? "Current admins" : "All users";
 
+  if (loading) {
+    return (
+      <>
+        {error ? (
+          <p className="mt-8 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+            {error}
+          </p>
+        ) : null}
+        <AdminUsersShell heading={heading} pending />
+      </>
+    );
+  }
+
   return (
     <div className="mt-8">
       <section className="border border-border bg-card p-6">
@@ -176,9 +190,7 @@ export function AdminUserPanel() {
           </p>
         ) : null}
 
-        {loading ? (
-          <p className="mt-4 text-sm text-muted">Loading…</p>
-        ) : filteredUsers.length === 0 ? (
+        {filteredUsers.length === 0 ? (
           <p className="mt-4 text-sm text-muted">No users found.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">

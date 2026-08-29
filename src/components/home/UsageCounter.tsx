@@ -23,7 +23,7 @@ export function UsageCounter() {
     if (stats) spring.set(stats.totalCalls);
   }, [stats, spring]);
 
-  if (!stats) return null;
+  if (!stats || stats.activeDevs30d < 5) return null;
 
   return (
     <motion.div

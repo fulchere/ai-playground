@@ -31,7 +31,7 @@ Get an API key: [auth.md](https://useforgekit.dev/auth.md)
 ## Install
 
 ```bash
-npx skills add useforgekit/forgekit-agent-plugin
+npx skills add fulchere/forgekit-agent-plugin
 ```
 
 Submit repo to [cursor.directory/plugins/new](https://cursor.directory/plugins/new) after pushing to GitHub.

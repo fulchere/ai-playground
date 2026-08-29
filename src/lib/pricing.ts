@@ -60,7 +60,7 @@ export const PRICING_TIERS: PricingTier[] = [
     overagePerCredit: null,
     rateLimitPerMin: 20,
     watermark: true,
-    mcpAccess: false,
+    mcpAccess: true,
     webhooks: false,
     priorityQueue: false,
     sla: null,

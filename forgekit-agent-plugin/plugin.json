@@ -5,7 +5,7 @@
   "author": "ForgeKit",
   "license": "MIT",
   "homepage": "https://useforgekit.dev",
-  "repository": "https://github.com/useforgekit/forgekit-agent-plugin",
+  "repository": "https://github.com/fulchere/forgekit-agent-plugin",
   "mcp": "./mcp.json",
   "skills": "./skills",
   "rules": "./rules"

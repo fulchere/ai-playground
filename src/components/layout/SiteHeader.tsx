@@ -118,7 +118,7 @@ export function SiteHeader() {
           </Link>
           {isAdmin ? (
             <Link
-              href="/dashboard/admin"
+              href="/dashboard/growth"
               className="transition-colors duration-150 hover:text-foreground"
             >
               Admin
@@ -133,7 +133,7 @@ export function SiteHeader() {
               </p>
               {isAdmin ? (
                 <Link
-                  href="/dashboard/admin"
+                  href="/dashboard/growth"
                   className="text-sm text-muted transition-colors duration-150 hover:text-foreground sm:hidden"
                 >
                   Admin

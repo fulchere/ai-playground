@@ -9,7 +9,7 @@ Publish ForgeKit to [Smithery](https://smithery.ai/new). Auth-gated servers use 
 ```bash
 smithery auth login
 
-smithery mcp publish "https://useforgekit.dev/mcp" -n @useforgekit/forgekit \
+smithery mcp publish "https://useforgekit.dev/mcp" -n @fulcherethan/forgekit \
   --config-schema '{
     "type": "object",
     "properties": {

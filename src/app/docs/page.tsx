@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { OPENAPI_SPEC } from "@/lib/openapi";
 import { ApiPlayground } from "@/components/docs/ApiPlayground";
 import { McpInstallSection } from "@/components/docs/McpInstallSection";
-import { TestimonialsStrip } from "@/components/testimonials/TestimonialsStrip";
 import { apiReferenceSchema, jsonLdScript } from "@/lib/seo/schema";
 
 const ENDPOINTS = Object.entries(OPENAPI_SPEC.paths).map(([path, methods]) => ({
@@ -97,8 +96,6 @@ export default function DocsPage() {
           Review us on G2
         </a>
       </div>
-
-      <TestimonialsStrip />
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold">Authentication</h2>

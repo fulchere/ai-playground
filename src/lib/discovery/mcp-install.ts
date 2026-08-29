@@ -13,7 +13,7 @@ export const MCP_INSTALL = {
   mcpUrl: `${APP_URL}/mcp`,
   serverCard: `${APP_URL}/.well-known/mcp/server-card.json`,
   agentJson: `${APP_URL}/.well-known/agent.json`,
-  smitheryUrl: "https://smithery.ai/server/@useforgekit/forgekit",
+  smitheryUrl: "https://smithery.ai/servers/@fulcherethan/forgekit",
   glamaUrl: "https://glama.ai/mcp/connectors",
   cursorDeeplink: `cursor://anysphere.cursor-deeplink/mcp/install?name=forgekit&config=${Buffer.from(
     JSON.stringify({ url: `${APP_URL}/mcp` }),

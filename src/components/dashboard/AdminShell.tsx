@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const ADMIN_NAV = [
   { href: "/dashboard/growth", label: "Usage metrics" },
@@ -17,6 +18,13 @@ function isActive(pathname: string, href: string, exact?: boolean): boolean {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    for (const item of ADMIN_NAV) {
+      router.prefetch(item.href);
+    }
+  }, [router]);
 
   return (
     <div className="mx-auto flex max-w-6xl gap-10 px-4 py-12 sm:px-6">
@@ -31,6 +39,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={`border-l-2 py-2 pl-3 text-sm transition-colors duration-150 ${
                   active
                     ? "-ml-px border-accent text-foreground"

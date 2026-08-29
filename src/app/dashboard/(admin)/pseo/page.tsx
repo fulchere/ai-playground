@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import { PseoGscShell, PseoStatsShell } from "@/components/dashboard/PseoDashboardShell";
 import { PseoGscCharts } from "@/components/dashboard/PseoGscCharts";
 import { PseoGscTotalsLine } from "@/components/dashboard/PseoGscTotalsLine";
@@ -18,8 +16,6 @@ import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
 import { getPublishQueueStats } from "@/lib/pseo/publish-queue";
 import { decidePublishCadence } from "@/lib/pseo/pilot-gate";
 import { buildPruneReport } from "@/lib/pseo/prune-candidates";
-
-export const instant = false;
 
 function buildSegments(stats: Awaited<ReturnType<typeof getPseoDbStats>>) {
   return Object.entries(stats.byTemplate)
@@ -224,10 +220,7 @@ async function PseoGscSection() {
   );
 }
 
-export default async function PseoMonitoringDashboard() {
-  await connection();
-  await requireAdminPage("/dashboard/pseo");
-
+export default function PseoMonitoringDashboard() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">pSEO ops</h1>

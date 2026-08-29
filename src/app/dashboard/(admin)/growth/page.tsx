@@ -1,19 +1,13 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { requireAdminPage } from "@/lib/auth/require-admin-page";
 import {
   GrowthTopMetrics,
   GrowthTopMetricsShell,
 } from "@/components/dashboard/GrowthTopMetrics";
 import { GrowthUserCharts } from "@/components/dashboard/GrowthUserCharts";
 import { VelocityCandidatesCard } from "@/components/dashboard/VelocityCandidatesCard";
+import { VelocityCandidatesShell } from "@/components/dashboard/VelocityCandidatesShell";
 
-export const instant = false;
-
-export default async function GrowthDashboardPage() {
-  await connection();
-  await requireAdminPage("/dashboard/growth");
-
+export default function GrowthDashboardPage() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Usage metrics</h1>
@@ -25,7 +19,9 @@ export default async function GrowthDashboardPage() {
         <GrowthTopMetrics />
       </Suspense>
 
-      <VelocityCandidatesCard />
+      <Suspense fallback={<VelocityCandidatesShell pending />}>
+        <VelocityCandidatesCard />
+      </Suspense>
 
       <GrowthUserCharts />
 
