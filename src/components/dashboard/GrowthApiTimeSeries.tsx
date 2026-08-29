@@ -12,14 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
-const CHART_COLORS = {
-  axis: "#8a8a93",
-  grid: "#242728",
-  apiKey: "#f97316",
-  x402: "#22c55e",
-  tooltipBg: "#0d0d0d",
-};
+import { chartColors as CHART_COLORS } from "@/lib/chart-colors";
 
 type CallsOverTimePoint = {
   date: string;

@@ -16,11 +16,11 @@ export function renderOgImage({
 }: OgImageProps) {
   const bg =
     template === "gradient"
-      ? "linear-gradient(135deg, #18181b 0%, #431407 100%)"
+      ? "linear-gradient(135deg, #140400 0%, #2a1000 100%)"
       : template === "minimal"
-        ? "#fafafa"
-        : "#18181b";
-  const fg = template === "minimal" ? "#18181b" : "#fafafa";
+        ? "#fffbf5"
+        : "#140400";
+  const fg = template === "minimal" ? "#140400" : "#fffbf5";
 
   const version = createHash("sha256")
     .update(JSON.stringify({ title, description, template, watermark }))

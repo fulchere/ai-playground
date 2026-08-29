@@ -32,17 +32,17 @@ export function BaseEmail({
     <Html>
       <Head />
       <Preview>{preview}</Preview>
-      <Body style={{ backgroundColor: "#18181b", fontFamily: "sans-serif" }}>
+      <Body style={{ backgroundColor: "#140400", fontFamily: "sans-serif" }}>
         <Container style={{ margin: "0 auto", padding: "32px 16px", maxWidth: "560px" }}>
-          <Heading style={{ color: "#fafafa", fontSize: "22px" }}>{title}</Heading>
-          <Section style={{ color: "#a1a1aa", fontSize: "15px", lineHeight: "1.6" }}>
+          <Heading style={{ color: "#fffbf5", fontSize: "22px" }}>{title}</Heading>
+          <Section style={{ color: "#b8967a", fontSize: "15px", lineHeight: "1.6" }}>
             {children}
           </Section>
           {cta ? (
             <Button
               href={cta.href}
               style={{
-                backgroundColor: "#ea580c",
+                backgroundColor: "#d93e00",
                 color: "#fff",
                 padding: "12px 20px",
                 borderRadius: "6px",

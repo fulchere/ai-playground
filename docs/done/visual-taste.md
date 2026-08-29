@@ -61,3 +61,10 @@ Browser (dev server):
 - Canvas → Raycast `#07080a`, hairlines `#242728`, surface ladder `#0d0d0d` / `#101111`
 - Orange accent → **1px inset tick** on `.btn-primary` (Linear-style), not orange CTA fills
 - Hero → live screenshot of `example.com` at 1280×720 via [`HeroLiveCapture`](../src/components/home/HeroLiveCapture.tsx) + shared [`demo-screenshot.ts`](../src/lib/demo-screenshot.ts)
+
+## Third pass (2026-08-29)
+
+- Replaced **IBM Plex Sans + IBM Plex Mono** with **Source Sans 3 + Source Code Pro** ([`src/app/layout.tsx`](../src/app/layout.tsx))
+- Added `.ui-label` utility in [`src/app/globals.css`](../src/app/globals.css) for section/table labels
+- Removed mono + uppercase + wide tracking from UI labels across admin shell, growth dashboards, pricing, and related pages — mono reserved for code, URLs, IDs, and tabular data
+- Updated [`.agents/skills/forgekit-taste/SKILL.md`](../../.agents/skills/forgekit-taste/SKILL.md) typography rules

@@ -97,7 +97,7 @@ export function PricingSection() {
               }`}
             >
               {isPopular && (
-                <span className="mb-3 flex w-fit items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span className="ui-label mb-3 flex w-fit items-center gap-1.5">
                   <span className="accent-dot-round" aria-hidden />
                   Recommended
                 </span>

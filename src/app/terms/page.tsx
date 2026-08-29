@@ -14,7 +14,7 @@ export default function TermsPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Terms of Service</h1>
       <p className="mt-2 text-sm text-muted">Last updated: August 27, 2026</p>
 
-      <div className="prose prose-neutral mt-10 max-w-none dark:prose-invert">
+      <div className="prose prose-invert mt-10 max-w-none">
         <p>
           By using ForgeKit APIs, MCP server, or dashboard at{" "}
           <Link href="/">useforgekit.dev</Link>, you agree to these terms.

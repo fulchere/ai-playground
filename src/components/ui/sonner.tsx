@@ -8,9 +8,9 @@ export function AppToaster() {
       theme="dark"
       toastOptions={{
         style: {
-          background: "#0d0d0d",
-          border: "1px solid #242728",
-          color: "#f7f8f8",
+          background: "#1a0800",
+          border: "1px solid #5c3a20",
+          color: "#fffbf5",
         },
       }}
     />

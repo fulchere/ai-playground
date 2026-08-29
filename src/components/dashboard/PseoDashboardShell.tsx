@@ -17,12 +17,7 @@ import {
   YAxis,
 } from "recharts";
 
-const CHART_COLORS = {
-  axis: "#8a8a93",
-  grid: "#242728",
-  impressions: "#3b82f6",
-  position: "#f97316",
-};
+import { chartColors as CHART_COLORS } from "@/lib/chart-colors";
 
 function QueueCardsShell({ pending }: { pending: boolean }) {
   return (

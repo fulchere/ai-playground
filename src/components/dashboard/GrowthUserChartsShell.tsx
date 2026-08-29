@@ -88,7 +88,7 @@ export function GrowthUserChartsShell({ pending = true }: { pending?: boolean })
             ] as const
           ).map(([label, value]) => (
             <div key={label} className="border border-border bg-card p-4">
-              <dt className="font-mono text-xs text-muted">{label}</dt>
+              <dt className="ui-label">{label}</dt>
               <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
                 <AnimatedNumber
                   value={value}

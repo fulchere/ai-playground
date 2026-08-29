@@ -17,10 +17,10 @@ export function ForgeMark({ size = 20, className, ...props }: ForgeMarkProps) {
       className={className}
       {...props}
     >
-      <rect width="32" height="32" rx="7" fill="#0d0d0d" />
-      <rect x="0" y="8" width="2.5" height="16" fill="#f97316" />
+      <rect width="32" height="32" rx="7" fill="#1a0800" />
+      <rect x="0" y="8" width="2.5" height="16" fill="#ff4801" />
       <path
-        fill="#f7f8f8"
+        fill="#fffbf5"
         d="M9.5 8.5h13v3H13v2.75h8v3H13V23.5H9.5V8.5z"
       />
     </svg>

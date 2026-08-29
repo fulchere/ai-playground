@@ -13,16 +13,7 @@ import {
 } from "recharts";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { formatUsdcMicro } from "@/lib/api/catalog";
-
-const CHART_COLORS = {
-  axis: "#8a8a93",
-  grid: "#242728",
-  fill: "#f97316",
-  settled: "#22c55e",
-  challenge: "#a1a1aa",
-  failed: "#ef4444",
-  tooltipBg: "#0d0d0d",
-};
+import { chartColors as CHART_COLORS } from "@/lib/chart-colors";
 
 type X402PanelProps = {
   summary: {
@@ -112,25 +103,25 @@ export function GrowthX402Panel({
 
       <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="border border-border bg-card p-4">
-          <dt className="font-mono text-xs text-muted">402 challenges</dt>
+          <dt className="ui-label">402 challenges</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums">
             <AnimatedNumber value={summary.challenges} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
-          <dt className="font-mono text-xs text-muted">Settlements</dt>
-          <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-green-500">
+          <dt className="ui-label">Settlements</dt>
+          <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-success">
             <AnimatedNumber value={summary.settled} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
-          <dt className="font-mono text-xs text-muted">Failed</dt>
-          <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-red-400">
+          <dt className="ui-label">Failed</dt>
+          <dd className="mt-1 font-mono text-2xl font-bold tabular-nums text-error">
             <AnimatedNumber value={summary.failed} pending={pending} />
           </dd>
         </div>
         <div className="border border-border bg-card p-4">
-          <dt className="font-mono text-xs text-muted">USDC volume</dt>
+          <dt className="ui-label">USDC volume</dt>
           <dd className="mt-1 font-mono text-2xl font-bold tabular-nums">
             <AnimatedNumber
               value={summary.usdcMicro}
@@ -252,7 +243,7 @@ export function GrowthX402Panel({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-wider text-muted">
+                <tr className="ui-label border-b border-border text-left">
                   <th className="px-2 py-2">Time</th>
                   <th className="px-2 py-2">Operation</th>
                   <th className="px-2 py-2">Route</th>

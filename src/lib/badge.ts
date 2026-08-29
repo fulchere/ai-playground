@@ -33,7 +33,7 @@ export function watermarkSvgLabel(
 }
 
 export function watermarkHtmlFooter(): string {
-  return `<div style="position:fixed;bottom:8px;right:12px;opacity:0.55;font-size:11px;font-family:sans-serif;color:#888">Made with ForgeKit · useforgekit.dev</div>`;
+  return `<div style="position:fixed;bottom:8px;right:12px;opacity:0.55;font-size:11px;font-family:sans-serif;color:#b8967a">Made with ForgeKit · useforgekit.dev</div>`;
 }
 
 export async function applyBadgeToPng(

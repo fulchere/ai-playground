@@ -29,7 +29,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-6xl gap-10 px-4 py-12 sm:px-6">
       <aside className="w-44 shrink-0">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-wider text-muted">
+        <p className="ui-label mb-3">
           Admin
         </p>
         <nav className="flex flex-col border-l border-border" aria-label="Admin sections">

@@ -178,7 +178,7 @@ async function buildPlaceholderScreenshot(
   const label = escapeSvgText(
     payload.url ?? (payload.html ? "html-body" : "no url"),
   );
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect fill="#18181b" width="${width}" height="${height}"/><text x="40" y="60" fill="#fafafa" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#a1a1aa" font-size="14" font-family="monospace">${label}</text>${badge}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect fill="#140400" width="${width}" height="${height}"/><text x="40" y="60" fill="#fffbf5" font-size="24" font-family="sans-serif">Screenshot Preview</text><text x="40" y="100" fill="#b8967a" font-size="14" font-family="monospace">${label}</text>${badge}</svg>`;
   const sharp = (await import("sharp")).default;
   const raw = await sharp(Buffer.from(svg)).png().toBuffer();
   return { raw, format };

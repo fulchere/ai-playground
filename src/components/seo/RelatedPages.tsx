@@ -22,7 +22,7 @@ export function RelatedPages({
       <h2 className="text-lg font-semibold">{title}</h2>
       {grouped.hub.length > 0 && (
         <div className="mt-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Hub</p>
+          <p className="ui-label">Hub</p>
           <ul className="mt-2 space-y-1">
             {grouped.hub.map((link) => (
               <li key={link.href}>
@@ -36,7 +36,7 @@ export function RelatedPages({
       )}
       {grouped.sibling.length > 0 && (
         <div className="mt-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Similar pages</p>
+          <p className="ui-label">Similar pages</p>
           <ul className="mt-2 space-y-1">
             {grouped.sibling.map((link) => (
               <li key={link.href}>
@@ -50,7 +50,7 @@ export function RelatedPages({
       )}
       {grouped.cross_category.length > 0 && (
         <div className="mt-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Cross-category</p>
+          <p className="ui-label">Cross-category</p>
           <ul className="mt-2 space-y-1">
             {grouped.cross_category.map((link) => (
               <li key={link.href}>
@@ -64,7 +64,7 @@ export function RelatedPages({
       )}
       {grouped.editorial.length > 0 && (
         <div className="mt-4">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Resources</p>
+          <p className="ui-label">Resources</p>
           <ul className="mt-2 space-y-1">
             {grouped.editorial.map((link) => (
               <li key={link.href}>

@@ -5,7 +5,7 @@ description: ForgeKit visual taste - quiet dark developer-tool UI. Use when buil
 
 # ForgeKit Taste
 
-Quiet developer-tool aesthetic. Dark ink canvas, orange accent, IBM Plex, hairline borders, product-as-hero. Motion is restrained and frequency-gated.
+Quiet developer-tool aesthetic. Warm dark espresso canvas, Cloudflare orange accent, Source Sans 3, hairline borders, product-as-hero. Motion is restrained and frequency-gated.
 
 ## Personality
 
@@ -17,15 +17,20 @@ ForgeKit is a utility API product (screenshots, PDFs, OG images, QR, JSON). It i
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-background` | `#07080a` | Canvas (Raycast) |
-| `--color-foreground` | `#f7f8f8` | Primary text |
-| `--color-muted` | `#8a8a93` | Secondary text |
-| `--color-border` | `#242728` | Hairlines |
-| `--color-card` | `#0d0d0d` | Elevated surface |
-| `--color-surface-raised` | `#101111` | Raised panels |
-| `--color-accent` | `#f97316` | **1px ticks & dots only** - not button fills |
-| `--color-accent-hover` | `#ea580c` | Hover on accent |
-| `--color-accent-muted` | `#431407` | Accent tint backgrounds |
+| `--color-background` | `#140400` | Canvas (warm espresso) |
+| `--color-foreground` | `#fffbf5` | Primary text |
+| `--color-foreground-secondary` | `#ebd5c1` | Secondary text |
+| `--color-muted` | `#b8967a` | Tertiary / muted text |
+| `--color-border` | `#5c3a20` | Hairlines |
+| `--color-border-subtle` | `#4a2a10` | Subtle borders |
+| `--color-card` | `#1a0800` | Elevated surface |
+| `--color-surface-raised` | `#2a1000` | Raised panels |
+| `--color-accent` | `#ff4801` | **1px ticks & dots only** - not button fills |
+| `--color-accent-hover` | `#d93e00` | Hover on accent |
+| `--color-accent-light` | `#ff7038` | Link hover, light accent |
+| `--color-accent-muted` | `#2a1000` | Accent tint backgrounds |
+| `--color-success` | `oklch(72.3% 0.219 149.579)` | Pass / success states |
+| `--color-error` | `oklch(63.7% 0.237 25.331)` | Fail / error states |
 
 Depth = surface ladder + 1px borders. **No drop shadows** on panels. Orange accent is a **1px tick or dot** (Linear-style), not a CTA fill - primary buttons use `.btn-primary` (white fill + inset orange tick).
 
@@ -33,17 +38,19 @@ Depth = surface ladder + 1px borders. **No drop shadows** on panels. Orange acce
 
 | Role | Face | Size | Weight | Tracking |
 | --- | --- | --- | --- | --- |
-| Display H1 | IBM Plex Sans | 36–44px | 600 | `-0.02em` |
-| Section H2 | IBM Plex Sans | 22–24px | 600 | `-0.012em` |
-| Body | IBM Plex Sans | 15px | 400 | `0` |
-| UI / nav / buttons | IBM Plex Sans | 13–14px | 500 | `0` |
-| Endpoints / code | IBM Plex Mono | 11–13px | 400 | `0` |
+| Display H1 | Source Sans 3 | 36–44px | 600 | `-0.02em` |
+| Section H2 | Source Sans 3 | 22–24px | 600 | `-0.012em` |
+| Body | Source Sans 3 | 15px | 400 | `0` |
+| UI / nav / buttons | Source Sans 3 | 13–14px | 500 | `0` |
+| UI labels (section, table headers) | Source Sans 3 | 12px | 500 | `0` — use `.ui-label` |
+| Endpoints / code | Source Code Pro | 11–13px | 400 | `0` |
 
 - Prose max-width: **65ch / ~692px**.
 - Tool workspace can be wider (`max-w-4xl`–`max-w-6xl`).
 - `tabular-nums` on prices, dimensions, counters.
 - Use `…` not `...` in UI copy.
 - Bold for UI emphasis; italic only in prose citations.
+- **UI labels use sans (`.ui-label`), never mono + uppercase + wide tracking** — reserve mono for code, URLs, IDs, and tabular data.
 
 ## Radius
 
@@ -76,8 +83,8 @@ UI animations stay **under 300ms**. Never `ease-in` on UI. Never `scale(0)` - st
 
 Delete on sight:
 
-- Geist, Inter, Plus Jakarta, Space Grotesk as primary UI face
-- shadcn zinc hexes (`#09090b`, `#18181b`, `#27272a`) - use ForgeKit ink palette
+- Geist, Inter, Plus Jakarta, Space Grotesk, IBM Plex as primary UI face
+- shadcn zinc hexes (`#09090b`, `#18181b`, `#27272a`) and legacy cool ink (`#07080a`, `#242728`) - use ForgeKit warm tokens from `globals.css`
 - Purple/indigo gradients, glassmorphism, mesh/aurora backgrounds
 - Two-CTA heroes (primary + outline secondary)
 - 6× icon+title+blurb feature grids
@@ -91,6 +98,7 @@ Delete on sight:
 - Generic copy: Supercharge, Unlock, Seamless, Trusted by
 - Animation on keyboard / 100+/day actions
 - Scroll-reveal on every section
+- Mono + uppercase + `tracking-wider` on UI labels (section headers, table headers, nav labels)
 - Idle loop animations (blinking cursors, floating orbs)
 
 ## Component recipes
@@ -143,7 +151,8 @@ When reviewing UI, use a Before/After table:
 | --- | --- | --- |
 | `rounded-xl border bg-card p-6` | `border border-border bg-card p-6` (no radius) | Panels are workspaces, not cards |
 | Two CTAs in hero | One CTA + text link | Template hero pattern |
-| Geist Sans | IBM Plex Sans | Default AI typeface |
+| Geist Sans | Source Sans 3 | Default AI typeface |
+| `font-mono uppercase tracking-wider` on labels | `.ui-label` (sans, sentence case) | AI dashboard slop pattern |
 
 ## References
 

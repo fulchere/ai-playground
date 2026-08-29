@@ -142,7 +142,7 @@ export function AdminUserPanel() {
     return (
       <>
         {error ? (
-          <p className="mt-8 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <p className="mt-8 rounded-lg border border-error/30 bg-error/10 px-4 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
@@ -185,7 +185,7 @@ export function AdminUserPanel() {
         </form>
 
         {error ? (
-          <p className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <p className="mt-4 rounded-lg border border-error/30 bg-error/10 px-4 py-2 text-sm text-error">
             {error}
           </p>
         ) : null}
@@ -216,9 +216,9 @@ export function AdminUserPanel() {
                       <p
                         className={
                           user.trust_status === "blocked"
-                            ? "text-red-400"
+                            ? "text-error"
                             : user.trust_status === "trusted"
-                              ? "text-green-500"
+                              ? "text-success"
                               : "text-muted"
                         }
                       >
@@ -244,7 +244,7 @@ export function AdminUserPanel() {
                     <td className="py-3 pr-4">{user.subscription_tier}</td>
                     <td className="py-3 pr-4">
                       {user.is_admin ? (
-                        <span className="text-green-500">Yes</span>
+                        <span className="text-success">Yes</span>
                       ) : (
                         <span className="text-muted">No</span>
                       )}

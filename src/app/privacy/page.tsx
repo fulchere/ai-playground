@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
       <p className="mt-2 text-sm text-muted">Last updated: August 27, 2026</p>
 
-      <div className="prose prose-neutral mt-10 max-w-none dark:prose-invert">
+      <div className="prose prose-invert mt-10 max-w-none">
         <p>
           ForgeKit (&quot;we&quot;, &quot;us&quot;) operates{" "}
           <Link href="/">useforgekit.dev</Link>, a developer utility API platform.

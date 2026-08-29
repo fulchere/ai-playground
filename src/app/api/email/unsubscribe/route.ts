@@ -10,7 +10,7 @@ function confirmationHtml(message: string): string {
 <head><meta charset="utf-8"><title>Unsubscribed</title></head>
 <body style="font-family:sans-serif;max-width:480px;margin:48px auto;padding:0 16px;">
   <h1 style="font-size:1.25rem;">${message}</h1>
-  <p style="color:#666;">You will no longer receive marketing emails from ForgeKit. Transactional emails (billing, security) may still be sent.</p>
+  <p style="color:#b8967a;">You will no longer receive marketing emails from ForgeKit. Transactional emails (billing, security) may still be sent.</p>
 </body>
 </html>`;
 }

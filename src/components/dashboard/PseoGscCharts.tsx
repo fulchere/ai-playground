@@ -13,15 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { PLACEHOLDER_POSITION_BUCKETS } from "@/lib/dashboard/pseo-placeholders";
-
-const COLORS = {
-  axis: "#8a8a93",
-  grid: "#242728",
-  clicks: "#22c55e",
-  impressions: "#3b82f6",
-  position: "#f97316",
-  tooltipBg: "#0d0d0d",
-};
+import { chartColors as COLORS } from "@/lib/chart-colors";
 
 type DatePoint = {
   date: string;

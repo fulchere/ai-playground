@@ -100,7 +100,7 @@ export function GrowthRecentVisitsTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-wider text-muted">
+              <tr className="ui-label border-b border-border text-left">
                 <th className="px-2 py-2">Time</th>
                 <th className="px-2 py-2">Path</th>
                 <th className="px-2 py-2">Referrer</th>

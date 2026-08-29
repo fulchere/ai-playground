@@ -72,7 +72,7 @@ export function GrowthApiCatalogTable({
         <button
           type="button"
           onClick={() => toggleSort(key)}
-          className={`font-mono text-[10px] uppercase tracking-wider ${
+          className={`ui-label ${
             active ? "text-foreground" : "text-muted hover:text-foreground"
           }`}
         >
@@ -99,13 +99,13 @@ export function GrowthApiCatalogTable({
           <thead>
             <tr className="border-b border-border">
               {th("label", "API")}
-              <th className="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-wider text-muted">
+              <th className="ui-label px-3 py-2 text-left">
                 Endpoint
               </th>
-              <th className="px-3 py-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted">
+              <th className="ui-label px-3 py-2 text-right">
                 Credits
               </th>
-              <th className="px-3 py-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted">
+              <th className="ui-label px-3 py-2 text-right">
                 x402
               </th>
               {th("apiKeyCalls", "Key calls")}
@@ -113,10 +113,10 @@ export function GrowthApiCatalogTable({
               {th("x402Settled", "x402 paid")}
               {th("x402UsdcMicro", "USDC")}
               {th("x402Challenges", "402s")}
-              <th className="px-3 py-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted">
+              <th className="ui-label px-3 py-2 text-right">
                 Conv %
               </th>
-              <th className="px-3 py-2 text-right font-mono text-[10px] uppercase tracking-wider text-muted">
+              <th className="ui-label px-3 py-2 text-right">
                 Lifetime
               </th>
             </tr>
@@ -127,7 +127,7 @@ export function GrowthApiCatalogTable({
                 <tr className="bg-background/50">
                   <td
                     colSpan={11}
-                    className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted"
+                    className="ui-label px-3 py-1.5"
                   >
                     {category}
                   </td>

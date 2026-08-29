@@ -30,22 +30,13 @@ import {
   EMPTY_X402_SUMMARY,
   PLACEHOLDER_CATALOG_ROWS,
 } from "@/lib/dashboard/growth-placeholders";
+import { chartColors as CHART_COLORS } from "@/lib/chart-colors";
 
 const RANGE_OPTIONS = [
   { days: 1, label: "Today" },
   { days: 30, label: "30 days" },
   { days: 0, label: "All time" },
 ] as const;
-
-const CHART_COLORS = {
-  axis: "#8a8a93",
-  grid: "#242728",
-  fill: "#f97316",
-  visitors: "#a1a1aa",
-  tooltipBg: "#0d0d0d",
-  heatLow: [13, 13, 13] as const,
-  heatHigh: [249, 115, 22] as const,
-};
 
 type Summary = {
   signups: number;
@@ -540,7 +531,7 @@ export function GrowthUserCharts() {
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs text-muted">Unique visitors</dt>
+            <dt className="ui-label">Unique visitors</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
               <AnimatedNumber
                 value={effectiveVisitSummary.uniqueVisitors}
@@ -549,7 +540,7 @@ export function GrowthUserCharts() {
             </dd>
           </div>
           <div className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs text-muted">Pageviews</dt>
+            <dt className="ui-label">Pageviews</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
               <AnimatedNumber
                 value={effectiveVisitSummary.pageviews}
@@ -558,7 +549,7 @@ export function GrowthUserCharts() {
             </dd>
           </div>
           <div className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs text-muted">Did not sign up</dt>
+            <dt className="ui-label">Did not sign up</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
               <AnimatedNumber
                 value={effectiveVisitSummary.unconvertedVisitors}
@@ -570,7 +561,7 @@ export function GrowthUserCharts() {
             </dd>
           </div>
           <div className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs text-muted">Visit → signup</dt>
+            <dt className="ui-label">Visit → signup</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
               <AnimatedNumber
                 value={effectiveVisitSummary.conversionPct}
@@ -784,7 +775,7 @@ export function GrowthUserCharts() {
             </p>
             <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">New signups</dt>
+                <dt className="ui-label">New signups</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
                   <AnimatedNumber
                     value={effectiveSummary.signups}
@@ -793,7 +784,7 @@ export function GrowthUserCharts() {
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Unique active</dt>
+                <dt className="ui-label">Unique active</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
                   <AnimatedNumber
                     value={effectiveSummary.uniqueActive}
@@ -805,7 +796,7 @@ export function GrowthUserCharts() {
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Unique operations</dt>
+                <dt className="ui-label">Unique operations</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
                   <AnimatedNumber
                     value={effectiveSummary.uniqueOperations}
@@ -814,7 +805,7 @@ export function GrowthUserCharts() {
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">
-                <dt className="font-mono text-xs text-muted">Avg signups / day</dt>
+                <dt className="ui-label">Avg signups / day</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
                   <AnimatedNumber
                     value={effectiveSummary.avgSignupsPerDay}

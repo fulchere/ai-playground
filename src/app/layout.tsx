@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import { SiteMotionChrome } from "@/components/layout/SiteMotionChrome";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -11,19 +10,19 @@ import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { ToolsAwareVisitTracker } from "@/components/analytics/ToolsAwareVisitTracker";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   weight: "variable",
-  variable: "--font-plex-sans",
+  variable: "--font-source-sans",
   display: "swap",
   adjustFontFallback: true,
   preload: true,
 });
 
-const plexMono = IBM_Plex_Mono({
+const sourceMono = Source_Code_Pro({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-plex-mono",
+  variable: "--font-source-mono",
   display: "swap",
   adjustFontFallback: true,
   preload: false,
@@ -41,22 +40,24 @@ export const metadata: Metadata = {
   ),
 };
 
+export const viewport: Viewport = {
+  themeColor: "#ff4801",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSans.variable} ${sourceMono.variable}`}>
       <body className="min-h-screen antialiased">
-        <ThemeProvider>
-          <SiteMotionChrome>
-            <JsonLd />
-            <SiteHeader />
-            <main>{children}</main>
-            <SiteFooter />
-          </SiteMotionChrome>
-        </ThemeProvider>
+        <SiteMotionChrome>
+          <JsonLd />
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+        </SiteMotionChrome>
         <DeferredClientShell />
         <WebVitalsReporter />
         <ToolsAwareVisitTracker />

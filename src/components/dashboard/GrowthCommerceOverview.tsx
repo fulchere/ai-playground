@@ -95,7 +95,7 @@ export function GrowthCommerceOverview({
       <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {cards.map((card) => (
           <div key={card.label} className="border border-border bg-card p-4">
-            <dt className="font-mono text-xs text-muted">{card.label}</dt>
+            <dt className="ui-label">{card.label}</dt>
             <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
               <AnimatedNumber
                 value={card.value}

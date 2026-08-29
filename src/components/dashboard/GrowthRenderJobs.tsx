@@ -144,7 +144,7 @@ export function GrowthRenderJobs({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-wider text-muted">
+                  <tr className="ui-label border-b border-border text-left">
                     <th className="px-2 py-2">Error</th>
                     <th className="px-2 py-2 text-right">Count</th>
                     <th className="px-2 py-2">Types</th>
@@ -183,7 +183,7 @@ export function GrowthRenderJobs({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-border text-left font-mono text-[10px] uppercase tracking-wider text-muted">
+                <tr className="ui-label border-b border-border text-left">
                   <th className="px-2 py-2">Time</th>
                   <th className="px-2 py-2">Type</th>
                   <th className="px-2 py-2">Target</th>

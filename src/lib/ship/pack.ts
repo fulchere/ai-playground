@@ -79,8 +79,8 @@ Allow: /
     description: desc,
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: "#140400",
+    theme_color: "#ff4801",
     icons: input.logoUrl
       ? [
           { src: input.logoUrl, sizes: "any", type: "image/png", purpose: "any" },
