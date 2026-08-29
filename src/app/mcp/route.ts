@@ -68,6 +68,14 @@ export async function POST(request: Request) {
     });
   }
 
+  if (method === "notifications/initialized") {
+    return Response.json({
+      jsonrpc: "2.0",
+      id: body.id ?? null,
+      result: {},
+    });
+  }
+
   if (method === "tools/call" && params?.name) {
     const authHeader = request.headers.get("Authorization");
     const result = await callTool(params.name, params.arguments ?? {}, authHeader);
