@@ -18,7 +18,7 @@ const DISCOVERY: Partial<
         },
         required: ["data"],
       },
-      output: { example: "PNG or SVG QR code image" },
+      output: { example: { contentType: "image/png", description: "QR code image" } },
     },
     POST: {
       bodyType: "json",
@@ -32,7 +32,7 @@ const DISCOVERY: Partial<
         },
         required: ["data"],
       },
-      output: { example: "PNG or SVG QR code image" },
+      output: { example: { contentType: "image/png", description: "QR code image" } },
     },
   },
   og: {
@@ -47,7 +47,7 @@ const DISCOVERY: Partial<
         },
         required: ["title"],
       },
-      output: { example: "PNG OG image" },
+      output: { example: { contentType: "image/png", description: "OG image" } },
     },
     POST: {
       bodyType: "json",
@@ -61,7 +61,7 @@ const DISCOVERY: Partial<
         },
         required: ["title"],
       },
-      output: { example: "PNG OG image" },
+      output: { example: { contentType: "image/png", description: "OG image" } },
     },
   },
   linkPreview: {

@@ -41,11 +41,14 @@ VALIDATE=$(curl -sf -X POST https://api.cdp.coinbase.com/platform/v2/x402/valida
   -H "Content-Type: application/json" \
   -d "{\"resource\":\"$BASE/api/v1/qr?data=https://example.com\",\"method\":\"GET\"}" 2>/dev/null || echo '{}')
 echo "  validate response: $VALIDATE"
-if echo "$VALIDATE" | jq -e '.bazaarExtension.found == true' >/dev/null 2>&1; then
-  echo "  bazaarExtension.found … OK"
+if echo "$VALIDATE" | jq -e '.preflight[]? | select(.check == "has_bazaar_extension" and .passed == true)' >/dev/null 2>&1; then
+  echo "  bazaarExtension … OK"
+  PASS=$((PASS + 1))
+elif echo "$VALIDATE" | jq -e '.bazaarExtension.info != null' >/dev/null 2>&1; then
+  echo "  bazaarExtension … OK (info present)"
   PASS=$((PASS + 1))
 else
-  echo "  bazaarExtension.found … FAIL (run CDP settlements — see docs/ops/x402-discovery-checklist.md)"
+  echo "  bazaarExtension … FAIL (run CDP settlements — see docs/ops/x402-discovery-checklist.md)"
   FAIL=$((FAIL + 1))
 fi
 
