@@ -75,6 +75,20 @@ export const errors = {
         upgradeUrl: "/dashboard?upgrade=1",
       }),
     }),
+  accountBlocked: () =>
+    problemResponse({
+      type: "https://useforgekit.dev/errors/account-blocked",
+      title: "Account Under Review",
+      status: 403,
+      detail:
+        "Your account is under review. Contact support or use x402 pay-per-call while we verify your signup.",
+      code: "ACCOUNT_BLOCKED",
+      instance: JSON.stringify({ dashboardUrl: "/dashboard" }),
+    }),
+  usageDenied: (usage: { error?: string; usagePercent?: number }) => {
+    if (usage.error === "ACCOUNT_BLOCKED") return errors.accountBlocked();
+    return errors.quotaExceeded(usage.usagePercent ?? 100);
+  },
   notFound: (detail: string) =>
     problemResponse({
       type: "https://useforgekit.dev/errors/not-found",

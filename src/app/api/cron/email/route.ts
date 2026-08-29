@@ -65,6 +65,7 @@ export async function GET(request: Request) {
   const { data: nudgeCandidates } = await supabase
     .from("profiles")
     .select("id")
+    .neq("trust_status", "blocked")
     .lte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
     .limit(200);
 

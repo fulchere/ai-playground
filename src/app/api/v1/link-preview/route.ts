@@ -64,7 +64,7 @@ export const POST = withPaidRoute(
         1,
         request.headers.get("idempotency-key") ?? undefined,
       );
-      if (!usage.ok) return errors.quotaExceeded();
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     const result = await fetchLinkPreview(parsed.data.url);
@@ -94,7 +94,7 @@ export const GET = withPaidRoute(
 
     if (!x402Paid) {
       const usage = await recordUsage(auth, "linkPreview", 1);
-      if (!usage.ok) return errors.quotaExceeded();
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     const result = await fetchLinkPreview(parsed.data.url);

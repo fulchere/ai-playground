@@ -60,3 +60,8 @@ export async function isDraftPage(path: string): Promise<boolean> {
   const status = await getPageDbStatus(path);
   return status === "draft";
 }
+
+export async function isNoindexPage(path: string): Promise<boolean> {
+  const status = await getPageDbStatus(path);
+  return status === "noindex" || status === "archived";
+}

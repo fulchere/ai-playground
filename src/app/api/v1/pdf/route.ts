@@ -33,7 +33,7 @@ export const POST = withPaidRoute(
         1,
         request.headers.get("idempotency-key") ?? undefined,
       );
-      if (!usage.ok) return errors.quotaExceeded();
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     const job = createJob("pdf", {

@@ -118,6 +118,9 @@ export const HUB_PATHS = [
 export const STATIC_PATHS = [
   "/",
   "/docs",
+  "/privacy",
+  "/terms",
+  "/workflows",
   "/tools/screenshot",
   "/tools/pdf",
   "/tools/og",

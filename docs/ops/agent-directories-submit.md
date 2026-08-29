@@ -13,7 +13,7 @@ Day 2 submissions for agent-native discovery channels.
 | Field | Value |
 |-------|-------|
 | Server Name | ForgeKit |
-| GitHub URL | `https://github.com/useforgekit/forgekit-agent-plugin` |
+| GitHub URL | `https://github.com/fulchere/forgekit-agent-plugin` |
 | Homepage | https://useforgekit.dev |
 | Protocols | MCP + x402 |
 | Contact | forgekitagentic@agentmail.to |
@@ -98,9 +98,9 @@ https://llmstxt.info/submit/ — Standard (€0), 48h review; category **Entwick
 | Platform | Submitted | Live |
 |----------|-----------|------|
 | AgentNDX | | |
-| x402-list | | |
+| x402-list | 2026-08-29 | pending review |
 | llmstxt.site | | |
 | llmstxt.info | | |
-| mcp.so | | |
-| MCP Server Hub | | |
-| PulseMCP | | |
+| mcp.so | | (paid $39 — defer) |
+| MCP Server Hub | 2026-08-29 | pending |
+| PulseMCP | auto | check registry ingest |

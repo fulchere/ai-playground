@@ -35,7 +35,7 @@ smithery mcp publish "https://useforgekit.dev/mcp" -n @fulcherethan/forgekit \
 ## Post-publish
 
 1. Upload icon (ForgeKit logo PNG)
-2. PATCH metadata: homepage `https://useforgekit.dev`, repositoryUrl `https://github.com/useforgekit/forgekit-agent-plugin`
+2. PATCH metadata: homepage `https://useforgekit.dev`, repositoryUrl `https://github.com/fulchere/forgekit-agent-plugin`
 3. Settings → Verification for vendor badge
 
 ---
@@ -58,7 +58,7 @@ Target Smithery quality score ≥80:
 
 ## Status
 
-- [ ] Smithery publish succeeded
-- [ ] 11 tools visible
-- [ ] Config schema live
-- [ ] Icon + homepage set
+- [x] Smithery publish succeeded (`@fulcherethan/forgekit`)
+- [x] 11 tools visible
+- [x] Config schema live
+- [x] Icon + homepage set (Aug 28)

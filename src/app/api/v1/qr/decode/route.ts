@@ -24,7 +24,7 @@ export const POST = withPaidRoute(
         1,
         request.headers.get("idempotency-key") ?? undefined,
       );
-      if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     try {

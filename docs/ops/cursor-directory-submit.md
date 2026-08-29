@@ -46,6 +46,6 @@ See `forgekit-agent-plugin/` in monorepo:
 
 ## Status
 
-- [ ] Repo public on GitHub
-- [ ] v1.0.0 tagged
-- [ ] cursor.directory scan `safe`
+- [x] Repo public on GitHub (`fulchere/forgekit-agent-plugin`)
+- [x] v1.0.0 tagged
+- [x] cursor.directory listing live ([forgekit](https://cursor.directory/plugins/forgekit))

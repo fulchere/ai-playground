@@ -33,14 +33,17 @@ export async function getPublicStats(): Promise<PublicStats> {
     const thirtyDaysAgo = new Date(
       Date.now() - 30 * 24 * 60 * 60 * 1000,
     ).toISOString();
-    const { count: activeDevs } = await supabase
+    const { data: activeUserRows } = await supabase
       .from("usage_events")
-      .select("user_id", { count: "exact", head: true })
+      .select("user_id")
       .gte("created_at", thirtyDaysAgo);
+    const activeDevs = new Set(
+      (activeUserRows ?? []).map((r) => r.user_id).filter(Boolean),
+    ).size;
 
     return {
       totalCalls: Number(row.total_calls),
-      activeDevs30d: activeDevs ?? Number(row.active_devs_30d),
+      activeDevs30d: activeDevs || Number(row.active_devs_30d),
       badgeImpressions: Number(row.badge_impressions),
       byOperation: (row.by_operation as Record<string, number>) ?? {},
       updatedAt: row.updated_at,

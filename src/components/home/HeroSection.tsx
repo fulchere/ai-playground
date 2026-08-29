@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { EASE_OUT } from "@/lib/motion";
-import { MCP_INSTALL } from "@/lib/discovery/mcp-install";
+import { MCP_INSTALL_SHARED } from "@/lib/discovery/mcp-install.shared";
 import { UsageCounter } from "@/components/home/UsageCounter";
 import { HeroLiveCapture } from "@/components/home/HeroLiveCapture";
 
@@ -24,7 +24,7 @@ const heroItem = {
   },
 };
 
-export function HeroSection() {
+export function HeroSection({ cursorDeeplink }: { cursorDeeplink: string }) {
   return (
     <section className="border-b border-border">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
@@ -52,7 +52,7 @@ export function HeroSection() {
           </motion.p>
           <motion.div variants={heroItem} className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href={MCP_INSTALL.cursorDeeplink}
+              href={cursorDeeplink}
               className="btn-primary pressable inline-flex rounded-md px-5 py-2.5 text-sm font-medium"
             >
               Add to Cursor

@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
 import { generateApiKey } from "@/lib/api-keys";
 import { requireSessionUser } from "@/lib/auth/session-api";
+import {
+  createServiceClient,
+  isSupabaseServiceConfigured,
+} from "@/lib/supabase/service";
+
+async function isAccountBlocked(userId: string): Promise<boolean> {
+  if (!isSupabaseServiceConfigured()) return false;
+  const service = createServiceClient();
+  const { data } = await service
+    .from("profiles")
+    .select("trust_status")
+    .eq("id", userId)
+    .single();
+  return data?.trust_status === "blocked";
+}
 
 export async function GET() {
   const session = await requireSessionUser();
@@ -23,6 +38,13 @@ export async function POST(request: Request) {
   if ("error" in session) return session.error;
 
   const { supabase, user } = session;
+
+  if (await isAccountBlocked(user.id)) {
+    return NextResponse.json(
+      { error: "Account is under review" },
+      { status: 403 },
+    );
+  }
 
   const body = (await request.json()) as { name?: string };
   const { key, prefix, hash } = generateApiKey();

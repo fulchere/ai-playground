@@ -9,9 +9,9 @@ Publish `dev.useforgekit/forgekit` to the [Official MCP Registry](https://modelc
 
 ## Prerequisites
 
-- [ ] `description` in server.json ≤100 chars (current file is compliant)
-- [ ] Production MCP live at `https://useforgekit.dev/mcp` (401 on unauth initialize)
-- [ ] `server-card.json` lists 11 tools
+- [x] `description` in server.json ≤100 chars (current file is compliant)
+- [x] Production MCP live at `https://useforgekit.dev/mcp` (401 on unauth initialize)
+- [x] `server-card.json` lists 11 tools
 
 ---
 
@@ -59,6 +59,6 @@ Publish is **instant** (no approval queue). PulseMCP/Glama ingest via ETL in hou
 
 ## Status
 
-- [ ] DNS TXT live
-- [ ] `mcp-publisher publish` succeeded
-- [ ] Registry API returns entry
+- [x] DNS TXT live
+- [x] `mcp-publisher publish` succeeded (2026-08-27)
+- [x] Registry API returns entry (`dev.useforgekit/forgekit`)

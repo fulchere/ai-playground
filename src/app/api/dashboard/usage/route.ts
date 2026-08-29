@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth/session-api";
 import { getTierById } from "@/lib/pricing";
 import { isStripeConfigured } from "@/lib/stripe/client";
+import { TRUST_BLOCK_LABELS, type TrustBlockReason } from "@/lib/trust/signup-trust";
 
 export async function GET() {
   const session = await requireSessionUser();
@@ -46,6 +47,12 @@ export async function GET() {
     includedCredits: included,
     usagePercent,
     alert,
+    trustStatus: profile.trust_status ?? "trusted",
+    trustBlockReason:
+      profile.trust_status === "blocked" && profile.trust_block_reason
+        ? TRUST_BLOCK_LABELS[profile.trust_block_reason as TrustBlockReason] ??
+          profile.trust_block_reason
+        : null,
     subscriptionStatus: profile.subscription_status,
     hasBillingAccount: Boolean(profile.stripe_customer_id),
     stripeConfigured: isStripeConfigured(),

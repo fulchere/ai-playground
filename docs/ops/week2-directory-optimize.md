@@ -38,7 +38,7 @@ server-card: https://useforgekit.dev/.well-known/mcp/server-card.json
 ```bash
 # In forgekit-agent-plugin repo (after push to GitHub)
 git tag v1.0.0 && git push origin v1.0.0
-npx skills add useforgekit/forgekit-agent-plugin
+npx skills add fulchere/forgekit-agent-plugin
 ```
 
 ---
@@ -59,7 +59,7 @@ PR to https://github.com/punkpeye/awesome-mcp-servers
 
 https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml
 
-- Repo: `useforgekit/forgekit-agent-plugin`
+- Repo: `fulchere/forgekit-agent-plugin`
 - MCP remote: `https://useforgekit.dev/mcp`
 
 ---

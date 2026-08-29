@@ -39,14 +39,14 @@ curl -s https://useforgekit.dev/.well-known/glama.json | jq .
 
 ## Gate
 
-- [ ] Status **Healthy**
+- [ ] Status **Healthy** (registry listing still shows "Not tested" — run connector test with sandbox API key)
 - [ ] Tools introspected (11)
-- [ ] Connector claimed via glama.json email match
+- [x] Connector claimed via glama.json email match (ownership verified)
 - [ ] Badge embeddable (for awesome-mcp-servers PR, Week 2)
 
 ---
 
 ## Status
 
-- [ ] Connector submitted
-- [ ] Healthy + claimed
+- [x] Connector exists at [glama.ai/mcp/connectors/dev.useforgekit/forgekit](https://glama.ai/mcp/connectors/dev.useforgekit/forgekit)
+- [ ] Healthy + claimed (add connector with `fk_live_...` key in Glama dashboard)

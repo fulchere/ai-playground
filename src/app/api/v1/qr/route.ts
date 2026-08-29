@@ -121,7 +121,7 @@ export const POST = withPaidRoute(
         1,
         request.headers.get("idempotency-key") ?? undefined,
       );
-      if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     return renderQr(auth, parsed.data, { immutable: false });
@@ -151,7 +151,7 @@ export const GET = withPaidRoute(
 
     if (!x402Paid) {
       const usage = await recordUsage(auth, "qr", 1);
-      if (!usage.ok) return errors.quotaExceeded(usage.usagePercent);
+      if (!usage.ok) return errors.usageDenied(usage);
     }
 
     return renderQr(auth, parsed.data, { immutable: true });

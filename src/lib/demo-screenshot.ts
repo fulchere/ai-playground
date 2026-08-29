@@ -2,6 +2,8 @@
  * Demo screenshot fetch (shared by hero and pSEO previews).
  * Uses the public screenshot API (rate-limited, no API key).
  */
+import { playgroundHeaders } from "@/lib/api/playground-headers";
+
 export async function fetchDemoScreenshot(options: {
   url: string;
   width: number;
@@ -13,7 +15,7 @@ export async function fetchDemoScreenshot(options: {
 
   const res = await fetch("/api/v1/screenshot", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: playgroundHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ url, width, height, waitMs }),
     signal,
   });

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trackGrowthEvent } from "@/lib/analytics/events";
+import { playgroundHeaders } from "@/lib/api/playground-headers";
 
 export type ToolShellProps = {
   title: string;
@@ -80,6 +81,7 @@ export function ToolShell({
         "Content-Type": "application/json",
       };
       if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+      playgroundHeaders(headers, apiKey);
 
       const url =
         method === "GET"

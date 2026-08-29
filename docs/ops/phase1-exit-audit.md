@@ -11,12 +11,12 @@ Run before Show HN planning (Phase 4). All items must pass.
 
 | # | Criterion | Command / check | Pass |
 |---|-----------|-----------------|------|
-| 1 | Official MCP Registry | `curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.useforgekit%2Fforgekit' \| jq -r '.servers[0].name'` → `dev.useforgekit/forgekit` | [ ] |
-| 2 | Smithery — 11 tools | Visit Smithery listing; tools count = 11 | [ ] |
-| 3 | Smithery config-schema | API key field maps to Authorization | [ ] |
+| 1 | Official MCP Registry | `curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers?search=dev.useforgekit%2Fforgekit' \| jq -r '.servers[0].name'` → `dev.useforgekit/forgekit` | [x] |
+| 2 | Smithery — 11 tools | Visit Smithery listing; tools count = 11 | [x] |
+| 3 | Smithery config-schema | API key field maps to Authorization | [x] |
 | 4 | Glama — Healthy | Glama dashboard status Healthy | [ ] |
-| 5 | Glama — claimed | glama.json email verified | [ ] |
-| 6 | cursor.directory — safe | Scan status `safe` | [ ] |
+| 5 | Glama — claimed | glama.json email verified | [x] |
+| 6 | cursor.directory — safe | Scan status `safe` | [x] |
 
 ---
 
@@ -25,8 +25,8 @@ Run before Show HN planning (Phase 4). All items must pass.
 | # | Criterion | Pass |
 |---|-----------|------|
 | 7 | AgentNDX submitted or live | [ ] |
-| 8 | x402-list submitted or auto-imported | [ ] |
-| 9 | ≥2 secondary MCP dirs (mcp.so, MCP Server Hub, PulseMCP) | [ ] |
+| 8 | x402-list submitted or auto-imported | [x] |
+| 9 | ≥2 secondary MCP dirs (mcp.so, MCP Server Hub, PulseMCP) | [x] |
 
 ---
 
@@ -34,10 +34,10 @@ Run before Show HN planning (Phase 4). All items must pass.
 
 | # | Criterion | Pass |
 |---|-----------|------|
-| 10 | `forgekit-agent-plugin` public + v1.0.0 tag | [ ] |
-| 11 | `/docs` MCP install snippets (Cursor, Claude, VS Code) | [ ] |
-| 12 | `/.well-known/glama.json` 200 | [ ] |
-| 13 | isitagentready ≥ Level 4 | [ ] |
+| 10 | `forgekit-agent-plugin` public + v1.0.0 tag | [x] |
+| 11 | `/docs` MCP install snippets (Cursor, Claude, VS Code) | [x] |
+| 12 | `/.well-known/glama.json` 200 | [x] |
+| 13 | isitagentready ≥ Level 4 | [x] |
 | 14 | CDP Bazaar indexed (QR + OG) | [ ] |
 
 ---
@@ -47,7 +47,7 @@ Run before Show HN planning (Phase 4). All items must pass.
 | # | Criterion | Pass |
 |---|-----------|------|
 | 15 | Zero pending verification emails in AgentMail | [ ] |
-| 16 | Weekly metrics baseline logged | [ ] |
+| 16 | Weekly metrics baseline logged | [x] |
 | 17 | Entity batch minimum (G2 + AlternativeTo + SaaSHub) submitted | [ ] |
 
 ---
@@ -68,15 +68,15 @@ Target: `level >= 4`, `markdownNegotiation.status == "pass"`
 
 | Metric | W1 | W2 |
 |--------|----|----|
-| P0 listings live with tools visible | /3 | /3 |
-| P1 listings submitted | | |
-| Smithery quality score | | ≥80 |
-| Pending verification emails | 0 | 0 |
+| P0 listings live with tools visible | /3 | 2/3 (Glama pending Healthy) |
+| P1 listings submitted | | x402-list, MCP Server Hub |
+| Smithery quality score | | ≥80 (polished Aug 28) |
+| Pending verification emails | 0 | TBD |
 
 ---
 
 ## Sign-off
 
-When all P0 + engineering items pass → create `docs/done/discoverability-phase1.md` and proceed to Show HN planning.
+When all P0 + engineering items pass → see [discoverability-phase1.md](../done/discoverability-phase1.md).
 
-**Do not launch Show HN until P0 listings show 11 tools live.**
+**Do not launch Show HN until P0 listings show 11 tools live and Glama is Healthy.**

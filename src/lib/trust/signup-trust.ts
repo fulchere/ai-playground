@@ -11,7 +11,8 @@ export type TrustBlockReason =
   | "disposable_email"
   | "signup_ip_velocity"
   | "referrer_ip_match"
-  | "referrer_velocity";
+  | "referrer_velocity"
+  | "github_profile_unavailable";
 
 export const TRUST_BLOCK_LABELS: Record<TrustBlockReason, string> = {
   github_account_too_new: "GitHub account younger than 7 days",
@@ -21,6 +22,7 @@ export const TRUST_BLOCK_LABELS: Record<TrustBlockReason, string> = {
   signup_ip_velocity: "Too many signups from same IP (24h)",
   referrer_ip_match: "Signup IP matches referrer",
   referrer_velocity: "Referrer exceeded signup velocity limit",
+  github_profile_unavailable: "Could not verify GitHub profile",
 };
 
 export type SignupTrustSignals = {

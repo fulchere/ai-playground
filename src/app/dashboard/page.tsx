@@ -26,6 +26,8 @@ type UsageData = {
   includedCredits: number;
   usagePercent: number;
   alert: string | null;
+  trustStatus: string;
+  trustBlockReason: string | null;
   hasBillingAccount: boolean;
   stripeConfigured: boolean;
   recentUsage: Array<{ operation: string; credits: number; created_at: string }>;
@@ -67,6 +69,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData();
+    fetch("/api/keys/flash")
+      .then((r) => r.json())
+      .then((data: { key?: string | null }) => {
+        if (data.key) setNewKey(data.key);
+      })
+      .catch(() => null);
   }, [loadData]);
 
   async function createKey() {
@@ -122,6 +130,23 @@ export default function DashboardPage() {
           </Button>
         </form>
       </div>
+
+      {usage?.trustStatus === "blocked" ? (
+        <div className="mt-8 border border-yellow-500/40 bg-yellow-500/10 p-6">
+          <p className="font-medium text-yellow-200">Account under review</p>
+          <p className="mt-2 text-sm text-muted">
+            {usage.trustBlockReason ??
+              "We could not verify your signup automatically. Free credits are paused until review completes."}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            Agents can still pay per call via x402 USDC. See{" "}
+            <Link href="/docs" className="text-foreground underline-offset-4 hover:underline">
+              docs
+            </Link>{" "}
+            for MCP install.
+          </p>
+        </div>
+      ) : null}
 
       {usage ? (
         <div className="mt-8 border border-border bg-card p-6">
@@ -209,7 +234,7 @@ export default function DashboardPage() {
             onChange={(e) => setKeyName(e.target.value)}
             className="min-w-0 flex-1"
           />
-          <Button onClick={createKey} className="shrink-0 whitespace-nowrap px-5">
+          <Button onClick={createKey} className="shrink-0 whitespace-nowrap px-5" disabled={usage?.trustStatus === "blocked"}>
             Create key
           </Button>
         </div>

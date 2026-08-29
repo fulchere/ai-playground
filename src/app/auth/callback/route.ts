@@ -21,6 +21,8 @@ import {
 } from "@/lib/trust/signup-trust";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
 import { VISITOR_COOKIE, parseVisitorId } from "@/lib/analytics/visits";
+import { createDefaultApiKeyForUser } from "@/lib/api-keys/create-default";
+import { NEW_KEY_FLASH_COOKIE } from "@/lib/api-keys/constants";
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -108,6 +110,28 @@ export async function GET(request: Request) {
             const ghProfile = ghMeta.githubUsername
               ? await fetchGitHubPublicProfile(ghMeta.githubUsername)
               : null;
+
+            if (ghMeta.githubUsername && !ghProfile) {
+              await persistTrustCheck(service, {
+                trusted: false,
+                reason: "github_profile_unavailable",
+                signals: {
+                  userId,
+                  email: sessionData.user.email ?? null,
+                  emailVerified: ghMeta.emailVerified,
+                  githubId: ghMeta.githubId,
+                  githubUsername: ghMeta.githubUsername,
+                  githubAccountCreatedAt: null,
+                  githubPublicRepos: null,
+                  githubFollowers: null,
+                  signupIp,
+                  referrerId: null,
+                  referrerSignupIp: null,
+                  recentSignupsFromIp: 0,
+                  referrerSignupsLast7d: 0,
+                },
+              });
+            } else {
             const ghFields = mergeGitHubProfile(
               {
                 githubAccountCreatedAt: null,
@@ -153,6 +177,7 @@ export async function GET(request: Request) {
                 await applyReferralSignupBonus(userId);
               }
             }
+            }
           }
         } else if (profile?.trust_status === "trusted") {
           if (refCode && !profile.referred_by) {
@@ -182,6 +207,30 @@ export async function GET(request: Request) {
             await sendEmail({ userId, template: "welcome" });
           }
         }
+
+        const { data: finalProfile } = await service
+          .from("profiles")
+          .select("trust_status")
+          .eq("id", userId)
+          .single();
+
+        let newApiKey: string | null = null;
+        if (finalProfile?.trust_status === "trusted") {
+          newApiKey = await createDefaultApiKeyForUser(service, userId);
+        }
+
+        const response = NextResponse.redirect(new URL(next, origin));
+        response.cookies.delete("fk_ref");
+        if (newApiKey) {
+          response.cookies.set(NEW_KEY_FLASH_COOKIE, newApiKey, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            maxAge: 300,
+            path: "/",
+            sameSite: "lax",
+          });
+        }
+        return response;
       }
 
       const response = NextResponse.redirect(new URL(next, origin));

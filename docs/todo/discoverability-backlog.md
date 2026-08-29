@@ -51,7 +51,7 @@ Research corrections (Aug 2026):
 
 ### Agent Plugins bundle
 
-Repo scaffold: `forgekit-agent-plugin/` (push to GitHub as `useforgekit/forgekit-agent-plugin`)
+Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin`, tag `v1.0.0`)
 
 - [ ] Push public repo + v1.0.0 tag
 - [ ] Submit to IDE plugin directories

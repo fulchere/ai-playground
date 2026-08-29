@@ -57,6 +57,13 @@ export function withApiAuth(
     let auth = await authenticateApiKey(apiKey, { origin, operation });
 
     if (!auth && options?.allowAnonymous) {
+      const isPlayground =
+        request.headers.get("x-forgekit-playground") === "1";
+      if (!isPlayground) {
+        const res = errors.unauthorized();
+        Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));
+        return res;
+      }
       const ip =
         request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
         "unknown";

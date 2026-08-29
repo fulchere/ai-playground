@@ -1,6 +1,7 @@
-import { MCP_INSTALL } from "@/lib/discovery/mcp-install";
+import { MCP_INSTALL, getCursorDeeplink } from "@/lib/discovery/mcp-install.server";
 
 export function McpInstallSection() {
+  const cursorDeeplink = getCursorDeeplink();
   return (
     <section className="mt-12 space-y-8">
       <div>
@@ -29,7 +30,7 @@ export function McpInstallSection() {
 }`}
         </pre>
         <a
-          href={MCP_INSTALL.cursorDeeplink}
+          href={cursorDeeplink}
           className="mt-3 inline-block text-sm text-accent hover:underline"
         >
           Add to Cursor (deeplink)
