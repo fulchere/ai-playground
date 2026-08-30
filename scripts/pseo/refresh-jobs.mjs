@@ -5,7 +5,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const path = join(__dirname, "../../data/pseo/screenshots.json");
+const path = join(__dirname, "../../data/pseo/screenshot-targets.json");
 
 const targets = JSON.parse(readFileSync(path, "utf8"));
 let updated = 0;
