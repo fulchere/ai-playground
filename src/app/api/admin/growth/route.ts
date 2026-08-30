@@ -98,6 +98,72 @@ type X402RecentRow = {
   http_status: number;
 };
 
+type X402RecentFailureRow = {
+  id: string;
+  created_at: string;
+  operation_name: string;
+  route_path: string;
+  http_status: number;
+  error_message: string | null;
+};
+
+type X402Summary = {
+  challenges: number;
+  settled: number;
+  failed: number;
+  usdcMicro: number;
+  conversionPct: number | null;
+};
+
+function toX402Summary(row: X402SummaryRow | undefined | null): X402Summary {
+  if (!row) {
+    return {
+      challenges: 0,
+      settled: 0,
+      failed: 0,
+      usdcMicro: 0,
+      conversionPct: null,
+    };
+  }
+  const challenges = Number(row.challenges);
+  const settled = Number(row.settled);
+  return {
+    challenges,
+    settled,
+    failed: Number(row.failed),
+    usdcMicro: Number(row.usdc_micro_sum),
+    conversionPct:
+      challenges > 0 ? Math.round((settled / challenges) * 1000) / 10 : null,
+  };
+}
+
+function subtractDiscoverySummary(
+  total: X402Summary,
+  discovery: { challenges: number; settled: number; failed: number },
+): X402Summary {
+  const challenges = Math.max(0, total.challenges - discovery.challenges);
+  const settled = Math.max(0, total.settled - discovery.settled);
+  const failed = Math.max(0, total.failed - discovery.failed);
+  return {
+    challenges,
+    settled,
+    failed,
+    usdcMicro: total.usdcMicro,
+    conversionPct:
+      challenges > 0 ? Math.round((settled / challenges) * 1000) / 10 : null,
+  };
+}
+
+function mapX402OverTime(rows: X402OverTimeRow[]) {
+  return rows.map((r) => ({
+    date: String(r.event_date).slice(0, 10),
+    challenges: Number(r.challenges),
+    settled: Number(r.settled),
+    failed: Number(r.failed),
+    usdcMicro: Number(r.usdc_micro_sum),
+  }));
+}
+
 type RenderJobRow = {
   job_type: string;
   pending: number;
@@ -190,8 +256,11 @@ export async function GET(request: Request) {
     x402SummaryRes,
     x402ByOpRes,
     x402OverTimeRes,
+    x402OverTimeProductRes,
+    x402OverTimeDiscoveryRes,
     callsOverTimeRes,
     x402RecentRes,
+    x402RecentFailuresRes,
     renderJobsRes,
     renderJobFailuresRes,
     renderJobErrorBreakdownRes,
@@ -216,8 +285,11 @@ export async function GET(request: Request) {
     service.rpc("growth_x402_summary", { p_days: days }),
     service.rpc("growth_x402_by_operation", { p_days: days }),
     service.rpc("growth_x402_over_time", { p_days: days }),
+    service.rpc("growth_x402_over_time_product", { p_days: days }),
+    service.rpc("growth_x402_over_time_discovery", { p_days: days }),
     service.rpc("growth_api_calls_over_time", { p_days: days }),
     service.rpc("growth_x402_recent", { p_limit: 25 }),
+    service.rpc("growth_x402_recent_failures", { p_limit: 15 }),
     service.rpc("growth_render_jobs_summary", { p_days: days }),
     service.rpc("growth_render_jobs_recent_failures", {
       p_days: days,
@@ -301,8 +373,14 @@ export async function GET(request: Request) {
     : null;
   const x402OpRows = (x402ByOpRes.data ?? []) as X402OpRow[];
   const x402OverTimeRows = (x402OverTimeRes.data ?? []) as X402OverTimeRow[];
+  const x402OverTimeProductRows = (x402OverTimeProductRes.data ??
+    []) as X402OverTimeRow[];
+  const x402OverTimeDiscoveryRows = (x402OverTimeDiscoveryRes.data ??
+    []) as X402OverTimeRow[];
   const callsOverTimeRows = (callsOverTimeRes.data ?? []) as CallsOverTimeRow[];
   const x402RecentRows = (x402RecentRes.data ?? []) as X402RecentRow[];
+  const x402RecentFailureRows = (x402RecentFailuresRes.data ??
+    []) as X402RecentFailureRow[];
   const renderJobRows = (renderJobsRes.data ?? []) as RenderJobRow[];
   const renderJobFailureRows = (renderJobFailuresRes.data ??
     []) as RenderJobFailureRow[];
@@ -340,6 +418,38 @@ export async function GET(request: Request) {
   });
 
   const discoveryX402 = x402ByOp.get("discovery");
+  const discoveryMetrics = discoveryX402
+    ? {
+        challenges: Number(discoveryX402.challenges),
+        settled: Number(discoveryX402.settled),
+        failed: Number(discoveryX402.failed),
+      }
+    : { challenges: 0, settled: 0, failed: 0 };
+
+  const x402TotalSummary = toX402Summary(x402SummaryRow);
+  const x402ProductSummary = subtractDiscoverySummary(
+    x402TotalSummary,
+    discoveryMetrics,
+  );
+
+  const x402OverTimeAll = mapX402OverTime(x402OverTimeRows);
+  const x402OverTimeProduct =
+    x402OverTimeProductRows.length > 0
+      ? mapX402OverTime(x402OverTimeProductRows)
+      : x402OverTimeAll.map((row) => {
+          const discoveryRow = mapX402OverTime(x402OverTimeDiscoveryRows).find(
+            (d) => d.date === row.date,
+          );
+          return {
+            ...row,
+            challenges: Math.max(
+              0,
+              row.challenges - (discoveryRow?.challenges ?? 0),
+            ),
+            failed: Math.max(0, row.failed - (discoveryRow?.failed ?? 0)),
+          };
+        });
+  const x402OverTimeDiscovery = mapX402OverTime(x402OverTimeDiscoveryRows);
 
   const renderJobs: Record<
     string,
@@ -440,42 +550,19 @@ export async function GET(request: Request) {
       uniqueUsers: Number(r.unique_users),
     })),
     x402: {
-      summary: x402SummaryRow
-        ? {
-            challenges: Number(x402SummaryRow.challenges),
-            settled: Number(x402SummaryRow.settled),
-            failed: Number(x402SummaryRow.failed),
-            usdcMicro: Number(x402SummaryRow.usdc_micro_sum),
-            conversionPct:
-              Number(x402SummaryRow.challenges) > 0
-                ? Math.round(
-                    (Number(x402SummaryRow.settled) /
-                      Number(x402SummaryRow.challenges)) *
-                      1000,
-                  ) / 10
-                : null,
-          }
-        : {
-            challenges: 0,
-            settled: 0,
-            failed: 0,
-            usdcMicro: 0,
-            conversionPct: null,
-          },
-      byOperation: x402OpRows.map((r) => ({
-        operation: r.operation_name,
-        challenges: Number(r.challenges),
-        settled: Number(r.settled),
-        failed: Number(r.failed),
-        usdcMicro: Number(r.usdc_micro_sum),
-      })),
-      overTime: x402OverTimeRows.map((r) => ({
-        date: String(r.event_date).slice(0, 10),
-        challenges: Number(r.challenges),
-        settled: Number(r.settled),
-        failed: Number(r.failed),
-        usdcMicro: Number(r.usdc_micro_sum),
-      })),
+      summary: x402TotalSummary,
+      product: x402ProductSummary,
+      byOperation: x402OpRows
+        .filter((r) => r.operation_name !== "discovery")
+        .map((r) => ({
+          operation: r.operation_name,
+          challenges: Number(r.challenges),
+          settled: Number(r.settled),
+          failed: Number(r.failed),
+          usdcMicro: Number(r.usdc_micro_sum),
+        })),
+      overTime: x402OverTimeProduct,
+      overTimeDiscovery: x402OverTimeDiscovery,
       recent: x402RecentRows.map((r) => ({
         id: r.id,
         createdAt: r.created_at,
@@ -485,13 +572,15 @@ export async function GET(request: Request) {
         network: r.network,
         httpStatus: Number(r.http_status),
       })),
-      discovery: discoveryX402
-        ? {
-            challenges: Number(discoveryX402.challenges),
-            settled: Number(discoveryX402.settled),
-            failed: Number(discoveryX402.failed),
-          }
-        : { challenges: 0, settled: 0, failed: 0 },
+      recentFailures: x402RecentFailureRows.map((r) => ({
+        id: r.id,
+        createdAt: r.created_at,
+        operation: r.operation_name,
+        routePath: r.route_path,
+        httpStatus: Number(r.http_status),
+        errorMessage: r.error_message,
+      })),
+      discovery: discoveryMetrics,
     },
     callsOverTime: callsOverTimeRows.map((r) => ({
       date: String(r.event_date).slice(0, 10),

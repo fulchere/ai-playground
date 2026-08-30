@@ -105,6 +105,13 @@ type GrowthPayload = {
       usdcMicro: number;
       conversionPct: number | null;
     };
+    product: {
+      challenges: number;
+      settled: number;
+      failed: number;
+      usdcMicro: number;
+      conversionPct: number | null;
+    };
     byOperation: Array<{
       operation: string;
       challenges: number;
@@ -119,6 +126,13 @@ type GrowthPayload = {
       failed: number;
       usdcMicro: number;
     }>;
+    overTimeDiscovery: Array<{
+      date: string;
+      challenges: number;
+      settled: number;
+      failed: number;
+      usdcMicro: number;
+    }>;
     recent: Array<{
       id: string;
       createdAt: string;
@@ -127,6 +141,14 @@ type GrowthPayload = {
       usdcMicro: number;
       network: string;
       httpStatus: number;
+    }>;
+    recentFailures: Array<{
+      id: string;
+      createdAt: string;
+      operation: string;
+      routePath: string;
+      httpStatus: number;
+      errorMessage: string | null;
     }>;
     discovery: { challenges: number; settled: number; failed: number };
   };
@@ -438,6 +460,7 @@ export function GrowthUserCharts() {
   const effectiveCatalog =
     catalogMetrics.length > 0 ? catalogMetrics : PLACEHOLDER_CATALOG_ROWS;
   const effectiveX402Summary = x402?.summary ?? EMPTY_X402_SUMMARY;
+  const effectiveX402Product = x402?.product ?? effectiveX402Summary;
   const effectiveX402Discovery = x402?.discovery ?? EMPTY_X402_DISCOVERY;
   const effectiveRenderJobs =
     Object.keys(renderJobs).length > 0 ? renderJobs : EMPTY_RENDER_JOBS;
@@ -495,16 +518,19 @@ export function GrowthUserCharts() {
 
       <GrowthCommerceOverview
         catalogMetrics={effectiveCatalog}
-        x402Summary={effectiveX402Summary}
+        x402Summary={effectiveX402Product}
+        discoveryChallenges={effectiveX402Discovery.challenges}
         lifetimeByOperation={lifetimeByOperation}
         pending={pending}
       />
       <GrowthApiCatalogTable rows={effectiveCatalog} pending={pending} />
       <GrowthX402Panel
-        summary={effectiveX402Summary}
+        product={effectiveX402Product}
         byOperation={x402?.byOperation ?? []}
         overTime={x402?.overTime ?? []}
+        overTimeDiscovery={x402?.overTimeDiscovery ?? []}
         recent={x402?.recent ?? []}
+        recentFailures={x402?.recentFailures ?? []}
         discovery={effectiveX402Discovery}
         operationLabels={operationLabels}
         pending={pending}

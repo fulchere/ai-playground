@@ -50,10 +50,12 @@ export function GrowthUserChartsShell({ pending = true }: { pending?: boolean })
       />
       <GrowthApiCatalogTable rows={PLACEHOLDER_CATALOG_ROWS} pending={pending} />
       <GrowthX402Panel
-        summary={EMPTY_X402_SUMMARY}
+        product={EMPTY_X402_SUMMARY}
         byOperation={[]}
         overTime={[]}
+        overTimeDiscovery={[]}
         recent={[]}
+        recentFailures={[]}
         discovery={EMPTY_X402_DISCOVERY}
         operationLabels={{}}
         pending={pending}

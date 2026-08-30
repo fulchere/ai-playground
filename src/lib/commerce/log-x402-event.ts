@@ -1,6 +1,10 @@
 import { after } from "next/server";
 import type { OperationType } from "@/lib/pricing";
 import {
+  getPaymentRequiredError,
+  hasPaymentAttempt,
+} from "@/lib/commerce/x402-payment-response";
+import {
   createServiceClient,
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
@@ -47,11 +51,26 @@ export function inspectX402Response(
     routePath: string;
     amountUsdcMicro: number;
     settled: boolean;
+    request?: Request;
   },
 ): void {
   const status = response.status;
 
   if (status === 402) {
+    const paymentError = getPaymentRequiredError(response);
+    const paymentAttempted = hasPaymentAttempt(ctx.request);
+
+    if (paymentError || paymentAttempted) {
+      logX402Event({
+        operation: ctx.operation,
+        routePath: ctx.routePath,
+        eventType: "failed",
+        httpStatus: 402,
+        errorMessage: paymentError ?? "Payment rejected (402)",
+      });
+      return;
+    }
+
     logX402Event({
       operation: ctx.operation,
       routePath: ctx.routePath,

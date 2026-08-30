@@ -68,6 +68,7 @@ export function withX402Only(
         routePath: new URL(request.url).pathname,
         amountUsdcMicro: DISCOVERY_CATALOG_ENTRY.x402PriceMicro,
         settled: false,
+        request,
       });
 
       return response;

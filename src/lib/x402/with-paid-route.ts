@@ -138,6 +138,7 @@ export function withPaidRoute(
         routePath,
         amountUsdcMicro: catalog?.x402PriceMicro ?? 0,
         settled,
+        request,
       });
 
       return response;

@@ -19,6 +19,7 @@ export type CommerceOverviewProps = {
     usdcMicro: number;
     conversionPct: number | null;
   };
+  discoveryChallenges?: number;
   lifetimeByOperation: Record<string, number>;
   pending?: boolean;
 };
@@ -26,6 +27,7 @@ export type CommerceOverviewProps = {
 export function GrowthCommerceOverview({
   catalogMetrics,
   x402Summary,
+  discoveryChallenges = 0,
   lifetimeByOperation,
   pending = false,
 }: CommerceOverviewProps) {
@@ -72,7 +74,10 @@ export function GrowthCommerceOverview({
     {
       label: "402 challenges",
       value: x402Summary.challenges,
-      hint: `${x402Summary.failed} failed verify/settle`,
+      hint:
+        discoveryChallenges > 0
+          ? `${discoveryChallenges} scanner probes on /api excluded`
+          : `${x402Summary.failed} failed verify/settle`,
     },
     {
       label: "Active API users",
