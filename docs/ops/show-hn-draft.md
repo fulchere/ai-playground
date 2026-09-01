@@ -47,7 +47,7 @@ curl -s -X POST https://isitagentready.com/api/scan \
 
 Manual:
 - [x] Glama connector Healthy + 11 tools (verified 2026-09-01)
-- [ ] Smithery listing loads with 11 tools
+- [ ] Smithery listing loads with 6 core tools in marketing copy
 - [ ] cursor.directory plugin scan `safe`
 - [ ] "Add to Cursor" deeplink works from hero
 - [ ] `/docs` playgrounds work with playground header

@@ -112,7 +112,7 @@ export function IntegrationsHubContent({
           <div>
             <dt className="font-medium">REST API</dt>
             <dd className="text-muted">
-              Server-side automation, webhooks, and production pipelines. Requires an API key.
+              Server-side automation and production pipelines. Requires an API key.
             </dd>
           </div>
           <div>

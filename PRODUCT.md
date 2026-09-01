@@ -40,7 +40,7 @@ Confirmed REST: `POST /api/v1/screenshot`, `POST /api/v1/pdf`, `GET/POST /api/v1
 
 Confirmed MCP tools (11): `generate_qr`, `decode_qr`, `generate_og_image`, `extract_link_preview`, `validate_json`, `capture_screenshot`, `render_pdf`, `ship_pack`, `ship_verify`, `allocate_money`, `business_days`.
 
-Billing: unified credit pool; Stripe subscriptions + metered overage; Developer (free, watermark, 250 credits); Starter $19 (watermark, MCP off); Build $49 (most popular, no watermark, MCP + webhooks); Scale $99 (priority queue, 99.9% SLA in pricing config only).
+Billing: unified credit pool; Stripe subscriptions + metered overage; Developer (free, watermark, 250 credits); Starter $19 (watermark, MCP off); Build $49 (most popular, no watermark, MCP); Scale $99 (high volume).
 
 Watermarks on Developer and Starter outputs. MCP access is a paid-feature gate on Starter (`mcpAccess: false` in pricing config).
 
