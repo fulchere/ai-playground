@@ -4,6 +4,7 @@ type ForgeMarkProps = SVGProps<SVGSVGElement> & {
   size?: number;
 };
 
+/** Accent tick mark — no letter-in-square treatment. */
 export function ForgeMark({ size = 20, className, ...props }: ForgeMarkProps) {
   return (
     <svg
@@ -17,12 +18,10 @@ export function ForgeMark({ size = 20, className, ...props }: ForgeMarkProps) {
       className={className}
       {...props}
     >
-      <rect width="32" height="32" rx="7" fill="#1a0800" />
-      <rect x="0" y="8" width="2.5" height="16" fill="#ff4801" />
-      <path
-        fill="#fffbf5"
-        d="M9.5 8.5h13v3H13v2.75h8v3H13V23.5H9.5V8.5z"
-      />
+      <rect x="0" y="6" width="4" height="20" rx="1" fill="currentColor" className="text-accent" />
+      <rect x="8" y="6" width="24" height="4" rx="1" fill="currentColor" className="text-foreground/90" />
+      <rect x="8" y="14" width="18" height="4" rx="1" fill="currentColor" className="text-foreground/70" />
+      <rect x="8" y="22" width="12" height="4" rx="1" fill="currentColor" className="text-foreground/50" />
     </svg>
   );
 }

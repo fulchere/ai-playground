@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ApiPlaygroundLazy } from "@/components/docs/ApiPlaygroundLazy";
 import type { ApiPlaygroundProps } from "@/components/docs/ApiPlayground";
 
@@ -10,6 +10,7 @@ export type DocsPlaygroundEntry = ApiPlaygroundProps & {
 };
 
 export function DocsPlaygroundTabs({ entries }: { entries: DocsPlaygroundEntry[] }) {
+  const baseId = useId();
   const [activeId, setActiveId] = useState(entries[0]?.id ?? "");
 
   const active = entries.find((e) => e.id === activeId) ?? entries[0];
@@ -17,23 +18,36 @@ export function DocsPlaygroundTabs({ entries }: { entries: DocsPlaygroundEntry[]
 
   return (
     <div className="mt-6">
-      <div className="flex flex-wrap gap-2">
-        {entries.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            onClick={() => setActiveId(entry.id)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
-              entry.id === active.id
-                ? "btn-primary"
-                : "border border-border bg-card text-muted hover:text-foreground"
-            }`}
-          >
-            {entry.label}
-          </button>
-        ))}
+      <div role="tablist" aria-label="API playground examples" className="flex flex-wrap gap-2">
+        {entries.map((entry) => {
+          const selected = entry.id === active.id;
+          return (
+            <button
+              key={entry.id}
+              id={`${baseId}-tab-${entry.id}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`${baseId}-panel-${entry.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActiveId(entry.id)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                selected
+                  ? "btn-primary"
+                  : "border border-border bg-card text-muted hover:text-foreground"
+              }`}
+            >
+              {entry.label}
+            </button>
+          );
+        })}
       </div>
-      <div className="mt-4">
+      <div
+        id={`${baseId}-panel-${active.id}`}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-${active.id}`}
+        className="mt-4"
+      >
         <ApiPlaygroundLazy
           key={active.id}
           title={active.title}

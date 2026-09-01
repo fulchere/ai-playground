@@ -19,7 +19,7 @@ export function comparisonTableRows(competitor: Competitor) {
   const cm = competitor.featureMatrix;
   return [
     { feature: "Managed infrastructure", forgekit: fk.managed_infrastructure, competitor: cm.managed_infrastructure },
-    { feature: "Avg response time", forgekit: `${fk.api_response_ms}ms`, competitor: `${cm.api_response_ms}ms` },
+    { feature: "Avg response time (catalog)", forgekit: `${fk.api_response_ms}ms`, competitor: `${cm.api_response_ms}ms` },
     { feature: "JavaScript rendering", forgekit: fk.javascript_rendering, competitor: cm.javascript_rendering },
     { feature: "PDF generation", forgekit: fk.pdf_generation, competitor: cm.pdf_generation },
     { feature: "MCP / agent support", forgekit: fk.mcp_support, competitor: cm.mcp_support },
@@ -83,9 +83,13 @@ export const WORKFLOW_TEMPLATES = [
   { slug: "qr-event-checkin", title: "QR event check-in workflow", tool: "qr" },
 ];
 
-export const COMMUNITY_TIPS = [
+/** General capture guidance — not site-specific or community-sourced. */
+export const CAPTURE_NOTES = [
   "Block third-party ad scripts for cleaner captures on news sites.",
   "Use fullPage: true sparingly; it increases credits and load time.",
   "Set waitForSelector when targeting SPAs with lazy-loaded content.",
   "Cache screenshots for 7 days when content doesn't change frequently.",
 ];
+
+/** @deprecated Use CAPTURE_NOTES */
+export const COMMUNITY_TIPS = CAPTURE_NOTES;

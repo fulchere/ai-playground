@@ -27,12 +27,12 @@ export function ExpansionVelocityFollowupEmail(props: {
       unsubscribeUrl={props.unsubscribeUrl}
     >
       <Text>
-        Developers shipping with ForgeKit at your volume typically upgrade for{" "}
+        Developers shipping with ForgeKit at your volume often upgrade for{" "}
         {feature}.
       </Text>
       <Text>
-        Starter is $19/mo - 2,500 credits, no watermarks, and room to grow
-        without hitting free-tier limits mid-sprint.
+        Starter is $19/mo — 2,000 credits, watermark on outputs. Build ($49/mo) removes
+        watermarks and includes 12,000 credits with MCP access.
       </Text>
     </BaseEmail>
   );

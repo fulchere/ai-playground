@@ -1,14 +1,36 @@
 import Link from "next/link";
 import { OPENAPI_SPEC } from "@/lib/openapi";
 import { DocsPlaygroundTabs } from "@/components/docs/DocsPlaygroundTabs";
+import { DocsToc } from "@/components/docs/DocsToc";
 import { McpInstallSection } from "@/components/docs/McpInstallSection";
 import { apiReferenceSchema, jsonLdScript } from "@/lib/seo/schema";
 
-const ENDPOINTS = Object.entries(OPENAPI_SPEC.paths).map(([path, methods]) => ({
-  path,
-  methods: Object.keys(methods as object).join(", ").toUpperCase(),
-  summary: Object.values(methods as Record<string, { summary?: string }>)[0]?.summary ?? "",
-}));
+type PathMethods = Record<
+  string,
+  { summary?: string; description?: string; responses?: Record<string, { description?: string }> }
+>;
+
+function pathToAnchor(path: string): string {
+  return path.replace(/^\//, "").replace(/\//g, "-").replace(/[{}]/g, "");
+}
+
+const ENDPOINTS = Object.entries(OPENAPI_SPEC.paths).map(([path, methods]) => {
+  const entries = Object.entries(methods as PathMethods);
+  const primary = entries[0]?.[1];
+  const methodLabels = entries.map(([m]) => m.toUpperCase()).join(" · ");
+  const responseCodes = primary?.responses
+    ? Object.keys(primary.responses).sort().join(", ")
+    : null;
+
+  return {
+    path,
+    anchor: pathToAnchor(path),
+    methods: methodLabels,
+    summary: primary?.summary ?? "",
+    description: primary?.description ?? "",
+    responseCodes,
+  };
+});
 
 const PLAYGROUND_ENTRIES = [
   {
@@ -50,6 +72,16 @@ const PLAYGROUND_ENTRIES = [
     allowAnonymous: true,
   },
   {
+    id: "pdf",
+    label: "PDF",
+    title: "Try PDF",
+    endpoint: "/api/v1/pdf",
+    method: "POST" as const,
+    responseType: "async" as const,
+    fields: [{ name: "url", label: "URL", defaultValue: "https://example.com" }],
+    allowAnonymous: true,
+  },
+  {
     id: "link-preview",
     label: "Link preview",
     title: "Try link preview",
@@ -74,6 +106,8 @@ export default function DocsPage() {
       <p className="mt-2 text-muted">
         REST API reference for ForgeKit. Try endpoints inline, no API key required for demo.
       </p>
+
+      <DocsToc />
 
       <div className="mt-8 flex flex-wrap gap-4">
         <Link
@@ -104,14 +138,18 @@ export default function DocsPage() {
         </a>
       </div>
 
-      <section className="mt-12">
+      <section id="authentication" className="mt-12 scroll-mt-16">
         <h2 className="text-xl font-semibold">Authentication</h2>
+        <p className="mt-2 text-sm text-muted">
+          Send your API key as a Bearer token. Omit the header to pay per call with x402 USDC on
+          supported endpoints.
+        </p>
         <pre className="mt-4 overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-sm">
 {`Authorization: Bearer fk_live_your_api_key`}
         </pre>
       </section>
 
-      <section className="mt-12">
+      <section id="playground" className="mt-12 scroll-mt-16">
         <h2 className="text-xl font-semibold">Interactive playground</h2>
         <p className="mt-2 text-sm text-muted">
           Demo calls use anonymous quota - no API key required.
@@ -119,22 +157,34 @@ export default function DocsPage() {
         <DocsPlaygroundTabs entries={PLAYGROUND_ENTRIES} />
       </section>
 
-      <section className="mt-12 space-y-8">
+      <section id="endpoints" className="mt-12 scroll-mt-16 space-y-6">
         <h2 className="text-xl font-semibold">Endpoints</h2>
         {ENDPOINTS.map((ep) => (
-          <div key={ep.path} className="rounded-lg border border-border p-4">
-            <div className="flex items-center gap-3">
+          <article
+            key={ep.path}
+            id={ep.anchor}
+            className="scroll-mt-16 rounded-lg border border-border p-4"
+          >
+            <div className="flex flex-wrap items-center gap-3">
               <span className="rounded bg-accent/20 px-2 py-0.5 font-mono text-xs text-accent">
                 {ep.methods}
               </span>
               <code className="font-mono text-sm">/api/v1{ep.path}</code>
             </div>
-            <p className="mt-2 text-sm text-muted">{ep.summary}</p>
-          </div>
+            <h3 className="mt-3 font-medium">{ep.summary}</h3>
+            {ep.description ? (
+              <p className="mt-1 text-sm text-muted">{ep.description}</p>
+            ) : null}
+            {ep.responseCodes ? (
+              <p className="mt-2 font-mono text-xs text-muted">
+                Responses: {ep.responseCodes}
+              </p>
+            ) : null}
+          </article>
         ))}
       </section>
 
-      <section className="mt-12">
+      <section id="mcp" className="mt-12 scroll-mt-16">
         <h2 className="text-xl font-semibold">MCP Server</h2>
         <p className="mt-2 text-sm text-muted">
           AI agents connect via MCP at <code className="font-mono">/mcp</code>.

@@ -10,7 +10,8 @@ import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getScreenshotLinks } from "@/lib/pseo/links";
-import { COMMUNITY_TIPS, screenshotPageDataPoints } from "@/lib/pseo/templates";
+import { CAPTURE_NOTES, screenshotPageDataPoints } from "@/lib/pseo/templates";
+import { hasRealShotAsset } from "@/lib/pseo/shot-assets";
 
 const CATEGORY_HUBS = ["saas", "news", "ecommerce"] as const;
 
@@ -35,8 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!t) return {};
   return buildPseoMetadata({
     title: `${t.name} Screenshot: Capture ${t.domain} via API`,
-    description: `Screenshot ${t.domain} with ForgeKit. Load time ${t.loadTimeMs}ms, tech stack: ${t.techStack?.join(", ")}. API config tips included.`,
+    description: `Screenshot ${t.domain} with ForgeKit. Example config for viewport 1280×720 and wait 2000ms.`,
     path: `/screenshots/${slug}`,
+    noIndex: !hasRealShotAsset(slug),
   });
 }
 
@@ -53,7 +55,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
           { name: slug, path: `/screenshots/${slug}` },
         ]}
         title={`${slug.charAt(0).toUpperCase() + slug.slice(1)} Screenshots`}
-        tldr={`${targets.length} ${slug} website screenshot guides with load time and tech stack data.`}
+        tldr={`${targets.length} ${slug} website screenshot guides with example API configs.`}
       >
         <ul className="columns-2 gap-4">
           {targets.map((t) => (
@@ -86,7 +88,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
         { name: target.name, path: `/screenshots/${slug}` },
       ]}
       title={`Screenshot API for ${target.domain}`}
-      tldr={`Capture ${target.domain} programmatically. Average load time ${target.loadTimeMs}ms. Built with ${target.techStack?.join(", ")}. Mobile score: ${target.mobileScore}/100.`}
+      tldr={`Capture ${target.domain} via POST /api/v1/screenshot. Example wait ${target.loadTimeMs ?? 2000}ms, viewport 1280×720.`}
       lastVerified="2026-02-01"
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getScreenshotLinks(slug)} />
@@ -113,14 +115,17 @@ export default async function ScreenshotSitePage({ params }: Props) {
       <section>
         <h2>Site overview</h2>
         <p>
-          {target.name} ({target.domain}) is a {target.category} site. ForgeKit captures pixel-perfect
+          {target.name} ({target.domain}) is a {target.category} site. ForgeKit returns PNG or WebP
           screenshots with configurable viewports, wait conditions, and ad blocking.
         </p>
         <ScreenshotPreviewLazy domain={target.domain} alt={`Live screenshot of ${target.domain}`} />
       </section>
 
       <section className="mt-8">
-        <h2>Performance data</h2>
+        <h2>Catalog example values</h2>
+        <p className="text-sm text-muted">
+          Illustrative seed data for this catalog entry — not measured from a live capture. Use the playground below to test {target.domain}.
+        </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
@@ -158,14 +163,15 @@ export default async function ScreenshotSitePage({ params }: Props) {
       </section>
 
       <section className="mt-8">
-        <h2>Tech stack detected</h2>
+        <h2>Example tech label (catalog)</h2>
+        <p className="text-sm text-muted">Unverified catalog label, not detected from a live scan.</p>
         <p>{target.techStack?.join(" · ")}</p>
       </section>
 
       <section className="mt-8">
-        <h2>Community config tips</h2>
+        <h2>Capture notes</h2>
         <ul>
-          {COMMUNITY_TIPS.map((tip) => (
+          {CAPTURE_NOTES.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ul>

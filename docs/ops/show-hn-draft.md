@@ -45,7 +45,7 @@ curl -s -X POST https://isitagentready.com/api/scan \
 ```
 
 Manual:
-- [ ] Glama connector Healthy + 11 tools
+- [x] Glama connector Healthy + 11 tools (verified 2026-09-01)
 - [ ] Smithery listing loads with 11 tools
 - [ ] cursor.directory plugin scan `safe`
 - [ ] "Add to Cursor" deeplink works from hero

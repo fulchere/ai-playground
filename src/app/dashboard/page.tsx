@@ -187,7 +187,9 @@ export default function DashboardPage() {
               />
             </div>
             {usage.alert && (
-              <p className={`mt-2 text-sm ${
+              <p
+                role="alert"
+                className={`mt-2 text-sm ${
                 usage.alert === "limit_reached" || usage.alert === "90_percent"
                   ? "text-red-400"
                   : usage.alert === "75_percent"
@@ -227,13 +229,19 @@ export default function DashboardPage() {
 
       <div className="mt-8 border border-border bg-card p-6">
         <h2 className="font-semibold">API Keys</h2>
-        <div className="mt-4 flex gap-2">
-          <Input
-            placeholder="Key name"
-            value={keyName}
-            onChange={(e) => setKeyName(e.target.value)}
-            className="min-w-0 flex-1"
-          />
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <div className="min-w-0 flex-1">
+            <label htmlFor="api-key-name" className="sr-only">
+              Key name
+            </label>
+            <Input
+              id="api-key-name"
+              placeholder="Key name"
+              value={keyName}
+              onChange={(e) => setKeyName(e.target.value)}
+              className="w-full"
+            />
+          </div>
           <Button onClick={createKey} className="shrink-0 whitespace-nowrap px-5" disabled={usage?.trustStatus === "blocked"}>
             Create key
           </Button>
@@ -245,7 +253,12 @@ export default function DashboardPage() {
           </div>
         )}
         <ul className="mt-6 space-y-3">
-          {keys.map((key) => (
+          {keys.length === 0 ? (
+            <li className="border border-dashed border-border px-4 py-6 text-sm text-muted">
+              No API keys yet. Create one to call ForgeKit from your app or agent.
+            </li>
+          ) : (
+            keys.map((key) => (
             <li
               key={key.id}
               className="flex items-center justify-between border border-border px-4 py-3"
@@ -258,7 +271,8 @@ export default function DashboardPage() {
                 Revoke
               </Button>
             </li>
-          ))}
+            ))
+          )}
         </ul>
       </div>
 

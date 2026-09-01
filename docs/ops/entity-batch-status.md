@@ -9,7 +9,7 @@ Use copy from [entity-copy-kit.md](./entity-copy-kit.md). Monitor `forgekitagent
 | Item | Status | Runbook |
 |------|--------|---------|
 | `ops@useforgekit.dev` email routing | [x] | [email-routing.md](./email-routing.md) - verified 2026-08-29 |
-| Logo PNG exports (256–512px) | [ ] | entity-copy-kit |
+| Logo PNG exports (256–512px) | [x] | `docs/ops/assets/forgekit-logo-*.png` |
 | Dashboard + docs screenshots | [ ] | entity-copy-kit |
 
 ---

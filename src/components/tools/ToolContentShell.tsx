@@ -52,7 +52,7 @@ export function ToolContentShell({
       <Breadcrumbs
         items={[
           { name: "Home", path: "/" },
-          { name: "Tools", path: "/tools/screenshot" },
+          { name: "Tools", path: "/#tools" },
           { name: toolName, path: `/tools/${toolSlug}` },
         ]}
       />

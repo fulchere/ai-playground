@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const FOOTER_LINK =
+  "text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm";
+
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border py-12">
@@ -10,29 +13,32 @@ export function SiteFooter() {
             Screenshots, PDFs, OG images, QR codes. One API key.
           </p>
         </div>
-        <div className="flex gap-12 text-sm">
+        <div className="flex flex-col gap-8 text-sm sm:flex-row sm:gap-12">
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Product</span>
-            <Link href="#pricing" className="text-muted hover:text-foreground">Pricing</Link>
-            <Link href="/docs" className="text-muted hover:text-foreground">Documentation</Link>
-            <Link href="/tools/screenshot" className="text-muted hover:text-foreground">Screenshot</Link>
-            <Link href="/tools/pdf" className="text-muted hover:text-foreground">PDF</Link>
-            <Link href="/tools/qr" className="text-muted hover:text-foreground">QR</Link>
+            <Link href="/#pricing" className={FOOTER_LINK}>Pricing</Link>
+            <Link href="/docs" className={FOOTER_LINK}>Documentation</Link>
+            <Link href="/tools/screenshot" className={FOOTER_LINK}>Screenshot</Link>
+            <Link href="/tools/pdf" className={FOOTER_LINK}>PDF</Link>
+            <Link href="/tools/og" className={FOOTER_LINK}>OG Image</Link>
+            <Link href="/tools/qr" className={FOOTER_LINK}>QR</Link>
+            <Link href="/tools/link-preview" className={FOOTER_LINK}>Link Preview</Link>
+            <Link href="/tools/json-validator" className={FOOTER_LINK}>JSON Validator</Link>
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Guides</span>
-            <Link href="/screenshots" className="text-muted hover:text-foreground">Screenshots</Link>
-            <Link href="/pdf" className="text-muted hover:text-foreground">PDF</Link>
-            <Link href="/qr-codes" className="text-muted hover:text-foreground">QR Codes</Link>
-            <Link href="/comparisons" className="text-muted hover:text-foreground">Comparisons</Link>
-            <Link href="/integrations" className="text-muted hover:text-foreground">Integrations</Link>
-            <Link href="/best-api" className="text-muted hover:text-foreground">Best API</Link>
+            <Link href="/screenshots" className={FOOTER_LINK}>Screenshots</Link>
+            <Link href="/pdf" className={FOOTER_LINK}>PDF</Link>
+            <Link href="/qr-codes" className={FOOTER_LINK}>QR Codes</Link>
+            <Link href="/comparisons" className={FOOTER_LINK}>Comparisons</Link>
+            <Link href="/integrations" className={FOOTER_LINK}>Integrations</Link>
+            <Link href="/best-api" className={FOOTER_LINK}>Best API</Link>
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Company</span>
-            <a href="mailto:hello@useforgekit.dev" className="text-muted hover:text-foreground">Contact</a>
-            <Link href="/privacy" className="text-muted hover:text-foreground">Privacy</Link>
-            <Link href="/terms" className="text-muted hover:text-foreground">Terms</Link>
+            <a href="mailto:hello@useforgekit.dev" className={FOOTER_LINK}>Contact</a>
+            <Link href="/privacy" className={FOOTER_LINK}>Privacy</Link>
+            <Link href="/terms" className={FOOTER_LINK}>Terms</Link>
           </div>
         </div>
       </div>

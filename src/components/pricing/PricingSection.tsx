@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import {
   getDisplayPrice,
   getPerUnitEquivalents,
@@ -16,7 +16,7 @@ import {
   X402_NETWORK_LABEL,
 } from "@/lib/marketing/x402-home";
 import { UsageCalculator } from "@/components/pricing/UsageCalculator";
-import { EASE_OUT, staggerContainer, staggerItem } from "@/lib/motion";
+import { EASE_OUT } from "@/lib/motion";
 
 const FEATURE_ROWS = [
   { label: "All APIs", key: "apis" as const },
@@ -59,39 +59,32 @@ export function PricingSection() {
 
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, transform: "translateY(6px)" }}
         whileInView={{ opacity: 1, transform: "translateY(0px)" }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.25, ease: EASE_OUT }}
         className="max-w-xl"
       >
-        <h2 className="text-3xl font-semibold tracking-[-0.012em]">Pricing</h2>
+        <h2 className="text-2xl font-semibold tracking-[-0.012em]">Pricing</h2>
         <p className="mt-3 text-muted">
           One credit pool for all tools. Overage billed per credit on paid plans.
         </p>
-      </motion.div>
+      </m.div>
 
       <div className="mt-10">
         <UsageCalculator interval={interval} onIntervalChange={setInterval} />
       </div>
 
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-40px" }}
-        className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-4"
-      >
+      <div className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-4">
         {PRICING_TIERS.map((tier) => {
           const price = getDisplayPrice(tier, interval);
           const perUnit = getPerUnitEquivalents(tier);
           const isPopular = tier.badge === "most-popular";
 
           return (
-            <motion.div
+            <div
               key={tier.id}
-              variants={staggerItem}
               className={`flex flex-col bg-background p-6 ${
                 isPopular ? "shadow-[inset_1px_0_0_0_var(--color-accent)]" : ""
               }`}
@@ -155,10 +148,10 @@ export function PricingSection() {
                     ? "Start free"
                     : "Subscribe"}
               </button>
-            </motion.div>
+            </div>
           );
         })}
-      </motion.div>
+      </div>
 
       <p className="mt-8 text-sm text-muted">
         <span className="font-medium text-foreground">Agent / x402 pricing.</span>{" "}

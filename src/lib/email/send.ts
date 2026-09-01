@@ -139,7 +139,7 @@ async function renderTemplate(
       };
     case "winback-pro-features":
       return {
-        subject: "Unlock Pro features again",
+        subject: "Restore paid plan features",
         html: await render(
           WinbackEmail({
             variant: "pro-features",

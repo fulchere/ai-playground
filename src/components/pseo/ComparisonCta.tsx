@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { trackGrowthEvent } from "@/lib/analytics/events";
 
 const VARIANTS = [
@@ -26,20 +26,21 @@ function pickVariant(): (typeof VARIANTS)[number] {
 }
 
 export function ComparisonCta({ competitor, placement = "below_table" }: ComparisonCtaProps) {
-  const variant = VARIANTS[0];
+  const [variant, setVariant] = useState<(typeof VARIANTS)[number]>(VARIANTS[0]);
 
   useEffect(() => {
-    const tracked = pickVariant();
+    const chosen = pickVariant();
+    setVariant(chosen);
     trackGrowthEvent("comparison_cta_view", {
       competitor,
       placement,
-      variant: tracked.id,
+      variant: chosen.id,
     });
   }, [competitor, placement]);
 
   return (
     <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
-      <p className="text-sm text-muted">Ready to switch from {competitor}?</p>
+      <p className="text-sm text-muted">Try ForgeKit — 250 credits included</p>
       <Link
         href={variant.href}
         className="btn-primary pressable inline-flex rounded-md px-4 py-2 text-sm font-medium"
@@ -51,7 +52,7 @@ export function ComparisonCta({ competitor, placement = "below_table" }: Compari
           })
         }
       >
-        {variant.label}. 250 credits included
+        {variant.label}
       </Link>
     </div>
   );

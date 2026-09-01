@@ -45,8 +45,8 @@ export function ExpansionVelocityEmail(props: {
         )}
       </Text>
       <Text>
-        That kind of {hint} volume is exactly what teams upgrade for - remove
-        watermarks, get 2,500 credits/month, and higher rate limits on Starter.
+        That kind of {hint} volume may fit a paid tier — Starter ($19/mo) includes 2,000 credits and
+        higher rate limits. Watermark-free outputs start on Build ($49/mo).
       </Text>
     </BaseEmail>
   );

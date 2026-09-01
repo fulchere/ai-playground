@@ -8,7 +8,7 @@ import { getCompetitors } from "@/lib/pseo/data";
 
 export const metadata: Metadata = buildMetadata({
   title: "API Comparisons: Screenshot, PDF & Browser Tools",
-  description: "Compare Puppeteer, Playwright, Browserless, ScreenshotOne, and more against ForgeKit. Updated benchmarks and pricing.",
+  description: "Compare Puppeteer, Playwright, Browserless, ScreenshotOne, and more against ForgeKit. Feature and pricing tables from our public catalog.",
   path: "/comparisons",
 });
 
@@ -24,16 +24,16 @@ export default function ComparisonsHubPage() {
     <PageShell
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "Comparisons", path: "/comparisons" }]}
       title="API Comparisons"
-      tldr="Honest, benchmark-backed comparisons of screenshot, PDF, and browser automation tools vs ForgeKit."
+      tldr="Side-by-side feature and pricing tables from our public tier config and competitor seed catalog — not independent benchmarks."
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Test ForgeKit side-by-side" />}
     >
       <section>
         <h2>Why comparison pages matter</h2>
         <p>
-          Developers evaluate tools before committing. Comparison pages with real benchmarks, fair weakness
-          sections, and migration guides convert better than generic landing pages. Each ForgeKit comparison
-          includes response time data, pricing at three volume tiers, feature matrices, and code migration examples.
+          Developers evaluate tools before committing. Each ForgeKit comparison includes a feature matrix,
+          pricing at three volume tiers, and a REST migration snippet. Response times in the catalog are
+          illustrative — use the playground to measure your URLs.
         </p>
       </section>
 

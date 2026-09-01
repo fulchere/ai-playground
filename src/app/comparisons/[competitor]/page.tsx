@@ -84,7 +84,8 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
     >
       <section>
         <h2>Three-way comparison</h2>
-        <table className="mt-4 w-full border-collapse text-sm">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[32rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
               <th className="py-2 text-left">Feature</th>
@@ -104,6 +105,7 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
             ))}
           </tbody>
         </table>
+        </div>
       </section>
       <section className="mt-8">
         <p>
@@ -162,7 +164,8 @@ export default async function ComparisonPage({ params }: Props) {
       <ComparisonCta competitor={competitor.name} placement="above_fold" />
       <section>
         <h2>Feature comparison</h2>
-        <table className="mt-4 w-full border-collapse text-sm">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[32rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
               <th className="py-2 text-left">Feature</th>
@@ -180,6 +183,7 @@ export default async function ComparisonPage({ params }: Props) {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       <section className="mt-8">
@@ -200,7 +204,8 @@ export default async function ComparisonPage({ params }: Props) {
 
       <section className="mt-8">
         <h2>Pricing at scale</h2>
-        <table className="mt-4 w-full border-collapse text-sm">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[32rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
               <th className="py-2 text-left">Volume</th>
@@ -218,6 +223,7 @@ export default async function ComparisonPage({ params }: Props) {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       <section className="mt-8">

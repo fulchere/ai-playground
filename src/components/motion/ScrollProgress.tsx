@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { m, useReducedMotion, useScroll, useSpring } from "motion/react";
 
 /** 1px accent line under header (signature motion, not decorative). */
 export function ScrollProgress() {
@@ -15,7 +15,7 @@ export function ScrollProgress() {
   if (reduceMotion) return null;
 
   return (
-    <motion.div
+    <m.div
       style={{ scaleX, originX: 0 }}
       className="fixed inset-x-0 top-14 z-[60] h-px bg-accent"
       aria-hidden

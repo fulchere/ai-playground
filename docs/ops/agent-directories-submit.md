@@ -99,7 +99,7 @@ https://llmstxt.info/submit/ - Standard (€0), 48h review; category **Entwickle
 |----------|-----------|------|
 | AgentNDX | 2026-08-29 | pending review (≤48h) |
 | x402-list | 2026-08-29 | pending review |
-| llmstxt.site | | |
+| llmstxt.site | 2026-09-01 | pending |
 | llmstxt.info | | |
 | mcp.so | | (paid $39 - defer) |
 | MCP Server Hub | 2026-08-29 | pending |

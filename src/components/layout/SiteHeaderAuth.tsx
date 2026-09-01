@@ -81,14 +81,14 @@ function useHeaderAuth() {
   return useContext(HeaderAuthContext);
 }
 
+const ADMIN_LINK_CLASS =
+  "rounded-md px-2 py-2 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 export function SiteHeaderAdminNavLink() {
   const { isAdmin } = useHeaderAuth();
   if (!isAdmin) return null;
   return (
-    <Link
-      href="/dashboard/growth"
-      className="transition-colors duration-150 hover:text-foreground"
-    >
+    <Link href="/dashboard/growth" className={ADMIN_LINK_CLASS}>
       Admin
     </Link>
   );
@@ -121,7 +121,7 @@ export function SiteHeaderAccountPanel() {
           <form action="/auth/signout" method="POST">
             <button
               type="submit"
-              className="text-sm text-muted transition-colors duration-150 hover:text-foreground"
+              className="min-h-11 px-2 text-sm text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Sign out
             </button>
@@ -131,7 +131,7 @@ export function SiteHeaderAccountPanel() {
         <>
           <Link
             href="/login"
-            className="hidden text-sm text-muted transition-colors duration-150 hover:text-foreground sm:inline"
+            className="text-sm text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Log in
           </Link>

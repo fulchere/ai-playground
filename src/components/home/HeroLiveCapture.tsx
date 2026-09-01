@@ -7,10 +7,6 @@ import { fetchDemoScreenshot } from "@/lib/demo-screenshot";
 import { useBoundedPointer } from "@/hooks/useBoundedPointer";
 import { BoundedPointerProvider } from "@/components/home/BoundedPointerContext";
 import { HeroBrowserTilt } from "@/components/home/HeroBrowserTilt";
-import { HeroWireframeScene } from "@/components/home/HeroWireframeScene";
-import { HeroSpotlightReveal } from "@/components/home/HeroSpotlightReveal";
-import { HeroDotGrid } from "@/components/home/HeroDotGrid";
-import { HeroLineWarp } from "@/components/home/HeroLineWarp";
 
 const HERO_URL = "https://example.com";
 const HERO_WIDTH = 1280;
@@ -80,17 +76,7 @@ function InteractiveViewport({
   src: string | null;
   live: boolean;
 }) {
-  return (
-    <div
-      className="relative aspect-[16/10] w-full overflow-hidden"
-      style={{ transform: "translateZ(40px)" }}
-    >
-      <HeroDotGrid />
-      <HeroWireframeScene variant="wireframe" />
-      <HeroSpotlightReveal liveSrc={src} live={live} />
-      <HeroLineWarp />
-    </div>
-  );
+  return <StaticViewport src={src} live={live} />;
 }
 
 export function HeroLiveCapture() {

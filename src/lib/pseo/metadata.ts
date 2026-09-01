@@ -10,6 +10,6 @@ export async function buildPseoMetadata(input: PageMetaInput): Promise<Metadata>
   return buildMetadata({
     ...input,
     draftNoIndex: draft,
-    noIndex: noindex,
+    noIndex: input.noIndex || noindex,
   });
 }

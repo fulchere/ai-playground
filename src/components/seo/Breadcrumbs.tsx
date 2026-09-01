@@ -21,7 +21,9 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             <li key={item.path} className="flex items-center gap-1">
               {i > 0 && <span aria-hidden="true">/</span>}
               {i === items.length - 1 ? (
-                <span className="text-foreground">{item.name}</span>
+                <span className="text-foreground" aria-current="page">
+                  {item.name}
+                </span>
               ) : (
                 <Link href={item.path} className="hover:text-foreground">
                   {item.name}

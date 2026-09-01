@@ -1,8 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "motion/react";
-import { staggerContainer, staggerItem } from "@/lib/motion";
 
 const TOOLS = [
   {
@@ -54,26 +50,33 @@ export function ToolsGrid() {
           </p>
         </div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-60px" }}
-          className="mt-10 grid divide-x divide-y divide-border border border-border sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {TOOLS.map((tool) => (
-            <motion.div key={tool.name} variants={staggerItem}>
-              <Link
-                href={tool.href}
-                className="group block h-full p-6 transition-colors duration-150 hover:bg-card/80"
-              >
-                <p className="accent-tick-label text-[11px]">{tool.endpoint}</p>
-                <h3 className="mt-2 text-sm font-medium">{tool.name}</h3>
-                <p className="mt-1 text-sm text-muted">{tool.description}</p>
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="mt-10 overflow-x-auto border border-border">
+          <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border bg-card text-left">
+                <th className="px-4 py-3 font-medium text-muted">Endpoint</th>
+                <th className="px-4 py-3 font-medium text-muted">API</th>
+                <th className="px-4 py-3 font-medium text-muted">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TOOLS.map((tool) => (
+                <tr key={tool.name} className="border-b border-border/60 last:border-0">
+                  <td className="px-4 py-3 font-mono text-xs text-muted">{tool.endpoint}</td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={tool.href}
+                      className="font-medium text-foreground underline-offset-4 hover:text-accent hover:underline"
+                    >
+                      {tool.name}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-muted">{tool.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

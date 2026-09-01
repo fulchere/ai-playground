@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
   ANNUAL_DISCOUNT,
   calculateCredits,
@@ -11,7 +10,6 @@ import {
   type BillingInterval,
   type UsageEstimate,
 } from "@/lib/pricing";
-import { EASE_OUT } from "@/lib/motion";
 
 const DEFAULT_USAGE: UsageEstimate = {
   screenshots: 2000,
@@ -104,30 +102,20 @@ export function UsageCalculator({
         </div>
         <div className="text-left sm:text-right">
           <p className="text-sm text-muted">Recommended tier</p>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={recommendedTierId}
-              initial={{ opacity: 0, transform: "translateY(4px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              exit={{ opacity: 0, transform: "translateY(-4px)" }}
-              transition={{ duration: 0.15, ease: EASE_OUT }}
-            >
-              <p className="mt-1 text-xl font-semibold">
-                <span className="accent-dot-round mr-1.5 inline-block align-middle" aria-hidden />
-                {recommendedTier.name}
-                {recommendedTier.monthlyPrice > 0 && (
-                  <span className="ml-2 font-mono text-base font-normal text-foreground tabular-nums">
-                    ~${estimatedCost.toFixed(0)}/mo
-                  </span>
-                )}
-              </p>
-              {recommendedTier.monthlyPrice > 0 && creditsNeeded > recommendedTier.creditsPerMonth && (
-                <p className="mt-1 text-xs text-muted">
-                  Includes overage at ${recommendedTier.overagePerCredit}/credit
-                </p>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <p className="mt-1 text-xl font-semibold">
+            <span className="accent-dot-round mr-1.5 inline-block align-middle" aria-hidden />
+            {recommendedTier.name}
+            {recommendedTier.monthlyPrice > 0 && (
+              <span className="ml-2 font-mono text-base font-normal text-foreground tabular-nums">
+                ~${estimatedCost.toFixed(0)}/mo
+              </span>
+            )}
+          </p>
+          {recommendedTier.monthlyPrice > 0 && creditsNeeded > recommendedTier.creditsPerMonth && (
+            <p className="mt-1 text-xs text-muted">
+              Includes overage at ${recommendedTier.overagePerCredit}/credit
+            </p>
+          )}
         </div>
       </div>
     </div>

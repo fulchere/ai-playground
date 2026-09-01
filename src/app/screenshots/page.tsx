@@ -8,7 +8,7 @@ import { getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo
 
 export const metadata: Metadata = buildMetadata({
   title: "Website Screenshot API: Capture Any URL",
-  description: "Programmatic website screenshots with load time data, tech stack detection, and API config recommendations. 1000+ site guides.",
+  description: "Programmatic website screenshots with example API configs per domain. 1000+ catalog guides.",
   path: "/screenshots",
 });
 
@@ -27,7 +27,7 @@ export default function ScreenshotsHubPage() {
     <PageShell
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "Screenshots", path: "/screenshots" }]}
       title="Website Screenshot API"
-      tldr="ForgeKit captures pixel-perfect screenshots of any public URL. Each programmatic page includes load time benchmarks, tech stack data, and site-specific config tips."
+      tldr="POST /api/v1/screenshot with a URL and viewport. Catalog pages list example wait times and config JSON per domain — run the playground to measure your target."
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Capture a screenshot now" />}
     >
@@ -36,13 +36,13 @@ export default function ScreenshotsHubPage() {
         <p>
           Developers search for site-specific screenshot guidance: how to capture google.com, github.com,
           or their own SaaS dashboard. Generic docs miss the nuance: wait times, ad blocking, mobile viewports,
-          and lazy-loaded content vary per site. ForgeKit publishes data-driven guides for 1,000+ domains with
-          proprietary performance metrics you cannot get from template substitution alone.
+          and lazy-loaded content vary per site. ForgeKit publishes catalog guides for 1,000+ domains with
+          example API configs and capture notes.
         </p>
         <p className="mt-4">
-          Every screenshot page includes eight or more unique data points: measured load time, detected tech stack,
-          mobile rendering score, recommended viewport dimensions, wait conditions, ad-block settings, API config JSON,
-          and community tips from developers who capture that site in production.
+          Each catalog page includes example viewport dimensions, wait conditions, ad-block settings, and
+          a starter config JSON. Example load times and tech labels in the catalog are illustrative — use the
+          playground to measure your target URL.
         </p>
       </section>
 

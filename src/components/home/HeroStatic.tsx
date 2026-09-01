@@ -13,7 +13,7 @@ export function HeroStatic({ cursorDeeplink }: { cursorDeeplink: string }) {
           Read the docs
         </Link>
       </p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         <a
           href={cursorDeeplink}
           className="btn-primary pressable inline-flex rounded-md px-5 py-2.5 text-sm font-medium"
@@ -22,7 +22,7 @@ export function HeroStatic({ cursorDeeplink }: { cursorDeeplink: string }) {
         </a>
         <Link
           href="/signup"
-          className="pressable inline-flex rounded-md border border-border px-5 py-2.5 text-sm font-medium"
+          className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline"
         >
           Get API key
         </Link>

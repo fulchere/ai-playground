@@ -20,3 +20,7 @@ const SHOT_ASSETS: Record<string, PseoShotAsset> = {
 export function getPseoShotAsset(slug: string): PseoShotAsset | null {
   return SHOT_ASSETS[slug] ?? null;
 }
+
+export function hasRealShotAsset(slug: string): boolean {
+  return slug in SHOT_ASSETS;
+}

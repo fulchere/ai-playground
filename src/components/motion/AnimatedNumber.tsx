@@ -40,21 +40,13 @@ export function AnimatedNumber({
   if (reduceMotion) {
     return (
       <span className={className}>
-        {isPending ? format(0) : format(value)}
+        {isPending ? "—" : format(value)}
       </span>
     );
   }
 
   return (
-    <motion.span
-      className={className}
-      animate={isPending ? { opacity: [0.45, 0.7] } : { opacity: 1 }}
-      transition={
-        isPending
-          ? { duration: 1.2, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
-          : { duration: 0.2 }
-      }
-    >
+    <motion.span className={className} style={{ opacity: isPending ? 0.55 : 1 }}>
       <motion.span>{display}</motion.span>
     </motion.span>
   );
@@ -82,15 +74,7 @@ export function AnimatedText({
   }
 
   return (
-    <motion.span
-      className={className}
-      animate={isPending ? { opacity: [0.45, 0.7] } : { opacity: 1 }}
-      transition={
-        isPending
-          ? { duration: 1.2, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
-          : { duration: 0.2 }
-      }
-    >
+    <motion.span className={className} style={{ opacity: isPending ? 0.55 : 1 }}>
       {text}
     </motion.span>
   );

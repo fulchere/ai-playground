@@ -103,14 +103,14 @@ export function GrowthRecentVisitsTable({
               <tr className="ui-label border-b border-border text-left">
                 <th className="px-2 py-2">Time</th>
                 <th className="px-2 py-2">Path</th>
-                <th className="px-2 py-2">Referrer</th>
-                <th className="px-2 py-2">Visitor</th>
+                <th className="hidden px-2 py-2 md:table-cell">Referrer</th>
+                <th className="hidden px-2 py-2 lg:table-cell">Visitor</th>
                 <th className="px-2 py-2">User</th>
-                <th className="px-2 py-2">Ref code</th>
-                <th className="px-2 py-2">IP</th>
-                <th className="px-2 py-2">Location</th>
-                <th className="px-2 py-2">Device</th>
-                <th className="px-2 py-2">UA</th>
+                <th className="hidden px-2 py-2 xl:table-cell">Ref code</th>
+                <th className="hidden px-2 py-2 xl:table-cell">IP</th>
+                <th className="hidden px-2 py-2 lg:table-cell">Location</th>
+                <th className="hidden px-2 py-2 md:table-cell">Device</th>
+                <th className="hidden px-2 py-2 2xl:table-cell">UA</th>
                 <th className="px-2 py-2">Converted</th>
               </tr>
             </thead>
@@ -120,15 +120,17 @@ export function GrowthRecentVisitsTable({
                   <td className="px-2 py-2 font-mono text-xs tabular-nums whitespace-nowrap">
                     {new Date(row.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-2 py-2 font-mono text-xs">{row.path}</td>
+                  <td className="max-w-[12rem] truncate px-2 py-2 font-mono text-xs" title={row.path}>
+                    {row.path}
+                  </td>
                   <td
-                    className="max-w-[180px] px-2 py-2 font-mono text-xs text-muted"
+                    className="hidden max-w-[180px] px-2 py-2 font-mono text-xs text-muted md:table-cell"
                     title={row.referrer ?? undefined}
                   >
                     {truncate(row.referrer, 40)}
                   </td>
                   <td
-                    className="px-2 py-2 font-mono text-xs text-muted"
+                    className="hidden px-2 py-2 font-mono text-xs text-muted lg:table-cell"
                     title={row.visitorId}
                   >
                     {shortId(row.visitorId)}
@@ -139,20 +141,20 @@ export function GrowthRecentVisitsTable({
                   >
                     {truncate(row.userEmail ?? row.userId, 24)}
                   </td>
-                  <td className="px-2 py-2 font-mono text-xs">
+                  <td className="hidden px-2 py-2 font-mono text-xs xl:table-cell">
                     {row.referralCode ?? "-"}
                   </td>
-                  <td className="px-2 py-2 font-mono text-xs">
+                  <td className="hidden px-2 py-2 font-mono text-xs xl:table-cell">
                     {row.clientIp ?? "-"}
                   </td>
-                  <td className="px-2 py-2 text-xs">
+                  <td className="hidden px-2 py-2 text-xs lg:table-cell">
                     {formatLocation(row.city, row.region, row.country)}
                   </td>
-                  <td className="px-2 py-2 text-xs capitalize">
+                  <td className="hidden px-2 py-2 text-xs capitalize md:table-cell">
                     {row.deviceType ?? "-"}
                   </td>
                   <td
-                    className="max-w-[200px] px-2 py-2 font-mono text-xs text-muted"
+                    className="hidden max-w-[200px] px-2 py-2 font-mono text-xs text-muted 2xl:table-cell"
                     title={row.userAgent ?? undefined}
                   >
                     {truncate(row.userAgent, 48)}

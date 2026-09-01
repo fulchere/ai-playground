@@ -7,7 +7,7 @@ import { article, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegration, getIntegrations } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getIntegrationLinks } from "@/lib/pseo/links";
-import { COMMUNITY_TIPS } from "@/lib/pseo/templates";
+import { CAPTURE_NOTES } from "@/lib/pseo/templates";
 
 type Props = { params: Promise<{ tech: string }> };
 
@@ -111,9 +111,9 @@ async function captureScreenshot(url: string) {
       )}
 
       <section className="mt-8">
-        <h2>Community tips</h2>
+        <h2>Capture notes</h2>
         <ul>
-          {COMMUNITY_TIPS.map((tip) => (
+          {CAPTURE_NOTES.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ul>

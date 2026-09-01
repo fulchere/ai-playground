@@ -27,7 +27,7 @@
 | Referral program | `/r/[code]`, profile referral codes, credits + escrow, dashboard widget |
 | Embeddable widgets | `public/widget.js`, `/embed/link-preview`, `pk_live_` publishable keys |
 | Shareable results | `POST /api/v1/results`, `/results/[slug]`, ToolShell share UX |
-| Testimonials | `data/testimonials.json`, `TestimonialsStrip` on homepage + docs |
+| Testimonials | Removed — `data/testimonials.json` and `TestimonialsStrip` deleted (no fabricated quotes per PRODUCT.md) |
 | Live counter | `GET /api/public/stats`, `UsageCounter` in hero |
 
 ## P2 - Partial

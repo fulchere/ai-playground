@@ -158,8 +158,8 @@ export function ToolShell({
   }
 
   const workspace = (
-    <>
-      <div className="tool-workspace space-y-4 p-6">
+    <div className="tool-workspace p-6">
+      <div className="space-y-4">
         <div>
           <Label htmlFor="api-key">API Key (optional for demo)</Label>
           <Input
@@ -206,11 +206,13 @@ export function ToolShell({
       </div>
 
       {error && (
-        <p className="mt-4 text-sm text-red-400">{error}</p>
+        <p role="alert" className="mt-4 text-sm text-red-400">
+          {error}
+        </p>
       )}
 
       {result !== null && (
-        <div className="tool-workspace-enter mt-6 p-6">
+        <div className="mt-6 border-t border-border pt-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Result</h2>
             {shareUrl ? (
@@ -238,10 +240,10 @@ export function ToolShell({
         </div>
       )}
 
-      <p className="mt-4 font-mono text-xs text-muted">
+      <p className="mt-6 font-mono text-xs text-muted">
         {method} {endpoint}
       </p>
-    </>
+    </div>
   );
 
   if (embedded) {

@@ -27,38 +27,41 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-10 px-4 py-12 sm:px-6">
-      <aside className="w-44 shrink-0">
-        <p className="ui-label mb-3">
-          Admin
-        </p>
-        <nav className="flex flex-col border-l border-border" aria-label="Admin sections">
-          {ADMIN_NAV.map((item) => {
-            const active = isActive(pathname, item.href, "exact" in item && item.exact);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={true}
-                className={`border-l-2 py-2 pl-3 text-sm transition-colors duration-150 ${
-                  active
-                    ? "-ml-px border-accent text-foreground"
-                    : "-ml-px border-transparent text-muted hover:text-foreground"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <Link
-          href="/dashboard"
-          className="mt-8 block text-sm text-muted transition-colors duration-150 hover:text-foreground"
-        >
-          ← My account
-        </Link>
-      </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="lg:flex lg:gap-10">
+        <aside className="lg:w-44 lg:shrink-0">
+          <p className="ui-label mb-3">Admin</p>
+          <nav
+            className="flex gap-1 overflow-x-auto border-b border-border pb-3 lg:flex-col lg:overflow-visible lg:border-b-0 lg:pb-0"
+            aria-label="Admin sections"
+          >
+            {ADMIN_NAV.map((item) => {
+              const active = isActive(pathname, item.href, "exact" in item && item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={true}
+                  className={`shrink-0 rounded-md px-3 py-2 text-sm transition-colors duration-150 ${
+                    active
+                      ? "bg-card font-medium text-foreground"
+                      : "text-muted hover:bg-card/60 hover:text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <Link
+            href="/dashboard"
+            className="mt-4 hidden text-sm text-muted transition-colors duration-150 hover:text-foreground lg:block"
+          >
+            ← My account
+          </Link>
+        </aside>
+        <div className="min-w-0 flex-1 pt-6 lg:pt-0">{children}</div>
+      </div>
     </div>
   );
 }
