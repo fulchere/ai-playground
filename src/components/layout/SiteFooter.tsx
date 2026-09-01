@@ -31,8 +31,10 @@ export function SiteFooter() {
             <Link href="/pdf" className={FOOTER_LINK}>PDF</Link>
             <Link href="/qr-codes" className={FOOTER_LINK}>QR Codes</Link>
             <Link href="/comparisons" className={FOOTER_LINK}>Comparisons</Link>
+            <Link href="/alternatives" className={FOOTER_LINK}>Alternatives</Link>
             <Link href="/integrations" className={FOOTER_LINK}>Integrations</Link>
             <Link href="/best-api" className={FOOTER_LINK}>Best API</Link>
+            <Link href="/workflows" className={FOOTER_LINK}>Workflows</Link>
           </div>
           <div className="flex flex-col gap-2">
             <span className="font-medium text-foreground">Company</span>

@@ -3,6 +3,7 @@
 import { AnimatedNumber, AnimatedText } from "@/components/motion/AnimatedNumber";
 import { PseoMetricCard } from "@/components/dashboard/PseoMetricCard";
 import type { PublishCadenceDecision } from "@/lib/pseo/pilot-gate";
+import { NORMAL_BATCH_LIMIT } from "@/lib/pseo/pilot-gate";
 import type { PublishQueueStats } from "@/lib/pseo/publish-queue";
 
 function formatWhen(iso: string | null): string {
@@ -42,7 +43,7 @@ export function PseoPublishQueuePanel({
         </div>
       )}
 
-      {cadence && !cadence.paused && cadence.batchLimit < 50 && (
+      {cadence && !cadence.paused && cadence.batchLimit < NORMAL_BATCH_LIMIT && (
         <p className="mt-3 text-sm text-yellow-400">{cadence.reason}</p>
       )}
 

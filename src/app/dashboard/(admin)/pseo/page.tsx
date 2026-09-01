@@ -3,6 +3,7 @@ import { PseoGscShell, PseoStatsShell } from "@/components/dashboard/PseoDashboa
 import { PseoGscChartsLazy } from "@/components/dashboard/PseoGscChartsLazy";
 import { PseoGscTotalsLine } from "@/components/dashboard/PseoGscTotalsLine";
 import { PseoPublishQueuePanel } from "@/components/dashboard/PseoPublishQueuePanel";
+import { PseoShotSeedPanel } from "@/components/dashboard/PseoShotSeedPanel";
 import {
   PseoInspectionPanel,
   PseoSitemapsTable,
@@ -14,7 +15,8 @@ import { AnimatedNumber, AnimatedText } from "@/components/motion/AnimatedNumber
 import { getPseoDbStats, getJsonIndexableTotal } from "@/lib/pseo/db-stats";
 import { getGscDashboardData } from "@/lib/pseo/gsc-stats";
 import { getPublishQueueStats } from "@/lib/pseo/publish-queue";
-import { decidePublishCadence } from "@/lib/pseo/pilot-gate";
+import { getShotSeedQueueStats } from "@/lib/pseo/shot-seed-queue";
+import { getLivePublishCadence } from "@/lib/pseo/publish-worker";
 import { buildPruneReport } from "@/lib/pseo/prune-candidates";
 
 function buildSegments(stats: Awaited<ReturnType<typeof getPseoDbStats>>) {
@@ -31,8 +33,9 @@ function buildSegments(stats: Awaited<ReturnType<typeof getPseoDbStats>>) {
 async function PseoStatsSection() {
   const stats = await getPseoDbStats();
   const queueStats = await getPublishQueueStats();
+  const shotSeedStats = await getShotSeedQueueStats();
   const pruneReport = await buildPruneReport(0);
-  const cadence = decidePublishCadence(null);
+  const cadence = await getLivePublishCadence();
   const segments = buildSegments(stats);
 
   return (
@@ -65,6 +68,8 @@ async function PseoStatsSection() {
           pruneReport.configured ? pruneReport.candidateCount : null
         }
       />
+
+      <PseoShotSeedPanel stats={shotSeedStats} />
 
     </>
   );

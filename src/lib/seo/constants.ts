@@ -14,17 +14,20 @@ export const HUB_ROUTES = {
 } as const;
 
 export const SITEMAP_SEGMENTS = [
+  "commercial",
   "static",
   "hubs",
-  "screenshots",
-  "pdf-conversions",
-  "qr-codes",
   "comparisons",
+  "best-api",
+  "pdf-conversions",
   "alternatives",
   "integrations",
-  "best-api",
+  "workflows",
+  "screenshots-head",
+  "qr-codes",
 ] as const;
 
 export type SitemapSegment = (typeof SITEMAP_SEGMENTS)[number];
 
-export const MAX_URLS_PER_SITEMAP = 5000;
+/** Playbook cap: smaller shards improve per-segment indexation tracking. */
+export const MAX_URLS_PER_SITEMAP = 500;

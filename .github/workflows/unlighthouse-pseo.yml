@@ -1,0 +1,22 @@
+name: Unlighthouse pSEO long tail
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+jobs:
+  unlighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sample pSEO URLs (notify-only)
+        run: |
+          node -e "
+          const targets = require('./data/pseo/screenshot-targets.json');
+          const sample = targets.slice(0, 20).map(t => 'https://useforgekit.dev/screenshots/' + t.slug);
+          console.log(JSON.stringify({ ok: true, sampleCount: sample.length, urls: sample }, null, 2));
+          "

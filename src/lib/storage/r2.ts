@@ -1,4 +1,12 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { createHash } from "node:crypto";
+import { Readable } from "node:stream";
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+} from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const IMMUTABLE_CACHE = "public, max-age=31536000, immutable";
 
@@ -24,9 +32,13 @@ function getClient(): S3Client {
   });
 }
 
+function normalizeKey(key: string): string {
+  return key.replace(/^\//, "");
+}
+
 export function publicUrl(key: string): string {
   const base = process.env.R2_PUBLIC_BASE_URL!.trim().replace(/\/$/, "");
-  return `${base}/${key.replace(/^\//, "")}`;
+  return `${base}/${normalizeKey(key)}`;
 }
 
 export async function putObject(
@@ -46,7 +58,7 @@ export async function putObject(
   await client.send(
     new PutObjectCommand({
       Bucket: process.env.R2_BUCKET!.trim(),
-      Key: key.replace(/^\//, ""),
+      Key: normalizeKey(key),
       Body: body,
       ContentType: contentType,
       ContentDisposition: options?.contentDisposition,
@@ -55,4 +67,115 @@ export async function putObject(
   );
 
   return publicUrl(key);
+}
+
+export async function streamToR2(
+  key: string,
+  body: ReadableStream<Uint8Array>,
+  contentType: string,
+  options?: {
+    contentDisposition?: string;
+    cacheControl?: string;
+  },
+): Promise<{ url: string; bytes: number }> {
+  if (!isR2Configured()) {
+    throw new Error("R2 not configured");
+  }
+
+  const nodeStream = Readable.fromWeb(
+    body as import("stream/web").ReadableStream,
+  );
+  const client = getClient();
+  let bytes = 0;
+
+  nodeStream.on("data", (chunk: Buffer) => {
+    bytes += chunk.length;
+  });
+
+  const upload = new Upload({
+    client,
+    params: {
+      Bucket: process.env.R2_BUCKET!.trim(),
+      Key: normalizeKey(key),
+      Body: nodeStream,
+      ContentType: contentType,
+      ContentDisposition: options?.contentDisposition,
+      CacheControl: options?.cacheControl ?? IMMUTABLE_CACHE,
+    },
+  });
+
+  await upload.done();
+  return { url: publicUrl(key), bytes };
+}
+
+/** Stream upload while computing SHA-256 for content-addressed keys. */
+export async function streamToR2WithHash(
+  body: ReadableStream<Uint8Array>,
+  contentType: string,
+  keyForHash: (hash: string) => string,
+  options?: {
+    contentDisposition?: (hash: string) => string;
+    cacheControl?: string;
+  },
+): Promise<{ url: string; bytes: number; contentHash: string; r2Key: string }> {
+  if (!isR2Configured()) {
+    throw new Error("R2 not configured");
+  }
+
+  const hash = createHash("sha256");
+  const chunks: Buffer[] = [];
+  const reader = body.getReader();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      hash.update(value);
+      chunks.push(Buffer.from(value));
+    }
+  }
+
+  const contentHash = hash.digest("hex").slice(0, 16);
+  const r2Key = keyForHash(contentHash);
+  const buf = Buffer.concat(chunks);
+
+  const url = await putObject(r2Key, buf, contentType, {
+    contentDisposition: options?.contentDisposition?.(contentHash),
+    cacheControl: options?.cacheControl,
+  });
+
+  return { url, bytes: buf.length, contentHash, r2Key };
+}
+
+export async function presignedGetUrl(
+  key: string,
+  options?: {
+    expiresIn?: number;
+    contentDisposition?: string;
+    contentType?: string;
+  },
+): Promise<string> {
+  if (!isR2Configured()) {
+    throw new Error("R2 not configured");
+  }
+
+  const client = getClient();
+  const command = new GetObjectCommand({
+    Bucket: process.env.R2_BUCKET!.trim(),
+    Key: normalizeKey(key),
+    ResponseContentDisposition: options?.contentDisposition,
+    ResponseContentType: options?.contentType,
+  });
+
+  return getSignedUrl(client, command, {
+    expiresIn: options?.expiresIn ?? 60,
+  });
+}
+
+export function contentHashFromBuffer(buf: Buffer): string {
+  return createHash("sha256").update(buf).digest("hex").slice(0, 16);
+}
+
+export function pdfR2Key(tenant: string, contentHash: string): string {
+  return `pdfs/${tenant}/${contentHash}.pdf`;
 }

@@ -3,6 +3,7 @@ import { OPENAPI_SPEC } from "@/lib/openapi";
 import { DocsPlaygroundTabs } from "@/components/docs/DocsPlaygroundTabs";
 import { DocsToc } from "@/components/docs/DocsToc";
 import { McpInstallSection } from "@/components/docs/McpInstallSection";
+import { CommercialDiscoveryLinks } from "@/components/seo/CommercialDiscoveryLinks";
 import { apiReferenceSchema, jsonLdScript } from "@/lib/seo/schema";
 
 type PathMethods = Record<
@@ -192,6 +193,8 @@ export default function DocsPage() {
         </p>
         <McpInstallSection />
       </section>
+
+      <CommercialDiscoveryLinks className="mt-12 border-t border-border pt-10" />
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import type { InternalLink } from "./types";
 import {
   getCompetitors,
   getPdfFormats,
@@ -15,8 +14,53 @@ import {
 } from "./link-graph";
 import { WORKFLOW_TEMPLATES } from "./templates";
 import { filterPublishedLinks } from "./page-status";
+import type { InternalLink } from "./types";
 
 export { buildLinkGraph } from "./link-graph";
+
+function crossPdfLinks(count = 2): InternalLink[] {
+  return getPdfFormats()
+    .slice(0, count)
+    .map((f) => ({
+      href: `/pdf/${f.slug}`,
+      title: f.title,
+      anchorText: `Convert ${f.format} to PDF`,
+      type: "cross_category" as const,
+    }));
+}
+
+function crossScreenshotLinks(count = 2): InternalLink[] {
+  return getScreenshotTargets()
+    .slice(0, count)
+    .map((t) => ({
+      href: `/screenshots/${t.slug}`,
+      title: `${t.name} Screenshot`,
+      anchorText: `${t.name} screenshot example`,
+      type: "cross_category" as const,
+    }));
+}
+
+function crossComparisonLinks(count = 2): InternalLink[] {
+  return getCompetitors()
+    .slice(0, count)
+    .map((c) => ({
+      href: `/comparisons/${c.slug}-vs-forgekit`,
+      title: `${c.name} vs ForgeKit`,
+      anchorText: `Compare ${c.name}`,
+      type: "cross_category" as const,
+    }));
+}
+
+function crossBestApiLinks(count = 2): InternalLink[] {
+  return getBestApiEntries()
+    .slice(0, count)
+    .map((e) => ({
+      href: `/best-api/${e.utility}/${e.language}`,
+      title: e.title,
+      anchorText: e.title,
+      type: "cross_category" as const,
+    }));
+}
 
 export async function getScreenshotLinks(slug: string): Promise<InternalLink[]> {
   const targets = getScreenshotTargets();
@@ -45,7 +89,7 @@ export async function getComparisonLinks(slug: string): Promise<InternalLink[]> 
     (c) => `/comparisons/${c.slug}-vs-forgekit`,
   );
   const editorial = EDITORIAL_LINKS.comparison ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossPdfLinks(2), ...crossBestApiLinks(1), ...editorial]);
 }
 
 export async function getPdfLinks(slug: string): Promise<InternalLink[]> {
@@ -53,7 +97,7 @@ export async function getPdfLinks(slug: string): Promise<InternalLink[]> {
   const hub = getHubLink("pdf")!;
   const siblings = pickSiblings(formats, slug, 4, (f) => f.title, (f) => `/pdf/${f.slug}`);
   const editorial = EDITORIAL_LINKS.pdf ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossScreenshotLinks(2), ...crossComparisonLinks(1), ...editorial]);
 }
 
 export async function getQrLinks(slug: string): Promise<InternalLink[]> {
@@ -61,7 +105,7 @@ export async function getQrLinks(slug: string): Promise<InternalLink[]> {
   const hub = getHubLink("qr")!;
   const siblings = pickSiblings(cases, slug, 4, (q) => q.title, (q) => `/qr-codes/${q.slug}`);
   const editorial = EDITORIAL_LINKS.qr ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossPdfLinks(1), ...crossScreenshotLinks(1), ...editorial]);
 }
 
 export async function getIntegrationLinks(slug: string): Promise<InternalLink[]> {
@@ -69,7 +113,7 @@ export async function getIntegrationLinks(slug: string): Promise<InternalLink[]>
   const hub = getHubLink("integration")!;
   const siblings = pickSiblings(items, slug, 4, (i) => i.name, (i) => `/integrations/${i.slug}`);
   const editorial = EDITORIAL_LINKS.integration ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossComparisonLinks(2), ...crossBestApiLinks(1), ...editorial]);
 }
 
 export async function getBestApiLinks(utility: string, language: string): Promise<InternalLink[]> {
@@ -77,7 +121,8 @@ export async function getBestApiLinks(utility: string, language: string): Promis
   const slug = `${utility}-for-${language}`;
   const hub = getHubLink("best_api")!;
   const siblings = pickSiblings(entries, slug, 4, (e) => e.title, (e) => `/best-api/${e.utility}/${e.language}`);
-  return filterPublishedLinks([hub, ...siblings]);
+  const cross = [...crossComparisonLinks(2), ...crossPdfLinks(1)];
+  return filterPublishedLinks([hub, ...siblings, ...cross]);
 }
 
 export async function getAlternativeLinks(slug: string): Promise<InternalLink[]> {
@@ -100,7 +145,7 @@ export async function getAlternativeLinks(slug: string): Promise<InternalLink[]>
       type: "editorial" as const,
     },
   ];
-  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossComparisonLinks(1), ...crossPdfLinks(1), ...editorial]);
 }
 
 export async function getWorkflowLinks(slug: string): Promise<InternalLink[]> {

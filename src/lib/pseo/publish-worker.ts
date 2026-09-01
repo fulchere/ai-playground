@@ -12,7 +12,37 @@ import {
   recoverStalePublishLocks,
   type PublishedPageRow,
 } from "@/lib/pseo/publish-queue";
+import { enqueueShotSeed } from "@/lib/pseo/shot-seed-queue";
 import { getPseoDbStats } from "@/lib/pseo/db-stats";
+import { getScreenshotTarget } from "@/lib/pseo/data";
+
+export type PublishCadenceDecision = ReturnType<typeof decidePublishCadence>;
+
+export async function getLivePublishCadence(): Promise<PublishCadenceDecision> {
+  let cadence = decidePublishCadence(null);
+  if (!isGscConfigured()) return cadence;
+
+  try {
+    const stats = await getPseoDbStats();
+    const publishedByTemplate: Record<string, number> = {};
+    for (const [template, counts] of Object.entries(stats.byTemplate)) {
+      publishedByTemplate[template] = counts.published;
+    }
+
+    const { startDate, endDate } = dateRange(28);
+    const pageMetrics = await fetchGscPageMetrics(28);
+    const report = buildGscReport(
+      pageMetrics,
+      publishedByTemplate,
+      getGscSiteUrl(),
+      startDate,
+      endDate,
+    );
+    return decidePublishCadence(report.pilotGate.indexation.current, report.segments);
+  } catch {
+    return cadence;
+  }
+}
 
 export type PublishWorkerResult = {
   ok: boolean;
@@ -36,22 +66,7 @@ export async function runPublishWorker(options: {
   let cadence = decidePublishCadence(null);
   if (isGscConfigured()) {
     try {
-      const stats = await getPseoDbStats();
-      const publishedByTemplate: Record<string, number> = {};
-      for (const [template, counts] of Object.entries(stats.byTemplate)) {
-        publishedByTemplate[template] = counts.published;
-      }
-
-      const { startDate, endDate } = dateRange(28);
-      const pageMetrics = await fetchGscPageMetrics(28);
-      const report = buildGscReport(
-        pageMetrics,
-        publishedByTemplate,
-        getGscSiteUrl(),
-        startDate,
-        endDate,
-      );
-      cadence = decidePublishCadence(report.pilotGate.indexation.current, report.segments);
+      cadence = await getLivePublishCadence();
     } catch {
       // default cadence when GSC fetch fails
     }
@@ -82,6 +97,10 @@ export async function runPublishWorker(options: {
     ? { ok: true, status: 0, urlCount: paths.length, skipped: "dry_run" }
     : await pingIndexNow(pathsToIndexNowUrls(paths));
 
+  if (!dryRun) {
+    await enqueuePublishedScreenshotSlugs(published);
+  }
+
   return {
     ok: true,
     dryRun,
@@ -91,4 +110,23 @@ export async function runPublishWorker(options: {
     indexNow,
     queueStats,
   };
+}
+
+async function enqueuePublishedScreenshotSlugs(
+  published: PublishedPageRow[],
+): Promise<void> {
+  for (const row of published) {
+    if (row.page_template !== "screenshot") continue;
+    const target = getScreenshotTarget(row.page_slug);
+    if (!target) continue;
+    const url = target.domain.startsWith("http")
+      ? target.domain
+      : `https://${target.domain}`;
+    await enqueueShotSeed({
+      slug: row.page_slug,
+      targetUrl: url,
+      priorityScore: 1500,
+      tier: "T1",
+    });
+  }
 }

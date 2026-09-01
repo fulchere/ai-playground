@@ -7,7 +7,7 @@ import { watermarkMeta } from "@/lib/watermark";
 import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export const POST = withPaidRoute(
   "screenshot",
@@ -39,7 +39,7 @@ export const POST = withPaidRoute(
     const job = createJob("screenshot", {
       ...parsed.data,
       watermark: auth.watermark,
-    });
+    }, { userId: auth.userId });
 
     const headers: Record<string, string> = {
       Location: `/api/v1/jobs/${job.id}`,

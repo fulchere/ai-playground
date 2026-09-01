@@ -15,6 +15,7 @@ export async function generateMetadata({
   const { slug } = await params;
   return {
     title: `Shared result: ${slug}`,
+    robots: { index: false, follow: false },
     openGraph: { title: `ForgeKit result: ${slug}` },
   };
 }

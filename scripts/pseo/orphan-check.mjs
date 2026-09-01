@@ -15,8 +15,8 @@ function buildLinkMap() {
   const counts = new Map();
   const inc = (path, n = 1) => counts.set(path, (counts.get(path) ?? 0) + n);
 
-  const hubs = ["/screenshots", "/pdf", "/qr-codes", "/comparisons", "/alternatives", "/integrations", "/best-api"];
-  const staticPages = ["/", "/docs", "/tools/screenshot", "/tools/pdf", "/tools/og", "/tools/qr", "/tools/link-preview", "/tools/json-validator"];
+  const hubs = ["/screenshots", "/pdf", "/qr-codes", "/comparisons", "/alternatives", "/integrations", "/best-api", "/workflows"];
+  const staticPages = ["/", "/docs", "/tools/screenshot", "/tools/pdf", "/tools/og", "/tools/qr", "/tools/link-preview", "/tools/json-validator", "/privacy", "/terms"];
 
   // Footer + homepage links
   for (const h of hubs) inc(h, 3);

@@ -12,6 +12,11 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Auth signup & login](./auth-signup-login.md) | Email magic link primary, GitHub secondary, welcome panel, provider-aware trust |
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
+| [CDN monitoring ops](./cdn-monitoring-ops.md) | R2/CDN cache report cron, CrUX monitor, Cloudflare runbook |
+| [pSEO shot seeding](./pseo-shot-seeding.md) | shot_seed_queue worker, Browserless capture, shot-assets codegen |
+| [PDF streaming & download](./pdf-streaming-download.md) | Presigned job download, Chromium PDF watermark, r2_key on jobs |
+| [CWV CI gates](./cwv-ci-gates.md) | Lighthouse CI, size-limit, shot byte budget |
+| [CWV field re-measure](./cwv-field-remeasure.md) | Post-deploy field monitoring stack and lab targets |
 | [x402 payments](./x402-payments.md) | Real `@x402/next` on all product routes; facilitator verify/settle; dual API-key path |
 | [Agent API opportunities](./agent-api-opportunities.md) | HTML/clean screenshots, ShipPack/ShipVerify, money/business-days/QR decode; dual-rail x402; explicit non-goals |
 | [Growth API + x402 commerce metrics](./growth-api-commerce-metrics.md) | Usage metrics dashboard: per-API catalog, x402 funnel, time series, render jobs |

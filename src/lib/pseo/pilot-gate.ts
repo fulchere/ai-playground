@@ -1,10 +1,14 @@
 import type { GscSegmentMetrics } from "@/lib/gsc/search-analytics";
+import { FROZEN_PUBLISH_TEMPLATES } from "@/lib/pseo/template-priority";
 
 export const PILOT_GATE_TARGETS = {
   indexation: 0.7,
   reduceCadence: 0.5,
   perTemplateMin: 0.6,
 } as const;
+
+export const NORMAL_BATCH_LIMIT = 30;
+export const REDUCED_BATCH_LIMIT = 25;
 
 export type PublishCadenceDecision = {
   paused: boolean;
@@ -17,18 +21,25 @@ export function decidePublishCadence(
   indexRate: number | null,
   segments: GscSegmentMetrics[] = [],
 ): PublishCadenceDecision {
+  const frozenTemplates = [...FROZEN_PUBLISH_TEMPLATES];
+
   if (indexRate === null) {
     return {
       paused: false,
-      batchLimit: 50,
-      excludedTemplates: [],
-      reason: "GSC index rate unavailable - default cadence",
+      batchLimit: NORMAL_BATCH_LIMIT,
+      excludedTemplates: frozenTemplates,
+      reason: "GSC index rate unavailable - default cadence (screenshot/qr frozen)",
     };
   }
 
-  const excludedTemplates = segments
-    .filter((s) => s.indexRate !== null && s.indexRate < PILOT_GATE_TARGETS.perTemplateMin)
-    .map((s) => s.template);
+  const excludedTemplates = [
+    ...new Set([
+      ...frozenTemplates,
+      ...segments
+        .filter((s) => s.indexRate !== null && s.indexRate < PILOT_GATE_TARGETS.perTemplateMin)
+        .map((s) => s.template),
+    ]),
+  ];
 
   if (indexRate < PILOT_GATE_TARGETS.reduceCadence) {
     return {
@@ -42,16 +53,16 @@ export function decidePublishCadence(
   if (indexRate < PILOT_GATE_TARGETS.indexation) {
     return {
       paused: false,
-      batchLimit: 25,
+      batchLimit: REDUCED_BATCH_LIMIT,
       excludedTemplates,
-      reason: `Indexation ${(indexRate * 100).toFixed(1)}% - reduced to 25/day`,
+      reason: `Indexation ${(indexRate * 100).toFixed(1)}% - reduced to ${REDUCED_BATCH_LIMIT}/day`,
     };
   }
 
   return {
     paused: false,
-    batchLimit: 50,
+    batchLimit: NORMAL_BATCH_LIMIT,
     excludedTemplates,
-    reason: `Indexation ${(indexRate * 100).toFixed(1)}% - normal cadence`,
+    reason: `Indexation ${(indexRate * 100).toFixed(1)}% - normal cadence (${NORMAL_BATCH_LIMIT}/day)`,
   };
 }

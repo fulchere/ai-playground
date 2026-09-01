@@ -1,7 +1,7 @@
 /**
  * Seeded CDN shot assets for pSEO LCP.
- * Keys are screenshot target slugs; values point at immutable R2 objects.
- * Until background capture seeds R2, this map stays empty and pages use posters.
+ * Populated via `npm run pseo:export-shot-assets` after shot_seed_queue completes.
+ * Runtime DB fallback in resolvePseoShotAsset() during active seeding.
  */
 export type PseoShotAsset = {
   displayUrl: string;
@@ -9,13 +9,7 @@ export type PseoShotAsset = {
   lqip: string;
 };
 
-const SHOT_ASSETS: Record<string, PseoShotAsset> = {
-  // Populated when background capture seeds R2, e.g.:
-  // github: {
-  //   displayUrl: "https://cdn.useforgekit.dev/shots/public/<hash>/display.webp",
-  //   lqip: "data:image/webp;base64,...",
-  // },
-};
+const SHOT_ASSETS: Record<string, PseoShotAsset> = {};
 
 export function getPseoShotAsset(slug: string): PseoShotAsset | null {
   return SHOT_ASSETS[slug] ?? null;
@@ -23,4 +17,8 @@ export function getPseoShotAsset(slug: string): PseoShotAsset | null {
 
 export function hasRealShotAsset(slug: string): boolean {
   return slug in SHOT_ASSETS;
+}
+
+export function listSeededShotSlugs(): string[] {
+  return Object.keys(SHOT_ASSETS);
 }

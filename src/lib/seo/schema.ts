@@ -138,7 +138,54 @@ export function comparisonPage(input: {
   };
 }
 
-export function organization() {
+export function organization(input?: { sameAs?: string[] }) {
+  return {
+    "@type": "Organization",
+    "@id": `${APP_URL}/#organization`,
+    name: "ForgeKit",
+    url: APP_URL,
+    logo: `${APP_URL}/icon.svg`,
+    ...(input?.sameAs?.length ? { sameAs: input.sameAs } : {}),
+  };
+}
+
+export function softwareApplication() {
+  return {
+    "@type": "SoftwareApplication",
+    "@id": `${APP_URL}/#app`,
+    name: "ForgeKit",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    url: APP_URL,
+    description:
+      "Developer utility APIs for screenshots, PDFs, OG images, QR codes, link previews, and JSON validation.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    publisher: { "@id": `${APP_URL}/#organization` },
+  };
+}
+
+export function siteGraph(options?: { sameAs?: string[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization(options),
+      {
+        "@type": "WebSite",
+        "@id": `${APP_URL}/#website`,
+        url: APP_URL,
+        name: "ForgeKit",
+        publisher: { "@id": `${APP_URL}/#organization` },
+      },
+      softwareApplication(),
+    ],
+  };
+}
+
+export function organizationLegacy() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -155,7 +202,7 @@ export function apiReferenceSchema() {
     name: "ForgeKit API",
     description: "Developer utility APIs for screenshots, PDFs, OG images, QR codes, and more.",
     url: `${APP_URL}/docs`,
-    provider: organization(),
+    provider: organizationLegacy(),
   };
 }
 

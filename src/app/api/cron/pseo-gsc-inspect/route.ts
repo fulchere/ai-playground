@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
+import { sendGscOpsAlert } from "@/lib/alerts/gsc-alerts";
 import { isGscConfigured } from "@/lib/gsc/config";
 import {
   inspectUrlsBatch,
@@ -14,7 +15,8 @@ import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
 
 export const maxDuration = 300;
 
-const DAILY_INSPECT_LIMIT = 300;
+const DAILY_INSPECT_LIMIT = 1200;
+const PRIORITY_INSPECT_CAP = 50;
 const INSPECT_DELAY_MS = 150;
 
 function parseInspectLimit(request: Request): number {
@@ -36,7 +38,7 @@ function logProgress(event: InspectProgressEvent): void {
 async function runInspection(limit: number, onProgress: (e: InspectProgressEvent) => void) {
   const stats = await getPseoDbStats();
   const publishedPaths = await getPublishedPagePaths();
-  const urls = await getUrlsForInspection(publishedPaths, limit);
+  const urls = await getUrlsForInspection(publishedPaths, limit, PRIORITY_INSPECT_CAP);
 
   console.log(
     `[pseo-gsc-inspect] starting ${urls.length} URL(s) (limit=${limit}, delay=${INSPECT_DELAY_MS}ms)`,
@@ -107,6 +109,17 @@ export async function GET(request: Request) {
     }
 
     const summary = await runInspection(limit, logProgress);
+    if (summary.inspected > 0 && summary.passCount / summary.inspected < 0.05) {
+      await sendGscOpsAlert({
+        subject: "Low URL Inspection PASS rate",
+        lines: [
+          `Inspected: ${summary.inspected}`,
+          `PASS: ${summary.passCount}`,
+          `Published corpus: ${summary.publishedTotal}`,
+          "Sample URLs may be blocked or quality-gated.",
+        ],
+      });
+    }
     return NextResponse.json(summary);
   } catch (err) {
     const message = err instanceof Error ? err.message : "GSC inspect cron failed";

@@ -17,6 +17,7 @@ export type GscInspectionSummary = {
   inspectedCount: number;
   passCount: number;
   trueIndexRate: number | null;
+  inspectedIndexRate: number | null;
   coverageStates: Array<{ state: string; count: number }>;
   canonicalMismatches: Array<{ url: string; google: string; user: string }>;
   staleCrawlCount: number;
@@ -114,6 +115,7 @@ export async function loadInspectionSummary(
     inspectedCount: 0,
     passCount: 0,
     trueIndexRate: null,
+    inspectedIndexRate: null,
     coverageStates: [],
     canonicalMismatches: [],
     staleCrawlCount: 0,
@@ -177,11 +179,17 @@ export async function loadInspectionSummary(
       ? Math.round((passCount / publishedCount) * 1000) / 1000
       : null;
 
+  const inspectedIndexRate =
+    data.length > 0
+      ? Math.round((passCount / data.length) * 1000) / 1000
+      : null;
+
   return {
     lastRun: data[0].inspected_at as string,
     inspectedCount: data.length,
     passCount,
     trueIndexRate,
+    inspectedIndexRate,
     coverageStates: [...coverageMap.entries()]
       .map(([state, count]) => ({ state, count }))
       .sort((a, b) => b.count - a.count),
@@ -197,12 +205,14 @@ export async function loadInspectionSummary(
 export async function getUrlsForInspection(
   publishedPaths: Array<{ url: string; priority: boolean }>,
   dailyLimit = 300,
+  priorityCap = 50,
 ): Promise<string[]> {
   const priorityUrls = publishedPaths.filter((p) => p.priority).map((p) => p.url);
+  const cappedPriority = priorityUrls.slice(0, priorityCap);
   const nonPriority = publishedPaths.filter((p) => !p.priority);
 
   if (!isSupabaseServiceConfigured()) {
-    return [...new Set([...priorityUrls, ...nonPriority.map((p) => p.url)])].slice(
+    return [...new Set([...cappedPriority, ...nonPriority.map((p) => p.url)])].slice(
       0,
       dailyLimit,
     );
@@ -227,8 +237,8 @@ export async function getUrlsForInspection(
       if (!aTime && !bTime) return 0;
       return new Date(aTime!).getTime() - new Date(bTime!).getTime();
     })
-    .slice(0, Math.max(0, dailyLimit - priorityUrls.length))
+    .slice(0, Math.max(0, dailyLimit - cappedPriority.length))
     .map((p) => p.url);
 
-  return [...new Set([...priorityUrls, ...rotate])].slice(0, dailyLimit);
+  return [...new Set([...cappedPriority, ...rotate])].slice(0, dailyLimit);
 }

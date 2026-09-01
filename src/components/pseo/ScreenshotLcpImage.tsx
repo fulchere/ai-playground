@@ -14,11 +14,17 @@ type ScreenshotLcpImageProps = {
 /**
  * Above-fold LCP image for pSEO screenshot pages (RSC).
  * Uses CDN display.webp + LQIP when a seeded shot exists; otherwise marketing poster.
+ * CDN heroes bypass Vercel Image Optimization (pre-baked WebP).
  */
-export function ScreenshotLcpImage({ domain, slug, alt }: ScreenshotLcpImageProps) {
+export function ScreenshotLcpImage({
+  domain,
+  slug,
+  alt,
+}: ScreenshotLcpImageProps) {
   const asset = getPseoShotAsset(slug);
   const src = asset?.displayUrl ?? placeholder;
   const blur = asset?.lqip ?? FALLBACK_BLUR;
+  const isCdnHero = asset != null;
 
   return (
     <div className="mt-6 overflow-hidden border border-border bg-card">
@@ -30,6 +36,7 @@ export function ScreenshotLcpImage({ domain, slug, alt }: ScreenshotLcpImageProp
         sizes="(max-width: 896px) 100vw, 896px"
         preload
         quality={75}
+        unoptimized={isCdnHero}
         placeholder="blur"
         blurDataURL={blur}
         className="aspect-video h-auto w-full object-cover object-top"

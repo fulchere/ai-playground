@@ -97,7 +97,27 @@ export function PseoInspectionPanel({
             />
           </p>
           <p className="text-xs text-muted">
-            <AnimatedNumber value={inspection.passCount} /> / inspected
+            <AnimatedNumber value={inspection.passCount} /> PASS /{" "}
+            <AnimatedNumber value={inspection.inspectedCount} /> inspected
+            {inspection.inspectedIndexRate !== null && (
+              <>
+                {" "}
+                (
+                <AnimatedNumber
+                  value={pctScale(inspection.inspectedIndexRate)}
+                  format={(n) => `${(n / 100).toFixed(1)}%`}
+                />{" "}
+                of inspected)
+              </>
+            )}
+          </p>
+          <p className="text-xs text-muted">
+            Corpus rate:{" "}
+            <AnimatedNumber
+              value={pctScale(inspection.trueIndexRate)}
+              format={(n) => `${(n / 100).toFixed(1)}%`}
+            />{" "}
+            PASS / published
           </p>
         </div>
         <div className="rounded-lg border border-border p-3">

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
+import {
+  indexRateDivergenceAlert,
+  sendGscOpsAlert,
+} from "@/lib/alerts/gsc-alerts";
 import { getGscSiteUrl, isGscConfigured } from "@/lib/gsc/config";
 import {
   buildGscReport,
@@ -51,9 +55,51 @@ export async function GET(request: Request) {
     const alert =
       indexRate !== null && indexRate < report.pilotGate.indexation.target;
 
+    const alerts: string[] = [];
+    if (alert) {
+      alerts.push(
+        `Impression index rate ${indexRate !== null ? (indexRate * 100).toFixed(1) : "n/a"}% below target ${(report.pilotGate.indexation.target * 100).toFixed(0)}%`,
+      );
+    }
+
+    const divergence = indexRateDivergenceAlert(
+      report.totals.indexRate,
+      inspection.trueIndexRate,
+    );
+    if (divergence) {
+      await sendGscOpsAlert(divergence);
+      alerts.push("index_rate_divergence");
+    }
+
+    if (inspection.fetchErrorCount > 0) {
+      await sendGscOpsAlert({
+        subject: "URL Inspection fetch errors",
+        lines: [
+          `Fetch errors: ${inspection.fetchErrorCount}`,
+          `Inspected URLs in DB: ${inspection.inspectedCount}`,
+          "Check /dashboard/pseo and server response times.",
+        ],
+      });
+      alerts.push("fetch_errors");
+    }
+
+    if (alert) {
+      await sendGscOpsAlert({
+        subject: "Pilot gate below target",
+        lines: [
+          `Impression index rate: ${indexRate !== null ? (indexRate * 100).toFixed(1) : "n/a"}%`,
+          `Target: ${(report.pilotGate.indexation.target * 100).toFixed(0)}%`,
+          `Published: ${stats.published}`,
+          `Pages in search (28d): ${report.totals.pagesInSearch}`,
+          "Publish cadence may be paused or reduced. Review /dashboard/pseo.",
+        ],
+      });
+    }
+
     return NextResponse.json({
       ok: true,
       alert,
+      alerts,
       snapshotSaved: true,
       report,
     });

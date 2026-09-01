@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { SIGNUP_CREDITS } from "@/lib/pricing";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { ToolHeroImage } from "@/components/tools/ToolHeroImage";
 import type { ToolSlug } from "@/lib/tools/hero-assets";
 import type { InternalLink } from "@/lib/pseo/types";
@@ -49,6 +50,12 @@ export function ToolContentShell({
 }: ToolContentShellProps) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(faqPage(faqs, `/tools/${toolSlug}`)),
+        }}
+      />
       <ToolHeroImage slug={toolSlug} />
       <Breadcrumbs
         items={[

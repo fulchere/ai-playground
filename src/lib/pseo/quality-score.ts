@@ -40,7 +40,7 @@ export function computeQualityScore(input: PageQualityInput): QualityGateResult 
   const minWords = input.isToolPage ? 500 : 800;
   const minDataPoints = 8;
   const minUniqueness = 0.6;
-  const maxOverlap = 0.85;
+  const maxOverlap = 0.6;
   const minSources = 3;
   const minH2 = 4;
   const minLinks = 8;

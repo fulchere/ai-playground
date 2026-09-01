@@ -15,6 +15,7 @@ export type CaptureJobPayload = {
   maxHeight?: number;
   selector?: string;
   paperFormat?: "A4" | "Letter";
+  watermark?: boolean;
 };
 
 export function buildBrowserlessUrl(
@@ -64,6 +65,13 @@ export function buildBrowserlessBody(
       format: payload.paperFormat ?? "A4",
       printBackground: true,
     };
+    if (payload.watermark) {
+      body.displayHeaderFooter = true;
+      body.footerTemplate = `<div style="width:100%;font-size:9px;text-align:center;color:#888;padding:0 24px;">
+        Generated with ForgeKit · useforgekit.dev/pdf
+      </div>`;
+      body.margin = { bottom: "48px" };
+    }
   }
 
   return body;

@@ -1,7 +1,7 @@
 import { getJob } from "@/lib/jobs";
 import { errors } from "@/lib/api/errors";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 export async function GET(
   _request: Request,
@@ -20,7 +20,10 @@ export async function GET(
       type: job.type,
       status: job.status,
       resultUrl: job.resultUrl,
+      downloadUrl: job.downloadUrl,
       contentType: job.contentType,
+      bytes: job.bytes,
+      contentHash: job.contentHash,
       error: job.error,
       createdAt: job.createdAt,
     },

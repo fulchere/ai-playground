@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { applyBadgeToPng } from "@/lib/badge";
 import { CAPTURE_LIMITS } from "@/lib/capture/limits";
-import { isR2Configured, putObject } from "@/lib/storage/r2";
+import {
+  isR2Configured,
+  pdfR2Key,
+  putObject,
+  streamToR2,
+} from "@/lib/storage/r2";
 
 export type ScreenshotFormat = "png" | "jpeg" | "webp";
 
@@ -128,21 +133,47 @@ export async function processPdfCapture(opts: {
   watermark: boolean;
   tenant?: string;
   applyPdfBadge: (buf: Buffer) => Promise<Buffer>;
-}): Promise<{ url: string } | { dataUrl: string }> {
+  chromiumWatermarked?: boolean;
+}): Promise<
+  | { url: string; r2Key: string; contentHash: string; bytes: number }
+  | { dataUrl: string }
+> {
   let pdf = opts.raw;
-  if (opts.watermark) {
+  if (opts.watermark && !opts.chromiumWatermarked) {
     pdf = await opts.applyPdfBadge(pdf);
   }
+
+  const contentHash = createHash("sha256").update(pdf).digest("hex").slice(0, 16);
+  const tenant = opts.tenant ?? "public";
+  const key = pdfR2Key(tenant, contentHash);
 
   if (!isR2Configured()) {
     return { dataUrl: `data:application/pdf;base64,${pdf.toString("base64")}` };
   }
 
-  const contentHash = createHash("sha256").update(pdf).digest("hex").slice(0, 16);
-  const tenant = opts.tenant ?? "public";
-  const key = `pdfs/${tenant}/${contentHash}.pdf`;
   const url = await putObject(key, pdf, "application/pdf", {
     contentDisposition: `attachment; filename="${contentHash}.pdf"`,
   });
-  return { url };
+  return { url, r2Key: key, contentHash, bytes: pdf.length };
+}
+
+export async function streamPdfToR2(opts: {
+  stream: ReadableStream<Uint8Array>;
+  tenant?: string;
+  provisionalHash?: string;
+}): Promise<{ url: string; r2Key: string; contentHash: string; bytes: number }> {
+  const tenant = opts.tenant ?? "public";
+  const contentHash =
+    opts.provisionalHash ??
+    createHash("sha256")
+      .update(`${tenant}:${Date.now()}`)
+      .digest("hex")
+      .slice(0, 16);
+  const key = pdfR2Key(tenant, contentHash);
+
+  const { url, bytes } = await streamToR2(key, opts.stream, "application/pdf", {
+    contentDisposition: `attachment; filename="${contentHash}.pdf"`,
+  });
+
+  return { url, r2Key: key, contentHash, bytes };
 }

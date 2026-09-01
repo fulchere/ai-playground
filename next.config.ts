@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
         destination: "/sitemap-:segment.xml",
         permanent: true,
       },
+      {
+        source: "/sitemap-screenshots.xml",
+        destination: "/sitemap-screenshots-head.xml",
+        permanent: true,
+      },
     ];
   },
   async headers() {

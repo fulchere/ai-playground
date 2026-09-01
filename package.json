@@ -14,6 +14,8 @@
     "pseo:setup-vercel-env": "node scripts/setup-vercel-env.mjs",
     "pseo:orphan-check": "node scripts/pseo/orphan-check.mjs",
     "pseo:gsc": "npx tsx scripts/pseo/gsc-monitor.ts",
+    "pseo:url-triage": "npx tsx scripts/pseo/url-triage.ts",
+    "pseo:weekly-log": "npx tsx scripts/pseo/weekly-log.ts",
     "pseo:refresh-benchmarks": "node scripts/pseo/refresh-benchmarks.mjs",
     "pseo:generate-seeds": "node scripts/pseo/generate-screenshot-targets.mjs && node scripts/pseo/generate-qr-use-cases.mjs && node scripts/pseo/generate-integrations.mjs && node scripts/pseo/generate-best-api.mjs",
     "pseo:refresh-jobs": "node scripts/pseo/refresh-jobs.mjs",
@@ -36,10 +38,20 @@
     "stripe:setup-billing": "npx tsx scripts/setup-stripe-billing.ts --write-env",
     "discovery:settle-bazaar": "npx tsx scripts/discovery/settle-cdp-bazaar.mts",
     "discovery:verify-bazaar": "./scripts/discovery/verify-cdp-bazaar.sh",
-    "hn:fetch-dataset": "node scripts/fetch-hn-show-dataset.mjs"
+    "hn:fetch-dataset": "node scripts/fetch-hn-show-dataset.mjs",
+    "ops:r2-cache-report": "node scripts/ops/r2-cache-report.mjs",
+    "ops:crux-monitor": "node scripts/ops/crux-monitor.mjs",
+    "pseo:enqueue-shot-seed": "node scripts/pseo/enqueue-shot-seed.mjs",
+    "pseo:export-shot-assets": "node scripts/pseo/export-shot-assets.mjs",
+    "pseo:shot-byte-budget": "node scripts/pseo/shot-byte-budget.mjs",
+    "pseo:enqueue-shot-refresh": "node scripts/pseo/enqueue-shot-refresh.mjs",
+    "pseo:enqueue-shot-bulk": "node scripts/pseo/enqueue-shot-bulk.mjs",
+    "size-limit": "size-limit"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1119.0",
+    "@aws-sdk/lib-storage": "^3.1124.0",
+    "@aws-sdk/s3-request-presigner": "^3.1124.0",
     "@coinbase/cdp-sdk": "^1.55.0",
     "@react-email/components": "^1.0.12",
     "@supabase/ssr": "^0.12.5",
@@ -77,7 +89,9 @@
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.15.1",
     "@next/bundle-analyzer": "^16.3.3",
+    "@size-limit/file": "^13.0.3",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/node": "^22.0.0",
     "@types/qrcode": "^1.5.5",
@@ -87,8 +101,10 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.3.0",
     "postcss": "^8.4.0",
+    "size-limit": "^13.0.3",
     "tailwindcss": "^4.1.12",
     "to-ico": "^1.1.5",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "wait-on": "^9.1.0"
   }
 }

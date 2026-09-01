@@ -1,10 +1,17 @@
 import {
   getAllPublishedSlugs,
+  getCompetitors,
   HUB_PATHS,
   STATIC_PATHS,
   THREE_WAY_COMPARISONS,
 } from "@/lib/pseo/data";
 import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
+import { isNoindexPage } from "@/lib/pseo/page-status";
+import {
+  SCREENSHOT_CATEGORY_HUBS,
+  SCREENSHOT_HEAD_LIMIT,
+} from "@/lib/pseo/template-priority";
+import { WORKFLOW_TEMPLATES } from "@/lib/pseo/templates";
 import { isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import {
   APP_URL,
@@ -28,24 +35,68 @@ function entry(path: string, lastModified?: string, hashSource?: string): Sitema
   };
 }
 
+function todayLastmod(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function getStaticSitemapEntries(): SitemapEntry[] {
   return STATIC_PATHS.map((p) => entry(p));
 }
 
 export function getHubSitemapEntries(): SitemapEntry[] {
-  return HUB_PATHS.map((p) => entry(p));
+  return [...HUB_PATHS, ...SCREENSHOT_CATEGORY_HUBS].map((p) => entry(p));
 }
+
+function getWorkflowSitemapEntries(): SitemapEntry[] {
+  return WORKFLOW_TEMPLATES.map((w) => entry(`/workflows/${w.slug}`, undefined, w.slug));
+}
+
+function getCommercialSitemapEntries(): SitemapEntry[] {
+  const today = todayLastmod();
+  const hubs = getHubSitemapEntries().map((e) => ({ ...e, lastModified: today }));
+  const staticCore = ["/", "/docs", "/privacy", "/terms"].map((p) =>
+    entry(p, today),
+  );
+  const competitors = getCompetitors();
+  const comparisons = competitors.map((c) =>
+    entry(`/comparisons/${c.slug}-vs-forgekit`, today, c.slug),
+  );
+  const alternatives = competitors.map((c) =>
+    entry(`/alternatives/${c.slug}`, today, `${c.slug}-alt`),
+  );
+  const tools = [
+    "/tools/screenshot",
+    "/tools/pdf",
+    "/tools/og",
+    "/tools/qr",
+  ].map((p) => entry(p, today));
+
+  return [...staticCore, ...hubs, ...comparisons, ...alternatives, ...tools];
+}
+
+function screenshotHeadSlugs(): string[] {
+  return getAllPublishedSlugs()
+    .filter((e) => e.template === "screenshot" && hasRealShotAsset(e.slug))
+    .slice(0, SCREENSHOT_HEAD_LIMIT)
+    .map((e) => e.slug);
+}
+
+const HEAD_SLUG_SET = () => new Set(screenshotHeadSlugs());
 
 function jsonSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
   switch (segment) {
+    case "commercial":
+      return getCommercialSitemapEntries();
     case "static":
       return getStaticSitemapEntries();
     case "hubs":
       return getHubSitemapEntries();
-    case "screenshots":
-      return getAllPublishedSlugs()
-        .filter((e) => e.template === "screenshot" && hasRealShotAsset(e.slug))
-        .map((e) => entry(e.path, undefined, e.slug));
+    case "workflows":
+      return getWorkflowSitemapEntries();
+    case "screenshots-head":
+      return screenshotHeadSlugs().map((slug) =>
+        entry(`/screenshots/${slug}`, undefined, slug),
+      );
     case "pdf-conversions":
       return getAllPublishedSlugs()
         .filter((e) => e.template === "pdf")
@@ -81,7 +132,7 @@ function jsonSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
 }
 
 const SEGMENT_TEMPLATES: Partial<Record<SitemapSegment, string>> = {
-  screenshots: "screenshot",
+  "screenshots-head": "screenshot",
   "pdf-conversions": "pdf",
   "qr-codes": "qr",
   comparisons: "comparison",
@@ -93,17 +144,27 @@ const SEGMENT_TEMPLATES: Partial<Record<SitemapSegment, string>> = {
 async function dbSegmentEntries(segment: SitemapSegment): Promise<SitemapEntry[] | null> {
   if (!isSupabaseServiceConfigured()) return null;
 
+  if (segment === "commercial") return getCommercialSitemapEntries();
   if (segment === "static") return getStaticSitemapEntries();
   if (segment === "hubs") return getHubSitemapEntries();
+  if (segment === "workflows") return getWorkflowSitemapEntries();
 
   const template = SEGMENT_TEMPLATES[segment];
   if (!template) return null;
 
   const paths = await getPublishedPagePaths();
-  const entries = paths
-    .filter((p) => p.template === template)
-    .filter((p) => template !== "screenshot" || hasRealShotAsset(p.path.replace(/^\/screenshots\//, "")))
-    .map((p) => entry(p.path, p.updatedAt?.slice(0, 10)));
+  const headSlugs = HEAD_SLUG_SET();
+  const entries: SitemapEntry[] = [];
+
+  for (const p of paths) {
+    if (p.template !== template) continue;
+    if (template === "screenshot") {
+      const slug = p.path.replace(/^\/screenshots\//, "");
+      if (!hasRealShotAsset(slug) || !headSlugs.has(slug)) continue;
+    }
+    if (await isNoindexPage(p.path)) continue;
+    entries.push(entry(p.path, p.updatedAt?.slice(0, 10)));
+  }
 
   if (segment === "comparisons") {
     const threeWay = THREE_WAY_COMPARISONS.map(({ a, b }) =>
@@ -159,21 +220,24 @@ ${sitemaps}
 </sitemapindex>`;
 }
 
+const SITEMAP_INDEX_ORDER: SitemapSegment[] = [
+  "commercial",
+  "static",
+  "hubs",
+  "comparisons",
+  "best-api",
+  "pdf-conversions",
+  "alternatives",
+  "integrations",
+  "workflows",
+  "screenshots-head",
+  "qr-codes",
+];
+
 export async function getAllSitemapChildPaths(): Promise<string[]> {
   const paths: string[] = [];
-  const segments: SitemapSegment[] = [
-    "static",
-    "hubs",
-    "screenshots",
-    "pdf-conversions",
-    "qr-codes",
-    "comparisons",
-    "alternatives",
-    "integrations",
-    "best-api",
-  ];
 
-  for (const segment of segments) {
+  for (const segment of SITEMAP_INDEX_ORDER) {
     const entries = await getSegmentEntries(segment);
     if (entries.length === 0) continue;
 

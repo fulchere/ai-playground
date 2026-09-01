@@ -33,14 +33,16 @@ export async function GET(_req: Request, { params }: Props) {
 
 export function generateStaticParams() {
   return [
+    { segment: "commercial" },
     { segment: "static" },
     { segment: "hubs" },
-    { segment: "screenshots" },
+    { segment: "screenshots-head" },
     { segment: "pdf-conversions" },
     { segment: "qr-codes" },
     { segment: "comparisons" },
     { segment: "alternatives" },
     { segment: "integrations" },
     { segment: "best-api" },
+    { segment: "workflows" },
   ];
 }
