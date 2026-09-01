@@ -5,7 +5,7 @@
 
 ## Lab baselines (post Performance & Assets pass)
 
-Re-measure after deploy with Speed Insights Plus + CrUX daily cron.
+Re-measure after deploy with Speed Insights (free tier) + CrUX daily cron.
 
 | Surface | Lab perf (mobile) | CLS | Notes |
 |---------|-------------------|-----|-------|
@@ -17,7 +17,7 @@ Re-measure after deploy with Speed Insights Plus + CrUX daily cron.
 
 ## Field monitoring stack
 
-- `@vercel/speed-insights` in layout (enable Plus for per-route LCP/INP/CLS)
+- `@vercel/speed-insights` in layout (free tier)
 - `npm run ops:crux-monitor` / `.github/workflows/crux-monitor.yml`
 - `.github/workflows/perf-ci.yml` lab regression gates
 

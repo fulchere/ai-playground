@@ -26,7 +26,7 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 
 ## Asset / CDN monitoring
 
-See [r2-cdn-monitoring.md](./r2-cdn-monitoring.md) for Cloudflare cache rules, budget alerts, and weekly R2/CDN reports (`npm run ops:r2-cache-report`).
+See [r2-cdn-monitoring.md](./r2-cdn-monitoring.md) for free-tier Cloudflare CDN setup (no paid add-ons).
 
 ## Gate thresholds
 

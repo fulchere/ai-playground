@@ -39,7 +39,6 @@
     "discovery:settle-bazaar": "npx tsx scripts/discovery/settle-cdp-bazaar.mts",
     "discovery:verify-bazaar": "./scripts/discovery/verify-cdp-bazaar.sh",
     "hn:fetch-dataset": "node scripts/fetch-hn-show-dataset.mjs",
-    "ops:r2-cache-report": "node scripts/ops/r2-cache-report.mjs",
     "ops:crux-monitor": "node scripts/ops/crux-monitor.mjs",
     "pseo:enqueue-shot-seed": "node scripts/pseo/enqueue-shot-seed.mjs",
     "pseo:export-shot-assets": "node scripts/pseo/export-shot-assets.mjs",

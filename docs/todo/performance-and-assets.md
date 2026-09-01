@@ -34,7 +34,7 @@
 
 - [x] Vercel Image Optimization cost review vs self-hosted sharp pipeline - hybrid policy documented; spend alerts checklist in done record
 - [x] Fluid Compute / region pinning for screenshot worker latency - `iad1` + `maxDuration` 300 on capture routes
-- [x] R2 origin-fetch & CDN cache monitoring — [r2-cdn-monitoring.md](../ops/r2-cdn-monitoring.md); weekly cron; [done](../done/cdn-monitoring-ops.md)
+- [x] R2 CDN cache setup — free-tier Cloudflare runbook: [r2-cdn-monitoring.md](../ops/r2-cdn-monitoring.md); [done](../done/cdn-monitoring-ops.md)
 
 ## References
 
