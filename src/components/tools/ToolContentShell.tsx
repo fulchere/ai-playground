@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { FREE_TIER_CREDITS, PAID_PLAN_STARTING_PRICE } from "@/lib/pricing";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ToolHeroImage } from "@/components/tools/ToolHeroImage";
 import type { ToolSlug } from "@/lib/tools/hero-assets";
@@ -85,7 +86,8 @@ export function ToolContentShell({
       <section className="mt-10">
         <h2 className="text-xl font-semibold">Pricing</h2>
         <p className="mt-2 text-muted">
-          250 free credits/month. Paid plans from $19/mo.{" "}
+          {FREE_TIER_CREDITS.toLocaleString()} free credits/month. Paid plans from $
+          {PAID_PLAN_STARTING_PRICE}/mo.{" "}
           <Link href="/#pricing" className="text-accent hover:underline">
             View pricing
           </Link>

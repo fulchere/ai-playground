@@ -52,8 +52,8 @@ async function renderTemplate(
   unsubscribeUrl?: string,
 ): Promise<{ subject: string; html: string }> {
   const dashboardUrl = `${APP_URL}/dashboard`;
+  const billingUrl = `${APP_URL}/dashboard#billing`;
   const docsUrl = `${APP_URL}/docs`;
-  const upgradeUrl = `${APP_URL}/dashboard?upgrade=1`;
 
   switch (template) {
     case "welcome":
@@ -84,34 +84,34 @@ async function renderTemplate(
       };
     case "usage-75":
       return {
-        subject: "75% of credits used",
+        subject: "200 credits remaining",
         html: await render(
           UsageAlertEmail({
-            threshold: 75,
-            usagePercent: Number(data.usagePercent ?? 75),
-            upgradeUrl,
+            threshold: 200,
+            creditsRemaining: Number(data.creditsRemaining ?? 200),
+            billingUrl,
           }),
         ),
       };
     case "usage-90":
       return {
-        subject: "90% of credits used. Running low",
+        subject: "50 credits remaining. Running low",
         html: await render(
           UsageAlertEmail({
-            threshold: 90,
-            usagePercent: Number(data.usagePercent ?? 90),
-            upgradeUrl,
+            threshold: 50,
+            creditsRemaining: Number(data.creditsRemaining ?? 50),
+            billingUrl,
           }),
         ),
       };
     case "usage-100":
       return {
-        subject: "Credit limit reached",
+        subject: "Out of credits",
         html: await render(
           UsageAlertEmail({
-            threshold: 100,
-            usagePercent: 100,
-            upgradeUrl,
+            threshold: 0,
+            creditsRemaining: Number(data.creditsRemaining ?? 0),
+            billingUrl,
           }),
         ),
       };
@@ -139,22 +139,22 @@ async function renderTemplate(
       };
     case "winback-pro-features":
       return {
-        subject: "Restore paid plan features",
+        subject: "Your credits are waiting",
         html: await render(
           WinbackEmail({
             variant: "pro-features",
-            ctaUrl: upgradeUrl,
+            ctaUrl: billingUrl,
             unsubscribeUrl,
           }),
         ),
       };
     case "winback-50-off":
       return {
-        subject: "50% off to come back",
+        subject: "Top up and keep building",
         html: await render(
           WinbackEmail({
             variant: "50-off",
-            ctaUrl: upgradeUrl,
+            ctaUrl: billingUrl,
             unsubscribeUrl,
           }),
         ),
@@ -170,7 +170,7 @@ async function renderTemplate(
             wowPct: data.wowPct != null ? Number(data.wowPct) : null,
             topOperation:
               typeof data.topOperation === "string" ? data.topOperation : null,
-            upgradeUrl: `${upgradeUrl}&utm_source=email&utm_campaign=${campaign}`,
+            billingUrl: `${billingUrl}&utm_source=email&utm_campaign=${campaign}`,
             unsubscribeUrl,
           }),
         ),
@@ -179,12 +179,12 @@ async function renderTemplate(
     case "expansion-velocity-followup": {
       const campaign = "velocity_t3";
       return {
-        subject: "Still scaling? Starter fits your pace",
+        subject: "Still scaling? Top up your balance",
         html: await render(
           ExpansionVelocityFollowupEmail({
             topOperation:
               typeof data.topOperation === "string" ? data.topOperation : null,
-            upgradeUrl: `${upgradeUrl}&utm_source=email&utm_campaign=${campaign}`,
+            billingUrl: `${billingUrl}&utm_source=email&utm_campaign=${campaign}`,
             unsubscribeUrl,
           }),
         ),

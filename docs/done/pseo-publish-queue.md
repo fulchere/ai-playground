@@ -5,7 +5,7 @@
 
 ## What shipped
 
-- **Schema + RPCs** - `publish_queue` worker columns (`status`, `attempts`, locks) plus `pseo_publish_due_batch` (SKIP LOCKED), `pseo_publish_queue_stats`, stale-lock recovery (`supabase/migrations/20260830000000_publish_queue_worker.sql`)
+- **Schema + RPCs** - `publish_queue` worker columns (`status`, `attempts`, locks) plus `pseo_publish_due_batch` (SKIP LOCKED), `pseo_publish_queue_stats`, stale-lock recovery (`supabase/migrations/20260830000001_publish_queue_worker.sql`)
 - **Staged seed** - `npm run pseo:seed -- --staged` sets non-hub pages to `draft`, retro-publishes top 140 densest pages, queues the rest at 50/day per template with `pilot-{date}-{template}-{nn}` batch IDs
 - **Publish worker** - `GET /api/cron/pseo-publish` (daily 10:00 UTC) + `npm run pseo:publish -- --dry-run`; pilot-gate auto-pause (<50%), reduced cadence (50–70%), per-template exclusion (<60%)
 - **IndexNow** - debounced ping (≤500 URLs) on each publish batch via `src/lib/pseo/indexnow.ts`
@@ -40,7 +40,7 @@ select * from pseo_publish_queue_stats();
 
 | Area | Path |
 |------|------|
-| Migration | `supabase/migrations/20260830000000_publish_queue_worker.sql` |
+| Migration | `supabase/migrations/20260830000001_publish_queue_worker.sql` |
 | Staged seed | `src/lib/pseo/staged-seed.ts`, `scripts/pseo/seed-db.ts` |
 | Worker | `src/lib/pseo/publish-worker.ts`, `src/app/api/cron/pseo-publish/route.ts` |
 | Pilot gate | `src/lib/pseo/pilot-gate.ts` |

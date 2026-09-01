@@ -68,11 +68,11 @@ export const errors = {
       type: "https://useforgekit.dev/errors/quota-exceeded",
       title: "Quota Exceeded",
       status: 429,
-      detail: "Monthly credit limit reached. Upgrade your plan.",
+      detail: "Insufficient credits. Buy a credit pack at useforgekit.dev/dashboard.",
       code: "QUOTA_EXCEEDED",
       instance: JSON.stringify({
-        usagePercent,
-        upgradeUrl: "/dashboard?upgrade=1",
+        creditsRemaining: 0,
+        upgradeUrl: "/dashboard#billing",
       }),
     }),
   accountBlocked: () =>

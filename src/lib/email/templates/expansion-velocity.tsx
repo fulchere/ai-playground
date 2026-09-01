@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components";
+import { CREDIT_PACKS } from "@/lib/pricing";
 import { BaseEmail } from "./base";
 
 const OPERATION_HINTS: Record<string, string> = {
@@ -14,7 +15,7 @@ export function ExpansionVelocityEmail(props: {
   lastWeekCalls: number;
   wowPct: number | null;
   topOperation: string | null;
-  upgradeUrl: string;
+  billingUrl: string;
   unsubscribeUrl?: string;
 }) {
   const wowLabel =
@@ -25,11 +26,13 @@ export function ExpansionVelocityEmail(props: {
     ? OPERATION_HINTS[props.topOperation] ?? props.topOperation
     : "API automation";
 
+  const mediumPack = CREDIT_PACKS.find((p) => p.id === "medium")!;
+
   return (
     <BaseEmail
       preview={`${props.thisWeekCalls} API calls this week${wowLabel}`}
       title={`${props.thisWeekCalls.toLocaleString()} API calls this week`}
-      cta={{ label: "Upgrade to Starter", href: props.upgradeUrl }}
+      cta={{ label: "Buy credits", href: props.billingUrl }}
       unsubscribeUrl={props.unsubscribeUrl}
     >
       <Text>
@@ -45,8 +48,9 @@ export function ExpansionVelocityEmail(props: {
         )}
       </Text>
       <Text>
-        That kind of {hint} volume may fit a paid tier — Starter ($19/mo) includes 2,000 credits and
-        higher rate limits. Watermark-free outputs start on Build ($49/mo).
+        That kind of {hint} volume may need more credits — the ${mediumPack.priceUsd}{" "}
+        pack gives you {mediumPack.credits.toLocaleString()} credits with no watermark
+        and higher rate limits.
       </Text>
     </BaseEmail>
   );

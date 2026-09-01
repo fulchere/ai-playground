@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { trackGrowthEvent } from "@/lib/analytics/events";
+import { REFERRAL_SIGNUP_CREDITS, REFERRER_ACTIVATION_CREDITS } from "@/lib/referral";
 
 export function ReferralWidget() {
   const [code, setCode] = useState<string | null>(null);
@@ -27,7 +28,8 @@ export function ReferralWidget() {
     <div className="mt-8 border border-border bg-card p-6">
       <h2 className="font-semibold">Refer friends, earn credits</h2>
       <p className="mt-2 text-sm text-muted">
-        Share your link. Referees get +250 credits; you get +1000 after their first API call.
+        Share your link. Referees get +{REFERRAL_SIGNUP_CREDITS.toLocaleString()} credits; you get +
+        {REFERRER_ACTIVATION_CREDITS.toLocaleString()} after their first API call.
       </p>
       <code className="mt-4 block break-all border border-border bg-background p-3 font-mono text-xs">
         {link}

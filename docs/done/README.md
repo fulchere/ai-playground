@@ -23,10 +23,16 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Link headers (RFC 8288)](./link-headers.md) | Homepage `Link` headers for agent discovery (`api-catalog`, `service-desc`, `service-doc`, `describedby`) |
 | [Auth.md discovery](./auth-md.md) | `/auth.md` + OAuth PRM/AS metadata; GitHub signup → API key (discovery only) |
 | [Google SEO & Quality APIs Research](./google-seo-apis-research.md) | Comprehensive programmatic inventory, parameters, quotas, and feasibility planner for a 1,500-page pSEO site |
-| [Stripe billing (production)](./stripe-billing-production.md) | Catalog setup, Customer Portal, webhook, Vercel env vars, dashboard billing UX |
+| [Stripe billing (production)](./stripe-billing-production.md) | Catalog setup, Customer Portal, webhook, Vercel env vars, dashboard billing UX (superseded) |
+| [Prepaid billing (PAYG)](./prepaid-billing-payg.md) | Credit packs, auto-refill, balance RPCs, free-tier monthly reset |
 | [Discoverability Phase 0](./discoverability-phase0.md) | Well-known URIs, MCP server-card, x402 Bazaar extension, privacy, robots, agent-skills |
 | [Discoverability Phase 1](./discoverability-phase1.md) | P0 MCP listings, homepage honesty, signup hygiene, x402 playground gate |
 | [App-wide perf roadmap](./app-wide-perf-roadmap.md) | Proxy scoping, deferred shell, streaming pSEO, hub prefetch, CWV tooling |
+| [GTM messaging pivot](./gtm-messaging-pivot.md) | API-first homepage, pricing honesty, Show HN draft |
+| [Integration starters](./integration-starters.md) | Next.js, Express, FastAPI copy-paste examples |
+| [Link preview extraction](./link-preview-extraction.md) | Metascraper-level fields, JSON-LD/Twitter/canonical |
+| [Screenshot benchmark OSS](./screenshot-benchmark-oss.md) | Reproducible latency harness for comparison pages |
+| [Show HN dataset](./hn-show-dataset.md) | Algolia chronological sample + fetch script |
 
 ## Verification commands (pSEO)
 

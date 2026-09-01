@@ -16,11 +16,13 @@ const CDP_FACILITATOR = "https://api.cdp.coinbase.com/platform/v2/x402";
 export const X402_AGENT_AUTH: ApiAuthContext = {
   userId: "x402-agent",
   apiKeyId: null,
-  tierId: "build",
+  accountType: "paid",
   watermark: false,
   stripeCustomerId: null,
-  creditsUsed: 0,
-  includedCredits: Infinity,
+  creditBalance: Infinity,
+  freeCreditsRemaining: 0,
+  availableCredits: Infinity,
+  autoRefillEnabled: false,
   keyType: "secret",
   allowedOrigins: [],
 };

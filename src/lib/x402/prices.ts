@@ -1,14 +1,23 @@
-/** USDC prices for x402-paid routes (must stay in sync with agent.json / llms.txt). */
+import { CREDIT_WEIGHTS, PAYG_USD_PER_CREDIT, type OperationType } from "@/lib/pricing";
+
+function priceFor(op: OperationType): string {
+  const usd = CREDIT_WEIGHTS[op] * PAYG_USD_PER_CREDIT;
+  if (usd < 0.001) return `$${usd.toFixed(4)}`;
+  if (usd < 0.01) return `$${usd.toFixed(3)}`;
+  return `$${usd.toFixed(2)}`;
+}
+
+/** USDC prices for x402-paid routes (derived from CREDIT_WEIGHTS × PAYG_USD_PER_CREDIT). */
 export const X402_PRICES = {
-  qr: "$0.001",
-  og: "$0.003",
-  linkPreview: "$0.002",
-  jsonValidate: "$0.002",
-  screenshot: "$0.01",
-  pdf: "$0.025",
-  shipPack: "$0.01",
-  shipVerify: "$0.03",
-  moneyAllocate: "$0.003",
-  businessDays: "$0.005",
-  qrDecode: "$0.002",
+  qr: priceFor("qr"),
+  og: priceFor("og"),
+  linkPreview: priceFor("linkPreview"),
+  jsonValidate: priceFor("jsonValidate"),
+  screenshot: priceFor("screenshot"),
+  pdf: priceFor("pdf"),
+  shipPack: priceFor("shipPack"),
+  shipVerify: priceFor("shipVerify"),
+  moneyAllocate: priceFor("moneyAllocate"),
+  businessDays: priceFor("businessDays"),
+  qrDecode: priceFor("qrDecode"),
 } as const;

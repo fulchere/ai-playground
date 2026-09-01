@@ -78,7 +78,7 @@ export function withApiAuth(
       return res;
     }
 
-    const rl = checkRateLimit(auth.userId, auth.tierId);
+    const rl = checkRateLimit(auth.userId, auth.accountType);
     if (!rl.allowed) {
       const res = errors.rateLimited(rl.retryAfter ?? 60);
       Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));

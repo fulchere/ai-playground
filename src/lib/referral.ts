@@ -4,8 +4,23 @@ import {
 } from "@/lib/supabase/service";
 import { isUserTrusted } from "@/lib/trust/signup-trust";
 
-const REFERRAL_SIGNUP_CREDITS = 250;
-const REFERRER_ACTIVATION_CREDITS = 1000;
+export const REFERRAL_SIGNUP_CREDITS = 500;
+export const REFERRER_ACTIVATION_CREDITS = 1000;
+
+async function grantReferralCredits(
+  userId: string,
+  amount: number,
+  referenceId: string,
+): Promise<void> {
+  const supabase = createServiceClient();
+  await supabase.rpc("grant_credits", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_type: "referral",
+    p_reference_id: referenceId,
+    p_metadata: {},
+  });
+}
 
 export async function applyReferralSignupBonus(refereeId: string): Promise<void> {
   if (!isSupabaseServiceConfigured()) return;
@@ -15,17 +30,16 @@ export async function applyReferralSignupBonus(refereeId: string): Promise<void>
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("referred_by, included_credits")
+    .select("referred_by")
     .eq("id", refereeId)
     .single();
   if (!profile?.referred_by || profile.referred_by === refereeId) return;
 
-  await supabase
-    .from("profiles")
-    .update({
-      included_credits: profile.included_credits + REFERRAL_SIGNUP_CREDITS,
-    })
-    .eq("id", refereeId);
+  await grantReferralCredits(
+    refereeId,
+    REFERRAL_SIGNUP_CREDITS,
+    `referral-signup-${refereeId}`,
+  );
 
   await supabase.from("referral_events").upsert(
     {
@@ -112,20 +126,11 @@ export async function grantEscrowedReferrals(): Promise<number> {
       continue;
     }
 
-    const { data: referrer } = await supabase
-      .from("profiles")
-      .select("included_credits")
-      .eq("id", event.referrer_id)
-      .single();
-    if (!referrer) continue;
-
-    await supabase
-      .from("profiles")
-      .update({
-        included_credits:
-          referrer.included_credits + Number(event.credits_granted),
-      })
-      .eq("id", event.referrer_id);
+    await grantReferralCredits(
+      event.referrer_id,
+      Number(event.credits_granted),
+      `referral-activation-${event.id}`,
+    );
 
     await supabase
       .from("referral_events")

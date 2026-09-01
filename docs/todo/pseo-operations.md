@@ -36,6 +36,7 @@ Deferred intentionally to avoid breaking static build:
 
 **FROZEN (2026-09-01):** Do not expand corpus until GSC indexation ≥50%. Focus retrofit on comparisons, alternatives, and best-api hubs only.
 
+- [x] High-intent retrofit (FAQPage schema, API-first templates, corpus freeze) — [done record](../done/pseo-platform-and-seed.md#high-intent-retrofit-2026-09-01)
 - [ ] ~~Expand screenshot corpus beyond 1,000 targets~~ frozen
 - [ ] PR / hub backlink campaign (`scripts/pseo/hub-backlinks.mjs`)
 - [ ] Workflow template pages at scale (`/workflows/[slug]` expansion)
@@ -45,4 +46,4 @@ Deferred intentionally to avoid breaking static build:
 - Seed: `npm run pseo:seed`
 - GSC CLI: `npm run pseo:gsc`
 - Vercel env sync: `npm run pseo:setup-vercel-env`
-- Done record: [pSEO platform & seed](../done/pseo-platform-and-seed.md), [pSEO monitoring](../done/pseo-monitoring-and-crons.md)
+- Done record: [pSEO platform & seed](../done/pseo-platform-and-seed.md), [pSEO monitoring](../done/pseo-monitoring-and-crons.md), [GTM / pSEO retrofit](../done/pseo-platform-and-seed.md#high-intent-retrofit-2026-09-01)

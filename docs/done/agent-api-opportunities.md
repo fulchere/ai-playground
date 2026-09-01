@@ -50,6 +50,10 @@ Prices live in [`src/lib/x402/prices.ts`](../../src/lib/x402/prices.ts).
 
 - Updated `agent.json`, `llms.txt`, OpenAPI, `/api/v1` catalog, MCP tools.
 
+### Link preview extraction (2026-09-01)
+
+Richer metadata parser shipped separately — see [link-preview-extraction.md](./link-preview-extraction.md).
+
 ## Explicit non-goals (keep)
 
 ForgeKit will **not** chase:

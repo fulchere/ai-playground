@@ -1,21 +1,16 @@
 #!/usr/bin/env npx tsx
 /**
- * Stripe catalog setup script for ForgeKit hybrid billing.
- *
- * Creates products, recurring prices (monthly + annual), and a billing meter.
- * Run once, then copy output price IDs into .env.local.
+ * Stripe catalog setup for ForgeKit prepaid credit packs.
  *
  * Usage: STRIPE_SECRET_KEY=sk_test_... npx tsx scripts/setup-stripe-catalog.ts
  */
 
 import Stripe from "stripe";
 
-const ANNUAL_DISCOUNT = 0.17;
-
-const TIERS = [
-  { id: "starter", name: "ForgeKit Starter", monthly: 1900, credits: 2000 },
-  { id: "build", name: "ForgeKit Build", monthly: 4900, credits: 12000 },
-  { id: "scale", name: "ForgeKit Scale", monthly: 9900, credits: 60000 },
+const PACKS = [
+  { id: "small", name: "ForgeKit Credits — 2,500", monthly: 500, credits: 2500 },
+  { id: "medium", name: "ForgeKit Credits — 6,000", monthly: 1000, credits: 6000 },
+  { id: "large", name: "ForgeKit Credits — 20,000", monthly: 2500, credits: 20000 },
 ] as const;
 
 async function main() {
@@ -27,57 +22,25 @@ async function main() {
 
   const stripe = new Stripe(key, { apiVersion: "2025-08-27.basil" });
 
-  console.log("\n--- Creating billing meter ---");
-  const meter = await stripe.billing.meters.create({
-    display_name: "ForgeKit API Credits",
-    event_name: "forgekit_credits",
-    default_aggregation: { formula: "sum" },
-    customer_mapping: {
-      type: "by_id",
-      event_payload_key: "stripe_customer_id",
-    },
-    value_settings: {
-      event_payload_key: "value",
-    },
-  });
-  console.log(`STRIPE_METER_ID=${meter.id}`);
-  console.log(`STRIPE_METER_EVENT_NAME=forgekit_credits`);
-
-  console.log("\n--- Creating products and prices ---");
-  for (const tier of TIERS) {
+  console.log("\n--- Creating credit pack products and prices ---");
+  for (const pack of PACKS) {
     const product = await stripe.products.create({
-      name: tier.name,
-      metadata: { tier_id: tier.id, included_credits: String(tier.credits) },
+      name: pack.name,
+      metadata: { pack_id: pack.id, credits: String(pack.credits) },
     });
 
-    const monthlyPrice = await stripe.prices.create({
+    const price = await stripe.prices.create({
       product: product.id,
-      unit_amount: tier.monthly,
+      unit_amount: pack.monthly,
       currency: "usd",
-      recurring: { interval: "month" },
-      metadata: { tier_id: tier.id, interval: "monthly" },
+      metadata: { pack_id: pack.id, credits: String(pack.credits) },
     });
 
-    const annualAmount = Math.round(tier.monthly * 12 * (1 - ANNUAL_DISCOUNT));
-    const annualPrice = await stripe.prices.create({
-      product: product.id,
-      unit_amount: annualAmount,
-      currency: "usd",
-      recurring: { interval: "year" },
-      metadata: { tier_id: tier.id, interval: "annual" },
-    });
-
-    const envPrefix = tier.id.toUpperCase();
-    console.log(`STRIPE_PRICE_${envPrefix}_MONTHLY=${monthlyPrice.id}`);
-    console.log(`STRIPE_PRICE_${envPrefix}_ANNUAL=${annualPrice.id}`);
-
-    // Overage metered price (optional - attach to subscription in Dashboard)
-    const overageRate =
-      tier.id === "starter" ? 0.012 : tier.id === "build" ? 0.006 : 0.003;
-    console.log(`# ${tier.name} overage: $${overageRate}/credit (configure in Stripe Dashboard)`);
+    const envPrefix = pack.id.toUpperCase();
+    console.log(`STRIPE_PRICE_PACK_${envPrefix}=${price.id}`);
   }
 
-  console.log("\nDone. Add the env vars above to .env.local");
+  console.log("\nDone. Add the env vars above to .env.local and Vercel.");
 }
 
 main().catch(console.error);

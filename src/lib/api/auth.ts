@@ -1,19 +1,25 @@
-import { hashApiKey, isPublishableKey, isValidKeyFormat } from "@/lib/api-keys";
+import { hashApiKey, isValidKeyFormat } from "@/lib/api-keys";
+import {
+  ACCOUNT_ENTITLEMENTS,
+  getAvailableCredits,
+  type AccountType,
+  type OperationType,
+} from "@/lib/pricing";
 import {
   createServiceClient,
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
-import type { TierId } from "@/lib/pricing";
-import type { OperationType } from "@/lib/pricing";
 
 export type ApiAuthContext = {
   userId: string;
   apiKeyId: string | null;
-  tierId: TierId;
+  accountType: AccountType;
   watermark: boolean;
   stripeCustomerId: string | null;
-  creditsUsed: number;
-  includedCredits: number;
+  creditBalance: number;
+  freeCreditsRemaining: number;
+  availableCredits: number;
+  autoRefillEnabled: boolean;
   keyType: "secret" | "publishable";
   allowedOrigins: string[];
   publishableScopes?: OperationType[];
@@ -56,7 +62,7 @@ export async function authenticateApiKey(
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "subscription_tier, stripe_customer_id, credits_used_this_period, included_credits",
+      "account_type, stripe_customer_id, credit_balance, free_credits_remaining, auto_refill_enabled",
     )
     .eq("id", keyRow.user_id)
     .single();
@@ -68,18 +74,23 @@ export async function authenticateApiKey(
     .update({ last_used_at: new Date().toISOString() })
     .eq("id", keyRow.id);
 
-  const tierId = profile.subscription_tier as TierId;
-  const { getTierById } = await import("@/lib/pricing");
-  const tier = getTierById(tierId);
+  const accountType = (profile.account_type ?? "free") as AccountType;
+  const entitlements = ACCOUNT_ENTITLEMENTS[accountType];
 
   return {
     userId: keyRow.user_id,
     apiKeyId: keyRow.id,
-    tierId,
-    watermark: tier.watermark,
+    accountType,
+    watermark: entitlements.watermark,
     stripeCustomerId: profile.stripe_customer_id,
-    creditsUsed: Number(profile.credits_used_this_period),
-    includedCredits: profile.included_credits,
+    creditBalance: Number(profile.credit_balance ?? 0),
+    freeCreditsRemaining: Number(profile.free_credits_remaining ?? 0),
+    availableCredits: getAvailableCredits({
+      credit_balance: Number(profile.credit_balance ?? 0),
+      free_credits_remaining: Number(profile.free_credits_remaining ?? 0),
+      account_type: accountType,
+    }),
+    autoRefillEnabled: Boolean(profile.auto_refill_enabled),
     keyType,
     allowedOrigins,
     publishableScopes: keyType === "publishable" ? ["linkPreview"] : undefined,

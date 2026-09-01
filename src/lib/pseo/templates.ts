@@ -1,5 +1,11 @@
 import type { Competitor } from "./types";
-import { PRICING_TIERS } from "@/lib/pricing";
+import {
+  CREDIT_PACKS,
+  CREDIT_WEIGHTS,
+  FREE_TIER_CREDITS,
+  PAYG_USD_PER_CREDIT,
+} from "@/lib/pricing";
+import { paygUsdForScreenshots } from "@/lib/marketing/billing-copy";
 import { getCompetitors } from "./data";
 
 export function forgekitFeatureRow() {
@@ -31,11 +37,23 @@ export function comparisonTableRows(competitor: Competitor) {
 }
 
 export function pricingComparison(competitor: Competitor) {
-  const buildTier = PRICING_TIERS.find((t) => t.id === "build");
+  const largePack = CREDIT_PACKS.find((p) => p.id === "large")!;
   return [
-    { volume: "1,000 requests/mo", forgekit: "$19 (Starter)", competitor: competitor.pricingTiers[0]?.name ?? "Varies" },
-    { volume: "10,000 requests/mo", forgekit: buildTier ? `$${buildTier.monthlyPrice} (Build)` : "$49", competitor: competitor.pricingTiers[1]?.name ?? "Contact sales" },
-    { volume: "100,000 requests/mo", forgekit: "$99 (Scale)", competitor: competitor.pricingTiers[2]?.name ?? "Enterprise" },
+    {
+      volume: "1,000 requests/mo",
+      forgekit: `Free (${FREE_TIER_CREDITS.toLocaleString()} credits)`,
+      competitor: competitor.pricingTiers[0]?.name ?? "Varies",
+    },
+    {
+      volume: "10,000 requests/mo",
+      forgekit: paygUsdForScreenshots(10_000),
+      competitor: competitor.pricingTiers[1]?.name ?? "Contact sales",
+    },
+    {
+      volume: "100,000 requests/mo",
+      forgekit: `$${(100_000 * CREDIT_WEIGHTS.screenshot * PAYG_USD_PER_CREDIT).toFixed(0)} PAYG or $${largePack.priceUsd} pack`,
+      competitor: competitor.pricingTiers[2]?.name ?? "Enterprise",
+    },
   ];
 }
 

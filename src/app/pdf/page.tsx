@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FREE_TIER_CREDITS } from "@/lib/pricing";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
@@ -67,7 +68,7 @@ export default function PdfHubPage() {
 
       <section className="mt-8">
         <h2>Pricing</h2>
-        <p>2.5 credits per PDF conversion. 250 free credits/month on Developer plan.</p>
+        <p>2.5 credits per PDF conversion. {FREE_TIER_CREDITS.toLocaleString()} free credits/month on Developer plan.</p>
       </section>
 
       <section className="mt-8">

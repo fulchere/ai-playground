@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FREE_TIER_CREDITS } from "@/lib/pricing";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { ToolContentShell } from "@/components/tools/ToolContentShell";
 import { ToolShellLazy } from "@/components/tools/ToolShellLazy";
@@ -6,7 +7,7 @@ import { getScreenshotLinks } from "@/lib/pseo/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "Screenshot API: Capture Any URL",
-  description: "Capture website screenshots via REST API. Async jobs, MCP support. Try free with 250 credits.",
+  description: `Capture website screenshots via REST API. Async jobs, MCP support. Try free with ${FREE_TIER_CREDITS.toLocaleString()} credits.`,
   path: "/tools/screenshot",
 });
 

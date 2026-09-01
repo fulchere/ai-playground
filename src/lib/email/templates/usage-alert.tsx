@@ -2,30 +2,45 @@ import { Text } from "@react-email/components";
 import { BaseEmail } from "./base";
 
 export function UsageAlertEmail(props: {
-  threshold: 75 | 90 | 100;
-  usagePercent: number;
-  upgradeUrl: string;
+  creditsRemaining: number;
+  threshold: 200 | 50 | 0;
+  billingUrl: string;
 }) {
   const tone =
-    props.threshold === 100
-      ? "Action required"
-      : props.threshold === 90
+    props.threshold === 0
+      ? "Out of credits"
+      : props.threshold === 50
         ? "Running low"
         : "Heads up";
 
+  const ctaLabel =
+    props.threshold === 0 ? "Buy credits" : "Top up or enable auto-refill";
+
   return (
     <BaseEmail
-      preview={`${props.usagePercent}% of credits used`}
-      title={`${tone}: ${props.usagePercent}% of credits used`}
-      cta={{ label: "Upgrade plan", href: props.upgradeUrl }}
+      preview={`${props.creditsRemaining.toLocaleString()} credits remaining`}
+      title={`${tone}: ${props.creditsRemaining.toLocaleString()} credits left`}
+      cta={{ label: ctaLabel, href: props.billingUrl }}
     >
       <Text>
-        You&apos;ve used {props.usagePercent}% of your included credits this billing period.
+        You have {props.creditsRemaining.toLocaleString()} credits remaining in your
+        ForgeKit account.
       </Text>
-      {props.threshold >= 90 ? (
-        <Text>Upgrade to avoid interruptions, or enable overage billing on paid plans.</Text>
+      {props.threshold === 0 ? (
+        <Text>
+          API calls will fail until you buy a credit pack or your free credits reset
+          next month.
+        </Text>
+      ) : props.threshold <= 50 ? (
+        <Text>
+          Buy credits in the dashboard or enable auto-refill so you don&apos;t run out
+          mid-workflow.
+        </Text>
       ) : (
-        <Text>Plenty of runway left. This is just a friendly checkpoint.</Text>
+        <Text>
+          Plenty of runway left — this is a friendly checkpoint before you need to top
+          up.
+        </Text>
       )}
     </BaseEmail>
   );

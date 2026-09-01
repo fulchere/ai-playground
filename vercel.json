@@ -24,6 +24,14 @@
     {
       "path": "/api/cron/pseo-refresh",
       "schedule": "0 6 * * 0"
+    },
+    {
+      "path": "/api/cron/billing-reset",
+      "schedule": "0 0 1 * *"
+    },
+    {
+      "path": "/api/cron/auto-refill",
+      "schedule": "*/15 * * * *"
     }
   ],
   "headers": [

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signInWithGitHub } from "@/lib/auth/github-oauth";
+import { FREE_TIER_CREDITS } from "@/lib/pricing";
 import { isAuthConfigured } from "@/lib/supabase/public-config";
 import { Button } from "@/components/ui/button";
 
@@ -50,7 +51,7 @@ export function SignupForm() {
     <div className="mx-auto max-w-md px-4 py-24 text-center">
       <h1 className="text-2xl font-bold">Start free with ForgeKit</h1>
       <p className="mt-2 text-muted">
-        250 credits per month. No credit card required.
+        {FREE_TIER_CREDITS.toLocaleString()} credits per month. No credit card required.
       </p>
       {(error || !configured) && (
         <p className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-400">

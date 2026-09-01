@@ -67,7 +67,7 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 | Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] |
 | APIs.guru | Submit `https://useforgekit.dev/openapi.json` | [ ] |
 | APIs.io | Auto-detects OpenAPI + llms.txt + MCP | [ ] |
-| public-apis GitHub PR | Emphasize 250 free credits, no CC | [ ] |
+| public-apis GitHub PR | Emphasize 1,000 free credits/month, no CC | [ ] |
 
 ### Monetized API marketplaces
 
@@ -100,13 +100,13 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Browserless, Microlink. Publish methodology at `/benchmarks/screenshot-api`.
 
-- [ ] Open `forgekit-screenshot-benchmark` repo
+- [x] In-repo benchmark harness — [screenshot-benchmark-oss.md](../done/screenshot-benchmark-oss.md) (`packages/screenshot-benchmark/`; separate public repo + `/benchmarks/screenshot-api` page still open)
 - [ ] Ship `/benchmarks/screenshot-api` page
 - [ ] Distribute via Show HN → Dev.to → API newsletter pitch
 
 ### GEO content retrofits (20–30 pages, not 1,493)
 
-- [ ] Retrofit `/comparisons/*` (12 pages) - FAQPage schema, answer capsules, comparison tables
+- [x] Retrofit `/comparisons/*` + `/alternatives/*` — FAQPage schema, API-first copy — [pseo-platform-and-seed](../done/pseo-platform-and-seed.md#high-intent-retrofit-2026-09-01)
 - [ ] New hubs: `/best-api/screenshot`, `/best-api/pdf`, `/best-api/qr`, `/best-api/og`
 - [ ] Organization schema with `sameAs[]` → Wikidata QID, G2, LinkedIn, GitHub
 
@@ -114,7 +114,7 @@ Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Bro
 
 | Tactic | Priority | Status |
 |--------|----------|--------|
-| Open benchmark repo | P0 | [ ] |
+| Open benchmark repo | P0 | [x] in-repo harness |
 | Broken link building (Puppeteer/ScreenshotLayer dead links) | P0 | [ ] |
 | Qwoted + Help a B2B Writer | P1 | [ ] |
 | Guest posts (Frontend Masters, DevOps.com) | P1 | [ ] |

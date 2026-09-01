@@ -21,7 +21,7 @@ const BADGE_DEMOS: Record<
   },
   screenshot: {
     title: "Screenshot API",
-    description: "Full-page captures with badge overlay on Developer and Starter plans.",
+    description: "Full-page captures with badge overlay on the free tier.",
     toolHref: "/tools/screenshot",
   },
   pdf: {

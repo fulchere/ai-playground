@@ -1,3 +1,4 @@
+import { FREE_TIER_CREDITS, PAID_PLAN_STARTING_PRICE } from "@/lib/pricing";
 import { getCursorDeeplink } from "@/lib/discovery/mcp-install.server";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HeroStatic } from "@/components/home/HeroStatic";
@@ -8,7 +9,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 export const metadata = buildMetadata({
   title: "ForgeKit - Screenshot and PDF API without Puppeteer",
   description:
-    "Managed screenshots, PDFs, OG images, and link previews. REST API with 250 free credits, or MCP for Cursor and Claude Code.",
+    `Managed screenshots, PDFs, OG images, and link previews. REST API with ${FREE_TIER_CREDITS.toLocaleString()} free credits, or MCP for Cursor and Claude Code.`,
   path: "/",
 });
 

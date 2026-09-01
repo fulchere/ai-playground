@@ -1,4 +1,4 @@
-import { getTierById, type TierId } from "@/lib/pricing";
+import { ACCOUNT_ENTITLEMENTS, type AccountType } from "@/lib/pricing";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -6,9 +6,9 @@ const buckets = new Map<string, Bucket>();
 
 export function checkRateLimit(
   key: string,
-  tierId: TierId,
+  accountType: AccountType,
 ): { allowed: boolean; retryAfter?: number } {
-  const limit = getTierById(tierId).rateLimitPerMin;
+  const limit = ACCOUNT_ENTITLEMENTS[accountType].rateLimitPerMin;
   const now = Date.now();
   const windowMs = 60_000;
 

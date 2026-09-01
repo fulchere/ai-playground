@@ -1,60 +1,68 @@
 import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth/session-api";
-import { getTierById } from "@/lib/pricing";
+import {
+  ACCOUNT_ENTITLEMENTS,
+  FREE_TIER_CREDITS,
+  getAvailableCredits,
+  type AccountType,
+} from "@/lib/pricing";
+import { createServiceClient } from "@/lib/supabase/service";
 import { isStripeConfigured } from "@/lib/stripe/client";
-import { TRUST_BLOCK_LABELS, type TrustBlockReason } from "@/lib/trust/signup-trust";
+import { alertKeyFromBalance } from "@/lib/alerts/usage-alerts";
 
 export async function GET() {
-  const session = await requireSessionUser();
-  if ("error" in session) return session.error;
+  const auth = await requireSessionUser();
+  if ("error" in auth) return auth.error;
 
-  const { supabase, user } = session;
-
-  const { data: profile } = await supabase
+  const { data: profile } = await auth.supabase
     .from("profiles")
-    .select("*")
-    .eq("id", user.id)
+    .select(
+      "email, created_at, account_type, credit_balance, free_credits_remaining, stripe_customer_id, auto_refill_enabled, trust_status, trust_block_reason",
+    )
+    .eq("id", auth.user.id)
     .single();
 
   if (!profile) {
     return NextResponse.json({ error: "Profile not found" }, { status: 404 });
   }
 
-  const tier = getTierById(profile.subscription_tier);
-  const creditsUsed = Number(profile.credits_used_this_period);
-  const included = profile.included_credits;
-  const usagePercent = Math.round((creditsUsed / included) * 100);
+  const accountType = (profile.account_type ?? "free") as AccountType;
+  const available = getAvailableCredits({
+    credit_balance: Number(profile.credit_balance ?? 0),
+    free_credits_remaining: Number(profile.free_credits_remaining ?? 0),
+    account_type: accountType,
+  });
 
-  const { data: recentUsage } = await supabase
+  const included =
+    accountType === "free"
+      ? FREE_TIER_CREDITS
+      : Number(profile.credit_balance ?? 0) + Number(profile.free_credits_remaining ?? 0);
+
+  const usagePercent =
+    included > 0 ? Math.round(((included - available) / included) * 100) : 0;
+
+  const { data: recentUsage } = await auth.supabase
     .from("usage_events")
     .select("operation, credits, created_at")
-    .eq("user_id", user.id)
+    .eq("user_id", auth.user.id)
     .order("created_at", { ascending: false })
-    .limit(20);
-
-  let alert: string | null = null;
-  if (usagePercent >= 100) alert = "limit_reached";
-  else if (usagePercent >= 90) alert = "90_percent";
-  else if (usagePercent >= 75) alert = "75_percent";
-  else if (usagePercent >= 50) alert = "50_percent";
+    .limit(10);
 
   return NextResponse.json({
-    email: user.email ?? null,
-    createdAt: profile.created_at ?? user.created_at ?? null,
-    tier: profile.subscription_tier,
-    tierName: tier.name,
-    creditsUsed,
-    includedCredits: included,
+    email: profile.email,
+    createdAt: profile.created_at,
+    accountType,
+    accountLabel: ACCOUNT_ENTITLEMENTS[accountType].label,
+    creditBalance: Number(profile.credit_balance ?? 0),
+    freeCreditsRemaining: Number(profile.free_credits_remaining ?? 0),
+    creditsAvailable: available,
+    creditsIncluded: included,
     usagePercent,
-    alert,
-    trustStatus: profile.trust_status ?? "trusted",
-    trustBlockReason:
-      profile.trust_status === "blocked" && profile.trust_block_reason
-        ? TRUST_BLOCK_LABELS[profile.trust_block_reason as TrustBlockReason] ??
-          profile.trust_block_reason
-        : null,
-    subscriptionStatus: profile.subscription_status,
+    alert: alertKeyFromBalance(available),
+    trustStatus: profile.trust_status ?? "pending",
+    trustBlockReason: profile.trust_block_reason,
     hasBillingAccount: Boolean(profile.stripe_customer_id),
+    autoRefillEnabled: Boolean(profile.auto_refill_enabled),
     stripeConfigured: isStripeConfigured(),
     recentUsage: recentUsage ?? [],
   });

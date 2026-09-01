@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components";
+import { FREE_TIER_CREDITS } from "@/lib/pricing";
 import { BaseEmail } from "./base";
 
 export function ActivationNudgeEmail(props: {
@@ -17,7 +18,7 @@ export function ActivationNudgeEmail(props: {
       </Text>
       <Text>1. Create an API key in your dashboard</Text>
       <Text>2. Run a QR or OG image request from the docs playground</Text>
-      <Text>Your 250 free credits are waiting.</Text>
+      <Text>Your {FREE_TIER_CREDITS.toLocaleString()} free credits are waiting.</Text>
     </BaseEmail>
   );
 }

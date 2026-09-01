@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import type { BillingInterval, TierId } from "@/lib/pricing";
-import { getTierById } from "@/lib/pricing";
+import type { CreditPackId } from "@/lib/pricing";
+import { getPackById } from "@/lib/pricing";
 import { requireSessionUser } from "@/lib/auth/session-api";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
-import { getStripePriceId } from "@/lib/stripe/config";
+import { getStripePackPriceId } from "@/lib/stripe/config";
 
 export async function POST(request: Request) {
   if (!isStripeConfigured()) {
@@ -17,24 +17,18 @@ export async function POST(request: Request) {
   if ("error" in auth) return auth.error;
 
   const { supabase, user } = auth;
+  const body = (await request.json()) as { packId?: CreditPackId };
+  const packId = body.packId;
 
-  const body = (await request.json()) as {
-    tierId?: TierId;
-    interval?: BillingInterval;
-  };
-
-  const tierId = body.tierId;
-  const interval = body.interval ?? "monthly";
-
-  if (!tierId || tierId === "developer") {
-    return NextResponse.json({ error: "Invalid tier" }, { status: 400 });
+  if (!packId || !["small", "medium", "large"].includes(packId)) {
+    return NextResponse.json({ error: "Invalid pack" }, { status: 400 });
   }
 
-  const priceId = getStripePriceId(tierId, interval);
+  const priceId = getStripePackPriceId(packId);
   if (!priceId) {
     return NextResponse.json(
       {
-        error: `Price not configured for ${tierId} (${interval}). Set STRIPE_PRICE_${tierId.toUpperCase()}_${interval === "annual" ? "ANNUAL" : "MONTHLY"}.`,
+        error: `Price not configured for ${packId}. Set STRIPE_PRICE_PACK_${packId.toUpperCase()}.`,
       },
       { status: 503 },
     );
@@ -42,7 +36,7 @@ export async function POST(request: Request) {
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   const stripe = getStripe();
-  const tier = getTierById(tierId);
+  const pack = getPackById(packId);
 
   let customerId: string | undefined;
 
@@ -67,21 +61,23 @@ export async function POST(request: Request) {
   }
 
   const checkoutSession = await stripe.checkout.sessions.create({
-    mode: "subscription",
+    mode: "payment",
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${appUrl}/dashboard?checkout=success`,
-    cancel_url: `${appUrl}/#pricing`,
+    cancel_url: `${appUrl}/dashboard#billing`,
     metadata: {
-      tier_id: tierId,
-      billing_interval: interval,
-      included_credits: String(tier.creditsPerMonth),
+      pack_id: packId,
+      credits: String(pack.credits),
+      supabase_user_id: user.id,
     },
-    subscription_data: {
+    payment_intent_data: {
+      setup_future_usage: "off_session",
       metadata: {
-        tier_id: tierId,
-        billing_interval: interval,
-        included_credits: String(tier.creditsPerMonth),
+        pack_id: packId,
+        credits: String(pack.credits),
+        supabase_user_id: user.id,
+        type: "purchase",
       },
     },
     allow_promotion_codes: true,

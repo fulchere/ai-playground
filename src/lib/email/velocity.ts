@@ -89,11 +89,11 @@ export async function getFollowupCandidates(
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("id, email, subscription_tier")
+      .select("id, email, account_type")
       .eq("id", send.user_id)
       .maybeSingle();
 
-    if (!profile?.email || profile.subscription_tier !== "developer") continue;
+    if (!profile?.email || (profile.account_type ?? "free") !== "free") continue;
 
     const meta = (send.metadata ?? {}) as Record<string, unknown>;
 

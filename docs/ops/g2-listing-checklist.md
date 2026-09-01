@@ -23,7 +23,7 @@ Manual ops for Phase 0D entity profiles. Full runbook: [entity-profiles-checklis
 **Tagline:** Utility APIs for developers - screenshots, PDFs, OG images, QR codes
 
 **Description (150–300 words):** Pull from homepage + `/docs`. Mention:
-- Free tier (250 credits)
+- Free tier (1,000 credits/month)
 - MCP server at `/mcp`
 - x402 USDC payments on Base
 - Stripe billing for subscriptions

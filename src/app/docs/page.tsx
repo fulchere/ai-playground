@@ -188,7 +188,7 @@ export default function DocsPage() {
         <h2 className="text-xl font-semibold">MCP Server</h2>
         <p className="mt-2 text-sm text-muted">
           AI agents connect via MCP at <code className="font-mono">/mcp</code>.
-          Build tier API key or x402 USDC on Base (QR, OG, link preview).
+          ForgeKit API key or x402 USDC on Base (QR, OG, link preview).
         </p>
         <McpInstallSection />
       </section>

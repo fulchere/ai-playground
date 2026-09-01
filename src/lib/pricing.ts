@@ -1,7 +1,3 @@
-export type BillingInterval = "monthly" | "annual";
-
-export type TierId = "developer" | "starter" | "build" | "scale";
-
 export type OperationType =
   | "screenshot"
   | "pdf"
@@ -14,6 +10,10 @@ export type OperationType =
   | "moneyAllocate"
   | "businessDays"
   | "qrDecode";
+
+export type AccountType = "free" | "paid";
+
+export type CreditPackId = "small" | "medium" | "large";
 
 /** Credit cost per operation (unified credit pool). */
 export const CREDIT_WEIGHTS: Record<OperationType, number> = {
@@ -30,78 +30,67 @@ export const CREDIT_WEIGHTS: Record<OperationType, number> = {
   pdf: 2.5,
 };
 
-export type PricingTier = {
-  id: TierId;
+export const FREE_TIER_CREDITS = 1_000;
+export const AUTO_REFILL_DEFAULT_THRESHOLD = 500;
+export const AUTO_REFILL_DEFAULT_PACK_ID: CreditPackId = "medium";
+export const PAYG_USD_PER_CREDIT = 0.002;
+
+export type CreditPack = {
+  id: CreditPackId;
   name: string;
-  description: string;
-  monthlyPrice: number;
-  annualPrice: number;
-  creditsPerMonth: number;
-  overagePerCredit: number | null;
-  rateLimitPerMin: number;
-  watermark: boolean;
-  mcpAccess: boolean;
-  priorityQueue: boolean;
-  badge?: "most-popular";
+  priceUsd: number;
+  credits: number;
+  stripeEnvKey: string;
+  badge?: "best-value";
 };
 
-export const ANNUAL_DISCOUNT = 0.17;
-
-export const PRICING_TIERS: PricingTier[] = [
+export const CREDIT_PACKS: CreditPack[] = [
   {
-    id: "developer",
-    name: "Developer",
-    description: "Integrate and evaluate, no credit card required.",
-    monthlyPrice: 0,
-    annualPrice: 0,
-    creditsPerMonth: 250,
-    overagePerCredit: null,
-    rateLimitPerMin: 20,
-    watermark: true,
-    mcpAccess: true,
-    priorityQueue: false,
+    id: "small",
+    name: "2,500 credits",
+    priceUsd: 5,
+    credits: 2_500,
+    stripeEnvKey: "STRIPE_PRICE_PACK_SMALL",
   },
   {
-    id: "starter",
-    name: "Starter",
-    description: "Side projects and early prototypes.",
-    monthlyPrice: 19,
-    annualPrice: 15,
-    creditsPerMonth: 2_000,
-    overagePerCredit: 0.012,
-    rateLimitPerMin: 40,
-    watermark: true,
-    mcpAccess: false,
-    priorityQueue: false,
+    id: "medium",
+    name: "6,000 credits",
+    priceUsd: 10,
+    credits: 6_000,
+    stripeEnvKey: "STRIPE_PRICE_PACK_MEDIUM",
+    badge: "best-value",
   },
   {
-    id: "build",
-    name: "Build",
-    description: "Production apps with full API access.",
-    monthlyPrice: 49,
-    annualPrice: 39,
-    creditsPerMonth: 12_000,
-    overagePerCredit: 0.006,
-    rateLimitPerMin: 80,
-    watermark: false,
-    mcpAccess: true,
-    priorityQueue: false,
-    badge: "most-popular",
-  },
-  {
-    id: "scale",
-    name: "Scale",
-    description: "High-volume production workloads.",
-    monthlyPrice: 99,
-    annualPrice: 79,
-    creditsPerMonth: 60_000,
-    overagePerCredit: 0.003,
-    rateLimitPerMin: 200,
-    watermark: false,
-    mcpAccess: true,
-    priorityQueue: false,
+    id: "large",
+    name: "20,000 credits",
+    priceUsd: 25,
+    credits: 20_000,
+    stripeEnvKey: "STRIPE_PRICE_PACK_LARGE",
   },
 ];
+
+export const ACCOUNT_ENTITLEMENTS = {
+  free: {
+    watermark: true,
+    rateLimitPerMin: 20,
+    mcpAccess: true,
+    label: "Free",
+  },
+  paid: {
+    watermark: false,
+    rateLimitPerMin: 80,
+    mcpAccess: true,
+    label: "Paid",
+  },
+} as const satisfies Record<
+  AccountType,
+  {
+    watermark: boolean;
+    rateLimitPerMin: number;
+    mcpAccess: boolean;
+    label: string;
+  }
+>;
 
 export type UsageEstimate = {
   screenshots: number;
@@ -119,36 +108,53 @@ export function calculateCredits(usage: UsageEstimate): number {
   );
 }
 
-export function recommendTier(creditsNeeded: number): TierId {
-  if (creditsNeeded <= PRICING_TIERS[0].creditsPerMonth) return "developer";
-  if (creditsNeeded <= PRICING_TIERS[1].creditsPerMonth) return "starter";
-  if (creditsNeeded <= PRICING_TIERS[2].creditsPerMonth) return "build";
-  if (creditsNeeded <= PRICING_TIERS[3].creditsPerMonth) return "scale";
-  return "scale";
+export function getPackById(id: CreditPackId): CreditPack {
+  const pack = CREDIT_PACKS.find((p) => p.id === id);
+  if (!pack) throw new Error(`Unknown pack: ${id}`);
+  return pack;
 }
 
-export function getTierById(id: TierId): PricingTier {
-  const tier = PRICING_TIERS.find((t) => t.id === id);
-  if (!tier) throw new Error(`Unknown tier: ${id}`);
-  return tier;
+export function recommendPack(creditsNeeded: number): CreditPack {
+  const sorted = [...CREDIT_PACKS].sort((a, b) => a.credits - b.credits);
+  return sorted.find((p) => p.credits >= creditsNeeded) ?? sorted[sorted.length - 1]!;
 }
 
-export function getDisplayPrice(tier: PricingTier, interval: BillingInterval): number {
-  return interval === "annual" ? tier.annualPrice : tier.monthlyPrice;
+export function getAvailableCredits(profile: {
+  credit_balance: number;
+  free_credits_remaining: number;
+  account_type: AccountType;
+}): number {
+  if (profile.account_type === "free") {
+    return Number(profile.free_credits_remaining) + Number(profile.credit_balance);
+  }
+  return Number(profile.credit_balance);
 }
 
-/** Per-unit equivalents at included volume for paid tiers. */
-export function getPerUnitEquivalents(tier: PricingTier): {
+export function isPaidAccount(profile: {
+  account_type: AccountType;
+  credit_balance?: number;
+}): boolean {
+  return profile.account_type === "paid" || Number(profile.credit_balance ?? 0) > 0;
+}
+
+export function estimatePaygCost(creditsNeeded: number): number {
+  return creditsNeeded * PAYG_USD_PER_CREDIT;
+}
+
+export function x402PriceForOperation(operation: OperationType): string {
+  const usd = CREDIT_WEIGHTS[operation] * PAYG_USD_PER_CREDIT;
+  if (usd < 0.001) return `$${usd.toFixed(4)}`;
+  if (usd < 0.01) return `$${usd.toFixed(3)}`;
+  return `$${usd.toFixed(2)}`;
+}
+
+export function formatPerUnitPayg(): {
   screenshot: string;
   pdf: string;
   og: string;
   qr: string;
-} | null {
-  if (tier.monthlyPrice === 0) return null;
-  const price = tier.monthlyPrice;
-  const credits = tier.creditsPerMonth;
-  const fmt = (weight: number) =>
-    `$${((price / credits) * weight).toFixed(3)}`;
+} {
+  const fmt = (weight: number) => `$${(weight * PAYG_USD_PER_CREDIT).toFixed(3)}`;
   return {
     screenshot: fmt(CREDIT_WEIGHTS.screenshot),
     pdf: fmt(CREDIT_WEIGHTS.pdf),
@@ -157,18 +163,5 @@ export function getPerUnitEquivalents(tier: PricingTier): {
   };
 }
 
-export function estimateMonthlyCost(
-  tier: PricingTier,
-  creditsNeeded: number,
-  interval: BillingInterval,
-): number {
-  const base = getDisplayPrice(tier, interval);
-  const included = tier.creditsPerMonth;
-  if (creditsNeeded <= included || !tier.overagePerCredit) {
-    return base;
-  }
-  const overageCredits = creditsNeeded - included;
-  return base + overageCredits * tier.overagePerCredit;
-}
-
-export const PAID_TIERS = PRICING_TIERS.filter((t) => t.monthlyPrice > 0);
+/** Lowest pack price for marketing copy. */
+export const PAID_PLAN_STARTING_PRICE = CREDIT_PACKS[0]!.priceUsd;

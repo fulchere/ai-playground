@@ -1,4 +1,5 @@
 import { Text } from "@react-email/components";
+import { CREDIT_PACKS } from "@/lib/pricing";
 import { BaseEmail } from "./base";
 
 const FEATURE_BY_OP: Record<string, string> = {
@@ -6,33 +7,35 @@ const FEATURE_BY_OP: Record<string, string> = {
   pdf: "higher PDF throughput without watermarks",
   og: "watermark-free OG images at scale",
   qr: "bulk QR generation without badge overlays",
-  linkPreview: "faster link preview caching on paid tiers",
+  linkPreview: "faster link preview caching on paid balance",
 };
 
 export function ExpansionVelocityFollowupEmail(props: {
   topOperation: string | null;
-  upgradeUrl: string;
+  billingUrl: string;
   unsubscribeUrl?: string;
 }) {
   const feature = props.topOperation
     ? FEATURE_BY_OP[props.topOperation] ??
-      "watermark removal and 10× more monthly credits"
-    : "watermark removal and 10× more monthly credits";
+      "watermark removal and prepaid credit packs"
+    : "watermark removal and prepaid credit packs";
+
+  const mediumPack = CREDIT_PACKS.find((p) => p.id === "medium")!;
 
   return (
     <BaseEmail
-      preview="Teams at your volume upgrade for a reason"
-      title="Still scaling? Starter fits your pace"
-      cta={{ label: "See Starter plans", href: props.upgradeUrl }}
+      preview="Teams at your volume add credits for a reason"
+      title="Still scaling? Top up your balance"
+      cta={{ label: "Buy credits", href: props.billingUrl }}
       unsubscribeUrl={props.unsubscribeUrl}
     >
       <Text>
-        Developers shipping with ForgeKit at your volume often upgrade for{" "}
+        Developers shipping with ForgeKit at your volume often add credits for{" "}
         {feature}.
       </Text>
       <Text>
-        Starter is $19/mo — 2,000 credits, watermark on outputs. Build ($49/mo) removes
-        watermarks and includes 12,000 credits with MCP access.
+        The ${mediumPack.priceUsd} pack includes {mediumPack.credits.toLocaleString()}{" "}
+        credits — no subscription, no watermark, and auto-refill when you run low.
       </Text>
     </BaseEmail>
   );

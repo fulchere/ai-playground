@@ -2,7 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isDisposableEmailDomain, isGithubNoreplyEmail } from "@/lib/trust/disposable-domains";
 import type { GitHubPublicProfile } from "@/lib/trust/github-profile";
 
-export const BASE_SIGNUP_CREDITS = 250;
+import { FREE_TIER_CREDITS } from "@/lib/pricing";
+
+export const BASE_SIGNUP_CREDITS = FREE_TIER_CREDITS;
 
 export type TrustBlockReason =
   | "github_account_too_new"
@@ -260,17 +262,28 @@ export async function grantBaseCredits(
 ): Promise<void> {
   const { data: profile } = await service
     .from("profiles")
-    .select("included_credits")
+    .select("free_credits_remaining, account_type")
     .eq("id", userId)
     .single();
 
   if (!profile) return;
-  if (profile.included_credits >= credits) return;
+  if (Number(profile.free_credits_remaining) >= credits) {
+    await service
+      .from("profiles")
+      .update({
+        trust_status: "trusted",
+        trust_block_reason: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
+    return;
+  }
 
   await service
     .from("profiles")
     .update({
-      included_credits: credits,
+      free_credits_remaining: credits,
+      free_credits_reset_at: new Date().toISOString(),
       trust_status: "trusted",
       trust_block_reason: null,
       updated_at: new Date().toISOString(),

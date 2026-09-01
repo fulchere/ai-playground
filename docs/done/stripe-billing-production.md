@@ -1,5 +1,7 @@
 # Stripe Billing (Production)
 
+> **Superseded by [prepaid-billing-payg.md](./prepaid-billing-payg.md)** — subscription tiers and Stripe Meters are retired. This doc is kept for historical reference.
+
 **Completed:** 2026-08-27  
 **Production URL:** `https://useforgekit.dev`  
 **Webhook:** `https://useforgekit.dev/api/stripe/webhook`

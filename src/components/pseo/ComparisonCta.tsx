@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PseoCta } from "@/components/pseo/PseoCta";
+import { PseoCta, PSEO_SUPPORTING_LINE } from "@/components/pseo/PseoCta";
 import { trackGrowthEvent } from "@/lib/analytics/events";
 
 const VARIANTS = [
@@ -47,7 +47,7 @@ export function ComparisonCta({
   return (
     <PseoCta
       className="mt-8"
-      supportingLine="Try ForgeKit — 250 credits included"
+      supportingLine={`Try ForgeKit — ${PSEO_SUPPORTING_LINE}`}
       primaryLabel={variant.label}
       primaryHref={variant.href}
       secondaryLabel={migrationHref ? "View migration guide" : undefined}

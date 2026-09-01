@@ -16,10 +16,9 @@ import Stripe from "stripe";
 
 const WEBHOOK_EVENTS = [
   "checkout.session.completed",
-  "customer.subscription.created",
-  "customer.subscription.updated",
+  "payment_intent.succeeded",
+  "payment_intent.payment_failed",
   "customer.subscription.deleted",
-  "invoice.paid",
 ] as const;
 
 const ENV_LOCAL = resolve(process.cwd(), ".env.local");
@@ -110,31 +109,11 @@ async function ensureWebhook(
 async function ensurePortalConfiguration(
   stripe: Stripe,
   appUrl: string,
-  priceIds: {
-    starter: { monthly: string; annual: string };
-    build: { monthly: string; annual: string };
-    scale: { monthly: string; annual: string };
-  },
 ): Promise<string> {
-  const products = await Promise.all([
-    productPrices(stripe, priceIds.starter.monthly, priceIds.starter.annual),
-    productPrices(stripe, priceIds.build.monthly, priceIds.build.annual),
-    productPrices(stripe, priceIds.scale.monthly, priceIds.scale.annual),
-  ]);
-
   const features: Stripe.BillingPortal.ConfigurationCreateParams.Features = {
     customer_update: { enabled: true, allowed_updates: ["email"] },
     invoice_history: { enabled: true },
     payment_method_update: { enabled: true },
-    subscription_cancel: {
-      enabled: true,
-      mode: "at_period_end",
-    },
-    subscription_update: {
-      enabled: true,
-      default_allowed_updates: ["price"],
-      products,
-    },
   };
 
   const configs = await stripe.billingPortal.configurations.list({ limit: 10 });
@@ -185,23 +164,14 @@ async function main() {
   const webhookUrl = `${appUrl.replace(/\/$/, "")}/api/stripe/webhook`;
 
   const priceIds = {
-    starter: {
-      monthly: env("STRIPE_PRICE_STARTER_MONTHLY", local),
-      annual: env("STRIPE_PRICE_STARTER_ANNUAL", local),
-    },
-    build: {
-      monthly: env("STRIPE_PRICE_BUILD_MONTHLY", local),
-      annual: env("STRIPE_PRICE_BUILD_ANNUAL", local),
-    },
-    scale: {
-      monthly: env("STRIPE_PRICE_SCALE_MONTHLY", local),
-      annual: env("STRIPE_PRICE_SCALE_ANNUAL", local),
-    },
+    small: env("STRIPE_PRICE_PACK_SMALL", local),
+    medium: env("STRIPE_PRICE_PACK_MEDIUM", local),
+    large: env("STRIPE_PRICE_PACK_LARGE", local),
   };
 
-  for (const [tier, ids] of Object.entries(priceIds)) {
-    if (!ids.monthly || !ids.annual) {
-      console.error(`Missing price IDs for ${tier}. Run npm run stripe:setup-catalog first.`);
+  for (const [pack, id] of Object.entries(priceIds)) {
+    if (!id) {
+      console.error(`Missing STRIPE_PRICE_PACK_${pack.toUpperCase()}. Run npm run stripe:setup-catalog first.`);
       process.exit(1);
     }
   }
@@ -209,11 +179,7 @@ async function main() {
   const stripe = new Stripe(secretKey, { apiVersion: "2025-08-27.basil" });
 
   console.log("\n--- Customer Portal ---");
-  await ensurePortalConfiguration(stripe, appUrl, {
-    starter: { monthly: priceIds.starter.monthly!, annual: priceIds.starter.annual! },
-    build: { monthly: priceIds.build.monthly!, annual: priceIds.build.annual! },
-    scale: { monthly: priceIds.scale.monthly!, annual: priceIds.scale.annual! },
-  });
+  await ensurePortalConfiguration(stripe, appUrl);
 
   console.log("\n--- Webhook endpoint ---");
   console.log(`URL: ${webhookUrl}`);

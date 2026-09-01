@@ -12,14 +12,15 @@ type AdminUser = {
   email: string | null;
   referral_code: string | null;
   is_admin: boolean;
-  subscription_tier: string;
+  account_type: string;
+  credit_balance: number;
+  free_credits_remaining: number;
   created_at: string;
   last_active_at: string | null;
   trust_status: string;
   trust_block_reason: string | null;
   github_username: string | null;
   signup_ip: string | null;
-  included_credits: number;
 };
 
 function trustBadge(status: string): string {
@@ -124,7 +125,8 @@ export function AdminUserPanel() {
                 ...u,
                 trust_status: "trusted",
                 trust_block_reason: null,
-                included_credits: data.profile?.included_credits ?? u.included_credits,
+                free_credits_remaining:
+                  data.profile?.free_credits_remaining ?? u.free_credits_remaining,
               }
             : u,
         ),
@@ -200,7 +202,8 @@ export function AdminUserPanel() {
                   <th className="py-2 pr-4 font-medium">Email</th>
                   <th className="py-2 pr-4 font-medium">Trust</th>
                   <th className="py-2 pr-4 font-medium">Referral</th>
-                  <th className="py-2 pr-4 font-medium">Tier</th>
+                  <th className="py-2 pr-4 font-medium">Account</th>
+                  <th className="py-2 pr-4 font-medium">Balance</th>
                   <th className="py-2 pr-4 font-medium">Admin</th>
                   <th className="py-2 font-medium">Actions</th>
                 </tr>
@@ -241,7 +244,10 @@ export function AdminUserPanel() {
                     <td className="py-3 pr-4 font-mono text-xs">
                       {user.referral_code ?? "-"}
                     </td>
-                    <td className="py-3 pr-4">{user.subscription_tier}</td>
+                    <td className="py-3 pr-4 capitalize">{user.account_type}</td>
+                    <td className="py-3 pr-4 font-mono text-xs tabular-nums">
+                      {user.credit_balance + user.free_credits_remaining} cr
+                    </td>
                     <td className="py-3 pr-4">
                       {user.is_admin ? (
                         <span className="text-success">Yes</span>

@@ -65,6 +65,23 @@ Supabase ──► /dashboard/pseo (live counts)
 - [x] `SUPABASE_SERVICE_ROLE_KEY` documented in `.env.example`
 - [x] Orphan check passed; build passes; security advisors clean (except intentional `publish_queue` INFO)
 
+## High-intent retrofit (2026-09-01)
+
+GTM-driven pass on comparison, alternative, and best-api surfaces before Show HN. Corpus expansion **frozen** until GSC indexation ≥50% ([`docs/todo/pseo-operations.md`](../todo/pseo-operations.md)).
+
+| Change | Location |
+|--------|----------|
+| FAQPage JSON-LD helper | [`src/lib/seo/schema.ts`](../../src/lib/seo/schema.ts) `faqPage()` |
+| FAQ schema on comparisons + alternatives | [`src/app/comparisons/[competitor]/page.tsx`](../../src/app/comparisons/[competitor]/page.tsx), [`src/app/alternatives/[competitor]/page.tsx`](../../src/app/alternatives/[competitor]/page.tsx) |
+| API-first template copy; starter URLs; webhook language removed | [`src/lib/pseo/templates.ts`](../../src/lib/pseo/templates.ts) |
+| MCP de-emphasized on best-api pages | [`src/app/best-api/[utility]/[language]/page.tsx`](../../src/app/best-api/[utility]/[language]/page.tsx) |
+| Corpus freeze guard on seed generation | [`scripts/pseo/generate-screenshot-targets.mjs`](../../scripts/pseo/generate-screenshot-targets.mjs) (`PSEO_CORPUS_FROZEN=1`) |
+
+```bash
+npm run pseo:schema-ci
+npm run build   # comparisons + alternatives emit FAQPage when FAQs present
+```
+
 ## Notes
 
 - **Alternative page slugs in DB** use `{competitor}-alt` to satisfy unique `slug` constraint; URL paths remain `/alternatives/{competitor}` via `attributes.path`.

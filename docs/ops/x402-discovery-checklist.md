@@ -81,7 +81,7 @@ curl -X POST https://api.cdp.coinbase.com/platform/v2/x402/validate \
 
 ### Step 2 - Settle payments (CDP facilitator only)
 
-Minimum: GET `/api/v1/qr` ($0.001) + POST `/api/v1/og` ($0.003).
+Minimum: GET `/api/v1/qr` ($0.001) + POST `/api/v1/og` ($0.0015).
 
 ```bash
 # 1. Create API key + wallet secret at https://portal.cdp.coinbase.com

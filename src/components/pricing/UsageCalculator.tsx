@@ -2,12 +2,10 @@
 
 import { useMemo, useState } from "react";
 import {
-  ANNUAL_DISCOUNT,
   calculateCredits,
-  estimateMonthlyCost,
-  getTierById,
-  recommendTier,
-  type BillingInterval,
+  CREDIT_PACKS,
+  estimatePaygCost,
+  recommendPack,
   type UsageEstimate,
 } from "@/lib/pricing";
 
@@ -32,127 +30,74 @@ const SLIDERS: SliderConfig[] = [
   { key: "qrCodes", label: "QR codes / mo", max: 50000, step: 500 },
 ];
 
-export function UsageCalculator({
-  interval,
-  onIntervalChange,
-}: {
-  interval: BillingInterval;
-  onIntervalChange: (interval: BillingInterval) => void;
-}) {
+export function UsageCalculator() {
   const [usage, setUsage] = useState<UsageEstimate>(DEFAULT_USAGE);
 
   const creditsNeeded = useMemo(() => calculateCredits(usage), [usage]);
-  const recommendedTierId = useMemo(
-    () => recommendTier(creditsNeeded),
+  const recommendedPack = useMemo(
+    () => recommendPack(creditsNeeded),
     [creditsNeeded],
   );
-  const recommendedTier = getTierById(recommendedTierId);
-  const estimatedCost = estimateMonthlyCost(
-    recommendedTier,
-    creditsNeeded,
-    interval,
-  );
+  const paygCost = estimatePaygCost(creditsNeeded);
 
   return (
-    <div className="border border-border bg-card p-6 sm:p-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">Usage calculator</h2>
-          <p className="mt-1 text-sm text-muted">
-            Estimate credits and find your tier
-          </p>
-        </div>
-        <BillingToggle interval={interval} onChange={onIntervalChange} />
-      </div>
+    <div className="border border-border bg-card p-6">
+      <h3 className="font-semibold">Estimate your usage</h3>
+      <p className="mt-1 text-sm text-muted">
+        Drag sliders to see monthly credit needs and suggested pack.
+      </p>
 
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
-        {SLIDERS.map(({ key, label, max, step }) => (
-          <label key={key} className="block">
-            <div className="mb-2 flex justify-between text-sm">
-              <span>{label}</span>
-              <span className="font-mono text-muted">
-                {usage[key].toLocaleString()}
+      <div className="mt-6 space-y-5">
+        {SLIDERS.map((slider) => (
+          <div key={slider.key}>
+            <div className="flex justify-between text-sm">
+              <label htmlFor={slider.key}>{slider.label}</label>
+              <span className="font-mono tabular-nums text-muted">
+                {usage[slider.key].toLocaleString()}
               </span>
             </div>
             <input
+              id={slider.key}
               type="range"
               min={0}
-              max={max}
-              step={step}
-              value={usage[key]}
+              max={slider.max}
+              step={slider.step}
+              value={usage[slider.key]}
               onChange={(e) =>
-                setUsage((prev) => ({
-                  ...prev,
-                  [key]: Number(e.target.value),
+                setUsage((u) => ({
+                  ...u,
+                  [slider.key]: Number(e.target.value),
                 }))
               }
-              className="h-2 w-full cursor-pointer appearance-none rounded-full bg-border accent-accent"
+              className="mt-2 w-full"
             />
-          </label>
+          </div>
         ))}
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 border border-accent/20 bg-accent-muted/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 grid gap-4 border-t border-border pt-6 sm:grid-cols-3">
         <div>
-          <p className="text-sm text-muted">Estimated usage</p>
-          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
-            {Math.ceil(creditsNeeded).toLocaleString()}{" "}
-            <span className="text-base font-normal text-muted">credits/mo</span>
+          <p className="text-sm text-muted">Credits needed</p>
+          <p className="text-2xl font-semibold tabular-nums">
+            {creditsNeeded.toLocaleString()}
           </p>
         </div>
-        <div className="text-left sm:text-right">
-          <p className="text-sm text-muted">Recommended tier</p>
-          <p className="mt-1 text-xl font-semibold">
-            <span className="accent-dot-round mr-1.5 inline-block align-middle" aria-hidden />
-            {recommendedTier.name}
-            {recommendedTier.monthlyPrice > 0 && (
-              <span className="ml-2 font-mono text-base font-normal text-foreground tabular-nums">
-                ~${estimatedCost.toFixed(0)}/mo
-              </span>
-            )}
+        <div>
+          <p className="text-sm text-muted">PAYG cost</p>
+          <p className="text-2xl font-semibold tabular-nums">
+            ${paygCost.toFixed(2)}
           </p>
-          {recommendedTier.monthlyPrice > 0 && creditsNeeded > recommendedTier.creditsPerMonth && (
-            <p className="mt-1 text-xs text-muted">
-              Includes overage at ${recommendedTier.overagePerCredit}/credit
-            </p>
-          )}
+        </div>
+        <div>
+          <p className="text-sm text-muted">Suggested pack</p>
+          <p className="text-2xl font-semibold">
+            ${recommendedPack.priceUsd}{" "}
+            <span className="text-base font-normal text-muted">
+              ({recommendedPack.credits.toLocaleString()} cr)
+            </span>
+          </p>
         </div>
       </div>
-    </div>
-  );
-}
-
-function BillingToggle({
-  interval,
-  onChange,
-}: {
-  interval: BillingInterval;
-  onChange: (interval: BillingInterval) => void;
-}) {
-  return (
-    <div className="inline-flex border border-border p-1 text-sm">
-      <button
-        type="button"
-        onClick={() => onChange("monthly")}
-        className={`px-3 py-1.5 transition-colors duration-150 ${
-          interval === "monthly"
-            ? "bg-foreground text-background shadow-[inset_1px_0_0_0_var(--color-accent)]"
-            : "text-muted hover:text-foreground"
-        }`}
-      >
-        Monthly
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange("annual")}
-        className={`px-3 py-1.5 transition-colors duration-150 ${
-          interval === "annual"
-            ? "bg-foreground text-background shadow-[inset_1px_0_0_0_var(--color-accent)]"
-            : "text-muted hover:text-foreground"
-        }`}
-      >
-        Annual: Save {Math.round(ANNUAL_DISCOUNT * 100)}%
-      </button>
     </div>
   );
 }

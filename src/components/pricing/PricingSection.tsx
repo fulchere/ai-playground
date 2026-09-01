@@ -1,61 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { m } from "motion/react";
 import {
-  getDisplayPrice,
-  getPerUnitEquivalents,
-  PAID_TIERS,
-  PRICING_TIERS,
-  type BillingInterval,
-  type TierId,
+  CREDIT_PACKS,
+  formatPerUnitPayg,
+  FREE_TIER_CREDITS,
+  PAYG_USD_PER_CREDIT,
 } from "@/lib/pricing";
 import {
   X402_HOME_SAMPLES,
   X402_NETWORK_LABEL,
 } from "@/lib/marketing/x402-home";
+import { CreditPackGrid } from "@/components/pricing/CreditPackGrid";
 import { UsageCalculator } from "@/components/pricing/UsageCalculator";
 import { EASE_OUT } from "@/lib/motion";
 
-const FEATURE_ROWS = [
-  { label: "All APIs", key: "apis" as const },
-  { label: "Watermark-free", key: "watermark" as const },
-  { label: "Rate limit", key: "rate" as const },
-  { label: "MCP access", key: "mcp" as const },
-  { label: "x402 pay-per-call", key: "x402" as const },
-];
-
 export function PricingSection() {
-  const [interval, setInterval] = useState<BillingInterval>("monthly");
-  const [loadingTier, setLoadingTier] = useState<TierId | null>(null);
-
-  async function handleCheckout(tierId: TierId) {
-    if (tierId === "developer") {
-      window.location.href = "/signup";
-      return;
-    }
-
-    setLoadingTier(tierId);
-    try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tierId, interval }),
-      });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        alert(data.error ?? "Checkout unavailable. Configure Stripe env vars.");
-      }
-    } catch {
-      alert("Checkout failed. Try again later.");
-    } finally {
-      setLoadingTier(null);
-    }
-  }
-
   return (
     <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <m.div
@@ -67,177 +28,92 @@ export function PricingSection() {
       >
         <h2 className="text-2xl font-semibold tracking-[-0.012em]">Pricing</h2>
         <p className="mt-3 text-muted">
-          One credit pool for all tools. Overage billed per credit on paid plans.
+          Pay as you go. Buy credit packs when you need more — or use x402 USDC per call with no account.
         </p>
       </m.div>
 
       <div className="mt-10">
-        <UsageCalculator interval={interval} onIntervalChange={setInterval} />
+        <UsageCalculator />
       </div>
 
-      <div className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-4">
-        {PRICING_TIERS.map((tier) => {
-          const price = getDisplayPrice(tier, interval);
-          const perUnit = getPerUnitEquivalents(tier);
-          const isPopular = tier.badge === "most-popular";
+      <div className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-2">
+        <div className="bg-background p-6">
+          <h3 className="text-lg font-semibold">Free</h3>
+          <p className="mt-1 text-sm text-muted">
+            Integrate and evaluate, no credit card required.
+          </p>
+          <div className="mt-6">
+            <span className="text-4xl font-bold tabular-nums">$0</span>
+          </div>
+          <p className="mt-2 font-mono text-sm tabular-nums text-muted">
+            {FREE_TIER_CREDITS.toLocaleString()} credits/mo
+          </p>
+          <ul className="mt-6 space-y-2 text-sm text-muted">
+            <li>20 req/min</li>
+            <li>Watermark on outputs</li>
+            <li>MCP server access</li>
+          </ul>
+          <Link
+            href="/signup"
+            className="pressable mt-6 inline-flex w-full items-center justify-center rounded-md border border-border py-2.5 text-sm font-medium hover:border-foreground/40"
+          >
+            Start free
+          </Link>
+        </div>
 
-          return (
-            <div
-              key={tier.id}
-              className={`flex flex-col bg-background p-6 ${
-                isPopular ? "shadow-[inset_1px_0_0_0_var(--color-accent)]" : ""
-              }`}
-            >
-              {isPopular && (
-                <span className="ui-label mb-3 flex w-fit items-center gap-1.5">
-                  <span className="accent-dot-round" aria-hidden />
-                  Recommended
-                </span>
-              )}
-
-              <h3 className="text-lg font-semibold">{tier.name}</h3>
-              <p className="mt-1 text-sm text-muted">{tier.description}</p>
-
-              <div className="mt-6">
-                <span className="text-4xl font-bold tabular-nums">${price}</span>
-                {tier.monthlyPrice > 0 && (
-                  <span className="text-muted">
-                    /mo{interval === "annual" ? ", billed annually" : ""}
-                  </span>
-                )}
-              </div>
-
-              <p className="mt-2 font-mono text-sm tabular-nums text-muted">
-                {tier.creditsPerMonth.toLocaleString()} credits/mo
+        <div className="bg-background p-6">
+          <h3 className="text-lg font-semibold">Paid</h3>
+          <p className="mt-1 text-sm text-muted">
+            Prepaid credits. No watermark, higher rate limits.
+          </p>
+          <div className="mt-6">
+            <span className="text-4xl font-bold tabular-nums">
+              ${CREDIT_PACKS[0]!.priceUsd}
+            </span>
+            <span className="text-muted">+</span>
+          </div>
+          <p className="mt-2 font-mono text-sm tabular-nums text-muted">
+            from {CREDIT_PACKS[0]!.credits.toLocaleString()} credits
+          </p>
+          {(() => {
+            const perUnit = formatPerUnitPayg();
+            return (
+              <p className="mt-3 text-xs leading-relaxed text-muted">
+                ≈ {perUnit.screenshot}/screenshot · {perUnit.pdf}/PDF ·{" "}
+                {perUnit.og}/OG · {perUnit.qr}/QR
               </p>
-
-              {perUnit && (
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  ≈ {perUnit.screenshot}/screenshot · {perUnit.pdf}/PDF ·{" "}
-                  {perUnit.og}/OG · {perUnit.qr}/QR
-                </p>
-              )}
-
-              {tier.overagePerCredit && (
-                <p className="mt-1 text-xs text-muted">
-                  Overage: ${tier.overagePerCredit}/credit
-                </p>
-              )}
-
-              <ul className="mt-6 flex-1 space-y-2 text-sm">
-                <li>{tier.rateLimitPerMin} req/min</li>
-                <li>{tier.watermark ? "Watermark on outputs" : "No watermark"}</li>
-                {tier.mcpAccess && <li>MCP server access</li>}
-              </ul>
-
-              <button
-                type="button"
-                onClick={() => handleCheckout(tier.id)}
-                disabled={loadingTier === tier.id}
-                className={`pressable mt-6 w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50 ${
-                  isPopular
-                    ? "btn-primary"
-                    : "border border-border hover:border-foreground/40 hover:text-foreground"
-                }`}
-              >
-                {loadingTier === tier.id
-                  ? "Loading…"
-                  : tier.monthlyPrice === 0
-                    ? "Start free"
-                    : "Subscribe"}
-              </button>
-            </div>
-          );
-        })}
+            );
+          })()}
+          <ul className="mt-6 space-y-2 text-sm text-muted">
+            <li>80 req/min</li>
+            <li>No watermark</li>
+            <li>Auto-refill available</li>
+          </ul>
+          <Link
+            href="/signup"
+            className="pressable btn-primary mt-6 inline-flex w-full items-center justify-center rounded-md py-2.5 text-sm font-medium"
+          >
+            Get API key
+          </Link>
+        </div>
       </div>
+
+      <CreditPackGrid />
 
       <p className="mt-8 text-sm text-muted">
         <span className="font-medium text-foreground">Agent / x402 pricing.</span>{" "}
         Pay per request with USDC on {X402_NETWORK_LABEL}. QR from{" "}
-        {X402_HOME_SAMPLES.qr}, OG from {X402_HOME_SAMPLES.og}, screenshot from{" "}
-        {X402_HOME_SAMPLES.screenshot}. No account required.{" "}
+        {X402_HOME_SAMPLES.qr}, screenshot from {X402_HOME_SAMPLES.screenshot}. No account
+        required.{" "}
         <Link href="/docs" className="text-accent hover:underline">
           Docs
-        </Link>
-        {" · "}
-        <Link
-          href="/.well-known/agent.json"
-          className="text-accent hover:underline"
-        >
-          agent.json
         </Link>
       </p>
 
       <p className="mt-4 text-sm text-muted">
-        12,000 renders for $49 vs $79 at ScreenshotOne. Same volume, all APIs included.
+        ~${PAYG_USD_PER_CREDIT}/credit at the $10 pack. 6,000 screenshots for $10 vs $79 at
+        ScreenshotOne.
       </p>
-
-      <FeatureComparison />
-
-      <div className="mt-8">
-        <p className="text-sm text-muted">
-          Need SSO, invoicing, or custom SLAs?{" "}
-          <a
-            href="mailto:hello@useforgekit.dev?subject=Enterprise"
-            className="text-accent hover:underline"
-          >
-            Contact us from $499/mo
-          </a>
-        </p>
-      </div>
     </section>
   );
 }
-
-function FeatureComparison() {
-  const tiers = PRICING_TIERS;
-
-  function cellValue(
-    tier: (typeof tiers)[number],
-    key: (typeof FEATURE_ROWS)[number]["key"],
-  ): string {
-    switch (key) {
-      case "apis":
-        return "✓";
-      case "watermark":
-        return tier.watermark ? "-" : "✓";
-      case "rate":
-        return `${tier.rateLimitPerMin}/min`;
-      case "mcp":
-        return tier.mcpAccess ? "✓" : "-";
-      case "x402":
-        return "✓";
-    }
-  }
-
-  return (
-    <div className="mt-16 overflow-x-auto border border-border">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead>
-          <tr className="border-b border-border bg-card">
-            <th className="px-4 py-3 font-medium text-muted">Feature</th>
-            {tiers.map((t) => (
-              <th key={t.id} className="px-4 py-3 font-medium">
-                {t.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {FEATURE_ROWS.map((row) => (
-            <tr key={row.key} className="border-b border-border/60">
-              <td className="px-4 py-3 text-muted">{row.label}</td>
-              {tiers.map((t) => (
-                <td key={t.id} className="px-4 py-3">
-                  {cellValue(t, row.key)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export { PAID_TIERS };

@@ -10,13 +10,13 @@ Developer utility API platform for humans and AI agents: screenshots, PDFs, OG i
 - **MCP server** (`/mcp`) for AI agent discovery
 - **x402 payments** on utility API routes (USDC on Base) — dual-path with API keys
 - **Agent discovery**: `llms.txt`, `agent.json`, OpenAPI 3.1, `Accept: text/markdown` on public pages
-- **Hybrid billing**: Stripe subscriptions + credit-weighted meters
+- **Prepaid billing**: Free monthly credits + one-time credit packs; optional auto-refill
 
 ## Stack
 
 - Next.js 16.3 + React 19.2 + Tailwind v4
 - Supabase (GitHub OAuth, profiles, API keys, usage tracking)
-- Stripe Billing + Meters
+- Stripe Checkout (credit packs) + optional auto-refill
 - Vercel Analytics + Speed Insights
 
 ## Getting started
@@ -39,7 +39,7 @@ See [`.env.example`](.env.example). Required for full functionality:
 
 ```bash
 # 1. Apply migrations (profiles, triggers, RLS)
-supabase db push
+npm run db:push
 
 # 2. Print GitHub OAuth + Supabase dashboard checklist
 npm run auth:setup

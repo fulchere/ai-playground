@@ -4,38 +4,32 @@ import {
 } from "@/lib/supabase/service";
 import { sendEmail } from "@/lib/email/send";
 
-export type UsageThreshold = 50 | 75 | 90 | 100;
+export type BalanceThreshold = 500 | 200 | 50 | 0;
+
+const THRESHOLD_MONTH = "balance-month";
 
 export async function alreadySentAlert(
   userId: string,
-  threshold: UsageThreshold,
+  threshold: BalanceThreshold,
   channel: "email" | "in_app",
-  periodStart: string | null,
 ): Promise<boolean> {
   if (!isSupabaseServiceConfigured()) return false;
   const supabase = createServiceClient();
-  let query = supabase
+  const { data } = await supabase
     .from("usage_alert_log")
     .select("id")
     .eq("user_id", userId)
     .eq("threshold", threshold)
-    .eq("channel", channel);
-
-  if (periodStart) {
-    query = query.eq("period_start", periodStart);
-  } else {
-    query = query.is("period_start", null);
-  }
-
-  const { data } = await query.maybeSingle();
+    .eq("channel", channel)
+    .eq("period_start", THRESHOLD_MONTH)
+    .maybeSingle();
   return Boolean(data);
 }
 
 export async function logUsageAlert(
   userId: string,
-  threshold: UsageThreshold,
+  threshold: BalanceThreshold,
   channel: "email" | "in_app",
-  periodStart: string | null,
 ): Promise<void> {
   if (!isSupabaseServiceConfigured()) return;
   const supabase = createServiceClient();
@@ -43,43 +37,42 @@ export async function logUsageAlert(
     user_id: userId,
     threshold,
     channel,
-    period_start: periodStart,
+    period_start: THRESHOLD_MONTH,
   });
 }
 
-export async function dispatchUsageAlert(
+export async function dispatchBalanceAlert(
   userId: string,
-  threshold: UsageThreshold,
-  usagePercent: number,
-  periodStart: string | null,
+  threshold: BalanceThreshold,
+  creditsRemaining: number,
 ): Promise<void> {
-  if (threshold === 50) {
-    if (!(await alreadySentAlert(userId, 50, "in_app", periodStart))) {
-      await logUsageAlert(userId, 50, "in_app", periodStart);
+  if (threshold === 500) {
+    if (!(await alreadySentAlert(userId, 500, "in_app"))) {
+      await logUsageAlert(userId, 500, "in_app");
     }
     return;
   }
 
   const emailTemplate =
-    threshold === 75
+    threshold === 200
       ? "usage-75"
-      : threshold === 90
+      : threshold === 50
         ? "usage-90"
         : "usage-100";
 
-  if (!(await alreadySentAlert(userId, threshold, "in_app", periodStart))) {
-    await logUsageAlert(userId, threshold, "in_app", periodStart);
+  if (!(await alreadySentAlert(userId, threshold, "in_app"))) {
+    await logUsageAlert(userId, threshold, "in_app");
   }
 
   if (
-    threshold >= 75 &&
-    !(await alreadySentAlert(userId, threshold, "email", periodStart))
+    threshold <= 200 &&
+    !(await alreadySentAlert(userId, threshold, "email"))
   ) {
-    await logUsageAlert(userId, threshold, "email", periodStart);
+    await logUsageAlert(userId, threshold, "email");
     await sendEmail({
       userId,
       template: emailTemplate,
-      data: { usagePercent },
+      data: { creditsRemaining },
       skipDedup: true,
     });
   }
@@ -91,10 +84,22 @@ export async function clearUsageAlertsForUser(userId: string): Promise<void> {
   await supabase.from("usage_alert_log").delete().eq("user_id", userId);
 }
 
-export function alertKeyFromPercent(pct: number): string | null {
-  if (pct >= 100) return "limit_reached";
-  if (pct >= 90) return "90_percent";
-  if (pct >= 75) return "75_percent";
-  if (pct >= 50) return "50_percent";
+export function alertKeyFromBalance(remaining: number): string | null {
+  if (remaining <= 0) return "limit_reached";
+  if (remaining <= 50) return "low_balance";
+  if (remaining <= 200) return "200_remaining";
+  if (remaining <= 500) return "500_remaining";
   return null;
 }
+
+/** @deprecated use alertKeyFromBalance */
+export function alertKeyFromPercent(_pct: number): string | null {
+  return null;
+}
+
+/** @deprecated use dispatchBalanceAlert */
+export async function dispatchUsageAlert(): Promise<void> {
+  return;
+}
+
+export type UsageThreshold = 50 | 75 | 90 | 100;

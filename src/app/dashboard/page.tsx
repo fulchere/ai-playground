@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
+import { AutoRefillSettings } from "@/components/dashboard/AutoRefillSettings";
+import { PurchaseHistory } from "@/components/dashboard/PurchaseHistory";
+import { CreditPackGrid } from "@/components/pricing/CreditPackGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { TierId } from "@/lib/pricing";
+import type { AccountType } from "@/lib/pricing";
 
 type ApiKey = {
   id: string;
@@ -20,16 +23,19 @@ type ApiKey = {
 type UsageData = {
   email: string | null;
   createdAt: string | null;
-  tier: TierId;
-  tierName: string;
-  creditsUsed: number;
-  includedCredits: number;
+  accountType: AccountType;
+  accountLabel: string;
+  creditBalance: number;
+  freeCreditsRemaining: number;
+  creditsAvailable: number;
+  creditsIncluded: number;
   usagePercent: number;
   alert: string | null;
   trustStatus: string;
   trustBlockReason: string | null;
   hasBillingAccount: boolean;
   stripeConfigured: boolean;
+  autoRefillEnabled: boolean;
   recentUsage: Array<{ operation: string; credits: number; created_at: string }>;
 };
 
@@ -77,6 +83,14 @@ export default function DashboardPage() {
       .catch(() => null);
   }, [loadData]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") === "success") {
+      toast.success("Credits purchased — balance updating shortly.");
+      loadData();
+    }
+  }, [loadData]);
+
   async function createKey() {
     const res = await fetch("/api/keys", {
       method: "POST",
@@ -106,15 +120,9 @@ export default function DashboardPage() {
         return;
       }
 
-      if (res.status === 503) {
-        toast.error("Billing is not configured. Contact support.");
-      } else if (res.status === 404) {
-        toast.error("No billing account - subscribe from Pricing first.");
-      } else {
-        toast.error(data.error ?? "Could not open billing portal. Try again.");
-      }
+      toast.error(data.error ?? "Could not open billing portal.");
     } catch {
-      toast.error("Could not open billing portal. Try again.");
+      toast.error("Could not open billing portal.");
     } finally {
       setPortalLoading(false);
     }
@@ -138,13 +146,6 @@ export default function DashboardPage() {
             {usage.trustBlockReason ??
               "We could not verify your signup automatically. Free credits are paused until review completes."}
           </p>
-          <p className="mt-2 text-sm text-muted">
-            Agents can still pay per call via x402 USDC. See{" "}
-            <Link href="/docs" className="text-foreground underline-offset-4 hover:underline">
-              docs
-            </Link>{" "}
-            for MCP install.
-          </p>
         </div>
       ) : null}
 
@@ -161,51 +162,48 @@ export default function DashboardPage() {
       ) : null}
 
       {usage && (
-        <div className="mt-8 border border-border bg-card p-6">
+        <div id="billing" className="mt-8 border border-border bg-card p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted">Current plan</p>
-              <p className="text-xl font-semibold">{usage.tierName}</p>
+              <p className="text-sm text-muted">Credit balance</p>
+              <p className="text-xl font-semibold tabular-nums">
+                {usage.creditsAvailable.toLocaleString()} credits available
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                {usage.accountType === "free"
+                  ? `${usage.freeCreditsRemaining.toLocaleString()} free · ${usage.creditBalance.toLocaleString()} prepaid`
+                  : `${usage.creditBalance.toLocaleString()} prepaid`}
+              </p>
             </div>
-            <Link href="/#pricing">
-              <Button variant="outline" size="sm">Upgrade</Button>
-            </Link>
           </div>
           <div className="mt-4">
-            <div className="flex justify-between text-sm">
-              <span>Credits used</span>
-              <span className="font-mono">
-                {usage.creditsUsed.toFixed(1)} / {usage.includedCredits}
-              </span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
+            <div className="h-2 overflow-hidden rounded-full bg-border">
               <div
                 className={`h-full transition-[width] duration-200 ease-out ${
-                  usage.usagePercent >= 90 ? "bg-red-500" : usage.usagePercent >= 75 ? "bg-yellow-500" : "bg-accent"
+                  usage.usagePercent >= 90
+                    ? "bg-red-500"
+                    : usage.usagePercent >= 75
+                      ? "bg-yellow-500"
+                      : "bg-accent"
                 }`}
                 style={{ width: `${Math.min(usage.usagePercent, 100)}%` }}
               />
             </div>
             {usage.alert && (
-              <p
-                role="alert"
-                className={`mt-2 text-sm ${
-                usage.alert === "limit_reached" || usage.alert === "90_percent"
-                  ? "text-red-400"
-                  : usage.alert === "75_percent"
-                    ? "text-yellow-400"
-                    : "text-muted"
-              }`}>
+              <p role="alert" className="mt-2 text-sm text-muted">
                 {usage.alert === "limit_reached"
-                  ? "Credit limit reached. Upgrade to continue."
-                  : usage.alert === "90_percent"
-                    ? "90% of credits used. Consider upgrading."
-                    : usage.alert === "75_percent"
-                      ? "75% of credits used."
-                      : "50% of credits used."}
+                  ? "Out of credits. Buy a pack to continue."
+                  : usage.alert === "low_balance"
+                    ? "Low balance — consider buying credits or enabling auto-refill."
+                    : "Credits running low."}
               </p>
             )}
           </div>
+
+          <div className="mt-6">
+            <CreditPackGrid compact />
+          </div>
+
           {usage.hasBillingAccount ? (
             <Button
               variant="outline"
@@ -214,15 +212,25 @@ export default function DashboardPage() {
               onClick={openBillingPortal}
               disabled={portalLoading}
             >
-              {portalLoading ? "Loading…" : "Manage billing"}
+              {portalLoading ? "Loading…" : "Manage payment methods"}
             </Button>
-          ) : usage.tier !== "developer" ? (
-            <p className="mt-4 text-sm text-muted">
-              Billing is managed through Stripe after you subscribe.{" "}
-              <Link href="/#pricing" className="text-accent underline-offset-4 hover:underline">
-                View pricing
-              </Link>
-            </p>
+          ) : null}
+
+          <AutoRefillSettings />
+          <PurchaseHistory />
+
+          {usage.recentUsage.length > 0 ? (
+            <div className="mt-6">
+              <h3 className="text-sm font-medium">Recent usage</h3>
+              <ul className="mt-2 space-y-1 text-sm text-muted">
+                {usage.recentUsage.map((u, i) => (
+                  <li key={`${u.created_at}-${i}`}>
+                    {u.operation} · {u.credits} credits ·{" "}
+                    {new Date(u.created_at).toLocaleString()}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </div>
       )}
@@ -231,46 +239,48 @@ export default function DashboardPage() {
         <h2 className="font-semibold">API Keys</h2>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <div className="min-w-0 flex-1">
-            <label htmlFor="api-key-name" className="sr-only">
-              Key name
-            </label>
             <Input
-              id="api-key-name"
               placeholder="Key name"
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               className="w-full"
             />
           </div>
-          <Button onClick={createKey} className="shrink-0 whitespace-nowrap px-5" disabled={usage?.trustStatus === "blocked"}>
+          <Button
+            onClick={createKey}
+            className="shrink-0"
+            disabled={usage?.trustStatus === "blocked"}
+          >
             Create key
           </Button>
         </div>
         {newKey && (
           <div className="mt-4 border border-accent/30 bg-accent-muted/30 p-4">
-            <p className="text-sm font-medium text-accent">Save this key. It won&apos;t be shown again</p>
+            <p className="text-sm font-medium text-accent">
+              Save this key. It won&apos;t be shown again
+            </p>
             <code className="mt-2 block break-all font-mono text-sm">{newKey}</code>
           </div>
         )}
         <ul className="mt-6 space-y-3">
           {keys.length === 0 ? (
             <li className="border border-dashed border-border px-4 py-6 text-sm text-muted">
-              No API keys yet. Create one to call ForgeKit from your app or agent.
+              No API keys yet.
             </li>
           ) : (
             keys.map((key) => (
-            <li
-              key={key.id}
-              className="flex items-center justify-between border border-border px-4 py-3"
-            >
-              <div>
-                <p className="font-medium">{key.name}</p>
-                <p className="font-mono text-xs text-muted">{key.key_prefix}…</p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => revokeKey(key.id)}>
-                Revoke
-              </Button>
-            </li>
+              <li
+                key={key.id}
+                className="flex items-center justify-between border border-border px-4 py-3"
+              >
+                <div>
+                  <p className="font-medium">{key.name}</p>
+                  <p className="font-mono text-xs text-muted">{key.key_prefix}…</p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => revokeKey(key.id)}>
+                  Revoke
+                </Button>
+              </li>
             ))
           )}
         </ul>

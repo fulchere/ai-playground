@@ -7,6 +7,8 @@
 
 Throwaway GitHub accounts are blocked from receiving free credits at signup. Trust signals are evaluated in the OAuth callback; blocked accounts get 0 credits and no referral attribution. Admins can review and unblock via `/dashboard/admin#fraud-log`.
 
+**Billing model:** [Prepaid billing (PAYG)](./prepaid-billing-payg.md) — trusted signups receive `free_credits_remaining = 1,000` (`FREE_TIER_CREDITS`).
+
 ## What shipped
 
 | Piece | Path |
@@ -34,10 +36,10 @@ Throwaway GitHub accounts are blocked from receiving free credits at signup. Tru
 
 ## Credits flow
 
-1. `handle_new_user` creates profile with **0 credits**, `trust_status = pending`
-2. OAuth callback evaluates trust → grants **250** if trusted
-3. Referral bonus (+250) only if referee is trusted
-4. Referrer activation (+1000) escrow rejected if either party blocked
+1. `handle_new_user` creates profile with **`free_credits_remaining = 0`**, `trust_status = pending`
+2. OAuth callback evaluates trust → sets **`free_credits_remaining = 1,000`** if trusted (`grantBaseCredits`)
+3. Referral bonus (**+500**) only if referee is trusted
+4. Referrer activation (+1,000) escrow rejected if either party blocked
 
 ## Admin
 
@@ -62,6 +64,6 @@ supabase db push
 ## Verification
 
 1. Sign up with a brand-new GitHub account → 0 credits, `trust_status = blocked`, row in fraud log
-2. Sign up with established GitHub account → 250 credits, `trust_status = trusted`
-3. Admin unblock → 250 credits granted, API usage works
+2. Sign up with established GitHub account → `free_credits_remaining = 1,000`, `trust_status = trusted`
+3. Admin unblock → 1,000 credits granted, API usage works
 4. Blocked user API call → `ACCOUNT_BLOCKED`

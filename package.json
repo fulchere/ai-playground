@@ -29,6 +29,8 @@
     "api:test": "node scripts/api-validation.mjs",
     "browserless:dev": "bash scripts/browserless-dev.sh",
     "auth:setup": "node scripts/setup-github-oauth.mjs",
+    "db:push": "npx supabase db push",
+    "db:migration:list": "npx supabase migration list",
     "stripe:verify-env": "npx tsx scripts/verify-stripe-env.ts",
     "stripe:setup-catalog": "npx tsx scripts/setup-stripe-catalog.ts",
     "stripe:setup-billing": "npx tsx scripts/setup-stripe-billing.ts --write-env",

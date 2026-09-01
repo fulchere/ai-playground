@@ -32,7 +32,7 @@ export default function PrivacyPage() {
             consumption) for billing and rate limiting.
           </li>
           <li>
-            <strong>Payment data:</strong> Stripe customer IDs and subscription status.
+            <strong>Payment data:</strong> Stripe customer IDs, payment method references, and purchase history.
             We do not store full card numbers.
           </li>
           <li>

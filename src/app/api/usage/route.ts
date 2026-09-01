@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import type { OperationType } from "@/lib/pricing";
-import { getTierById } from "@/lib/pricing";
+import { creditsForOperation } from "@/lib/billing/credits";
 import {
   createServiceClient,
   isSupabaseServiceConfigured,
 } from "@/lib/supabase/service";
-import {
-  creditsForOperation,
-  reportMeterUsage,
-} from "@/lib/stripe/meters";
-import { isStripeConfigured } from "@/lib/stripe/client";
+import { alertKeyFromBalance } from "@/lib/alerts/usage-alerts";
+import { getAvailableCredits } from "@/lib/pricing";
 
 const VALID_OPERATIONS: OperationType[] = [
   "screenshot",
@@ -26,8 +23,7 @@ const VALID_OPERATIONS: OperationType[] = [
 ];
 
 /**
- * Record billable API usage: persist to Supabase and report to Stripe Meters.
- * Called by API middleware after successful operations.
+ * Legacy usage recording endpoint. Prefer recordUsage() from @/lib/api/usage in middleware.
  */
 export async function POST(request: Request) {
   if (!isSupabaseServiceConfigured()) {
@@ -53,95 +49,44 @@ export async function POST(request: Request) {
   const credits = creditsForOperation(operation, quantity);
   const supabase = createServiceClient();
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select(
-      "stripe_customer_id, subscription_tier, included_credits, credits_used_this_period, spending_cap_enabled",
-    )
-    .eq("id", userId)
-    .single();
-
-  if (profileError || !profile) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 });
-  }
-
-  const tier = getTierById(profile.subscription_tier);
-  const newUsage =
-    Number(profile.credits_used_this_period) + credits;
-
-  if (
-    tier.monthlyPrice === 0 &&
-    newUsage > profile.included_credits
-  ) {
-    return NextResponse.json(
-      { error: "Free tier credit limit reached", code: "QUOTA_EXCEEDED" },
-      { status: 429 },
-    );
-  }
-
-  if (
-    profile.spending_cap_enabled &&
-    tier.monthlyPrice > 0 &&
-    !tier.overagePerCredit &&
-    newUsage > profile.included_credits
-  ) {
-    return NextResponse.json(
-      { error: "Included credits exhausted", code: "QUOTA_EXCEEDED" },
-      { status: 429 },
-    );
-  }
-
-  const { error: insertError } = await supabase.from("usage_events").insert({
-    user_id: userId,
-    operation,
-    credits,
-    idempotency_key: idempotencyKey ?? null,
+  const { data, error } = await supabase.rpc("deduct_credits", {
+    p_user_id: userId,
+    p_credits: credits,
+    p_operation: operation,
+    p_api_key_id: null,
+    p_idempotency_key: idempotencyKey ?? null,
   });
 
-  if (insertError) {
-    if (insertError.code === "23505") {
-      return NextResponse.json({ ok: true, duplicate: true });
-    }
-    return NextResponse.json({ error: insertError.message }, { status: 500 });
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  await supabase
-    .from("profiles")
-    .update({
-      credits_used_this_period: newUsage,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", userId);
+  const result = data as {
+    ok: boolean;
+    error?: string;
+    credit_balance?: number;
+    free_credits_remaining?: number;
+    account_type?: string;
+    deduplicated?: boolean;
+  };
 
-  if (
-    isStripeConfigured() &&
-    profile.stripe_customer_id &&
-    tier.monthlyPrice > 0
-  ) {
-    await reportMeterUsage({
-      stripeCustomerId: profile.stripe_customer_id,
-      operation,
-      quantity,
-      idempotencyKey,
-    });
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: result.error ?? "QUOTA_EXCEEDED", code: "QUOTA_EXCEEDED" },
+      { status: 429 },
+    );
   }
 
-  const usagePercent = (newUsage / profile.included_credits) * 100;
+  const creditsRemaining = getAvailableCredits({
+    credit_balance: Number(result.credit_balance ?? 0),
+    free_credits_remaining: Number(result.free_credits_remaining ?? 0),
+    account_type: (result.account_type ?? "free") as "free" | "paid",
+  });
 
   return NextResponse.json({
     ok: true,
-    creditsUsed: newUsage,
-    creditsIncluded: profile.included_credits,
-    usagePercent: Math.round(usagePercent),
-    alert:
-      usagePercent >= 100
-        ? "limit_reached"
-        : usagePercent >= 90
-          ? "90_percent"
-          : usagePercent >= 75
-            ? "75_percent"
-            : usagePercent >= 50
-              ? "50_percent"
-              : null,
+    duplicate: Boolean(result.deduplicated),
+    creditsRemaining,
+    alert: alertKeyFromBalance(creditsRemaining),
   });
 }

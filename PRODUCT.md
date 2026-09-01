@@ -28,7 +28,7 @@ MCP, x402 USDC on Base, and agent discovery (`/mcp`, OpenAPI, `llms.txt`, RFC 97
 
 - Production site: https://useforgekit.dev
 - Agents: remote MCP at `/mcp` (streamable HTTP), registry name `dev.useforgekit/forgekit`, Smithery `@fulcherethan/forgekit`, Cursor deeplink, x402 pay-per-call without an account (USDC on Base; currently on QR and OG)
-- Humans: GitHub OAuth → dashboard → auto-provisioned `fk_live_…` key → 250 free credits/month, no card → Stripe Starter / Build / Scale
+- Humans: GitHub OAuth → dashboard → auto-provisioned `fk_live_…` key → 1,000 free credits/month, no card → prepaid credit packs ($5 / $10 / $25) with optional auto-refill
 - Evaluation: `/docs` inline playgrounds (some anonymous) and `/tools/*` ToolShell pages
 - Production capture: Browserless for screenshot/PDF
 - Discovery files for agents on public pages (`Accept: text/markdown`, well-known manifests)
@@ -40,9 +40,9 @@ Confirmed REST: `POST /api/v1/screenshot`, `POST /api/v1/pdf`, `GET/POST /api/v1
 
 Confirmed MCP tools (11): `generate_qr`, `decode_qr`, `generate_og_image`, `extract_link_preview`, `validate_json`, `capture_screenshot`, `render_pdf`, `ship_pack`, `ship_verify`, `allocate_money`, `business_days`.
 
-Billing: unified credit pool; Stripe subscriptions + metered overage; Developer (free, watermark, 250 credits); Starter $19 (watermark, MCP off); Build $49 (most popular, no watermark, MCP); Scale $99 (high volume).
+Billing: unified credit pool; free tier (1,000 credits/month, watermark); paid via prepaid packs ($5→2,500, $10→6,000, $25→20,000 credits); auto-refill at $10 when balance &lt; 500; x402 USDC per call.
 
-Watermarks on Developer and Starter outputs. MCP access is a paid-feature gate on Starter (`mcpAccess: false` in pricing config).
+Watermarks on free-tier outputs only. MCP access for all account types.
 
 Open: whether public marketing should lead with MCP/agents or with the REST catalog. Treat as undecided; do not lock either as the only story.
 
