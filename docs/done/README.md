@@ -25,7 +25,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Auth.md discovery](./auth-md.md) | `/auth.md` + OAuth PRM/AS metadata; GitHub signup → API key (discovery only) |
 | [Google SEO & Quality APIs Research](./google-seo-apis-research.md) | Comprehensive programmatic inventory, parameters, quotas, and feasibility planner for a 1,500-page pSEO site |
 | [Stripe billing (production)](./stripe-billing-production.md) | Catalog setup, Customer Portal, webhook, Vercel env vars, dashboard billing UX (superseded) |
-| [Prepaid billing (PAYG)](./prepaid-billing-payg.md) | Credit packs, auto-refill, balance RPCs, free-tier monthly reset |
+| [Prepaid billing (PAYG)](./prepaid-billing-payg.md) | Credit packs, auto-refill, balance RPCs, one-time signup grant |
 | [Discoverability Phase 0](./discoverability-phase0.md) | Well-known URIs, MCP server-card, x402 Bazaar extension, privacy, robots, agent-skills |
 | [Discoverability Phase 1](./discoverability-phase1.md) | P0 MCP listings, homepage honesty, signup hygiene, x402 playground gate |
 | [App-wide perf roadmap](./app-wide-perf-roadmap.md) | Proxy scoping, deferred shell, streaming pSEO, hub prefetch, CWV tooling |

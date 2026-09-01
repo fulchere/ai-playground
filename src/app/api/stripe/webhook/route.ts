@@ -6,7 +6,6 @@ import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { getPackIdFromPriceId } from "@/lib/stripe/config";
 import { grantPackCredits } from "@/lib/stripe/auto-refill";
 import { clearUsageAlertsForUser } from "@/lib/alerts/usage-alerts";
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
 
 async function resolveUserId(
   metadata: Stripe.Metadata | null,
@@ -135,7 +134,7 @@ export async function POST(request: Request) {
           subscription_status: "canceled",
           credit_balance: remaining,
           account_type: remaining > 0 ? "paid" : "free",
-          free_credits_remaining: remaining > 0 ? 0 : FREE_TIER_CREDITS,
+          free_credits_remaining: 0,
           churned_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })

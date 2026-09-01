@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AUTH_ERROR_MESSAGES } from "@/lib/auth/auth-errors";
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
+import { SIGNUP_CREDITS } from "@/lib/pricing";
 import { isAuthConfigured } from "@/lib/supabase/public-config";
 import {
   AuthDivider,
@@ -34,7 +34,7 @@ export function SignupForm() {
   return (
     <AuthShell
       title="Start free with ForgeKit"
-      subtitle={`${FREE_TIER_CREDITS.toLocaleString()} credits per month. No credit card required.`}
+      subtitle={`${SIGNUP_CREDITS.toLocaleString()} credits to start. No credit card required.`}
       footer={
         <>
           Already have an account?{" "}

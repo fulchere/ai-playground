@@ -14,7 +14,7 @@ GitHub OAuth via `GitHubAuthButton` → same callback path.
 
 ## Trust signals
 
-- 1,000 free credits per month (`FREE_TIER_CREDITS`)
+- 1,000 free credits at signup (`SIGNUP_CREDITS`)
 - No credit card required
 - Honest copy only — no fake testimonials or compliance badges
 - `AuthTrustSignals` adjacent to primary CTA

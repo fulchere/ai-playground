@@ -1,13 +1,13 @@
 import {
   CREDIT_PACKS,
   CREDIT_WEIGHTS,
-  FREE_TIER_CREDITS,
+  SIGNUP_CREDITS,
   PAYG_USD_PER_CREDIT,
   formatPerUnitPayg,
 } from "@/lib/pricing";
 import { X402_PRICES } from "@/lib/x402/prices";
 
-export const FREE_TIER_LINE = `${FREE_TIER_CREDITS.toLocaleString()} free credits every month — no card required.`;
+export const SIGNUP_CREDITS_LINE = `${SIGNUP_CREDITS.toLocaleString()} free credits to start — no card required.`;
 
 export const PAYG_HEADLINE =
   "Pay as you go: buy credit packs when you need more, or pay per call with x402 USDC.";

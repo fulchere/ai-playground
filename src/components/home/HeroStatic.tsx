@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FREE_TIER_LINE, PAYG_HEADLINE } from "@/lib/marketing/billing-copy";
+import { SIGNUP_CREDITS_LINE, PAYG_HEADLINE } from "@/lib/marketing/billing-copy";
 
 export function HeroStatic({ cursorDeeplink }: { cursorDeeplink: string }) {
   return (
@@ -9,7 +9,7 @@ export function HeroStatic({ cursorDeeplink }: { cursorDeeplink: string }) {
       </h1>
       <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted">
         Managed screenshots, PDFs, OG images, and link previews. REST + OpenAPI, or
-        MCP for Cursor and Claude Code. {PAYG_HEADLINE} {FREE_TIER_LINE}{" "}
+        MCP for Cursor and Claude Code. {PAYG_HEADLINE} {SIGNUP_CREDITS_LINE}{" "}
         <Link href="/docs" className="text-foreground underline-offset-4 hover:underline">
           Read the docs
         </Link>

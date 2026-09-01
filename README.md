@@ -10,7 +10,7 @@ Developer utility API platform for humans and AI agents: screenshots, PDFs, OG i
 - **MCP server** (`/mcp`) for AI agent discovery
 - **x402 payments** on utility API routes (USDC on Base) — dual-path with API keys
 - **Agent discovery**: `llms.txt`, `agent.json`, OpenAPI 3.1, `Accept: text/markdown` on public pages
-- **Prepaid billing**: Free monthly credits + one-time credit packs; optional auto-refill
+- **Prepaid billing**: 1,000 free credits at signup + one-time credit packs; optional auto-refill
 
 ## Stack
 

@@ -15,11 +15,11 @@ export function WinbackEmail(props: {
 
   const bodies = {
     "miss-you":
-      "It's been a couple weeks since your last API call. Your free credits reset monthly — pick up where you left off.",
+      "It's been a couple weeks since your last API call. Your starter credits are still available — pick up where you left off.",
     "key-active":
       "Your keys still work. Run a quick QR or screenshot to see what's new.",
     "pro-features":
-      "You still have free monthly credits. Buy a pack anytime for watermark-free outputs and higher rate limits.",
+      "You still have free starter credits. Buy a pack anytime for watermark-free outputs and higher rate limits.",
     "50-off":
       "Add credits in the dashboard to keep shipping without interruption.",
   };

@@ -9,7 +9,13 @@ const INFLUENCE_RADIUS = 120;
 const MAX_SCALE = 1.4;
 const BASE_COLOR = "#5c3a20";
 const ACCENT_COLOR = "#ff4801";
+const MAX_ALPHA = 0.25;
+
 const MAX_DPR = 1.5;
+
+type HeroDotGridProps = {
+  visible?: boolean;
+};
 
 type Dot = { x: number; y: number; baseRadius: number };
 
@@ -17,7 +23,7 @@ function capDpr(): number {
   return Math.min(window.devicePixelRatio || 1, MAX_DPR);
 }
 
-export function HeroDotGrid() {
+export function HeroDotGrid({ visible = true }: HeroDotGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { interactive, active, px, py } = useBoundedPointerContext();
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
@@ -115,6 +121,8 @@ export function HeroDotGrid() {
           }
         }
 
+        ctx.globalAlpha = isActive && scale > 1 ? MAX_ALPHA : MAX_ALPHA * 0.5;
+
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, dot.baseRadius * scale, 0, Math.PI * 2);
         ctx.fillStyle = color;
@@ -126,16 +134,25 @@ export function HeroDotGrid() {
       }
     };
 
+    const onVisibility = () => {
+      if (document.hidden) cancelAnimationFrame(raf);
+      else if (pointerRef.current.active) raf = requestAnimationFrame(draw);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [interactive, active]);
 
-  if (!interactive) return null;
+  if (!interactive || !visible) return null;
 
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute inset-0 opacity-40"
+      className="pointer-events-none absolute inset-0 opacity-25"
       aria-hidden
     />
   );

@@ -5,7 +5,6 @@
  *        npm run cron:test -- email
  *        npm run cron:test -- pseo-gsc --prod
  *        npm run cron:test -- pseo-gsc-inspect --limit 10
- *        npm run cron:test -- billing-reset
  *        npm run cron:test -- auto-refill
  */
 import { readFileSync, existsSync } from "fs";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
+import { SIGNUP_CREDITS } from "@/lib/pricing";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -138,7 +138,7 @@ export default function ScreenshotsHubPage() {
           </div>
           <div>
             <h3 className="font-semibold">Is there a free tier?</h3>
-            <p className="text-muted">Yes. {FREE_TIER_CREDITS.toLocaleString()} credits/month on the Developer plan, no credit card required.</p>
+            <p className="text-muted">Yes. {SIGNUP_CREDITS.toLocaleString()} credits to start on the free tier, no credit card required.</p>
           </div>
           <div>
             <h3 className="font-semibold">Does ForgeKit support MCP?</h3>

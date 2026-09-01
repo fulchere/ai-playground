@@ -5,9 +5,9 @@ import { useEffect } from "react";
 import type { GrowthEvent } from "@/lib/analytics/events";
 import { trackGrowthEvent } from "@/lib/analytics/events";
 
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
+import { SIGNUP_CREDITS } from "@/lib/pricing";
 
-export const PSEO_SUPPORTING_LINE = `${FREE_TIER_CREDITS.toLocaleString()} credits included`;
+export const PSEO_SUPPORTING_LINE = `${SIGNUP_CREDITS.toLocaleString()} credits to start`;
 
 export type PseoCtaProps = {
   supportingLine?: string;

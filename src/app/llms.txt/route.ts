@@ -1,4 +1,4 @@
-import { FREE_TIER_LINE, PACK_SUMMARY, PAYG_HEADLINE } from "@/lib/marketing/billing-copy";
+import { SIGNUP_CREDITS_LINE, PACK_SUMMARY, PAYG_HEADLINE } from "@/lib/marketing/billing-copy";
 import { X402_PRICES } from "@/lib/x402/prices";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
@@ -40,7 +40,7 @@ Or pay per call with x402 (no account).
 
 ## Pricing
 
-Free tier: ${FREE_TIER_LINE} Paid: ${PAYG_HEADLINE} Packs: ${PACK_SUMMARY}. See ${APP_URL}/#pricing
+Free tier: ${SIGNUP_CREDITS_LINE} Paid: ${PAYG_HEADLINE} Packs: ${PACK_SUMMARY}. See ${APP_URL}/#pricing
 
 ## x402 (Agent Payments)
 

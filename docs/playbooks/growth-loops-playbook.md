@@ -259,10 +259,10 @@ async function onboardingCheck(userId: string) {
 
 | Threshold | Channel | Tone | Message |
 |-----------|---------|------|---------|
-| 50% of free tier used | In-app only | Informational | "You've used 500 of your 1,000 free API calls this month" |
+| 50% of free tier used | In-app only | Informational | "You've used 500 of your 1,000 signup credits" |
 | 75% of free tier used | Email + in-app | Helpful | "You're at 75% - here's how teams like yours use Pro" |
 | 90% of free tier used | Email + in-app banner | Urgent | "You're almost at your limit - upgrade to keep building" |
-| 100% (limit hit) | Email + in-app modal + API 429 response | Action required | "You've hit your free limit. Upgrade now or wait until next month" |
+| 100% (limit hit) | Email + in-app modal + API 429 response | Action required | "You've hit your free limit. Buy a credit pack to continue" |
 
 **Conversion benchmarks:**
 - Automated upgrade prompts at usage limits convert at **8.2%** vs 2.1% for unprompted freemium conversion (Totango)
@@ -349,7 +349,7 @@ Follow the Zoom/Slack/Dropbox pattern - limits trigger **after** the user has ex
 
 | ✅ Good Limit | ❌ Bad Limit |
 |--------------|-------------|
-| 1,000 API calls/month (enough to build and test) | 10 API calls/month (can't even prototype) |
+| 1,000 API calls at signup (enough to build and test) | 10 API calls/month (can't even prototype) |
 | 3 projects (enough for one real use case) | 1 project (feels punitive) |
 | Watermark on outputs (still usable) | Blurred outputs (not usable) |
 | Team features gated (solo works fine) | Core features gated (product feels broken) |

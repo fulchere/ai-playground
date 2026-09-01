@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
+import { SIGNUP_CREDITS } from "@/lib/pricing";
 import { paygUsdForScreenshots } from "@/lib/marketing/billing-copy";
 import { PageShell } from "@/components/seo/PageShell";
 import { UtilityCta } from "@/components/pseo/UtilityCta";
@@ -82,7 +82,7 @@ export default async function BestApiPage({ params }: Props) {
           <li>REST API works with any {langName} HTTP client</li>
           <li>OpenAPI spec for code generation</li>
           <li>Async jobs for long-running operations</li>
-          <li>{FREE_TIER_CREDITS.toLocaleString()} free credits to start</li>
+          <li>{SIGNUP_CREDITS.toLocaleString()} free credits to start</li>
           <li>REST API with OpenAPI; optional MCP for Cursor and Claude Code</li>
         </ul>
       </section>

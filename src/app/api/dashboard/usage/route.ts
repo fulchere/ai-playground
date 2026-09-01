@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth/session-api";
 import {
   ACCOUNT_ENTITLEMENTS,
-  FREE_TIER_CREDITS,
+  SIGNUP_CREDITS,
   getAvailableCredits,
   type AccountType,
 } from "@/lib/pricing";
@@ -35,7 +35,7 @@ export async function GET() {
 
   const included =
     accountType === "free"
-      ? FREE_TIER_CREDITS
+      ? SIGNUP_CREDITS
       : Number(profile.credit_balance ?? 0) + Number(profile.free_credits_remaining ?? 0);
 
   const usagePercent =

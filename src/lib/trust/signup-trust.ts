@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isDisposableEmailDomain, isGithubNoreplyEmail } from "@/lib/trust/disposable-domains";
 import type { GitHubPublicProfile } from "@/lib/trust/github-profile";
 
-import { FREE_TIER_CREDITS } from "@/lib/pricing";
+import { SIGNUP_CREDITS } from "@/lib/pricing";
 
-export const BASE_SIGNUP_CREDITS = FREE_TIER_CREDITS;
+export const BASE_SIGNUP_CREDITS = SIGNUP_CREDITS;
 
 export type TrustBlockReason =
   | "github_account_too_new"

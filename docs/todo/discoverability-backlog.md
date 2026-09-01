@@ -67,7 +67,7 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 | Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] |
 | APIs.guru | Submit `https://useforgekit.dev/openapi.json` | [ ] |
 | APIs.io | Auto-detects OpenAPI + llms.txt + MCP | [ ] |
-| public-apis GitHub PR | Emphasize 1,000 free credits/month, no CC | [ ] |
+| public-apis GitHub PR | Emphasize 1,000 free credits at signup, no CC | [ ] |
 
 ### Monetized API marketplaces
 

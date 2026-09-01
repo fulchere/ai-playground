@@ -20,7 +20,7 @@ Hi HN - I built ForgeKit because agents (and I) kept spinning up Puppeteer for o
 
 **How to try it:**
 - **Docs + playgrounds:** https://useforgekit.dev/docs
-- **Humans:** GitHub signup → API key (auto-provisioned) → 1,000 free credits/month, no card
+- **Humans:** GitHub signup → API key (auto-provisioned) → 1,000 free credits at signup, no card
 - **Cursor / Claude Code:** Remote MCP server (`dev.useforgekit/forgekit`) with 6 core tools - screenshot, PDF, OG, QR, link preview, JSON validate. Smithery `@fulcherethan/forgekit`
 - **Agents without an account:** x402 USDC on Base for pay-per-call on supported routes
 

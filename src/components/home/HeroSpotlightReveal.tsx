@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionTemplate, useTransform } from "motion/react";
+import { m, useMotionTemplate, useTransform } from "motion/react";
 import { useBoundedPointerContext } from "@/components/home/BoundedPointerContext";
 import { HeroWireframeScene } from "@/components/home/HeroWireframeScene";
 
@@ -18,14 +18,14 @@ export function HeroSpotlightReveal({
   const spotX = useTransform(springX, (v) => `${v * 100}%`);
   const spotY = useTransform(springY, (v) => `${v * 100}%`);
 
-  const maskImage = useMotionTemplate`radial-gradient(circle 140px at ${spotX} ${spotY}, black 0%, transparent 70%)`;
+  const maskImage = useMotionTemplate`radial-gradient(circle 180px at ${spotX} ${spotY}, black 0%, transparent 70%)`;
 
   if (!interactive) return null;
 
   const showLive = live && liveSrc;
 
   return (
-    <motion.div
+    <m.div
       className="pointer-events-none absolute inset-0"
       style={{
         WebkitMaskImage: maskImage,
@@ -47,6 +47,6 @@ export function HeroSpotlightReveal({
       ) : (
         <HeroWireframeScene variant="filled" />
       )}
-    </motion.div>
+    </m.div>
   );
 }

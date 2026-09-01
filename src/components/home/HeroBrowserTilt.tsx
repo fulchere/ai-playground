@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
-import { motion, useMotionTemplate, useTransform } from "motion/react";
+import { m, useMotionTemplate, useTransform } from "motion/react";
 import { useBoundedPointerContext } from "@/components/home/BoundedPointerContext";
 
 type HeroBrowserTiltProps = {
@@ -26,12 +26,12 @@ export const HeroBrowserTilt = forwardRef<HTMLDivElement, HeroBrowserTiltProps>(
     }
 
     return (
-      <motion.div
+      <m.div
         className="[transform-style:preserve-3d]"
         style={{ transform: shellTransform }}
       >
         <div ref={ref}>{children}</div>
-      </motion.div>
+      </m.div>
     );
   },
 );

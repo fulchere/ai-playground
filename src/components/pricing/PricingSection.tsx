@@ -5,7 +5,7 @@ import { m } from "motion/react";
 import {
   CREDIT_PACKS,
   formatPerUnitPayg,
-  FREE_TIER_CREDITS,
+  SIGNUP_CREDITS,
   PAYG_USD_PER_CREDIT,
 } from "@/lib/pricing";
 import {
@@ -46,7 +46,7 @@ export function PricingSection() {
             <span className="text-4xl font-bold tabular-nums">$0</span>
           </div>
           <p className="mt-2 font-mono text-sm tabular-nums text-muted">
-            {FREE_TIER_CREDITS.toLocaleString()} credits/mo
+            {SIGNUP_CREDITS.toLocaleString()} credits to start
           </p>
           <ul className="mt-6 space-y-2 text-sm text-muted">
             <li>20 req/min</li>

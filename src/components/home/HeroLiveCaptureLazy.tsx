@@ -13,6 +13,9 @@ function HeroLiveCaptureSkeleton() {
         <span className="flex-1 truncate font-mono text-[11px] text-muted">
           example.com · 1280×720
         </span>
+        <span className="font-mono text-[10px] tabular-nums text-muted opacity-50">
+          …
+        </span>
       </div>
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#140400]">
         {/* Wireframe skeleton blocks */}

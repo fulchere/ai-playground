@@ -7,7 +7,7 @@
 
 Throwaway GitHub accounts are blocked from receiving free credits at signup. Trust signals are evaluated in the OAuth callback; blocked accounts get 0 credits and no referral attribution. Admins can review and unblock via `/dashboard/admin#fraud-log`.
 
-**Billing model:** [Prepaid billing (PAYG)](./prepaid-billing-payg.md) — trusted signups receive `free_credits_remaining = 1,000` (`FREE_TIER_CREDITS`).
+**Billing model:** [Prepaid billing (PAYG)](./prepaid-billing-payg.md) — trusted signups receive `free_credits_remaining = 1,000` (`SIGNUP_CREDITS`) once at signup.
 
 ## What shipped
 

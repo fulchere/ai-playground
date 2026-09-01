@@ -28,8 +28,7 @@ export function UsageAlertEmail(props: {
       </Text>
       {props.threshold === 0 ? (
         <Text>
-          API calls will fail until you buy a credit pack or your free credits reset
-          next month.
+          API calls will fail until you buy a credit pack.
         </Text>
       ) : props.threshold <= 50 ? (
         <Text>

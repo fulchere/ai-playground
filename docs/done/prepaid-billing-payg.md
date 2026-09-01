@@ -1,13 +1,14 @@
 # Prepaid billing (PAYG)
 
 **Completed:** 2026-09-01  
+**Updated:** 2026-09-01 — one-time signup credits (no monthly reset)  
 **Supersedes:** [stripe-billing-production.md](./stripe-billing-production.md) (subscription model)
 
 ## Model
 
 | | Free | Paid |
 |---|------|------|
-| Credits | 1,000/month (calendar reset) | Prepaid balance from packs |
+| Credits | 1,000 one-time at signup (`SIGNUP_CREDITS`) | Prepaid balance from packs |
 | Packs | — | $5→2,500 · $10→6,000 · $25→20,000 |
 | Auto-refill | — | When balance &lt; 500, charge $10 (medium pack) |
 | Watermark | Yes | No |
@@ -19,6 +20,8 @@ x402 prices: `CREDIT_WEIGHT × $0.002` per operation.
 ## Architecture
 
 ```
+Signup + trust pass → grantBaseCredits() → free_credits_remaining = 1,000 (once)
+
 API middleware → recordUsage() → deduct_credits RPC
   → optional maybeTriggerAutoRefill() (async)
 
@@ -26,8 +29,7 @@ Dashboard → POST /api/stripe/checkout { packId } → Stripe Checkout (payment 
 Webhook → grant_credits RPC → credit_purchases ledger
 
 Crons:
-  billing-reset (1st of month) — reset free_credits_remaining
-  auto-refill (daily) — retry off-session refills for idle accounts
+  auto-refill (daily) — retry off-session refills for idle paid accounts
 ```
 
 ## Database
@@ -54,7 +56,6 @@ Env vars: `STRIPE_PRICE_PACK_SMALL`, `STRIPE_PRICE_PACK_MEDIUM`, `STRIPE_PRICE_P
 ```bash
 npm run typecheck
 npm run build
-npm run cron:test -- billing-reset
 npm run cron:test -- auto-refill
 ```
 

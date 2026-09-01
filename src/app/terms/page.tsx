@@ -36,8 +36,7 @@ export default function TermsPage() {
 
         <h2>Accounts and billing</h2>
         <p>
-          Free tiers include monthly credits. Paid plans renew via Stripe unless
-          canceled. x402 micropayments are final once settled on-chain.
+          Free tiers include a one-time starter credit grant at signup. Credit packs are prepaid; x402 micropayments are final once settled on-chain.
         </p>
 
         <h2>Availability</h2>

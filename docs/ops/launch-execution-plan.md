@@ -127,7 +127,7 @@ Every hour the agent:
 
 ## Monetization path (post-launch)
 
-1. Show HN → docs → GitHub signup → API key (1,000 free credits/month)
+1. Show HN → docs → GitHub signup → API key (1,000 free credits at signup)
 2. x402 USDC on Base for agents without accounts
 3. Stripe upgrade at usage limits
 4. Product Hunt if Show HN engagement ≥ baseline

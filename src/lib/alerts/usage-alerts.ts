@@ -6,7 +6,7 @@ import { sendEmail } from "@/lib/email/send";
 
 export type BalanceThreshold = 500 | 200 | 50 | 0;
 
-const THRESHOLD_MONTH = "balance-month";
+const BALANCE_ALERT_SCOPE = "balance-lifetime";
 
 export async function alreadySentAlert(
   userId: string,
@@ -21,7 +21,7 @@ export async function alreadySentAlert(
     .eq("user_id", userId)
     .eq("threshold", threshold)
     .eq("channel", channel)
-    .eq("period_start", THRESHOLD_MONTH)
+    .eq("period_start", BALANCE_ALERT_SCOPE)
     .maybeSingle();
   return Boolean(data);
 }
@@ -37,7 +37,7 @@ export async function logUsageAlert(
     user_id: userId,
     threshold,
     channel,
-    period_start: THRESHOLD_MONTH,
+    period_start: BALANCE_ALERT_SCOPE,
   });
 }
 

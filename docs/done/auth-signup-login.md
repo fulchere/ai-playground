@@ -51,11 +51,13 @@ ForgeKit signup and login now follow industry parity: email magic link as the pr
 
 | Constant | Value |
 |----------|-------|
-| `FREE_TIER_CREDITS` | 1,000 |
+| `SIGNUP_CREDITS` | 1,000 (one-time at signup) |
 | `REFERRAL_SIGNUP_CREDITS` | 500 |
 | Base grant field | `profiles.free_credits_remaining` |
 
-**Email path:** `parseEmailMetadata` uses `email_confirmed_at` / `confirmed_at` for verification.  
+Free credits are granted **once** at signup after trust passes. There is no monthly reset cron.
+
+**Email path:** `parseEmailMetadata` uses `email_confirmed_at` / `confirmed_at` for verification.
 **GitHub path:** `resolveGitHubTrustMetadata` + `evaluateSignupTrust` (unchanged GitHub rules).  
 **Shared rules:** disposable email, IP velocity, referrer IP match, referrer velocity.
 

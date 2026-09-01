@@ -2,7 +2,7 @@ import type { Competitor } from "./types";
 import {
   CREDIT_PACKS,
   CREDIT_WEIGHTS,
-  FREE_TIER_CREDITS,
+  SIGNUP_CREDITS,
   PAYG_USD_PER_CREDIT,
 } from "@/lib/pricing";
 import { paygUsdForScreenshots } from "@/lib/marketing/billing-copy";
@@ -41,7 +41,7 @@ export function pricingComparison(competitor: Competitor) {
   return [
     {
       volume: "1,000 requests/mo",
-      forgekit: `Free (${FREE_TIER_CREDITS.toLocaleString()} credits)`,
+      forgekit: `Free (${SIGNUP_CREDITS.toLocaleString()} credits to start)`,
       competitor: competitor.pricingTiers[0]?.name ?? "Varies",
     },
     {

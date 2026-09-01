@@ -97,7 +97,7 @@ Send the API key as a Bearer token:
 Authorization: Bearer fk_live_...
 \`\`\`
 
-\`scopes_supported\` is \`["api"]\` - keys are not operation-scoped. Rate limits and monthly credits apply per account.
+\`scopes_supported\` is \`["api"]\` - keys are not operation-scoped. Rate limits and starter credits apply per account.
 
 Docs: \`${APP_URL}/docs\` · OpenAPI: \`${APP_URL}/openapi.json\` · MCP: \`${APP_URL}/mcp\`
 

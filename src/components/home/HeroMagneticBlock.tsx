@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import {
-  motion,
+  m,
   useMotionTemplate,
   useMotionValue,
   useMotionValueEvent,
@@ -20,6 +20,8 @@ type HeroMagneticBlockProps = {
   centerY: number;
   maxOffset?: number;
   strength?: number;
+  /** When false, block stays static (assemble-only mode) */
+  magneticEnabled?: boolean;
 };
 
 export function HeroMagneticBlock({
@@ -29,20 +31,22 @@ export function HeroMagneticBlock({
   centerY,
   maxOffset = 18,
   strength = 0.35,
+  magneticEnabled = true,
 }: HeroMagneticBlockProps) {
   const { interactive, active, springX, springY } = useBoundedPointerContext();
+  const magnetic = interactive && magneticEnabled;
   const targetX = useMotionValue(0);
   const targetY = useMotionValue(0);
   const offsetX = useSpring(targetX, springCursor);
   const offsetY = useSpring(targetY, springCursor);
 
   useMotionValueEvent(springX, "change", (px) => {
-    if (!interactive || !active) return;
+    if (!magnetic || !active) return;
     targetX.set((px - centerX) * strength * maxOffset);
   });
 
   useMotionValueEvent(springY, "change", (py) => {
-    if (!interactive || !active) return;
+    if (!magnetic || !active) return;
     targetY.set((py - centerY) * strength * maxOffset);
   });
 
@@ -55,13 +59,13 @@ export function HeroMagneticBlock({
 
   const transform = useMotionTemplate`translate3d(${offsetX}px, ${offsetY}px, 0)`;
 
-  if (!interactive) {
+  if (!magnetic) {
     return <div className={className}>{children}</div>;
   }
 
   return (
-    <motion.div className={className} style={{ transform }}>
+    <m.div className={className} style={{ transform }}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }

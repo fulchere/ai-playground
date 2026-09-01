@@ -30,7 +30,7 @@ export const CREDIT_WEIGHTS: Record<OperationType, number> = {
   pdf: 2.5,
 };
 
-export const FREE_TIER_CREDITS = 1_000;
+export const SIGNUP_CREDITS = 1_000;
 export const AUTO_REFILL_DEFAULT_THRESHOLD = 500;
 export const AUTO_REFILL_DEFAULT_PACK_ID: CreditPackId = "medium";
 export const PAYG_USD_PER_CREDIT = 0.002;
