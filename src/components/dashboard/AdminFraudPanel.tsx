@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { EMPTY_FRAUD_SUMMARY } from "@/lib/dashboard/fraud-placeholders";
 import type { FraudSummaryDisplay } from "@/lib/dashboard/fraud-placeholders";
 
+import { TRUST_BLOCK_LABELS } from "@/lib/trust/signup-trust";
+
 type FraudLog = {
   id: string;
   userId: string;
@@ -30,7 +32,10 @@ function formatDate(iso: string): string {
 
 function reasonLabel(code: string | null): string {
   if (!code) return "-";
-  return code.replace(/_/g, " ");
+  return (
+    TRUST_BLOCK_LABELS[code as keyof typeof TRUST_BLOCK_LABELS] ??
+    code.replace(/_/g, " ")
+  );
 }
 
 export function AdminFraudPanel() {

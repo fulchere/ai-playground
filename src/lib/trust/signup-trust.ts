@@ -41,6 +41,7 @@ export type SignupTrustSignals = {
   referrerSignupIp: string | null;
   recentSignupsFromIp: number;
   referrerSignupsLast7d: number;
+  signupProvider?: "email" | "github";
 };
 
 export type TrustEvaluation = {
@@ -59,6 +60,37 @@ function githubAccountAgeMs(createdAt: string | null): number | null {
   const t = new Date(createdAt).getTime();
   if (Number.isNaN(t)) return null;
   return Date.now() - t;
+}
+
+function evaluateSharedSignupTrust(
+  signals: Pick<
+    SignupTrustSignals,
+    | "email"
+    | "signupIp"
+    | "referrerId"
+    | "referrerSignupIp"
+    | "recentSignupsFromIp"
+    | "referrerSignupsLast7d"
+  >,
+): TrustBlockReason | null {
+  if (isDisposableEmailDomain(signals.email)) return "disposable_email";
+  if (signals.recentSignupsFromIp >= IP_VELOCITY_THRESHOLD) {
+    return "signup_ip_velocity";
+  }
+  if (
+    signals.signupIp &&
+    signals.referrerSignupIp &&
+    signals.signupIp === signals.referrerSignupIp
+  ) {
+    return "referrer_ip_match";
+  }
+  if (
+    signals.referrerId &&
+    signals.referrerSignupsLast7d >= REFERRER_VELOCITY_THRESHOLD
+  ) {
+    return "referrer_velocity";
+  }
+  return null;
 }
 
 export function evaluateSignupTrust(signals: SignupTrustSignals): TrustEvaluation {
@@ -84,27 +116,24 @@ export function evaluateSignupTrust(signals: SignupTrustSignals): TrustEvaluatio
     return { trusted: false, reason: "unverified_anonymous_email", signals };
   }
 
-  if (isDisposableEmailDomain(signals.email)) {
-    return { trusted: false, reason: "disposable_email", signals };
+  const sharedReason = evaluateSharedSignupTrust(signals);
+  if (sharedReason) {
+    return { trusted: false, reason: sharedReason, signals };
   }
 
-  if (signals.recentSignupsFromIp >= IP_VELOCITY_THRESHOLD) {
-    return { trusted: false, reason: "signup_ip_velocity", signals };
+  return { trusted: true, signals };
+}
+
+export function evaluateEmailSignupTrust(
+  signals: SignupTrustSignals,
+): TrustEvaluation {
+  if (!signals.email || !signals.emailVerified) {
+    return { trusted: false, reason: "unverified_anonymous_email", signals };
   }
 
-  if (
-    signals.signupIp &&
-    signals.referrerSignupIp &&
-    signals.signupIp === signals.referrerSignupIp
-  ) {
-    return { trusted: false, reason: "referrer_ip_match", signals };
-  }
-
-  if (
-    signals.referrerId &&
-    signals.referrerSignupsLast7d >= REFERRER_VELOCITY_THRESHOLD
-  ) {
-    return { trusted: false, reason: "referrer_velocity", signals };
+  const sharedReason = evaluateSharedSignupTrust(signals);
+  if (sharedReason) {
+    return { trusted: false, reason: sharedReason, signals };
   }
 
   return { trusted: true, signals };
@@ -140,6 +169,75 @@ export function parseGitHubMetadata(user: {
     githubId: providerId != null ? String(providerId) : null,
     githubUsername: username,
     emailVerified,
+  };
+}
+
+export type SignupAuthProvider = "email" | "github";
+
+export function detectSignupProvider(user: {
+  app_metadata?: Record<string, unknown>;
+  identities?: Array<{ provider: string }>;
+}): SignupAuthProvider {
+  const identities = user.identities ?? [];
+
+  if (identities.length === 1) {
+    const provider = identities[0]!.provider;
+    if (provider === "github") return "github";
+    if (provider === "email") return "email";
+  }
+
+  const primary = user.app_metadata?.provider;
+  if (primary === "github") return "github";
+  if (primary === "email") return "email";
+
+  if (identities.some((i) => i.provider === "github")) return "github";
+  if (identities.some((i) => i.provider === "email")) return "email";
+
+  return "email";
+}
+
+export function parseEmailMetadata(user: {
+  email?: string | null;
+  email_confirmed_at?: string | null;
+  confirmed_at?: string | null;
+}): { email: string | null; emailVerified: boolean } {
+  return {
+    email: user.email ?? null,
+    emailVerified: Boolean(user.email_confirmed_at ?? user.confirmed_at),
+  };
+}
+
+export function resolveGitHubTrustMetadata(user: {
+  user_metadata?: Record<string, unknown>;
+  identities?: Array<{
+    provider: string;
+    identity_data?: Record<string, unknown>;
+  }>;
+}): {
+  githubId: string | null;
+  githubUsername: string | null;
+  emailVerified: boolean;
+} {
+  const ghIdentity = user.identities?.find((i) => i.provider === "github");
+  const data = ghIdentity?.identity_data ?? user.user_metadata ?? {};
+
+  const githubId =
+    data.provider_id != null
+      ? String(data.provider_id)
+      : data.sub != null && ghIdentity
+        ? String(data.sub)
+        : null;
+
+  const githubUsername =
+    (data.preferred_username as string | undefined) ??
+    (data.user_name as string | undefined) ??
+    (data.login as string | undefined) ??
+    null;
+
+  return {
+    githubId,
+    githubUsername,
+    emailVerified: Boolean(data.email_verified),
   };
 }
 

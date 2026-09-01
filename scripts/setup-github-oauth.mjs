@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Prints GitHub OAuth + Supabase setup checklist for ForgeKit.
+ * Prints GitHub OAuth + Supabase auth setup checklist for ForgeKit.
  * Usage: node scripts/setup-github-oauth.mjs
  */
 import { readFileSync, existsSync } from "fs";
@@ -29,7 +29,7 @@ const appUrl = readEnv("NEXT_PUBLIC_APP_URL") || "https://useforgekit.dev";
 const callbackUrl = `https://${projectRef}.supabase.co/auth/v1/callback`;
 
 console.log(`
-# GitHub OAuth setup for ForgeKit
+# Auth setup for ForgeKit (email magic link + GitHub OAuth)
 
 ## 1. GitHub OAuth App
 https://github.com/settings/applications/new
@@ -46,7 +46,23 @@ https://supabase.com/dashboard/project/${projectRef}/auth/providers
 
   Enable GitHub → paste Client ID + Client Secret
 
-## 3. Supabase - URL configuration
+## 3. Supabase - enable Email provider + SMTP
+https://supabase.com/dashboard/project/${projectRef}/auth/providers
+
+  Enable Email provider (magic link, no password required for v1)
+
+  Configure custom SMTP (recommended: Resend):
+    Host: smtp.resend.com
+    Port: 465 (SSL) or 587 (TLS)
+    Username: resend
+    Password: <RESEND_API_KEY>
+    Sender: ForgeKit <noreply@useforgekit.dev>
+
+  Magic link email template:
+    Subject: Sign in to ForgeKit
+    Confirm link uses {{ .ConfirmationURL }}
+
+## 4. Supabase - URL configuration
 https://supabase.com/dashboard/project/${projectRef}/auth/url-configuration
 
   Site URL:
@@ -58,7 +74,7 @@ https://supabase.com/dashboard/project/${projectRef}/auth/url-configuration
     http://localhost:3000/auth/callback
     http://localhost:3000/auth/callback?next=/dashboard
 
-## 4. Vercel env vars (then redeploy)
+## 5. Vercel env vars (then redeploy)
 npm run pseo:setup-vercel-env
 npx vercel --prod
 
@@ -67,8 +83,12 @@ Required:
   NEXT_PUBLIC_SUPABASE_ANON_KEY (or PUBLISHABLE_KEY alias)
   SUPABASE_SERVICE_ROLE_KEY
   NEXT_PUBLIC_APP_URL=${appUrl}
+  UPSTASH_REDIS_REST_URL (rate limits for magic-link API)
+  UPSTASH_REDIS_REST_TOKEN
 
-## 5. Verify
+## 6. Verify
 npm run auth:test
+npx tsx --test src/lib/trust/signup-trust.test.ts
+# Manual: ${appUrl}/signup → email magic link → /dashboard?welcome=1
 # Manual: ${appUrl}/login → Continue with GitHub → /dashboard
 `);

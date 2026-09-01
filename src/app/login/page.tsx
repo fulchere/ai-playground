@@ -1,15 +1,10 @@
 import { Suspense } from "react";
+import { AuthFormSkeleton } from "@/components/auth/AuthFormSkeleton";
 import { LoginForm } from "./LoginForm";
 
 export default function LoginPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-md px-4 py-24 text-center text-muted">
-          Loading…
-        </div>
-      }
-    >
+    <Suspense fallback={<AuthFormSkeleton />}>
       <LoginForm />
     </Suspense>
   );

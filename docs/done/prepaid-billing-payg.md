@@ -27,7 +27,7 @@ Webhook → grant_credits RPC → credit_purchases ledger
 
 Crons:
   billing-reset (1st of month) — reset free_credits_remaining
-  auto-refill (*/15) — retry off-session refills
+  auto-refill (daily) — retry off-session refills for idle accounts
 ```
 
 ## Database

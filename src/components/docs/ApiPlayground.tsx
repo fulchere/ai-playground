@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trackGrowthEvent } from "@/lib/analytics/events";
 import { playgroundHeaders } from "@/lib/api/playground-headers";
+import { buildCurl } from "@/lib/api/build-curl";
 
 export type PlaygroundField = {
   name: string;
@@ -26,21 +27,6 @@ export type ApiPlaygroundProps = {
   title?: string;
   allowAnonymous?: boolean;
 };
-
-function buildCurl(
-  method: string,
-  url: string,
-  body: Record<string, unknown>,
-  apiKey?: string,
-): string {
-  const lines = [`curl -X ${method} '${url}'`];
-  if (apiKey) lines.push(`  -H 'Authorization: Bearer ${apiKey}'`);
-  if (method === "POST") {
-    lines.push(`  -H 'Content-Type: application/json'`);
-    lines.push(`  -d '${JSON.stringify(body)}'`);
-  }
-  return lines.join(" \\\n");
-}
 
 async function pollJob(jobId: string, apiKey?: string): Promise<unknown> {
   const headers: Record<string, string> = {};

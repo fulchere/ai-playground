@@ -26,9 +26,13 @@ Throwaway GitHub accounts are blocked from receiving free credits at signup. Tru
 
 ## Block rules
 
-- GitHub account &lt; 7 days old
-- Empty account (&lt;30 days, 0 repos, 0 followers)
-- No verified email and anonymous/noreply email
+Evaluation is **provider-aware** in the auth callback (`detectSignupProvider`):
+
+- **GitHub signups:** GitHub account &lt; 7 days; empty account (&lt;30 days, 0 repos, 0 followers); no verified email / noreply; then shared rules
+- **Email signups:** `email_confirmed_at` verification required; then shared rules (no GitHub API fetch)
+
+Shared rules (both paths):
+
 - Disposable email domain
 - ≥2 other signups from same IP in 24h
 - Signup IP matches referrer IP

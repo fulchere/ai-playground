@@ -54,6 +54,15 @@ Accent is used sparingly: primary buttons, links on hover, scroll progress, mete
 - Tablists with `role="tab"` / `role="tabpanel"` in docs and code examples.
 - `aria-current="page"` on breadcrumb terminus; `role="alert"` on form and quota errors.
 
+## Auth surfaces (`/signup`, `/login`)
+
+- **Layout:** `AuthShell` — `max-w-md` centered card, `border-border bg-card`, `p-6 sm:p-8`
+- **Hierarchy:** Email form primary (full-width accent button); `AuthDivider` "or"; GitHub outline secondary
+- **Signup (Persuade):** `AuthTrustSignals` below email CTA; `AuthLegalFooter` with Terms/Privacy
+- **Login (Operate):** No trust signals; subtitle focuses on dashboard access
+- **a11y:** `role="alert"` on errors; `aria-busy` on submitting forms; `autoComplete="email"`; touch targets ≥44px via full-width buttons
+- **Errors:** Mapped query codes via `AUTH_ERROR_MESSAGES` (`expired`, `invalid_link`, `rate_limit`)
+
 ## pSEO & trust
 
 - Seed/catalog data labeled honestly (no “detected” or “measured” without evidence).

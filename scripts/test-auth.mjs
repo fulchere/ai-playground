@@ -61,10 +61,18 @@ if (url && anonKey) {
     if (res.ok) {
       const settings = await res.json();
       const githubEnabled = settings?.external?.github === true;
+      const emailEnabled = settings?.external?.email === true;
       record(
         "GitHub provider enabled",
         githubEnabled,
         githubEnabled ? "enabled in Supabase" : "enable in Supabase Dashboard → Auth → Providers",
+      );
+      record(
+        "Email provider enabled",
+        emailEnabled,
+        emailEnabled
+          ? "enabled in Supabase"
+          : "enable Email provider + SMTP (see node scripts/setup-github-oauth.mjs)",
       );
     }
   } catch (err) {
@@ -84,13 +92,30 @@ try {
   record("Production /api/auth/status", false, "skipped (app not reachable)");
 }
 
+try {
+  const magicRes = await fetch(`${appUrl}/api/auth/magic-link`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "not-an-email", intent: "login" }),
+  });
+  record(
+    "POST /api/auth/magic-link route",
+    magicRes.status === 400 || magicRes.status === 503,
+    `HTTP ${magicRes.status}`,
+  );
+} catch {
+  record("POST /api/auth/magic-link route", false, "skipped (app not reachable)");
+}
+
 console.log("\nManual E2E checklist:");
-console.log(`  1. ${appUrl}/login → Continue with GitHub`);
-console.log("  2. Land on /dashboard with session");
-console.log("  3. Create API key");
-console.log("  4. POST /api/v1/screenshot with key");
-console.log("  5. POST /auth/signout → /dashboard redirects to /login");
+console.log(`  1. ${appUrl}/signup → Continue with email → magic link → /dashboard?welcome=1`);
+console.log(`  2. ${appUrl}/login → Continue with GitHub → /dashboard`);
+console.log("  3. Welcome panel: copy cURL + API key");
+console.log("  4. POST /api/v1/qr with copied key");
+console.log("  5. While logged in: /login and /signup redirect to /dashboard");
+console.log("  6. POST /auth/signout → /dashboard redirects to /login");
 console.log("\nSetup guide: node scripts/setup-github-oauth.mjs");
+console.log("Trust unit tests: npx tsx --test src/lib/trust/signup-trust.test.ts");
 
 const failed = checks.filter((c) => !c.ok).length;
 process.exit(failed > 0 ? 1 : 0);

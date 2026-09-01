@@ -9,6 +9,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO monitoring & crons](./pseo-monitoring-and-crons.md) | GSC API, IndexNow, weekly crons, GitHub refresh workflow |
 | [pSEO publish queue](./pseo-publish-queue.md) | Staged rollout: publish_queue worker, sitemap/noindex gating, pilot-gate auto-pause |
 | [GitHub OAuth auth](./github-oauth-auth.md) | Supabase GitHub login, session guards, referral on signup |
+| [Auth signup & login](./auth-signup-login.md) | Email magic link primary, GitHub secondary, welcome panel, provider-aware trust |
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
 | [x402 payments](./x402-payments.md) | Real `@x402/next` on all product routes; facilitator verify/settle; dual API-key path |

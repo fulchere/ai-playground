@@ -11,18 +11,65 @@ import { applyReferralSignupBonus } from "@/lib/referral";
 import { grantAdminIfEligible } from "@/lib/auth/admin";
 import { fetchGitHubPublicProfile } from "@/lib/trust/github-profile";
 import {
+  detectSignupProvider,
+  evaluateEmailSignupTrust,
   evaluateSignupTrust,
   extractSignupIp,
   grantBaseCredits,
   loadTrustContext,
   mergeGitHubProfile,
-  parseGitHubMetadata,
+  parseEmailMetadata,
   persistTrustCheck,
+  resolveGitHubTrustMetadata,
 } from "@/lib/trust/signup-trust";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
 import { VISITOR_COOKIE, parseVisitorId } from "@/lib/analytics/visits";
 import { createDefaultApiKeyForUser } from "@/lib/api-keys/create-default";
 import { NEW_KEY_FLASH_COOKIE } from "@/lib/api-keys/constants";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+function authErrorRedirect(request: Request, error?: { code?: string } | null) {
+  const code = error?.code;
+  if (code === "otp_expired") {
+    return NextResponse.redirect(new URL("/login?error=expired", request.url));
+  }
+  if (code === "bad_code_verifier" || code === "validation_failed") {
+    return NextResponse.redirect(
+      new URL("/login?error=invalid_link", request.url),
+    );
+  }
+  return NextResponse.redirect(new URL("/login?error=auth", request.url));
+}
+
+async function resolveReferrerId(
+  service: SupabaseClient,
+  refCode: string | undefined,
+  profile: { referred_by: string | null } | null,
+  userId: string,
+): Promise<string | null> {
+  if (!refCode || profile?.referred_by) return null;
+  const { data: referrer } = await service
+    .from("profiles")
+    .select("id")
+    .eq("referral_code", refCode)
+    .neq("id", userId)
+    .maybeSingle();
+  return referrer?.id ?? null;
+}
+
+async function applyTrustedReferral(
+  service: SupabaseClient,
+  userId: string,
+  referrerId: string | null,
+  profile: { referred_by: string | null } | null,
+) {
+  if (!referrerId || profile?.referred_by) return;
+  await service
+    .from("profiles")
+    .update({ referred_by: referrerId })
+    .eq("id", userId);
+  await applyReferralSignupBonus(userId);
+}
 
 export async function GET(request: Request) {
   if (!isSupabaseConfigured()) {
@@ -103,80 +150,109 @@ export async function GET(request: Request) {
                 referrerSignupIp: null,
                 recentSignupsFromIp: 99,
                 referrerSignupsLast7d: 0,
+                signupProvider: detectSignupProvider(sessionData.user),
               },
             });
           } else {
-            const ghMeta = parseGitHubMetadata(sessionData.user);
-            const ghProfile = ghMeta.githubUsername
-              ? await fetchGitHubPublicProfile(ghMeta.githubUsername)
-              : null;
+            const signupProvider = detectSignupProvider(sessionData.user);
+            const referrerId = await resolveReferrerId(
+              service,
+              refCode,
+              profile,
+              userId,
+            );
 
-            if (ghMeta.githubUsername && !ghProfile) {
-              await persistTrustCheck(service, {
-                trusted: false,
-                reason: "github_profile_unavailable",
-                signals: {
+            if (signupProvider === "github") {
+              const ghMeta = resolveGitHubTrustMetadata(sessionData.user);
+              const ghProfile = ghMeta.githubUsername
+                ? await fetchGitHubPublicProfile(ghMeta.githubUsername)
+                : null;
+
+              if (ghMeta.githubUsername && !ghProfile) {
+                await persistTrustCheck(service, {
+                  trusted: false,
+                  reason: "github_profile_unavailable",
+                  signals: {
+                    userId,
+                    email: sessionData.user.email ?? null,
+                    emailVerified: ghMeta.emailVerified,
+                    githubId: ghMeta.githubId,
+                    githubUsername: ghMeta.githubUsername,
+                    githubAccountCreatedAt: null,
+                    githubPublicRepos: null,
+                    githubFollowers: null,
+                    signupIp,
+                    referrerId,
+                    referrerSignupIp: null,
+                    recentSignupsFromIp: 0,
+                    referrerSignupsLast7d: 0,
+                    signupProvider: "github",
+                  },
+                });
+              } else {
+                const ghFields = mergeGitHubProfile(
+                  {
+                    githubAccountCreatedAt: null,
+                    githubPublicRepos: null,
+                    githubFollowers: null,
+                  },
+                  ghProfile,
+                );
+
+                const signals = await loadTrustContext(service, {
                   userId,
                   email: sessionData.user.email ?? null,
                   emailVerified: ghMeta.emailVerified,
                   githubId: ghMeta.githubId,
                   githubUsername: ghMeta.githubUsername,
-                  githubAccountCreatedAt: null,
-                  githubPublicRepos: null,
-                  githubFollowers: null,
+                  ...ghFields,
                   signupIp,
-                  referrerId: null,
-                  referrerSignupIp: null,
-                  recentSignupsFromIp: 0,
-                  referrerSignupsLast7d: 0,
-                },
-              });
+                  referrerId,
+                });
+                signals.signupProvider = "github";
+
+                const evaluation = evaluateSignupTrust(signals);
+                await persistTrustCheck(service, evaluation);
+
+                if (evaluation.trusted) {
+                  await grantBaseCredits(service, userId);
+                  await applyTrustedReferral(
+                    service,
+                    userId,
+                    referrerId,
+                    profile,
+                  );
+                }
+              }
             } else {
-            const ghFields = mergeGitHubProfile(
-              {
+              const emailMeta = parseEmailMetadata(sessionData.user);
+
+              const signals = await loadTrustContext(service, {
+                userId,
+                email: emailMeta.email,
+                emailVerified: emailMeta.emailVerified,
+                githubId: null,
+                githubUsername: null,
                 githubAccountCreatedAt: null,
                 githubPublicRepos: null,
                 githubFollowers: null,
-              },
-              ghProfile,
-            );
+                signupIp,
+                referrerId,
+              });
+              signals.signupProvider = "email";
 
-            let referrerId: string | null = null;
-            if (refCode && !profile?.referred_by) {
-              const { data: referrer } = await service
-                .from("profiles")
-                .select("id")
-                .eq("referral_code", refCode)
-                .neq("id", userId)
-                .maybeSingle();
-              referrerId = referrer?.id ?? null;
-            }
+              const evaluation = evaluateEmailSignupTrust(signals);
+              await persistTrustCheck(service, evaluation);
 
-            const signals = await loadTrustContext(service, {
-              userId,
-              email: sessionData.user.email ?? null,
-              emailVerified: ghMeta.emailVerified,
-              githubId: ghMeta.githubId,
-              githubUsername: ghMeta.githubUsername,
-              ...ghFields,
-              signupIp,
-              referrerId,
-            });
-
-            const evaluation = evaluateSignupTrust(signals);
-            await persistTrustCheck(service, evaluation);
-
-            if (evaluation.trusted) {
-              await grantBaseCredits(service, userId);
-
-              if (referrerId && !profile?.referred_by) {
-                await service
-                  .from("profiles")
-                  .update({ referred_by: referrerId })
-                  .eq("id", userId);
-                await applyReferralSignupBonus(userId);
+              if (evaluation.trusted) {
+                await grantBaseCredits(service, userId);
+                await applyTrustedReferral(
+                  service,
+                  userId,
+                  referrerId,
+                  profile,
+                );
               }
-            }
             }
           }
         } else if (profile?.trust_status === "trusted") {
@@ -219,7 +295,12 @@ export async function GET(request: Request) {
           newApiKey = await createDefaultApiKeyForUser(service, userId);
         }
 
-        const response = NextResponse.redirect(new URL(next, origin));
+        const destination = new URL(next, origin);
+        if (isNewUser && newApiKey) {
+          destination.searchParams.set("welcome", "1");
+        }
+
+        const response = NextResponse.redirect(destination);
         response.cookies.delete("fk_ref");
         if (newApiKey) {
           response.cookies.set(NEW_KEY_FLASH_COOKIE, newApiKey, {
@@ -237,6 +318,8 @@ export async function GET(request: Request) {
       response.cookies.delete("fk_ref");
       return response;
     }
+
+    return authErrorRedirect(request, error);
   }
 
   return NextResponse.redirect(new URL("/login?error=auth", request.url));

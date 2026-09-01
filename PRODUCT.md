@@ -28,7 +28,7 @@ MCP, x402 USDC on Base, and agent discovery (`/mcp`, OpenAPI, `llms.txt`, RFC 97
 
 - Production site: https://useforgekit.dev
 - Agents: remote MCP at `/mcp` (streamable HTTP), registry name `dev.useforgekit/forgekit`, Smithery `@fulcherethan/forgekit`, Cursor deeplink, x402 pay-per-call without an account (USDC on Base; currently on QR and OG)
-- Humans: GitHub OAuth → dashboard → auto-provisioned `fk_live_…` key → 1,000 free credits/month, no card → prepaid credit packs ($5 / $10 / $25) with optional auto-refill
+- Humans: email magic link (primary) or GitHub OAuth → dashboard → auto-provisioned `fk_live_…` key → 1,000 free credits/month, no card → prepaid credit packs ($5 / $10 / $25) with optional auto-refill. Signup trust gate may withhold free credits for throwaway accounts; x402 pay-per-call still works without an account.
 - Evaluation: `/docs` inline playgrounds (some anonymous) and `/tools/*` ToolShell pages
 - Production capture: Browserless for screenshot/PDF
 - Discovery files for agents on public pages (`Accept: text/markdown`, well-known manifests)

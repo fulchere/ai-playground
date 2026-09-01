@@ -12,6 +12,7 @@ import {
   MARKDOWN_PATH_HEADER,
 } from "@/lib/markdown/origin";
 import { HOMEPAGE_LINK_HEADER } from "@/lib/discovery/link-headers";
+import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import {
   VISITOR_COOKIE,
   parseVisitorId,
@@ -150,6 +151,26 @@ export async function proxy(request: NextRequest) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
+  }
+
+  const isLoginPage = pathname === "/login";
+  const isSignupPage = pathname === "/signup";
+
+  if (user && (isLoginPage || isSignupPage)) {
+    const destination = isLoginPage
+      ? safeInternalPath(request.nextUrl.searchParams.get("next"))
+      : "/dashboard";
+
+    const redirectResponse = NextResponse.redirect(
+      new URL(destination, request.url),
+    );
+    for (const { name, value } of supabaseResponse.cookies.getAll()) {
+      redirectResponse.cookies.set(name, value);
+    }
+    return withVisitorCookie(
+      request,
+      withHomepageLink(withVaryAccept(redirectResponse), pathname),
+    );
   }
 
   if (user && isAdminRoute(pathname)) {

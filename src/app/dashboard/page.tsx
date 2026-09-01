@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
+import { WelcomePanel } from "@/components/dashboard/WelcomePanel";
 import { AutoRefillSettings } from "@/components/dashboard/AutoRefillSettings";
 import { PurchaseHistory } from "@/components/dashboard/PurchaseHistory";
 import { CreditPackGrid } from "@/components/pricing/CreditPackGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { trackGrowthEvent } from "@/lib/analytics/events";
+import { welcomeDismissKey } from "@/lib/dashboard/welcome";
 import type { AccountType } from "@/lib/pricing";
 
 type ApiKey = {
@@ -54,6 +57,9 @@ export default function DashboardPage() {
   const [keyName, setKeyName] = useState("Default");
   const [usage, setUsage] = useState<UsageData | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [isWelcomeFlow, setIsWelcomeFlow] = useState(false);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const forceWelcome = useRef(false);
 
   const loadData = useCallback(async () => {
     const [keysRes, usageRes] = await Promise.all([
@@ -75,13 +81,40 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("welcome") === "1") {
+      forceWelcome.current = true;
+      setIsWelcomeFlow(true);
+      params.delete("welcome");
+      const qs = params.toString();
+      router.replace(`/dashboard${qs ? `?${qs}` : ""}`, { scroll: false });
+    }
     fetch("/api/keys/flash")
       .then((r) => r.json())
       .then((data: { key?: string | null }) => {
-        if (data.key) setNewKey(data.key);
+        if (data.key) {
+          setNewKey(data.key);
+          setIsWelcomeFlow(true);
+        }
       })
       .catch(() => null);
-  }, [loadData]);
+  }, [loadData, router]);
+
+  useEffect(() => {
+    if (!usage?.email) return;
+    setWelcomeDismissed(
+      localStorage.getItem(welcomeDismissKey(usage.email)) === "1",
+    );
+  }, [usage?.email]);
+
+  useEffect(() => {
+    if ((usage?.recentUsage.length ?? 0) > 0 && !welcomeDismissed) {
+      if (usage?.email) {
+        localStorage.setItem(welcomeDismissKey(usage.email), "1");
+      }
+      setWelcomeDismissed(true);
+    }
+  }, [usage?.recentUsage.length, usage?.email, welcomeDismissed]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -104,11 +137,6 @@ export default function DashboardPage() {
     }
   }
 
-  async function revokeKey(id: string) {
-    await fetch(`/api/keys/${id}`, { method: "DELETE" });
-    loadData();
-  }
-
   async function openBillingPortal() {
     setPortalLoading(true);
     try {
@@ -127,6 +155,24 @@ export default function DashboardPage() {
       setPortalLoading(false);
     }
   }
+
+  async function revokeKey(id: string) {
+    await fetch(`/api/keys/${id}`, { method: "DELETE" });
+    loadData();
+  }
+
+  function dismissWelcome() {
+    if (usage?.email) {
+      localStorage.setItem(welcomeDismissKey(usage.email), "1");
+    }
+    setWelcomeDismissed(true);
+  }
+
+  const showWelcomePanel =
+    Boolean(newKey) &&
+    isWelcomeFlow &&
+    !welcomeDismissed &&
+    usage?.trustStatus !== "blocked";
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
@@ -147,6 +193,14 @@ export default function DashboardPage() {
               "We could not verify your signup automatically. Free credits are paused until review completes."}
           </p>
         </div>
+      ) : null}
+
+      {showWelcomePanel && newKey && usage ? (
+        <WelcomePanel
+          apiKey={newKey}
+          creditsAvailable={usage.creditsAvailable}
+          onDismiss={dismissWelcome}
+        />
       ) : null}
 
       {usage ? (
@@ -254,7 +308,7 @@ export default function DashboardPage() {
             Create key
           </Button>
         </div>
-        {newKey && (
+        {newKey && !showWelcomePanel && (
           <div className="mt-4 border border-accent/30 bg-accent-muted/30 p-4">
             <p className="text-sm font-medium text-accent">
               Save this key. It won&apos;t be shown again
