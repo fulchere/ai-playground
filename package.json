@@ -33,7 +33,8 @@
     "stripe:setup-catalog": "npx tsx scripts/setup-stripe-catalog.ts",
     "stripe:setup-billing": "npx tsx scripts/setup-stripe-billing.ts --write-env",
     "discovery:settle-bazaar": "npx tsx scripts/discovery/settle-cdp-bazaar.mts",
-    "discovery:verify-bazaar": "./scripts/discovery/verify-cdp-bazaar.sh"
+    "discovery:verify-bazaar": "./scripts/discovery/verify-cdp-bazaar.sh",
+    "hn:fetch-dataset": "node scripts/fetch-hn-show-dataset.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1119.0",

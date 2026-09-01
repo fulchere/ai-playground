@@ -4,6 +4,7 @@ import type { CatalogMetricRow } from "@/components/dashboard/GrowthApiCatalogTa
 export const EMPTY_SUMMARY = {
   signups: 0,
   uniqueActive: 0,
+  distinctActiveUsers: 0,
   uniqueOperations: 0,
   avgSignupsPerDay: 0,
   periodDays: 0,
@@ -70,4 +71,31 @@ export const EMPTY_RENDER_JOB_FAILURES = {
     screenshot: number;
     pdf: number;
   }>,
+};
+
+export const EMPTY_API_KEYS_SUMMARY = {
+  keysCreated: 0,
+  keysRevoked: 0,
+  activeKeys: 0,
+  neverUsedKeys: 0,
+  dormantKeys30d: 0,
+  keysUsedInWindow: 0,
+  secretKeys: 0,
+  publishableKeys: 0,
+  usersWithKeys: 0,
+  distinctActiveCallers: 0,
+  avgKeysPerUser: 0,
+  medianHoursSignupToKey: null as number | null,
+  medianHoursKeyToFirstCall: null as number | null,
+  medianHoursSignupToFirstCall: null as number | null,
+};
+
+export const EMPTY_ACTIVATION_FUNNEL = {
+  signups: 0,
+  withKey: 0,
+  withFirstCall: 0,
+  blockedNoKey: 0,
+  signupToKeyPct: 0,
+  keyToCallPct: 0,
+  signupToCallPct: 0,
 };

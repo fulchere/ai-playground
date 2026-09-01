@@ -11,10 +11,21 @@ export const EDITORIAL_LINKS: Record<string, InternalLink[]> = {
   ],
   qr: [
     { href: "/tools/qr", title: "QR Generator", anchorText: "Generate QR codes free", type: "editorial" },
+    { href: "/docs", title: "API Documentation", anchorText: "QR API docs", type: "editorial" },
+    { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
   ],
   comparison: [
     { href: "/comparisons", title: "All Comparisons", anchorText: "Browse all API comparisons", type: "editorial" },
-    { href: "/signup", title: "Sign Up", anchorText: "Start free with ForgeKit", type: "editorial" },
+    { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
+  ],
+  alternative: [
+    { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
+    { href: "/docs", title: "API Documentation", anchorText: "API documentation", type: "editorial" },
+  ],
+  integration: [
+    { href: "/docs", title: "API Documentation", anchorText: "API documentation", type: "editorial" },
+    { href: "/docs", title: "MCP Setup", anchorText: "MCP server setup", type: "editorial" },
+    { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
   ],
 };
 
@@ -26,6 +37,7 @@ export const HUB_MAP: Record<string, { href: string; title: string }> = {
   alternative: { href: "/alternatives", title: "ForgeKit Alternatives" },
   integration: { href: "/integrations", title: "Integrations" },
   best_api: { href: "/best-api", title: "Best API Guides" },
+  workflow: { href: "/workflows", title: "Workflows" },
 };
 
 export function jaccardSimilarity(a: string[], b: string[]): number {
@@ -85,6 +97,7 @@ export type LinkGraphInput = {
   qrUseCases: Array<{ slug: string; title: string; category: string; tags: string[] }>;
   integrations: Array<{ slug: string; name: string; category: string; tags: string[] }>;
   bestApi: Array<{ slug: string; title: string; utility: string; language: string; tags: string[] }>;
+  workflows: Array<{ slug: string; title: string; tool: string }>;
 };
 
 function pushLinks(entries: LinkGraphEntry[], sourceKey: string, links: InternalLink[]) {
@@ -121,8 +134,18 @@ export function buildLinkGraph(input: LinkGraphInput): LinkGraphEntry[] {
     pushLinks(entries, `comparison:${c.slug}`, [{ href: `/alternatives/${c.slug}`, title: `Alternative`, anchorText: `View ${c.name} alternative guide`, type: "editorial" }]);
 
     const altHub = getHubLink("alternative")!;
-    const altSiblings = pickSiblings(input.competitors, c.slug, 4, (x) => `ForgeKit vs ${x.name}`, (x) => `/alternatives/${x.slug}`);
-    pushLinks(entries, `alternative:${c.slug}`, [altHub, ...altSiblings]);
+    const altSiblings = pickSiblings(input.competitors, c.slug, 4, (x) => `${x.name} alternative`, (x) => `/alternatives/${x.slug}`);
+    pushLinks(entries, `alternative:${c.slug}`, [
+      altHub,
+      ...altSiblings,
+      ...(EDITORIAL_LINKS.alternative ?? []),
+      {
+        href: `/comparisons/${c.slug}-vs-forgekit`,
+        title: `${c.name} vs ForgeKit`,
+        anchorText: `Compare ${c.name} vs ForgeKit`,
+        type: "editorial",
+      },
+    ]);
   }
 
   for (const f of input.pdfFormats) {
@@ -147,6 +170,12 @@ export function buildLinkGraph(input: LinkGraphInput): LinkGraphEntry[] {
     const hub = getHubLink("best_api")!;
     const siblings = pickSiblings(input.bestApi, e.slug, 4, (x) => x.title, (x) => `/best-api/${x.utility}/${x.language}`);
     pushLinks(entries, `best_api:${e.slug}`, [hub, ...siblings]);
+  }
+
+  for (const w of input.workflows) {
+    const hub = getHubLink("workflow")!;
+    const siblings = pickSiblings(input.workflows, w.slug, 3, (x) => x.title, (x) => `/workflows/${x.slug}`);
+    pushLinks(entries, `workflow:${w.slug}`, [hub, ...siblings]);
   }
 
   return entries;

@@ -12,8 +12,8 @@ export default function GrowthDashboardPage() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Usage metrics</h1>
       <p className="mt-2 text-sm text-muted">
-        Per-API usage, credits, and x402 commerce - plus signups, visits, and
-        funnel activity.
+        Per-API usage, credits, and x402 commerce — plus API key lifecycle,
+        signups, visits, and funnel activity.
       </p>
       <Suspense fallback={<GrowthTopMetricsShell pending />}>
         <GrowthTopMetrics />

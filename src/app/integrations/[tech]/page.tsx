@@ -2,12 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { IntegrationCta } from "@/components/pseo/IntegrationCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { article, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegration, getIntegrations } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getIntegrationLinks } from "@/lib/pseo/links";
-import { CAPTURE_NOTES } from "@/lib/pseo/templates";
+import {
+  integrationPatterns,
+  integrationQuickStart,
+  STARTER_REPO_URLS,
+} from "@/lib/pseo/templates";
 
 type Props = { params: Promise<{ tech: string }> };
 
@@ -31,6 +36,16 @@ export default async function IntegrationPage({ params }: Props) {
   const integration = getIntegration(slug);
   if (!integration) notFound();
 
+  const patterns = integrationPatterns(integration.category);
+  const quickStart = integrationQuickStart(
+    integration.slug,
+    integration.name,
+    integration.category,
+  );
+  const starterUrl = integration.starterRepo
+    ? STARTER_REPO_URLS[integration.starterRepo]
+    : null;
+
   const schema = article({
     headline: `ForgeKit ${integration.name} Integration`,
     description: integration.description,
@@ -47,6 +62,7 @@ export default async function IntegrationPage({ params }: Props) {
       ]}
       title={`ForgeKit + ${integration.name}`}
       tldr={integration.description}
+      disclaimer="Quick-start snippets are illustrative REST examples — adapt to your stack's HTTP client and auth patterns."
       lastVerified="2026-02-01"
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getIntegrationLinks(slug)} />
@@ -57,7 +73,7 @@ export default async function IntegrationPage({ params }: Props) {
         <h2>Architecture</h2>
         <p>
           Connect ForgeKit utility APIs to {integration.name} for screenshot capture, PDF generation,
-          and QR code creation. Use async jobs for long-running operations and webhooks for completion callbacks.
+          and QR code creation. Use async jobs for long-running operations and poll job status for completion.
         </p>
         <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{`[Your ${integration.name} App] → ForgeKit API → [Screenshot/PDF/QR Output]
                       ↓
@@ -66,29 +82,18 @@ export default async function IntegrationPage({ params }: Props) {
 
       <section className="mt-8">
         <h2>Quick start</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`// Install and configure
-const FORGEKIT_KEY = process.env.FORGEKIT_API_KEY;
-
-async function captureScreenshot(url: string) {
-  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
-    method: "POST",
-    headers: {
-      Authorization: \`Bearer \${FORGEKIT_KEY}\`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ url, width: 1280 }),
-  });
-  return res.json();
-}`}</pre>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{quickStart}</pre>
       </section>
+
+      <IntegrationCta integration={integration.name} placement="quick_start" />
 
       <section className="mt-8">
         <h2>Common patterns</h2>
-        <ol>
-          <li><strong>On-demand capture:</strong> User action triggers ForgeKit API call</li>
-          <li><strong>Scheduled refresh:</strong> Cron job re-captures pages weekly</li>
-          <li><strong>Webhook pipeline:</strong> Async job completes → webhook updates your database</li>
-        </ol>
+        <ul>
+          {patterns.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-8">
@@ -101,31 +106,17 @@ async function captureScreenshot(url: string) {
         </ul>
       </section>
 
-      {integration.starterRepo && (
+      {starterUrl && (
         <section className="mt-8">
           <h2>Starter template</h2>
           <p>
-            GitHub starter: <code>{integration.starterRepo}</code>. Clone and deploy with your API key.
+            <Link href={starterUrl} className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">
+              {integration.starterRepo} on GitHub
+            </Link>
+            {" — "}clone and deploy with your API key.
           </p>
         </section>
       )}
-
-      <section className="mt-8">
-        <h2>Capture notes</h2>
-        <ul>
-          {CAPTURE_NOTES.map((tip) => (
-            <li key={tip}>{tip}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-8">
-        <p>
-          <Link href="/docs" className="text-accent hover:underline">API documentation</Link>
-          {" · "}
-          <Link href="/signup" className="text-accent hover:underline">Get API key</Link>
-        </p>
-      </section>
     </PageShell>
   );
 }

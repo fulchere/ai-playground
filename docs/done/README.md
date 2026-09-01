@@ -14,6 +14,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [x402 payments](./x402-payments.md) | Real `@x402/next` on all product routes; facilitator verify/settle; dual API-key path |
 | [Agent API opportunities](./agent-api-opportunities.md) | HTML/clean screenshots, ShipPack/ShipVerify, money/business-days/QR decode; dual-rail x402; explicit non-goals |
 | [Growth API + x402 commerce metrics](./growth-api-commerce-metrics.md) | Usage metrics dashboard: per-API catalog, x402 funnel, time series, render jobs |
+| [Growth API key lifecycle metrics](./growth-api-key-metrics.md) | API key creation, activation funnel, key health, usage by key type |
 | [Expansion revenue emails](./expansion-revenue-emails.md) | Usage-velocity expansion emails, deliverability compliance, 2-email sequence |
 | [CWV pass on tool hubs](./cwv-tool-hubs-pass.md) | Hero LCP images, CLS skeletons, lightweight /tools shell, pSEO lazy islands |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |

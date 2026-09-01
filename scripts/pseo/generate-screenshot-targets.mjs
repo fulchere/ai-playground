@@ -4,6 +4,11 @@ import { writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
+if (process.env.PSEO_CORPUS_FROZEN === "1") {
+  console.error("pSEO corpus expansion frozen (PSEO_CORPUS_FROZEN=1). Skip generate-screenshot-targets.");
+  process.exit(0);
+}
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const PILOT = [

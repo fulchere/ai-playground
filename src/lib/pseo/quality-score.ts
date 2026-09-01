@@ -28,7 +28,7 @@ function tokenize(text: string): Set<string> {
   );
 }
 
-function lexicalOverlap(a: string, b: string): number {
+export function lexicalOverlap(a: string, b: string): number {
   const tokensA = tokenize(a);
   const tokensB = tokenize(b);
   if (tokensA.size === 0 || tokensB.size === 0) return 0;

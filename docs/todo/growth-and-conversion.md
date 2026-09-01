@@ -46,4 +46,4 @@ Full dual-track plan: [discoverability.md](./discoverability.md) (Phase 0 active
 
 ## Metrics to instrument
 
-See playbook § Key Metrics Dashboard. Core events instrumented; optional PostHog funnels can replace `/dashboard/growth` summary.
+See playbook § Key Metrics Dashboard. Core events instrumented; activation rate and API key lifecycle metrics ship on `/dashboard/growth` — see [done record](../done/growth-api-key-metrics.md).

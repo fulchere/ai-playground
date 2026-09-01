@@ -13,6 +13,7 @@ import {
   type SitemapSegment,
 } from "@/lib/seo/constants";
 import { contentHash, hashToLastmod } from "@/lib/seo/metadata";
+import { hasRealShotAsset } from "@/lib/pseo/shot-assets";
 
 export type SitemapEntry = {
   url: string;
@@ -43,7 +44,7 @@ function jsonSegmentEntries(segment: SitemapSegment): SitemapEntry[] {
       return getHubSitemapEntries();
     case "screenshots":
       return getAllPublishedSlugs()
-        .filter((e) => e.template === "screenshot")
+        .filter((e) => e.template === "screenshot" && hasRealShotAsset(e.slug))
         .map((e) => entry(e.path, undefined, e.slug));
     case "pdf-conversions":
       return getAllPublishedSlugs()
@@ -101,6 +102,7 @@ async function dbSegmentEntries(segment: SitemapSegment): Promise<SitemapEntry[]
   const paths = await getPublishedPagePaths();
   const entries = paths
     .filter((p) => p.template === template)
+    .filter((p) => template !== "screenshot" || hasRealShotAsset(p.path.replace(/^\/screenshots\//, "")))
     .map((p) => entry(p.path, p.updatedAt?.slice(0, 10)));
 
   if (segment === "comparisons") {

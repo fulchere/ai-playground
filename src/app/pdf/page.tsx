@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
+import { PseoHubFooter } from "@/components/pseo/UtilityCta";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
@@ -59,7 +61,7 @@ export default function PdfHubPage() {
           <li>Send a URL or HTML body to POST /api/v1/pdf</li>
           <li>ForgeKit renders in headless Chrome with your format settings</li>
           <li>Receive a PDF binary or async job ID for large documents</li>
-          <li>Optionally set webhooks for completion notification</li>
+          <li>Poll <code>/api/v1/jobs/&#123;id&#125;</code> for completion notification</li>
         </ol>
       </section>
 
@@ -76,6 +78,16 @@ export default function PdfHubPage() {
           <div><h3 className="font-semibold">Landscape mode?</h3><p className="text-muted">Set landscape: true in the request body.</p></div>
         </div>
       </section>
+
+      <PseoHubFooter
+        primaryHref="/tools/pdf"
+        primaryLabel="Try the PDF tool"
+        secondaryLinks={[
+          { href: "/docs", label: "API docs" },
+          { href: "/signup?ref=pdf", label: "Get API key" },
+        ]}
+      />
+      <HubRelatedLinks hub="pdf" />
     </PageShell>
   );
 }

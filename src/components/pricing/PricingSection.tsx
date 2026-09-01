@@ -24,7 +24,6 @@ const FEATURE_ROWS = [
   { label: "Rate limit", key: "rate" as const },
   { label: "MCP access", key: "mcp" as const },
   { label: "x402 pay-per-call", key: "x402" as const },
-  { label: "Priority queue + SLA", key: "priority" as const },
 ];
 
 export function PricingSection() {
@@ -128,8 +127,7 @@ export function PricingSection() {
               <ul className="mt-6 flex-1 space-y-2 text-sm">
                 <li>{tier.rateLimitPerMin} req/min</li>
                 <li>{tier.watermark ? "Watermark on outputs" : "No watermark"}</li>
-                {tier.mcpAccess && <li>MCP + webhooks</li>}
-                {tier.priorityQueue && <li>Priority queue · {tier.sla} SLA</li>}
+                {tier.mcpAccess && <li>MCP server access</li>}
               </ul>
 
               <button
@@ -209,8 +207,6 @@ function FeatureComparison() {
         return tier.mcpAccess ? "✓" : "-";
       case "x402":
         return "✓";
-      case "priority":
-        return tier.priorityQueue ? tier.sla ?? "✓" : "-";
     }
   }
 

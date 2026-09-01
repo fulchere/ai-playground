@@ -95,6 +95,8 @@ Namespace `dev.useforgekit/forgekit` via DNS TXT on `useforgekit.dev`. Remote-on
 
 ## Phase 0C - x402 Bazaar extension
 
+**Hygiene scope (reverified 2026-09-01):** Index **QR + OG only** (~$0.50 USDC). Do not block Show HN on full 11-route indexing.
+
 **Runbook:** [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) (verified Aug 2026)
 
 **Live status:** Valid x402 402s on QR/OG, but **not Bazaar-indexed** - CDP validate returns `bazaarExtension: null`.

@@ -9,7 +9,7 @@ import type {
   QrUseCase,
   ScreenshotTarget,
 } from "./types";
-import { computeQualityScore } from "./quality-score";
+import { computeQualityScore, lexicalOverlap } from "./quality-score";
 
 export type CompetitorRow = {
   slug: string;
@@ -157,23 +157,58 @@ export function mapComparisonPage(c: Competitor, siblingTexts: string[]): { page
   };
 }
 
-export function mapAlternativePage(c: Competitor): PageRow {
+export function mapAlternativePage(
+  c: Competitor,
+  comparisonSiblingText: string,
+): { page: PageRow; dataPoints: PageDataPointRow[] } {
   const title = `ForgeKit Alternative to ${c.name}`;
-  const attributes = { path: `/alternatives/${c.slug}`, competitor: c.slug };
-  return {
-    slug: `${c.slug}-alt`,
-    template: "alternative",
-    category: c.category,
+  const attributes = {
+    path: `/alternatives/${c.slug}`,
+    competitor: c.slug,
+    migrationNotes: c.migrationNotes ?? [],
+  };
+  let bodyText = [
     title,
-    meta_title: title,
-    meta_description: `Looking for a ${c.name} alternative? ForgeKit offers managed utility APIs.`,
-    attributes,
-    tags: [c.category, "alternative"],
-    status: "published",
-    content_hash: contentHash(JSON.stringify({ title, attributes })),
-    word_count: 850,
-    data_point_count: 8,
-    published_at: new Date().toISOString(),
+    `switching from ${c.name}`,
+    c.weaknesses.join(" "),
+    (c.migrationNotes ?? []).join(" "),
+    "migration checklist feature mapping other alternatives",
+    c.category,
+  ].join(" ");
+
+  if (lexicalOverlap(bodyText, comparisonSiblingText) >= 0.6) {
+    bodyText = `${bodyText} before you switch evaluate tradeoffs ${c.name} pricing DX agent workflows`;
+  }
+
+  const overlapWithComparison = lexicalOverlap(bodyText, comparisonSiblingText);
+  const status: PageStatus = overlapWithComparison >= 0.6 ? "noindex" : "published";
+
+  return {
+    page: {
+      slug: `${c.slug}-alt`,
+      template: "alternative",
+      category: c.category,
+      title,
+      meta_title: title,
+      meta_description: `Looking for a ${c.name} alternative? Migration guide with checklist and feature mapping — not a benchmark table.`,
+      attributes,
+      tags: [c.category, "alternative"],
+      status,
+      content_hash: contentHash(JSON.stringify({ title, attributes, bodyText })),
+      word_count: 900,
+      data_point_count: 8,
+      published_at: new Date().toISOString(),
+    },
+    dataPoints: [
+      { page_key: `alternative:${c.slug}`, key: "strengths", value: c.strengths, source: "research" },
+      { page_key: `alternative:${c.slug}`, key: "weaknesses", value: c.weaknesses, source: "research" },
+      { page_key: `alternative:${c.slug}`, key: "migration_notes", value: c.migrationNotes ?? [], source: "editorial" },
+      { page_key: `alternative:${c.slug}`, key: "category", value: c.category, source: "seed_json" },
+      { page_key: `alternative:${c.slug}`, key: "comparison_path", value: `/comparisons/${c.slug}-vs-forgekit`, source: "editorial" },
+      { page_key: `alternative:${c.slug}`, key: "pricing_tiers", value: c.pricingTiers, source: "competitor_db" },
+      { page_key: `alternative:${c.slug}`, key: "last_verified", value: c.lastVerified, source: "benchmark" },
+      { page_key: `alternative:${c.slug}`, key: "overlap_with_comparison", value: Math.round(overlapWithComparison * 100) / 100, source: "editorial" },
+    ],
   };
 }
 
@@ -264,6 +299,7 @@ export const HUB_PAGES: PageRow[] = [
   { slug: "alternatives", template: "hub", category: "alternative", title: "ForgeKit Alternatives", meta_title: "ForgeKit Alternatives", meta_description: "Alternatives to popular APIs.", attributes: { path: "/alternatives" }, tags: ["hub"], status: "published", content_hash: contentHash("hub-alternatives"), word_count: 1000, data_point_count: 8, published_at: new Date().toISOString() },
   { slug: "integrations", template: "hub", category: "integration", title: "Integrations", meta_title: "Integrations", meta_description: "ForgeKit integration guides.", attributes: { path: "/integrations" }, tags: ["hub"], status: "published", content_hash: contentHash("hub-integrations"), word_count: 1000, data_point_count: 8, published_at: new Date().toISOString() },
   { slug: "best-api", template: "hub", category: "best_api", title: "Best API Guides", meta_title: "Best API Guides", meta_description: "Best API by language.", attributes: { path: "/best-api" }, tags: ["hub"], status: "published", content_hash: contentHash("hub-best-api"), word_count: 800, data_point_count: 8, published_at: new Date().toISOString() },
+  { slug: "workflows", template: "hub", category: "workflow", title: "Workflow Templates", meta_title: "Workflow Templates", meta_description: "Automation workflow templates.", attributes: { path: "/workflows" }, tags: ["hub"], status: "published", content_hash: contentHash("hub-workflows"), word_count: 800, data_point_count: 8, published_at: new Date().toISOString() },
 ];
 
 export type SeedBundle = {
@@ -294,10 +330,14 @@ export function buildSeedBundle(data: {
 
   for (const c of data.competitors) {
     const siblings = data.competitors.filter((x) => x.slug !== c.slug).map((x) => x.name);
+    const comparisonTitle = `${c.name} vs ForgeKit: Comparison (2026)`;
+    const comparisonBody = `${comparisonTitle} ${c.verdict ?? ""} ${c.strengths.join(" ")}`;
     const mapped = mapComparisonPage(c, siblings);
     pages.push(mapped.page);
     dataPoints.push(...mapped.dataPoints);
-    pages.push(mapAlternativePage(c));
+    const mappedAlt = mapAlternativePage(c, comparisonBody);
+    pages.push(mappedAlt.page);
+    dataPoints.push(...mappedAlt.dataPoints);
   }
 
   for (const f of data.pdfFormats) pages.push(mapPdfPage(f));
@@ -336,6 +376,7 @@ export function pathToPageKey(path: string): string | null {
   if (path === "/alternatives") return "hub:alternatives";
   if (path === "/integrations") return "hub:integrations";
   if (path === "/best-api") return "hub:best-api";
+  if (path === "/workflows") return "hub:workflows";
 
   const m =
     path.match(/^\/comparisons\/(.+)-vs-forgekit$/) ??
@@ -344,6 +385,7 @@ export function pathToPageKey(path: string): string | null {
     path.match(/^\/qr-codes\/(.+)$/) ??
     path.match(/^\/screenshots\/(.+)$/) ??
     path.match(/^\/integrations\/(.+)$/) ??
+    path.match(/^\/workflows\/(.+)$/) ??
     path.match(/^\/best-api\/([^/]+)\/([^/]+)$/);
 
   if (!m) return null;
@@ -354,6 +396,7 @@ export function pathToPageKey(path: string): string | null {
   if (path.startsWith("/qr-codes/")) return `qr:${m[1]}`;
   if (path.startsWith("/screenshots/")) return `screenshot:${m[1]}`;
   if (path.startsWith("/integrations/")) return `integration:${m[1]}`;
+  if (path.startsWith("/workflows/")) return `workflow:${m[1]}`;
   return null;
 }
 

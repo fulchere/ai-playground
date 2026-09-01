@@ -6,7 +6,7 @@ import { getScreenshotLinks } from "@/lib/pseo/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "Screenshot API: Capture Any URL",
-  description: "Capture website screenshots via REST API. Async jobs, webhooks, MCP support. Try free with 250 credits.",
+  description: "Capture website screenshots via REST API. Async jobs, MCP support. Try free with 250 credits.",
   path: "/tools/screenshot",
 });
 

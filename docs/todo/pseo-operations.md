@@ -34,7 +34,9 @@ Deferred intentionally to avoid breaking static build:
 
 ## P3 - Scale & links
 
-- [ ] Expand screenshot corpus beyond 1,000 targets
+**FROZEN (2026-09-01):** Do not expand corpus until GSC indexation ≥50%. Focus retrofit on comparisons, alternatives, and best-api hubs only.
+
+- [ ] ~~Expand screenshot corpus beyond 1,000 targets~~ frozen
 - [ ] PR / hub backlink campaign (`scripts/pseo/hub-backlinks.mjs`)
 - [ ] Workflow template pages at scale (`/workflows/[slug]` expansion)
 

@@ -21,6 +21,10 @@ Use copy from [entity-copy-kit.md](./entity-copy-kit.md). Monitor `forgekitagent
 | G2 | https://www.g2.com/products/forgekit (or slug from approval email) | [x] approved 2026-08-29 |
 | AlternativeTo | https://alternativeto.net/manage-item/ | [x] submitted 2026-08-29 - review queue (months free) |
 | SaaSHub | https://www.saashub.com/forgekit | [x] submitted 2026-08-29 - pending approval |
+| Crunchbase | https://www.crunchbase.com | [ ] retry when Cloudflare login works — use ops@useforgekit.dev |
+| StackShare | https://stackshare.io/tools/new | [ ] submit — free listing, ~1–3 days |
+
+**Skip:** G2 Digital Markets paid tier ($3K/yr) until ≥20 organic reviews and ≥50% GSC indexation.
 
 **Contact:** ops@useforgekit.dev (after routing live) or forgekitagentic@agentmail.to
 

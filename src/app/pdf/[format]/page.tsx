@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
+import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getPdfFormat, getPdfFormats } from "@/lib/pseo/data";
@@ -61,6 +62,14 @@ export default async function PdfFormatPage({ params }: Props) {
       }
     >
       <section>
+        <h2>API example</h2>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://useforgekit.dev/api/v1/pdf \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com", "format": "A4"}'`}</pre>
+      </section>
+
+      <section className="mt-8">
         <h2>Overview</h2>
         <p>{format.description}</p>
         <p className="mt-4">
@@ -70,15 +79,10 @@ export default async function PdfFormatPage({ params }: Props) {
       </section>
 
       <section className="mt-8">
-        <h2>API example</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://useforgekit.dev/api/v1/pdf \\
-  -H "Authorization: Bearer fk_live_..." \\
-  -H "Content-Type: application/json" \\
-  -d '{"url": "https://example.com", "format": "A4"}'`}</pre>
-      </section>
-
-      <section className="mt-8">
         <h2>Format benchmarks</h2>
+        <p className="text-sm text-muted">
+          Illustrative catalog values — not measured from live conversions. Test your URL in the playground above.
+        </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
@@ -105,13 +109,7 @@ export default async function PdfFormatPage({ params }: Props) {
         </ul>
       </section>
 
-      <section className="mt-8">
-        <p>
-          <Link href="/tools/pdf" className="text-accent hover:underline">Try the PDF tool</Link>
-          {" · "}
-          <Link href="/signup" className="text-accent hover:underline">Get API key</Link>
-        </p>
-      </section>
+      <UtilityCta utility="pdf" refTag="pdf" />
     </PageShell>
   );
 }

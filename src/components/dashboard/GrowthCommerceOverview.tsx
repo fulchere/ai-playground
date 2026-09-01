@@ -21,6 +21,7 @@ export type CommerceOverviewProps = {
   };
   discoveryChallenges?: number;
   lifetimeByOperation: Record<string, number>;
+  distinctActiveUsers?: number;
   pending?: boolean;
 };
 
@@ -29,6 +30,7 @@ export function GrowthCommerceOverview({
   x402Summary,
   discoveryChallenges = 0,
   lifetimeByOperation,
+  distinctActiveUsers,
   pending = false,
 }: CommerceOverviewProps) {
   const apiKeyCalls = catalogMetrics.reduce((s, m) => s + m.apiKeyCalls, 0);
@@ -81,8 +83,10 @@ export function GrowthCommerceOverview({
     },
     {
       label: "Active API users",
-      value: catalogMetrics.reduce((s, m) => s + m.uniqueUsers, 0),
-      hint: "Sum of per-op unique users",
+      value:
+        distinctActiveUsers ??
+        catalogMetrics.reduce((s, m) => s + m.uniqueUsers, 0),
+      hint: "Distinct users with API calls",
     },
     {
       label: "Lifetime API calls",

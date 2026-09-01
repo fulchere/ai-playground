@@ -1,17 +1,24 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ScreenshotLcpImage } from "@/components/pseo/ScreenshotLcpImage";
 import { ScreenshotPreviewLazy } from "@/components/pseo/ScreenshotPreviewLazy";
+import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getScreenshotLinks } from "@/lib/pseo/links";
-import { CAPTURE_NOTES, screenshotPageDataPoints } from "@/lib/pseo/templates";
+import { captureNotesForCategory, screenshotCodeExamples, screenshotPageDataPoints } from "@/lib/pseo/templates";
 import { hasRealShotAsset } from "@/lib/pseo/shot-assets";
+
+const CodeExamplesTabs = dynamic(
+  () => import("@/components/tools/CodeExamplesTabs").then((m) => m.CodeExamplesTabs),
+  { loading: () => <div className="mt-4 h-32 animate-pulse border border-border bg-card" aria-hidden /> },
+);
 
 const CATEGORY_HUBS = ["saas", "news", "ecommerce"] as const;
 
@@ -47,6 +54,11 @@ export default async function ScreenshotSitePage({ params }: Props) {
 
   if (CATEGORY_HUBS.includes(slug as typeof CATEGORY_HUBS[number])) {
     const targets = getScreenshotTargetsByCategory(slug, 100);
+    const hubSchema = webApplication({
+      name: `${slug} Website Screenshots`,
+      description: `Screenshot API guides for ${slug} websites.`,
+      path: `/screenshots/${slug}`,
+    });
     return (
       <PageShell
         breadcrumbs={[
@@ -56,16 +68,23 @@ export default async function ScreenshotSitePage({ params }: Props) {
         ]}
         title={`${slug.charAt(0).toUpperCase() + slug.slice(1)} Screenshots`}
         tldr={`${targets.length} ${slug} website screenshot guides with example API configs.`}
+        disclaimer="Load times shown are illustrative catalog values — not measured from live captures."
+        schemaScript={jsonLdScript(hubSchema)}
+        relatedLinksSlot={
+          <RelatedLinksSection loader={() => getScreenshotLinks(slug)} />
+        }
       >
         <ul className="columns-2 gap-4">
           {targets.map((t) => (
             <li key={t.slug}>
               <Link href={`/screenshots/${t.slug}`} className="text-accent hover:underline">
-                {t.name}, {t.loadTimeMs}ms
+                {t.name}
+                <span className="text-muted"> (catalog example)</span>
               </Link>
             </li>
           ))}
         </ul>
+        <UtilityCta utility="screenshot" refTag="screenshot" />
       </PageShell>
     );
   }
@@ -74,6 +93,8 @@ export default async function ScreenshotSitePage({ params }: Props) {
   if (!target) notFound();
 
   const dataPoints = screenshotPageDataPoints(target);
+  const captureNotes = captureNotesForCategory(target.category);
+  const codeExamples = screenshotCodeExamples(target.domain);
   const schema = webApplication({
     name: `${target.name} Screenshot API`,
     description: `Capture screenshots of ${target.domain} programmatically.`,
@@ -89,7 +110,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
       ]}
       title={`Screenshot API for ${target.domain}`}
       tldr={`Capture ${target.domain} via POST /api/v1/screenshot. Example wait ${target.loadTimeMs ?? 2000}ms, viewport 1280×720.`}
-      lastVerified="2026-02-01"
+      lastVerified={hasRealShotAsset(slug) ? "2026-02-01" : undefined}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getScreenshotLinks(slug)} />
       }
@@ -169,12 +190,21 @@ export default async function ScreenshotSitePage({ params }: Props) {
       </section>
 
       <section className="mt-8">
-        <h2>Capture notes</h2>
+        <h2>Capture notes ({target.category})</h2>
         <ul>
-          {CAPTURE_NOTES.map((tip) => (
+          {captureNotes.map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ul>
+      </section>
+
+      <section className="mt-8">
+        <h2>Quick start</h2>
+        <CodeExamplesTabs
+          node={codeExamples.node}
+          python={codeExamples.python}
+          curl={codeExamples.curl}
+        />
       </section>
 
       <section className="mt-8">
@@ -205,13 +235,13 @@ export default async function ScreenshotSitePage({ params }: Props) {
         />
       </section>
 
-      <section className="mt-8">
-        <p>
-          <Link href="/tools/screenshot" className="text-accent hover:underline">Live screenshot tool</Link>
-          {" · "}
-          <Link href={`/screenshots/${slug}`} className="text-accent hover:underline">Category: {target.category}</Link>
-        </p>
-      </section>
+      <UtilityCta
+        utility="screenshot"
+        refTag="screenshot"
+        viewEvent="screenshot_cta_view"
+        clickEvent="screenshot_cta_click"
+        eventProps={{ slug, placement: "footer" }}
+      />
     </PageShell>
   );
 }

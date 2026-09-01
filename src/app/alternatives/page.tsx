@@ -1,6 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { AlternativesHubContent } from "@/components/pseo/AlternativesHubContent";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitors } from "@/lib/pseo/data";
@@ -15,7 +16,7 @@ export default function AlternativesHubPage() {
   const competitors = getCompetitors();
   const schema = webPage({
     name: "ForgeKit Alternatives",
-    description: "Alternative to popular screenshot and PDF APIs.",
+    description: "Migration guides for popular screenshot and PDF APIs.",
     path: "/alternatives",
   });
 
@@ -23,21 +24,11 @@ export default function AlternativesHubPage() {
     <PageShell
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "Alternatives", path: "/alternatives" }]}
       title="ForgeKit Alternatives"
-      tldr="Switching from Puppeteer, Browserless, or ScreenshotOne? ForgeKit offers managed utility APIs with MCP support and unified credits."
+      tldr="Switching from Puppeteer, Browserless, or ScreenshotOne? Migration guides with checklists and code examples — not benchmark tables."
       schemaScript={jsonLdScript(schema)}
     >
-      <section>
-        <h2>Popular alternatives</h2>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {competitors.map((c) => (
-            <li key={c.slug}>
-              <Link prefetch={false} href={`/alternatives/${c.slug}`} className="text-accent hover:underline">
-                {c.name} alternative
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <AlternativesHubContent competitors={competitors} />
+      <HubRelatedLinks hub="alternatives" />
     </PageShell>
   );
 }

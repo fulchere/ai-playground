@@ -1,5 +1,6 @@
 import type { Competitor } from "./types";
 import { PRICING_TIERS } from "@/lib/pricing";
+import { getCompetitors } from "./data";
 
 export function forgekitFeatureRow() {
   return {
@@ -90,6 +91,308 @@ export const CAPTURE_NOTES = [
   "Set waitForSelector when targeting SPAs with lazy-loaded content.",
   "Cache screenshots for 7 days when content doesn't change frequently.",
 ];
+
+export function comparisonVerdict(competitor: Competitor) {
+  return {
+    competitor: competitor.strengths[0] ?? `you need ${competitor.category} capabilities`,
+    forgekit:
+      "you want a managed screenshot and PDF API with one credit pool, REST + OpenAPI, and optional MCP for agents",
+  };
+}
+
+export function alternativePainPoints(competitor: Competitor) {
+  return competitor.weaknesses;
+}
+
+export function otherAlternatives(competitor: Competitor, limit = 4) {
+  return getCompetitors()
+    .filter((c) => c.slug !== competitor.slug && c.category === competitor.category)
+    .slice(0, limit)
+    .map((c) => ({
+      name: c.name,
+      slug: c.slug,
+      href: `/alternatives/${c.slug}`,
+      bestFor: c.strengths[0] ?? c.category,
+    }));
+}
+
+export function alternativeFeatureMapping(competitor: Competitor) {
+  return [
+    { competitor: "Screenshot capture", forgekit: "POST /v1/screenshot" },
+    { competitor: "PDF generation", forgekit: "POST /v1/pdf" },
+    { competitor: "QR codes", forgekit: "GET/POST /v1/qr" },
+    { competitor: "Agent integration", forgekit: "REST + OpenAPI; MCP optional" },
+    {
+      competitor: competitor.featureMatrix.managed_infrastructure ? "Managed infra" : "Self-hosted",
+      forgekit: "Fully managed",
+    },
+  ];
+}
+
+export function alternativeMigrationSteps(competitor: Competitor) {
+  const notes = competitor.migrationNotes ?? [];
+  if (notes.length > 0) return notes;
+  return [
+    "Create a ForgeKit account and generate an API key",
+    `Replace ${competitor.name} SDK calls with ForgeKit REST endpoints`,
+    "Map response formats (PNG, PDF, SVG) to your existing pipeline",
+    "Update job polling for async screenshot and PDF completion",
+    `Remove ${competitor.name} infrastructure dependencies`,
+  ];
+}
+
+export function alternativeTldr(competitor: Competitor) {
+  return `Developers search for ${competitor.name} alternatives when pricing, DX, or agent workflows no longer fit. This guide covers switching paths — see the comparison page for side-by-side benchmarks.`;
+}
+
+export function competitorDemoEndpoint(competitor: Competitor): string {
+  if (competitor.category.includes("pdf")) return "/api/v1/pdf";
+  if (competitor.category.includes("qr")) return "/api/v1/qr";
+  return "/api/v1/screenshot";
+}
+
+export const CATEGORY_CAPTURE_NOTES: Record<string, string[]> = {
+  saas: [
+    "Wait for auth-gated dashboards to finish loading before capture.",
+    "Use waitForSelector on chart containers in analytics apps.",
+    "Block third-party chat widgets that overlay the viewport.",
+    "Set device presets when capturing mobile-responsive SaaS layouts.",
+  ],
+  ecommerce: [
+    "Block cookie banners and promo modals for cleaner product shots.",
+    "Wait for dynamic pricing and inventory badges to render.",
+    "Use fullPage sparingly on long category listing pages.",
+    "Cache captures when product pages change infrequently.",
+  ],
+  news: [
+    "Block ad scripts and sticky paywall overlays when possible.",
+    "Increase wait time for lazy-loaded article images.",
+    "Capture above-the-fold first for paywalled sites.",
+    "Respect robots.txt and site terms for automated capture.",
+  ],
+  default: CAPTURE_NOTES,
+};
+
+export function captureNotesForCategory(category: string): string[] {
+  return CATEGORY_CAPTURE_NOTES[category] ?? CAPTURE_NOTES;
+}
+
+export function integrationPatterns(category: string): string[] {
+  switch (category) {
+    case "framework":
+      return [
+        "Call ForgeKit from a server route or API handler — never expose API keys in client bundles.",
+        "Poll /api/v1/jobs/{id} for async screenshot and PDF jobs.",
+        "Return CDN URLs to your frontend after job completion.",
+      ];
+    case "serverless":
+      return [
+        "Store FORGEKIT_API_KEY in platform secrets (Vercel, Lambda, Cloudflare).",
+        "Keep function timeouts above your longest capture waitMs.",
+        "Poll job status or use client-side callbacks after async jobs complete.",
+      ];
+    case "ai":
+      return [
+        "Connect agents via MCP at /mcp for tool discovery.",
+        "Use x402 USDC on supported endpoints when no API key is configured.",
+        "Expose screenshot, PDF, and QR tools through your agent's tool list.",
+      ];
+    case "workflow":
+      return [
+        "Trigger captures from scheduled workflows or event handlers.",
+        "Chain async jobs: screenshot → PDF → notification.",
+        "Store job IDs in your workflow state for retries.",
+      ];
+    case "ci-cd":
+      return [
+        "Run visual regression checks in CI with viewport captures.",
+        "Fail builds when screenshot diffs exceed your threshold.",
+        "Cache baseline images in artifact storage between runs.",
+      ];
+    default:
+      return [
+        "Use REST for server-side automation and MCP for agent clients.",
+        "Start with async jobs for captures longer than 5 seconds.",
+        "Poll /api/v1/jobs/{id} until status is completed.",
+      ];
+  }
+}
+
+export const STARTER_REPO_URLS: Record<string, string> = {
+  "forgekit-starter-nextjs":
+    "https://github.com/fulchere/ai-playground/tree/main/starters/forgekit-starter-nextjs",
+  "forgekit-starter-express":
+    "https://github.com/fulchere/ai-playground/tree/main/starters/forgekit-starter-express",
+  "forgekit-starter-django":
+    "https://github.com/fulchere/ai-playground/tree/main/starters/forgekit-starter-django",
+  "forgekit-starter-fastapi":
+    "https://github.com/fulchere/ai-playground/tree/main/starters/forgekit-starter-fastapi",
+  "forgekit-starter-rails":
+    "https://github.com/fulchere/ai-playground/tree/main/starters/forgekit-starter-rails",
+};
+
+export function bestApiCodeExample(utility: string, language: string): string {
+  const endpoints: Record<string, { path: string; body: string }> = {
+    screenshot: {
+      path: "/api/v1/screenshot",
+      body: '{ "url": "https://example.com", "width": 1280 }',
+    },
+    pdf: {
+      path: "/api/v1/pdf",
+      body: '{ "url": "https://example.com", "format": "A4" }',
+    },
+    qr: {
+      path: "/api/v1/qr",
+      body: '{ "data": "https://useforgekit.dev", "size": 256 }',
+    },
+    og: {
+      path: "/api/v1/og",
+      body: '{ "title": "Hello", "description": "ForgeKit" }',
+    },
+  };
+  const ep = endpoints[utility] ?? endpoints.screenshot;
+  if (language === "python") {
+    return `import requests
+
+res = requests.post(
+    "https://useforgekit.dev${ep.path}",
+    headers={"Authorization": "Bearer fk_live_..."},
+    json=${ep.body.replace(/"/g, '"')},
+)
+print(res.json())`;
+  }
+  return `const res = await fetch("https://useforgekit.dev${ep.path}", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer fk_live_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(${ep.body}),
+});
+const data = await res.json();`;
+}
+
+export function integrationQuickStart(slug: string, name: string, category: string): string {
+  const pilots: Record<string, string> = {
+    nextjs: `// app/api/screenshot/route.ts
+export async function POST(req: Request) {
+  const { url } = await req.json();
+  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.FORGEKIT_API_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url, width: 1280 }),
+  });
+  return Response.json(await res.json());
+}`,
+    django: `# views.py
+import requests
+from django.conf import settings
+
+def capture_screenshot(request):
+    resp = requests.post(
+        "https://useforgekit.dev/api/v1/screenshot",
+        headers={"Authorization": f"Bearer {settings.FORGEKIT_API_KEY}"},
+        json={"url": request.POST["url"], "width": 1280},
+    )
+    return JsonResponse(resp.json())`,
+    fastapi: `# main.py
+import httpx
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.post("/screenshot")
+async def capture(url: str):
+    async with httpx.AsyncClient() as client:
+        res = await client.post(
+            "https://useforgekit.dev/api/v1/screenshot",
+            headers={"Authorization": f"Bearer {os.environ['FORGEKIT_API_KEY']}"},
+            json={"url": url, "width": 1280},
+        )
+    return res.json()`,
+    "vercel-functions": `// api/screenshot.ts
+export default async function handler(req, res) {
+  const r = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.FORGEKIT_API_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url: req.body.url, width: 1280 }),
+  });
+  res.status(200).json(await r.json());
+}`,
+    cursor: `// Add to Cursor MCP config (~/.cursor/mcp.json)
+{
+  "mcpServers": {
+    "forgekit": {
+      "url": "https://useforgekit.dev/mcp",
+      "headers": { "Authorization": "Bearer fk_live_..." }
+    }
+  }
+}`,
+    langchain: `from langchain.tools import tool
+import httpx
+
+@tool
+def forgekit_screenshot(url: str) -> dict:
+    """Capture a screenshot via ForgeKit API."""
+    resp = httpx.post(
+        "https://useforgekit.dev/api/v1/screenshot",
+        headers={"Authorization": "Bearer fk_live_..."},
+        json={"url": url, "width": 1280},
+    )
+    return resp.json()`,
+  };
+  if (pilots[slug]) return pilots[slug];
+  if (category === "ai") {
+    return `// Connect agents via MCP at https://useforgekit.dev/mcp
+// Or call REST directly from your ${name} pipeline`;
+  }
+  return `const FORGEKIT_KEY = process.env.FORGEKIT_API_KEY;
+
+async function captureScreenshot(url: string) {
+  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${FORGEKIT_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url, width: 1280 }),
+  });
+  return res.json();
+}`;
+}
+
+export function screenshotCodeExamples(domain: string) {
+  const url = `https://${domain}`;
+  return {
+    node: `const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer fk_live_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ url: "${url}", width: 1280, waitMs: 2000 }),
+});
+const { jobId } = await res.json();`,
+    python: `import requests
+
+res = requests.post(
+    "https://useforgekit.dev/api/v1/screenshot",
+    headers={"Authorization": "Bearer fk_live_..."},
+    json={"url": "${url}", "width": 1280, "waitMs": 2000},
+)
+print(res.json())`,
+    curl: `curl -X POST https://useforgekit.dev/api/v1/screenshot \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "${url}", "width": 1280, "waitMs": 2000}'`,
+  };
+}
 
 /** @deprecated Use CAPTURE_NOTES */
 export const COMMUNITY_TIPS = CAPTURE_NOTES;

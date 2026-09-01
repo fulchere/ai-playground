@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
+import { PseoHubFooter } from "@/components/pseo/UtilityCta";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries } from "@/lib/pseo/data";
@@ -53,6 +55,16 @@ export default function BestApiHubPage() {
           </table>
         </div>
       </section>
+
+      <PseoHubFooter
+        primaryHref="/docs"
+        primaryLabel="API documentation"
+        secondaryLinks={[
+          { href: "/integrations", label: "Integration guides" },
+          { href: "/signup?ref=best-api", label: "Get API key" },
+        ]}
+      />
+      <HubRelatedLinks hub="best_api" />
     </PageShell>
   );
 }

@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { GrowthApiCatalogTable, type CatalogMetricRow } from "@/components/dashboard/GrowthApiCatalogTable";
+import { GrowthApiKeysPanel } from "@/components/dashboard/GrowthApiKeysPanel";
 import { GrowthApiTimeSeries } from "@/components/dashboard/GrowthApiTimeSeries";
 import { GrowthCommerceOverview } from "@/components/dashboard/GrowthCommerceOverview";
 import { GrowthRecentVisitsTable } from "@/components/dashboard/GrowthRecentVisitsTable";
@@ -22,6 +23,8 @@ import { GrowthRenderJobs } from "@/components/dashboard/GrowthRenderJobs";
 import { GrowthX402Panel } from "@/components/dashboard/GrowthX402Panel";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import {
+  EMPTY_ACTIVATION_FUNNEL,
+  EMPTY_API_KEYS_SUMMARY,
   EMPTY_RENDER_JOB_FAILURES,
   EMPTY_RENDER_JOBS,
   EMPTY_SUMMARY,
@@ -41,6 +44,7 @@ const RANGE_OPTIONS = [
 type Summary = {
   signups: number;
   uniqueActive: number;
+  distinctActiveUsers: number;
   uniqueOperations: number;
   avgSignupsPerDay: number;
   periodDays: number;
@@ -178,6 +182,50 @@ type GrowthPayload = {
     }>;
   };
   lifetimeByOperation?: Record<string, number>;
+  apiKeys?: {
+    summary: typeof EMPTY_API_KEYS_SUMMARY;
+    funnel: typeof EMPTY_ACTIVATION_FUNNEL;
+    createdOverTime: Array<{
+      date: string;
+      keysCreated: number;
+      keysRevoked: number;
+      keysAutoCreated: number;
+      keysManualCreated: number;
+    }>;
+    activationsOverTime: Array<{ date: string; count: number }>;
+    usageByKeyType: Array<{
+      keyType: string;
+      callCount: number;
+      creditsSum: number;
+      uniqueKeys: number;
+      uniqueUsers: number;
+    }>;
+    recent: {
+      rows: Array<{
+        id: string;
+        createdAt: string;
+        keyPrefix: string;
+        keyType: string;
+        name: string;
+        userId: string;
+        userEmail: string | null;
+        lastUsedAt: string | null;
+        revokedAt: string | null;
+      }>;
+      total: number;
+      limit: number;
+      offset: number;
+    };
+    recentActivations: Array<{
+      userId: string;
+      userEmail: string | null;
+      signupAt: string;
+      firstKeyAt: string | null;
+      firstCallAt: string;
+      hoursSignupToCall: number;
+      firstOperation: string;
+    }>;
+  };
 };
 
 function utcDayBounds(
@@ -351,6 +399,7 @@ export function GrowthUserCharts() {
     offset: 0,
   });
   const [visitOffset, setVisitOffset] = useState(0);
+  const [keyOffset, setKeyOffset] = useState(0);
   const [operations, setOperations] = useState<NamedCount[]>([]);
   const [activity, setActivity] = useState<ActivityCell[]>([]);
   const [catalogMetrics, setCatalogMetrics] = useState<CatalogMetricRow[]>([]);
@@ -367,6 +416,7 @@ export function GrowthUserCharts() {
   const [lifetimeByOperation, setLifetimeByOperation] = useState<
     Record<string, number>
   >({});
+  const [apiKeys, setApiKeys] = useState<GrowthPayload["apiKeys"] | null>(null);
   const [heatTooltip, setHeatTooltip] = useState<{
     row: number;
     hour: number;
@@ -375,12 +425,12 @@ export function GrowthUserCharts() {
     y: number;
   } | null>(null);
 
-  const load = useCallback(async (days: number, nextVisitOffset = 0) => {
+  const load = useCallback(async (days: number, nextVisitOffset = 0, nextKeyOffset = 0) => {
     setFetching(true);
     setError(null);
     try {
       const data = await fetchJson<GrowthPayload>(
-        `/api/admin/growth?days=${days}&visitOffset=${nextVisitOffset}`,
+        `/api/admin/growth?days=${days}&visitOffset=${nextVisitOffset}&keyOffset=${nextKeyOffset}`,
       );
       setSummary(data.summary);
       setVisitSummary(
@@ -404,6 +454,7 @@ export function GrowthUserCharts() {
         },
       );
       setVisitOffset(nextVisitOffset);
+      setKeyOffset(nextKeyOffset);
       setOperations(data.operations);
       setActivity(data.activity);
       setCatalogMetrics(data.catalogMetrics ?? []);
@@ -412,6 +463,7 @@ export function GrowthUserCharts() {
       setRenderJobs(data.renderJobs ?? {});
       setRenderJobFailures(data.renderJobFailures ?? EMPTY_RENDER_JOB_FAILURES);
       setLifetimeByOperation(data.lifetimeByOperation ?? {});
+      setApiKeys(data.apiKeys ?? null);
       setLoaded(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load growth metrics");
@@ -464,6 +516,8 @@ export function GrowthUserCharts() {
   const effectiveX402Discovery = x402?.discovery ?? EMPTY_X402_DISCOVERY;
   const effectiveRenderJobs =
     Object.keys(renderJobs).length > 0 ? renderJobs : EMPTY_RENDER_JOBS;
+  const effectiveApiKeysSummary = apiKeys?.summary ?? EMPTY_API_KEYS_SUMMARY;
+  const effectiveActivationFunnel = apiKeys?.funnel ?? EMPTY_ACTIVATION_FUNNEL;
 
   const operationLabels = useMemo(() => {
     const labels: Record<string, string> = { discovery: "API discovery" };
@@ -496,7 +550,8 @@ export function GrowthUserCharts() {
               onClick={() => {
                 setRange(opt.days);
                 setVisitOffset(0);
-                void load(opt.days, 0);
+                setKeyOffset(0);
+                void load(opt.days, 0, 0);
               }}
               className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
                 active
@@ -521,7 +576,31 @@ export function GrowthUserCharts() {
         x402Summary={effectiveX402Product}
         discoveryChallenges={effectiveX402Discovery.challenges}
         lifetimeByOperation={lifetimeByOperation}
+        distinctActiveUsers={effectiveSummary.distinctActiveUsers}
         pending={pending}
+      />
+      <GrowthApiKeysPanel
+        summary={effectiveApiKeysSummary}
+        funnel={effectiveActivationFunnel}
+        createdOverTime={apiKeys?.createdOverTime ?? []}
+        activationsOverTime={apiKeys?.activationsOverTime ?? []}
+        signups={timeSeries}
+        usageByKeyType={apiKeys?.usageByKeyType ?? []}
+        recent={
+          apiKeys?.recent ?? {
+            rows: [],
+            total: 0,
+            limit: 50,
+            offset: keyOffset,
+          }
+        }
+        recentActivations={apiKeys?.recentActivations ?? []}
+        days={range}
+        onKeyPageChange={(nextOffset) => {
+          void load(range, visitOffset, nextOffset);
+        }}
+        pending={pending}
+        loaded={loaded}
       />
       <GrowthApiCatalogTable rows={effectiveCatalog} pending={pending} />
       <GrowthX402Panel
@@ -790,7 +869,7 @@ export function GrowthUserCharts() {
             pending={fetching}
             loaded={loaded}
             onPageChange={(nextOffset) => {
-              void load(range, nextOffset);
+              void load(range, nextOffset, keyOffset);
             }}
           />
 
@@ -799,7 +878,7 @@ export function GrowthUserCharts() {
             <p className="mt-1 text-sm text-muted">
               Signups and API activity for the selected UTC window.
             </p>
-            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
               <div className="border border-border bg-card p-4">
                 <dt className="ui-label">New signups</dt>
                 <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
@@ -807,6 +886,28 @@ export function GrowthUserCharts() {
                     value={effectiveSummary.signups}
                     pending={pending}
                   />
+                </dd>
+              </div>
+              <div className="border border-border bg-card p-4">
+                <dt className="ui-label">Keys created</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  <AnimatedNumber
+                    value={effectiveApiKeysSummary.keysCreated}
+                    pending={pending}
+                  />
+                </dd>
+              </div>
+              <div className="border border-border bg-card p-4">
+                <dt className="ui-label">Activation rate</dt>
+                <dd className="mt-1 font-mono text-xl font-bold tabular-nums">
+                  <AnimatedNumber
+                    value={effectiveActivationFunnel.signupToCallPct}
+                    format={(n) => `${n}%`}
+                    pending={pending}
+                  />
+                </dd>
+                <dd className="mt-0.5 text-[10px] text-muted">
+                  Signup → first API call
                 </dd>
               </div>
               <div className="border border-border bg-card p-4">

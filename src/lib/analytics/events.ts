@@ -13,7 +13,15 @@ export type GrowthEvent =
   | "first_api_call"
   | "upgrade_started"
   | "comparison_cta_view"
-  | "comparison_cta_click";
+  | "comparison_cta_click"
+  | "alternative_cta_view"
+  | "alternative_cta_click"
+  | "integration_cta_view"
+  | "integration_cta_click"
+  | "utility_cta_view"
+  | "utility_cta_click"
+  | "screenshot_cta_view"
+  | "screenshot_cta_click";
 
 export function trackGrowthEvent(
   name: GrowthEvent,

@@ -8,29 +8,30 @@
 
 ## Title
 
-Show HN: MCP server for screenshots, PDFs, and OG images (pay-per-call or API key)
+Show HN: API for screenshots and PDFs without Puppeteer
 
 ---
 
 ## Body
 
-Hi HN - I built ForgeKit because agents kept spinning up Puppeteer for one-off screenshots, PDFs, and OG images.
+Hi HN - I built ForgeKit because agents (and I) kept spinning up Puppeteer for one-off screenshots and PDFs.
 
-**What it is:** A remote MCP server (`dev.useforgekit/forgekit`) with 11 tools - screenshot, PDF, OG image, QR, link preview, JSON validate, ShipPack/ShipVerify, and a few compute helpers.
+**What it is:** A managed screenshot, PDF, OG image, link preview, and QR API with one credit pool. REST + OpenAPI. No browser farm to run yourself.
 
 **How to try it:**
-- **Cursor:** Add to Cursor from the docs install snippet, or Smithery `@fulcherethan/forgekit`
-- **Humans:** GitHub signup → API key (auto-provisioned) → 250 free credits/month
-- **Agents:** x402 USDC on Base for pay-per-call without an account
+- **Docs + playgrounds:** https://useforgekit.dev/docs
+- **Humans:** GitHub signup → API key (auto-provisioned) → 250 free credits/month, no card
+- **Cursor / Claude Code:** Remote MCP server (`dev.useforgekit/forgekit`) with 6 core tools - screenshot, PDF, OG, QR, link preview, JSON validate. Smithery `@fulcherethan/forgekit`
+- **Agents without an account:** x402 USDC on Base for pay-per-call on supported routes
 
 **Links:**
-- Docs + MCP install: https://useforgekit.dev/docs
-- Official MCP Registry: `dev.useforgekit/forgekit`
+- Docs: https://useforgekit.dev/docs
 - OpenAPI: https://useforgekit.dev/openapi.json
+- MCP Registry: `dev.useforgekit/forgekit`
 
 **Honest traction:** Domain is ~1 week old. No fake testimonials. Usage counter hidden until we have real multi-developer traffic.
 
-Happy to answer questions about MCP auth (API key vs x402), the dual-rail pricing model, or why we put discovery manifests on everything (`server-card.json`, `auth.md`, RFC 9727 api-catalog).
+Happy to answer questions about async screenshot jobs, pricing (Stripe credits vs x402), or MCP auth.
 
 ---
 

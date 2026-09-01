@@ -2,11 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries, getBestApiEntry } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getBestApiLinks } from "@/lib/pseo/links";
+import { bestApiCodeExample } from "@/lib/pseo/templates";
 
 type Props = { params: Promise<{ utility: string; language: string }> };
 
@@ -34,6 +36,7 @@ export default async function BestApiPage({ params }: Props) {
   if (!entry) notFound();
 
   const langName = language === "nodejs" ? "Node.js" : language === "csharp" ? "C#" : language.charAt(0).toUpperCase() + language.slice(1);
+  const code = bestApiCodeExample(utility, language);
   const schema = webPage({
     name: entry.title,
     description: entry.description,
@@ -49,6 +52,7 @@ export default async function BestApiPage({ params }: Props) {
       ]}
       title={entry.title}
       tldr={entry.description}
+      disclaimer="Comparison table uses illustrative catalog estimates — verify pricing and setup time for your workload."
       relatedLinksSlot={
         <RelatedLinksSection
           loader={() => getBestApiLinks(utility, language)}
@@ -66,22 +70,7 @@ export default async function BestApiPage({ params }: Props) {
 
       <section className="mt-8">
         <h2>{langName} example</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{language === "python" ? `import requests
-
-resp = requests.post(
-    "https://useforgekit.dev/api/v1/screenshot",
-    headers={"Authorization": "Bearer fk_live_..."},
-    json={"url": "https://example.com", "width": 1280},
-)
-print(resp.json())` : `const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
-  method: "POST",
-  headers: {
-    Authorization: "Bearer fk_live_...",
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({ url: "https://example.com", width: 1280 }),
-});
-const data = await res.json();`}</pre>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{code}</pre>
       </section>
 
       <section className="mt-8">
@@ -91,12 +80,13 @@ const data = await res.json();`}</pre>
           <li>OpenAPI spec for code generation</li>
           <li>Async jobs for long-running operations</li>
           <li>250 free credits to start</li>
-          <li>MCP server for AI agent integration</li>
+          <li>REST API with OpenAPI; optional MCP for Cursor and Claude Code</li>
         </ul>
       </section>
 
       <section className="mt-8">
         <h2>Comparison</h2>
+        <p className="text-sm text-muted">Illustrative catalog comparison — not independent benchmarks.</p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
@@ -113,13 +103,7 @@ const data = await res.json();`}</pre>
         </table>
       </section>
 
-      <section className="mt-8">
-        <p>
-          <Link href="/docs" className="text-accent hover:underline">Full API docs</Link>
-          {" · "}
-          <Link href="/signup" className="text-accent hover:underline">Start free</Link>
-        </p>
-      </section>
+      <UtilityCta utility="screenshot" refTag="best-api" />
     </PageShell>
   );
 }

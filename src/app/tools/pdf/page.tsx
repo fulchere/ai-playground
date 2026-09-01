@@ -6,7 +6,7 @@ import { getPdfLinks } from "@/lib/pseo/links";
 
 export const metadata: Metadata = buildMetadata({
   title: "HTML to PDF API",
-  description: "Convert URLs and HTML to PDF with JavaScript rendering. Async jobs and webhooks.",
+  description: "Convert URLs and HTML to PDF with JavaScript rendering. Async jobs with job polling.",
   path: "/tools/pdf",
 });
 

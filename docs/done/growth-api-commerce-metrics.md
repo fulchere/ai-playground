@@ -88,3 +88,5 @@ select * from growth_render_jobs_recent_failures(30, 10);
 ## Production
 
 After deploy + migration, confirm `/dashboard/growth` shows commerce overview, catalog table, x402 panel, and render job failure tables when failed jobs exist in the selected window.
+
+See also [growth-api-key-metrics.md](./growth-api-key-metrics.md) for API key lifecycle metrics on the same dashboard.

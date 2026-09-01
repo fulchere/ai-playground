@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
+import { PseoHubFooter } from "@/components/pseo/UtilityCta";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
@@ -70,6 +72,16 @@ export default function QrCodesHubPage() {
           <div><h3 className="font-semibold">Credits per QR?</h3><p className="text-muted">0.25 credits (1,000 QR codes on the free tier).</p></div>
         </div>
       </section>
+
+      <PseoHubFooter
+        primaryHref="/tools/qr"
+        primaryLabel="Try the QR generator"
+        secondaryLinks={[
+          { href: "/docs", label: "API docs" },
+          { href: "/signup?ref=qr", label: "Get API key" },
+        ]}
+      />
+      <HubRelatedLinks hub="qr" />
     </PageShell>
   );
 }

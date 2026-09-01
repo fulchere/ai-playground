@@ -72,6 +72,45 @@ export function article(input: {
   };
 }
 
+export function howTo(input: {
+  name: string;
+  description: string;
+  path: string;
+  steps: string[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: input.name,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+    step: input.steps.map((text, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      text,
+    })),
+  };
+}
+
+export function faqPage(
+  faqs: Array<{ question: string; answer: string }>,
+  path: string,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+    url: `${APP_URL}${path}`,
+  };
+}
+
 export function comparisonPage(input: {
   title: string;
   description: string;

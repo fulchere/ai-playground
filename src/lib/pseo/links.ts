@@ -13,6 +13,7 @@ import {
   getHubLink,
   pickSiblings,
 } from "./link-graph";
+import { WORKFLOW_TEMPLATES } from "./templates";
 import { filterPublishedLinks } from "./page-status";
 
 export { buildLinkGraph } from "./link-graph";
@@ -67,7 +68,8 @@ export async function getIntegrationLinks(slug: string): Promise<InternalLink[]>
   const items = getIntegrations();
   const hub = getHubLink("integration")!;
   const siblings = pickSiblings(items, slug, 4, (i) => i.name, (i) => `/integrations/${i.slug}`);
-  return filterPublishedLinks([hub, ...siblings]);
+  const editorial = EDITORIAL_LINKS.integration ?? [];
+  return filterPublishedLinks([hub, ...siblings, ...editorial]);
 }
 
 export async function getBestApiLinks(utility: string, language: string): Promise<InternalLink[]> {
@@ -81,20 +83,47 @@ export async function getBestApiLinks(utility: string, language: string): Promis
 export async function getAlternativeLinks(slug: string): Promise<InternalLink[]> {
   const competitors = getCompetitors();
   const hub = getHubLink("alternative")!;
+  const current = competitors.find((c) => c.slug === slug);
   const siblings = pickSiblings(
     competitors,
     slug,
     4,
-    (c) => `ForgeKit vs ${c.name}`,
+    (c) => `${c.name} alternative`,
     (c) => `/alternatives/${c.slug}`,
   );
-  return filterPublishedLinks([hub, ...siblings]);
+  const editorial = [
+    ...(EDITORIAL_LINKS.alternative ?? []),
+    {
+      href: `/comparisons/${slug}-vs-forgekit`,
+      title: `${current?.name ?? slug} vs ForgeKit`,
+      anchorText: `Compare ${current?.name ?? slug} vs ForgeKit`,
+      type: "editorial" as const,
+    },
+  ];
+  return filterPublishedLinks([hub, ...siblings, ...editorial]);
+}
+
+export async function getWorkflowLinks(slug: string): Promise<InternalLink[]> {
+  const hub = getHubLink("workflow")!;
+  const siblings = pickSiblings(
+    WORKFLOW_TEMPLATES,
+    slug,
+    3,
+    (w) => w.title,
+    (w) => `/workflows/${w.slug}`,
+  );
+  const cross = [
+    { href: "/integrations", title: "Integrations", anchorText: "Integration guides", type: "editorial" as const },
+    { href: "/docs", title: "Docs", anchorText: "API documentation", type: "editorial" as const },
+    { href: "/signup?ref=workflow", title: "Sign Up", anchorText: "Get API key", type: "editorial" as const },
+  ];
+  return filterPublishedLinks([hub, ...siblings, ...cross]);
 }
 
 export async function buildIncomingLinkMap(): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
 
-  for (const path of [...HUB_PATHS, ...getCompetitors().flatMap((c) => [`/comparisons/${c.slug}-vs-forgekit`, `/alternatives/${c.slug}`])]) {
+  for (const path of [...HUB_PATHS, ...getCompetitors().flatMap((c) => [`/comparisons/${c.slug}-vs-forgekit`, `/alternatives/${c.slug}`]), ...WORKFLOW_TEMPLATES.map((w) => `/workflows/${w.slug}`)]) {
     counts.set(path, (counts.get(path) ?? 0) + 1);
   }
 
@@ -108,6 +137,7 @@ export async function buildIncomingLinkMap(): Promise<Map<string, number>> {
   for (const q of getQrUseCases()) linkFns.push(() => getQrLinks(q.slug));
   for (const i of getIntegrations()) linkFns.push(() => getIntegrationLinks(i.slug));
   for (const b of getBestApiEntries()) linkFns.push(() => getBestApiLinks(b.utility, b.language));
+  for (const w of WORKFLOW_TEMPLATES) linkFns.push(() => getWorkflowLinks(w.slug));
 
   for (const fn of linkFns) {
     for (const link of await fn()) {

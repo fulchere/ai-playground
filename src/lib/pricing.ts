@@ -41,9 +41,7 @@ export type PricingTier = {
   rateLimitPerMin: number;
   watermark: boolean;
   mcpAccess: boolean;
-  webhooks: boolean;
   priorityQueue: boolean;
-  sla: string | null;
   badge?: "most-popular";
 };
 
@@ -61,9 +59,7 @@ export const PRICING_TIERS: PricingTier[] = [
     rateLimitPerMin: 20,
     watermark: true,
     mcpAccess: true,
-    webhooks: false,
     priorityQueue: false,
-    sla: null,
   },
   {
     id: "starter",
@@ -76,9 +72,7 @@ export const PRICING_TIERS: PricingTier[] = [
     rateLimitPerMin: 40,
     watermark: true,
     mcpAccess: false,
-    webhooks: false,
     priorityQueue: false,
-    sla: null,
   },
   {
     id: "build",
@@ -91,9 +85,7 @@ export const PRICING_TIERS: PricingTier[] = [
     rateLimitPerMin: 80,
     watermark: false,
     mcpAccess: true,
-    webhooks: true,
     priorityQueue: false,
-    sla: null,
     badge: "most-popular",
   },
   {
@@ -107,9 +99,7 @@ export const PRICING_TIERS: PricingTier[] = [
     rateLimitPerMin: 200,
     watermark: false,
     mcpAccess: true,
-    webhooks: true,
-    priorityQueue: true,
-    sla: "99.9%",
+    priorityQueue: false,
   },
 ];
 

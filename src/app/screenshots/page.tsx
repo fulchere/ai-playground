@@ -5,6 +5,8 @@ import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
+import { PseoHubFooter } from "@/components/pseo/UtilityCta";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
 
 export const metadata: Metadata = buildMetadata({
   title: "Website Screenshot API: Capture Any URL",
@@ -51,7 +53,7 @@ export default function ScreenshotsHubPage() {
         <p>
           Send a POST request with the target URL, viewport dimensions, and optional wait conditions.
           ForgeKit queues an async job, renders the page in headless Chrome, and returns a PNG or WebP image.
-          Jobs support webhooks for completion callbacks, ideal for CI pipelines and agent workflows.
+          Poll <code>/api/v1/jobs/&#123;id&#125;</code> for completion — ideal for CI pipelines and agent workflows.
         </p>
         <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{`POST /api/v1/screenshot
 {
@@ -144,15 +146,15 @@ export default function ScreenshotsHubPage() {
         </div>
       </section>
 
-      <section className="mt-8">
-        <p>
-          <Link href="/tools/screenshot" className="text-accent hover:underline">Try the live tool</Link>
-          {" · "}
-          <Link href="/docs" className="text-accent hover:underline">API docs</Link>
-          {" · "}
-          <Link href="/signup" className="text-accent hover:underline">Get API key</Link>
-        </p>
-      </section>
+      <PseoHubFooter
+        primaryHref="/tools/screenshot"
+        primaryLabel="Try the live screenshot tool"
+        secondaryLinks={[
+          { href: "/docs", label: "API docs" },
+          { href: "/signup?ref=screenshot", label: "Get API key" },
+        ]}
+      />
+      <HubRelatedLinks hub="screenshots" />
     </PageShell>
   );
 }

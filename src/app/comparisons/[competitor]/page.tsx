@@ -5,13 +5,14 @@ import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ComparisonCta } from "@/components/pseo/ComparisonCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { comparisonPage, jsonLdScript } from "@/lib/seo/schema";
+import { comparisonPage, faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getComparisonLinks } from "@/lib/pseo/links";
 import {
   comparisonTableRows,
-  migrationCodeExample,
+  comparisonVerdict,
+  competitorDemoEndpoint,
   pricingComparison,
 } from "@/lib/pseo/templates";
 
@@ -19,6 +20,16 @@ type Props = { params: Promise<{ competitor: string }> };
 
 function isThreeWay(slug: string): boolean {
   return /^.+-.+-vs-forgekit$/.test(slug) && slug.split("-vs-").length === 3;
+}
+
+function demoFields(endpoint: string) {
+  if (endpoint.includes("/pdf")) {
+    return [{ name: "url", label: "URL", defaultValue: "https://example.com" }];
+  }
+  if (endpoint.includes("/qr")) {
+    return [{ name: "data", label: "Data", defaultValue: "https://useforgekit.dev" }];
+  }
+  return [{ name: "url", label: "URL", defaultValue: "https://example.com" }];
 }
 
 export async function generateStaticParams() {
@@ -62,6 +73,7 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
   const b = getCompetitor(bSlug)!;
   const rowsA = comparisonTableRows(a).slice(0, 6);
   const rowsB = comparisonTableRows(b).slice(0, 6);
+  const pricingA = pricingComparison(a).slice(0, 2);
   const schema = comparisonPage({
     title: `${a.name} vs ${b.name} vs ForgeKit`,
     description: `Compare ${a.name}, ${b.name}, and ForgeKit.`,
@@ -79,6 +91,9 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
       title={`${a.name} vs ${b.name} vs ForgeKit`}
       tldr={`${a.name} for self-hosted automation. ${b.name} for ${b.category}. ForgeKit for managed utility APIs with MCP.`}
       lastVerified="2026-02-01"
+      relatedLinksSlot={
+        <RelatedLinksSection loader={() => getComparisonLinks(aSlug)} />
+      }
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Test ForgeKit capture" />}
     >
@@ -86,27 +101,56 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
         <h2>Three-way comparison</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="py-2 text-left">Feature</th>
-              <th className="py-2 text-left">{a.name}</th>
-              <th className="py-2 text-left">{b.name}</th>
-              <th className="py-2 text-left">ForgeKit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rowsA.map((row, i) => (
-              <tr key={row.feature} className="border-b border-border/50">
-                <td className="py-2">{row.feature}</td>
-                <td className="py-2">{String(row.competitor)}</td>
-                <td className="py-2">{String(rowsB[i]?.competitor ?? "-")}</td>
-                <td className="py-2">{String(row.forgekit)}</td>
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-2 text-left">Feature</th>
+                <th className="py-2 text-left">{a.name}</th>
+                <th className="py-2 text-left">{b.name}</th>
+                <th className="py-2 text-left">ForgeKit</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rowsA.map((row, i) => (
+                <tr key={row.feature} className="border-b border-border/50">
+                  <td className="py-2">{row.feature}</td>
+                  <td className="py-2">{String(row.competitor)}</td>
+                  <td className="py-2">{String(rowsB[i]?.competitor ?? "-")}</td>
+                  <td className="py-2">{String(row.forgekit)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
+
+      <section className="mt-8">
+        <h2>Pricing snapshot</h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[28rem] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-2 text-left">Volume</th>
+                <th className="py-2 text-left">ForgeKit ({a.name} context)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pricingA.map((p) => (
+                <tr key={p.volume} className="border-b border-border/50">
+                  <td className="py-2">{p.volume}</td>
+                  <td className="py-2">{p.forgekit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <ComparisonCta
+        competitor={`${a.name} vs ${b.name}`}
+        placement="below_table"
+        migrationHref={`/alternatives/${aSlug}`}
+      />
+
       <section className="mt-8">
         <p>
           <Link href={`/comparisons/${aSlug}-vs-forgekit`} className="text-accent hover:underline">{a.name} vs ForgeKit</Link>
@@ -136,14 +180,20 @@ export default async function ComparisonPage({ params }: Props) {
 
   const rows = comparisonTableRows(competitor);
   const pricing = pricingComparison(competitor);
-  const migration = migrationCodeExample(competitor);
+  const verdict = comparisonVerdict(competitor);
+  const demoEndpoint = competitorDemoEndpoint(competitor);
 
-  const schema = comparisonPage({
-    title: `${competitor.name} vs ForgeKit`,
-    description: competitor.verdict ?? "",
-    path: `/comparisons/${param}`,
-    competitors: [{ name: competitor.name }, { name: "ForgeKit" }],
-  });
+  const schema = [
+    comparisonPage({
+      title: `${competitor.name} vs ForgeKit`,
+      description: competitor.verdict ?? "",
+      path: `/comparisons/${param}`,
+      competitors: [{ name: competitor.name }, { name: "ForgeKit" }],
+    }),
+    ...(competitor.faqs?.length
+      ? [faqPage(competitor.faqs, `/comparisons/${param}`)]
+      : []),
+  ];
 
   return (
     <PageShell
@@ -159,30 +209,35 @@ export default async function ComparisonPage({ params }: Props) {
         <RelatedLinksSection loader={() => getComparisonLinks(slug)} />
       }
       schemaScript={jsonLdScript(schema)}
-      demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Compare output with ForgeKit" />}
+      demo={
+        <LiveApiDemo
+          endpoint={demoEndpoint}
+          fields={demoFields(demoEndpoint)}
+          title="Compare output with ForgeKit"
+        />
+      }
     >
-      <ComparisonCta competitor={competitor.name} placement="above_fold" />
       <section>
         <h2>Feature comparison</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="py-2 text-left">Feature</th>
-              <th className="py-2 text-left">ForgeKit</th>
-              <th className="py-2 text-left">{competitor.name}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.feature} className="border-b border-border/50">
-                <td className="py-2">{row.feature}</td>
-                <td className="py-2">{String(row.forgekit)}</td>
-                <td className="py-2">{String(row.competitor)}</td>
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-2 text-left">Feature</th>
+                <th className="py-2 text-left">ForgeKit</th>
+                <th className="py-2 text-left">{competitor.name}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.feature} className="border-b border-border/50">
+                  <td className="py-2">{row.feature}</td>
+                  <td className="py-2">{String(row.forgekit)}</td>
+                  <td className="py-2">{String(row.competitor)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -198,38 +253,32 @@ export default async function ComparisonPage({ params }: Props) {
 
       <section className="mt-8">
         <h2>When to choose each</h2>
-        <p><strong>Choose {competitor.name} if:</strong> {competitor.strengths[0]?.toLowerCase()}.</p>
-        <p className="mt-2"><strong>Choose ForgeKit if:</strong> you want managed utility APIs with MCP support.</p>
+        <p><strong>Choose {competitor.name} if:</strong> {verdict.competitor.toLowerCase()}.</p>
+        <p className="mt-2"><strong>Choose ForgeKit if:</strong> {verdict.forgekit}.</p>
       </section>
 
       <section className="mt-8">
         <h2>Pricing at scale</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="py-2 text-left">Volume</th>
-              <th className="py-2 text-left">ForgeKit</th>
-              <th className="py-2 text-left">{competitor.name}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pricing.map((p) => (
-              <tr key={p.volume} className="border-b border-border/50">
-                <td className="py-2">{p.volume}</td>
-                <td className="py-2">{p.forgekit}</td>
-                <td className="py-2">{p.competitor}</td>
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-2 text-left">Volume</th>
+                <th className="py-2 text-left">ForgeKit</th>
+                <th className="py-2 text-left">{competitor.name}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {pricing.map((p) => (
+                <tr key={p.volume} className="border-b border-border/50">
+                  <td className="py-2">{p.volume}</td>
+                  <td className="py-2">{p.forgekit}</td>
+                  <td className="py-2">{p.competitor}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
-
-      <section className="mt-8">
-        <h2>Migration guide</h2>
-        <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{migration.before}</pre>
-        <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{migration.after}</pre>
       </section>
 
       {competitor.faqs && competitor.faqs.length > 0 && (
@@ -244,13 +293,19 @@ export default async function ComparisonPage({ params }: Props) {
         </section>
       )}
 
-      <section className="mt-8">
-        <ComparisonCta competitor={competitor.name} placement="below_table" />
-        <p><Link href="/signup" className="text-accent hover:underline">Sign up free</Link>. 250 credits included.</p>
-        <p className="mt-2">
+      <ComparisonCta
+        competitor={competitor.name}
+        placement="below_table"
+        migrationHref={`/alternatives/${slug}`}
+      />
+
+      <section className="mt-4">
+        <p className="text-sm text-muted">
+          Need a migration checklist and code examples?{" "}
           <Link href={`/alternatives/${slug}`} className="text-accent hover:underline">
             View {competitor.name} alternative guide
           </Link>
+          .
         </p>
       </section>
     </PageShell>

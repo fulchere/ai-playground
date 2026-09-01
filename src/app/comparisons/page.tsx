@@ -5,6 +5,8 @@ import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webPage, jsonLdScript } from "@/lib/seo/schema";
 import { getCompetitors } from "@/lib/pseo/data";
+import { PseoHubFooter } from "@/components/pseo/UtilityCta";
+import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
 
 export const metadata: Metadata = buildMetadata({
   title: "API Comparisons: Screenshot, PDF & Browser Tools",
@@ -61,6 +63,15 @@ export default function ComparisonsHubPage() {
           <li><Link href="/comparisons/screenshotone-vs-urlbox-vs-forgekit" className="text-accent hover:underline">ScreenshotOne vs Urlbox vs ForgeKit</Link></li>
         </ul>
       </section>
+      <PseoHubFooter
+        primaryHref="/signup?ref=comparison"
+        primaryLabel="Get API key"
+        secondaryLinks={[
+          { href: "/alternatives", label: "Migration guides" },
+          { href: "/docs", label: "API docs" },
+        ]}
+      />
+      <HubRelatedLinks hub="comparisons" />
     </PageShell>
   );
 }

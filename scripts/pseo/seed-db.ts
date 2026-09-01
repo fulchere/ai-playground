@@ -27,6 +27,7 @@ import {
   type PageDataPointRow,
 } from "../../src/lib/pseo/seed-mappers";
 import { buildLinkGraph, type LinkGraphEntry } from "../../src/lib/pseo/link-graph";
+import { WORKFLOW_TEMPLATES } from "../../src/lib/pseo/templates";
 import { buildStagedSeedPlan } from "../../src/lib/pseo/staged-seed";
 import type { Competitor, ScreenshotTarget, PdfFormat, QrUseCase, Integration, BestApiEntry } from "../../src/lib/pseo/types";
 
@@ -204,6 +205,7 @@ async function main() {
     qrUseCases: qrUseCasesJson as QrUseCase[],
     integrations: integrationsJson as Integration[],
     bestApi: bestApiJson as BestApiEntry[],
+    workflows: WORKFLOW_TEMPLATES.map((w) => ({ slug: w.slug, title: w.title, tool: w.tool })),
   });
 
   const summary = {

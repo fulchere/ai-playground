@@ -1,45 +1,22 @@
 import { errors } from "@/lib/api/errors";
 import { recordUsage } from "@/lib/api/usage";
+import { extractLinkPreview } from "@/lib/link-preview/extract";
 import { linkPreviewSchema } from "@/lib/schemas/api";
 import { assertSafeUrl } from "@/lib/ssrf";
 import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
-import * as cheerio from "cheerio";
 
 async function fetchLinkPreview(targetUrl: string) {
   const res = await fetch(targetUrl, {
-    headers: { "User-Agent": "ForgeKit-LinkPreview/1.0" },
+    headers: {
+      "User-Agent": "ForgeKit-LinkPreview/1.0",
+      Accept: "text/html,application/xhtml+xml",
+    },
     signal: AbortSignal.timeout(10_000),
   });
 
   const html = await res.text();
-  const $ = cheerio.load(html);
-
-  const getMeta = (prop: string) =>
-    $(`meta[property="${prop}"]`).attr("content") ??
-    $(`meta[name="${prop}"]`).attr("content");
-
-  return {
-    url: targetUrl,
-    title: getMeta("og:title") ?? $("title").text() ?? null,
-    description:
-      getMeta("og:description") ?? getMeta("description") ?? null,
-    image: getMeta("og:image") ?? null,
-    favicon: resolveFavicon($, targetUrl),
-    siteName: getMeta("og:site_name") ?? null,
-  };
-}
-
-function resolveFavicon($: cheerio.CheerioAPI, base: string): string | null {
-  const href =
-    $('link[rel="icon"]').attr("href") ??
-    $('link[rel="shortcut icon"]').attr("href");
-  if (!href) return null;
-  try {
-    return new URL(href, base).href;
-  } catch {
-    return href;
-  }
+  return extractLinkPreview(targetUrl, html);
 }
 
 export const POST = withPaidRoute(

@@ -205,7 +205,78 @@ type RecentVisitRow = {
   converted: boolean;
 };
 
+type ApiKeysSummaryRow = {
+  keys_created: number;
+  keys_revoked: number;
+  active_keys: number;
+  never_used_keys: number;
+  dormant_keys_30d: number;
+  keys_used_in_window: number;
+  secret_keys: number;
+  publishable_keys: number;
+  users_with_keys: number;
+  distinct_active_callers: number;
+  avg_keys_per_user: number;
+  median_hours_signup_to_key: number | null;
+  median_hours_key_to_first_call: number | null;
+  median_hours_signup_to_first_call: number | null;
+};
+
+type ApiKeysCreatedOverTimeRow = {
+  event_date: string;
+  keys_created: number;
+  keys_revoked: number;
+  keys_auto_created: number;
+  keys_manual_created: number;
+};
+
+type ActivationFunnelRow = {
+  signups: number;
+  with_key: number;
+  with_first_call: number;
+  blocked_no_key: number;
+  signup_to_key_pct: number;
+  key_to_call_pct: number;
+  signup_to_call_pct: number;
+};
+
+type ActivationsOverTimeRow = {
+  activation_date: string;
+  activation_count: number;
+};
+
+type UsageByKeyTypeRow = {
+  key_type: string;
+  call_count: number;
+  credits_sum: number;
+  unique_keys: number;
+  unique_users: number;
+};
+
+type RecentApiKeyRow = {
+  id: string;
+  created_at: string;
+  key_prefix: string;
+  key_type: string;
+  name: string;
+  user_id: string;
+  user_email: string | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+type RecentActivationRow = {
+  user_id: string;
+  user_email: string | null;
+  signup_at: string;
+  first_key_at: string | null;
+  first_call_at: string;
+  hours_signup_to_call: number;
+  first_operation: string;
+};
+
 const VISIT_PAGE_SIZE = 50;
+const API_KEY_PAGE_SIZE = 50;
 
 /** Parse days query: 1–365, or 0 for all time. Default 30. */
 function parseGrowthDays(searchParams: URLSearchParams): number {
@@ -241,6 +312,13 @@ export async function GET(request: Request) {
   const visitOffset = Number.isFinite(visitOffsetRaw)
     ? Math.max(0, visitOffsetRaw)
     : 0;
+  const keyOffsetRaw = Number.parseInt(
+    searchParams.get("keyOffset") ?? "0",
+    10,
+  );
+  const keyOffset = Number.isFinite(keyOffsetRaw)
+    ? Math.max(0, keyOffsetRaw)
+    : 0;
 
   const service = createServiceClient();
 
@@ -253,6 +331,14 @@ export async function GET(request: Request) {
     visitsRes,
     pathsRes,
     apiKeyMetricsRes,
+    apiKeysSummaryRes,
+    apiKeysCreatedOverTimeRes,
+    activationFunnelRes,
+    activationsOverTimeRes,
+    usageByKeyTypeRes,
+    recentApiKeysRes,
+    recentApiKeysCountRes,
+    recentActivationsRes,
     x402SummaryRes,
     x402ByOpRes,
     x402OverTimeRes,
@@ -282,6 +368,21 @@ export async function GET(request: Request) {
       p_limit: limit,
     }),
     service.rpc("growth_api_key_metrics", { p_days: days }),
+    service.rpc("growth_api_keys_summary", { p_days: days }),
+    service.rpc("growth_api_keys_created_over_time", { p_days: days }),
+    service.rpc("growth_activation_funnel", { p_days: days }),
+    service.rpc("growth_activations_over_time", { p_days: days }),
+    service.rpc("growth_usage_by_key_type", { p_days: days }),
+    service.rpc("growth_recent_api_keys", {
+      p_days: days,
+      p_limit: API_KEY_PAGE_SIZE,
+      p_offset: keyOffset,
+    }),
+    service.rpc("growth_recent_api_keys_count", { p_days: days }),
+    service.rpc("growth_recent_activations", {
+      p_days: days,
+      p_limit: 25,
+    }),
     service.rpc("growth_x402_summary", { p_days: days }),
     service.rpc("growth_x402_by_operation", { p_days: days }),
     service.rpc("growth_x402_over_time", { p_days: days }),
@@ -335,13 +436,35 @@ export async function GET(request: Request) {
 
   if (
     apiKeyMetricsRes.error ||
+    apiKeysSummaryRes.error ||
+    activationFunnelRes.error ||
     x402SummaryRes.error ||
     x402ByOpRes.error
   ) {
     console.error("[admin/growth] commerce", {
       apiKey: apiKeyMetricsRes.error?.message,
+      apiKeysSummary: apiKeysSummaryRes.error?.message,
+      activationFunnel: activationFunnelRes.error?.message,
       x402Summary: x402SummaryRes.error?.message,
       x402ByOp: x402ByOpRes.error?.message,
+    });
+  }
+
+  if (
+    apiKeysCreatedOverTimeRes.error ||
+    activationsOverTimeRes.error ||
+    usageByKeyTypeRes.error ||
+    recentApiKeysRes.error ||
+    recentApiKeysCountRes.error ||
+    recentActivationsRes.error
+  ) {
+    console.error("[admin/growth] api keys", {
+      createdOverTime: apiKeysCreatedOverTimeRes.error?.message,
+      activationsOverTime: activationsOverTimeRes.error?.message,
+      usageByKeyType: usageByKeyTypeRes.error?.message,
+      recentApiKeys: recentApiKeysRes.error?.message,
+      recentApiKeysCount: recentApiKeysCountRes.error?.message,
+      recentActivations: recentActivationsRes.error?.message,
     });
   }
 
@@ -388,6 +511,27 @@ export async function GET(request: Request) {
     []) as RenderJobErrorBreakdownRow[];
   const recentVisitRows = (recentVisitsRes.data ?? []) as RecentVisitRow[];
   const recentVisitsTotal = Number(recentVisitsCountRes.data ?? 0);
+
+  const apiKeysSummaryRow = Array.isArray(apiKeysSummaryRes.data)
+    ? (apiKeysSummaryRes.data[0] as ApiKeysSummaryRow | undefined)
+    : null;
+  const apiKeysCreatedOverTimeRows = (apiKeysCreatedOverTimeRes.data ??
+    []) as ApiKeysCreatedOverTimeRow[];
+  const activationFunnelRow = Array.isArray(activationFunnelRes.data)
+    ? (activationFunnelRes.data[0] as ActivationFunnelRow | undefined)
+    : null;
+  const activationsOverTimeRows = (activationsOverTimeRes.data ??
+    []) as ActivationsOverTimeRow[];
+  const usageByKeyTypeRows = (usageByKeyTypeRes.data ??
+    []) as UsageByKeyTypeRow[];
+  const recentApiKeyRows = (recentApiKeysRes.data ?? []) as RecentApiKeyRow[];
+  const recentApiKeysTotal = Number(recentApiKeysCountRes.data ?? 0);
+  const recentActivationRows = (recentActivationsRes.data ??
+    []) as RecentActivationRow[];
+
+  const distinctActiveUsers = Number(
+    apiKeysSummaryRow?.distinct_active_callers ?? 0,
+  );
 
   const lifetimeByOperation =
     (publicStatsRes.data?.by_operation as Record<string, number>) ?? {};
@@ -469,6 +613,7 @@ export async function GET(request: Request) {
       ? {
           signups: Number(summaryRow.signups),
           uniqueActive: Number(summaryRow.unique_active),
+          distinctActiveUsers,
           uniqueOperations: Number(summaryRow.unique_operations),
           avgSignupsPerDay: Number(summaryRow.avg_signups_per_day),
           periodDays: Number(summaryRow.period_days),
@@ -476,6 +621,7 @@ export async function GET(request: Request) {
       : {
           signups: 0,
           uniqueActive: 0,
+          distinctActiveUsers,
           uniqueOperations: 0,
           avgSignupsPerDay: 0,
           periodDays: days,
@@ -605,5 +751,111 @@ export async function GET(request: Request) {
       })),
     },
     lifetimeByOperation,
+    apiKeys: {
+      summary: apiKeysSummaryRow
+        ? {
+            keysCreated: Number(apiKeysSummaryRow.keys_created),
+            keysRevoked: Number(apiKeysSummaryRow.keys_revoked),
+            activeKeys: Number(apiKeysSummaryRow.active_keys),
+            neverUsedKeys: Number(apiKeysSummaryRow.never_used_keys),
+            dormantKeys30d: Number(apiKeysSummaryRow.dormant_keys_30d),
+            keysUsedInWindow: Number(apiKeysSummaryRow.keys_used_in_window),
+            secretKeys: Number(apiKeysSummaryRow.secret_keys),
+            publishableKeys: Number(apiKeysSummaryRow.publishable_keys),
+            usersWithKeys: Number(apiKeysSummaryRow.users_with_keys),
+            distinctActiveCallers: distinctActiveUsers,
+            avgKeysPerUser: Number(apiKeysSummaryRow.avg_keys_per_user),
+            medianHoursSignupToKey:
+              apiKeysSummaryRow.median_hours_signup_to_key != null
+                ? Number(apiKeysSummaryRow.median_hours_signup_to_key)
+                : null,
+            medianHoursKeyToFirstCall:
+              apiKeysSummaryRow.median_hours_key_to_first_call != null
+                ? Number(apiKeysSummaryRow.median_hours_key_to_first_call)
+                : null,
+            medianHoursSignupToFirstCall:
+              apiKeysSummaryRow.median_hours_signup_to_first_call != null
+                ? Number(apiKeysSummaryRow.median_hours_signup_to_first_call)
+                : null,
+          }
+        : {
+            keysCreated: 0,
+            keysRevoked: 0,
+            activeKeys: 0,
+            neverUsedKeys: 0,
+            dormantKeys30d: 0,
+            keysUsedInWindow: 0,
+            secretKeys: 0,
+            publishableKeys: 0,
+            usersWithKeys: 0,
+            distinctActiveCallers: 0,
+            avgKeysPerUser: 0,
+            medianHoursSignupToKey: null,
+            medianHoursKeyToFirstCall: null,
+            medianHoursSignupToFirstCall: null,
+          },
+      funnel: activationFunnelRow
+        ? {
+            signups: Number(activationFunnelRow.signups),
+            withKey: Number(activationFunnelRow.with_key),
+            withFirstCall: Number(activationFunnelRow.with_first_call),
+            blockedNoKey: Number(activationFunnelRow.blocked_no_key),
+            signupToKeyPct: Number(activationFunnelRow.signup_to_key_pct),
+            keyToCallPct: Number(activationFunnelRow.key_to_call_pct),
+            signupToCallPct: Number(activationFunnelRow.signup_to_call_pct),
+          }
+        : {
+            signups: 0,
+            withKey: 0,
+            withFirstCall: 0,
+            blockedNoKey: 0,
+            signupToKeyPct: 0,
+            keyToCallPct: 0,
+            signupToCallPct: 0,
+          },
+      createdOverTime: apiKeysCreatedOverTimeRows.map((r) => ({
+        date: String(r.event_date).slice(0, 10),
+        keysCreated: Number(r.keys_created),
+        keysRevoked: Number(r.keys_revoked),
+        keysAutoCreated: Number(r.keys_auto_created),
+        keysManualCreated: Number(r.keys_manual_created),
+      })),
+      activationsOverTime: activationsOverTimeRows.map((r) => ({
+        date: String(r.activation_date).slice(0, 10),
+        count: Number(r.activation_count),
+      })),
+      usageByKeyType: usageByKeyTypeRows.map((r) => ({
+        keyType: r.key_type,
+        callCount: Number(r.call_count),
+        creditsSum: Number(r.credits_sum),
+        uniqueKeys: Number(r.unique_keys),
+        uniqueUsers: Number(r.unique_users),
+      })),
+      recent: {
+        rows: recentApiKeyRows.map((r) => ({
+          id: r.id,
+          createdAt: r.created_at,
+          keyPrefix: r.key_prefix,
+          keyType: r.key_type,
+          name: r.name,
+          userId: r.user_id,
+          userEmail: r.user_email,
+          lastUsedAt: r.last_used_at,
+          revokedAt: r.revoked_at,
+        })),
+        total: recentApiKeysTotal,
+        limit: API_KEY_PAGE_SIZE,
+        offset: keyOffset,
+      },
+      recentActivations: recentActivationRows.map((r) => ({
+        userId: r.user_id,
+        userEmail: r.user_email,
+        signupAt: r.signup_at,
+        firstKeyAt: r.first_key_at,
+        firstCallAt: r.first_call_at,
+        hoursSignupToCall: Number(r.hours_signup_to_call),
+        firstOperation: r.first_operation,
+      })),
+    },
   });
 }

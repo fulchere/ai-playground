@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
+import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
 import { getQrUseCase, getQrUseCases } from "@/lib/pseo/data";
@@ -61,16 +61,10 @@ export default async function QrUseCasePage({ params }: Props) {
       }
     >
       <section>
-        <h2>About this use case</h2>
-        <p>{useCase.description}</p>
-        <p className="mt-4">
-          Category: <strong>{useCase.category}</strong>. Generate trackable, high-resolution QR codes
-          via API with custom colors, error correction, and SVG/PNG output.
-        </p>
-      </section>
-
-      <section className="mt-8">
         <h2>Print size guide</h2>
+        <p className="text-sm text-muted">
+          General sizing guidance for print materials — adjust for your scanner distance and error correction level.
+        </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-border">
@@ -84,6 +78,15 @@ export default async function QrUseCasePage({ params }: Props) {
             <tr className="border-b border-border/50"><td className="py-2">Billboard (5m)</td><td>50×50 cm</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section className="mt-8">
+        <h2>About this use case</h2>
+        <p>{useCase.description}</p>
+        <p className="mt-4">
+          Category: <strong>{useCase.category}</strong>. Generate trackable, high-resolution QR codes
+          via API with custom colors, error correction, and SVG/PNG output.
+        </p>
       </section>
 
       <section className="mt-8">
@@ -103,13 +106,7 @@ export default async function QrUseCasePage({ params }: Props) {
         </ul>
       </section>
 
-      <section className="mt-8">
-        <p>
-          <Link href="/tools/qr" className="text-accent hover:underline">Try QR generator</Link>
-          {" · "}
-          <Link href="/signup" className="text-accent hover:underline">Get API key</Link>
-        </p>
-      </section>
+      <UtilityCta utility="qr" refTag="qr" />
     </PageShell>
   );
 }
