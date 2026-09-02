@@ -44,4 +44,24 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npx tsx --test src/lib/gsc/search-analytics.test.ts src/lib/pseo/templates.benchmark.test.ts
+      - run: npx tsx --test src/lib/gsc/search-analytics.test.ts src/lib/pseo/templates.benchmark.test.ts src/lib/site-graph/schema.test.ts
+
+  docs-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:graph:check
+
+  benchmark-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/pseo/benchmark-run-schema.test.mjs

@@ -4,28 +4,26 @@
  *
  * Usage:
  *   FORGEKIT_API_KEY=... node bench.mjs --url https://example.com [--runs 3]
+ *   FORGEKIT_API_KEY=... node bench.mjs --corpus data/benchmark/urls-v1.json [--runs 3] [--output out.json]
  */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
-const API_URL = process.env.FORGEKIT_API_URL ?? "https://useforgekit.dev";
-const API_KEY = process.env.FORGEKIT_API_KEY;
+const DEFAULT_API_URL = "https://useforgekit.dev";
 
-function parseArgs(argv) {
-  const out = { url: "https://example.com", runs: 1, output: null };
-  for (let i = 2; i < argv.length; i++) {
-    if (argv[i] === "--url") out.url = argv[++i];
-    else if (argv[i] === "--runs") out.runs = Number(argv[++i]);
-    else if (argv[i] === "--output") out.output = argv[++i];
-  }
-  return out;
+function resolveConfig(options = {}) {
+  return {
+    apiUrl: options.apiUrl ?? process.env.FORGEKIT_API_URL ?? DEFAULT_API_URL,
+    apiKey: options.apiKey ?? process.env.FORGEKIT_API_KEY,
+    width: options.width ?? 1280,
+  };
 }
 
-async function pollJob(jobId) {
+async function pollJob(jobId, config) {
   const start = performance.now();
   for (let i = 0; i < 60; i++) {
-    const res = await fetch(`${API_URL}/api/v1/jobs/${jobId}`, {
-      headers: { Authorization: `Bearer ${API_KEY}` },
+    const res = await fetch(`${config.apiUrl}/api/v1/jobs/${jobId}`, {
+      headers: { Authorization: `Bearer ${config.apiKey}` },
     });
     const data = await res.json();
     if (data.status === "completed") {
@@ -37,56 +35,124 @@ async function pollJob(jobId) {
   throw new Error("poll timeout");
 }
 
-async function runOnce(url) {
-  const t0 = performance.now();
-  const create = await fetch(`${API_URL}/api/v1/screenshot`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ url, width: 1280 }),
-  });
-  const createMs = Math.round(performance.now() - t0);
-  if (!create.ok) {
-    throw new Error(`create failed: ${create.status} ${await create.text()}`);
+export async function runOnce(url, options = {}) {
+  const config = resolveConfig(options);
+  if (!config.apiKey) {
+    return { url, ok: false, error: "FORGEKIT_API_KEY not set" };
   }
-  const { jobId } = await create.json();
-  const poll = await pollJob(jobId);
-  return {
-    url,
-    jobId,
-    createMs,
-    totalMs: createMs + poll.ms,
-    pollMs: poll.ms,
-    resultUrl: poll.resultUrl,
+
+  try {
+    const t0 = performance.now();
+    const create = await fetch(`${config.apiUrl}/api/v1/screenshot`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ url, width: config.width }),
+    });
+    const createMs = Math.round(performance.now() - t0);
+    if (!create.ok) {
+      return {
+        url,
+        ok: false,
+        error: `create failed: ${create.status} ${await create.text()}`,
+      };
+    }
+    const { jobId } = await create.json();
+    const poll = await pollJob(jobId, config);
+    return {
+      url,
+      ok: true,
+      jobId,
+      createMs,
+      totalMs: createMs + poll.ms,
+      pollMs: poll.ms,
+      resultUrl: poll.resultUrl,
+    };
+  } catch (err) {
+    return {
+      url,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+function parseArgs(argv) {
+  const out = { url: "https://example.com", runs: 1, output: null, corpus: null };
+  for (let i = 2; i < argv.length; i++) {
+    if (argv[i] === "--url") out.url = argv[++i];
+    else if (argv[i] === "--runs") out.runs = Number(argv[++i]);
+    else if (argv[i] === "--output") out.output = argv[++i];
+    else if (argv[i] === "--corpus") out.corpus = argv[++i];
+  }
+  return out;
+}
+
+async function runCorpus(corpusPath, runs, outputPath) {
+  const corpus = JSON.parse(readFileSync(corpusPath, "utf8"));
+  const runsPerUrl = runs ?? corpus.defaults?.runsPerUrl ?? 1;
+  const results = [];
+
+  for (const entry of corpus.urls) {
+    const urlRuns = [];
+    for (let i = 0; i < runsPerUrl; i++) {
+      const result = await runOnce(entry.url);
+      urlRuns.push(result);
+      if (result.ok) {
+        console.log(`${entry.id} run ${i + 1}: ${result.totalMs}ms total`);
+      } else {
+        console.error(`${entry.id} run ${i + 1} failed: ${result.error}`);
+      }
+    }
+    results.push({ id: entry.id, url: entry.url, runs: urlRuns });
+  }
+
+  const summary = {
+    provider: "forgekit",
+    corpus: corpusPath,
+    runsPerUrl,
+    measuredAt: new Date().toISOString(),
+    results,
   };
+
+  console.log(JSON.stringify(summary, null, 2));
+  if (outputPath) writeFileSync(outputPath, JSON.stringify(summary, null, 2));
 }
 
 async function main() {
   const args = parseArgs(process.argv);
-  if (!API_KEY) {
+
+  if (args.corpus) {
+    await runCorpus(args.corpus, args.runs, args.output);
+    return;
+  }
+
+  if (!process.env.FORGEKIT_API_KEY) {
     console.error("Set FORGEKIT_API_KEY");
     process.exit(1);
   }
 
   const results = [];
   for (let i = 0; i < args.runs; i++) {
-    try {
-      results.push(await runOnce(args.url));
-      console.log(`run ${i + 1}: ${results.at(-1).totalMs}ms total`);
-    } catch (e) {
-      console.error(`run ${i + 1} failed:`, e.message);
+    const result = await runOnce(args.url);
+    results.push(result);
+    if (result.ok) {
+      console.log(`run ${i + 1}: ${result.totalMs}ms total`);
+    } else {
+      console.error(`run ${i + 1} failed: ${result.error}`);
     }
   }
 
+  const okResults = results.filter((r) => r.ok);
   const summary = {
     provider: "forgekit",
     url: args.url,
     runs: args.runs,
-    success: results.length,
-    avgTotalMs: results.length
-      ? Math.round(results.reduce((s, r) => s + r.totalMs, 0) / results.length)
+    success: okResults.length,
+    avgTotalMs: okResults.length
+      ? Math.round(okResults.reduce((s, r) => s + r.totalMs, 0) / okResults.length)
       : null,
     results,
     measuredAt: new Date().toISOString(),
@@ -94,9 +160,19 @@ async function main() {
 
   console.log(JSON.stringify(summary, null, 2));
   if (args.output) writeFileSync(args.output, JSON.stringify(summary, null, 2));
+
+  if (okResults.length === 0) process.exit(1);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const isMain =
+  process.argv[1] &&
+  resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1]);
+if (isMain) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

@@ -1,0 +1,85 @@
+name: Benchmark CI
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      corpus_version:
+        description: "Corpus version (e.g. v1)"
+        required: false
+        default: "v1"
+      runs_per_url:
+        description: "Runs per URL"
+        required: false
+        default: "3"
+
+concurrency:
+  group: benchmark-ci
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      FORGEKIT_API_KEY: ${{ secrets.FORGEKIT_BENCHMARK_API_KEY }}
+      FORGEKIT_API_URL: https://useforgekit.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate corpus
+        run: |
+          CORPUS="data/benchmark/urls-${{ github.event.inputs.corpus_version || 'v1' }}.json"
+          node -e "
+            const fs = require('fs');
+            const c = JSON.parse(fs.readFileSync(process.env.CORPUS, 'utf8'));
+            if (!c.urls?.length) throw new Error('empty corpus');
+            for (const u of c.urls) {
+              if (!u.id || !u.url) throw new Error('missing id/url: ' + JSON.stringify(u));
+            }
+            console.log('Corpus OK:', c.urls.length, 'URLs');
+          "
+        env:
+          CORPUS: data/benchmark/urls-${{ github.event.inputs.corpus_version || 'v1' }}.json
+
+      - name: Compute week label
+        id: week
+        run: |
+          WEEK=$(date -u +%G-W%V)
+          echo "week=$WEEK" >> "$GITHUB_OUTPUT"
+          echo "output=data/benchmark/runs/${WEEK}.json" >> "$GITHUB_OUTPUT"
+
+      - name: Run benchmark matrix
+        run: |
+          npm run pseo:bench-matrix -- \
+            --corpus data/benchmark/urls-${{ github.event.inputs.corpus_version || 'v1' }}.json \
+            --runs ${{ github.event.inputs.runs_per_url || '3' }} \
+            --providers forgekit \
+            --output ${{ steps.week.outputs.output }}
+
+      # Phase 1.5: benchmark-regression-gate.mjs after 2+ weekly runs
+
+      - name: Upload run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-run-${{ steps.week.outputs.week }}
+          path: ${{ steps.week.outputs.output }}
+          retention-days: 90
+
+      - name: Commit run artifact
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/benchmark/runs/
+          git diff --staged --quiet || git commit -m "chore(benchmark): weekly run ${{ steps.week.outputs.week }}"
+          git push

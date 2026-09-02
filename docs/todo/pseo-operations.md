@@ -32,7 +32,7 @@
 - [x] `buildIncomingLinkMap()` counts footer + `CommercialDiscoveryLinks` paths
 - [x] `pickSiblings()` Jaccard + corpus-order ring (PDF/integration tail orphans)
 - [x] URL Inspection priority: `best_api`, `pdf`, `integration` in `PRIORITY_TEMPLATES`
-- [x] Benchmark jitter halted — `refresh-benchmarks.mjs`, `refresh-jobs.mjs`, `pseo-refresh` cron; **Phase 0 shipped** [pseo-benchmark-phase0.md](../done/pseo-benchmark-phase0.md) (pending UI + methodology); P3-E weekly CI still open
+- [x] Benchmark jitter halted — `refresh-benchmarks.mjs`, `refresh-jobs.mjs`, `pseo-refresh` cron; **Phase 0 shipped** [pseo-benchmark-phase0.md](../done/pseo-benchmark-phase0.md) (pending UI + methodology); **Phase 1 CI shipped** [pseo-benchmark-ci-phase1.md](../done/pseo-benchmark-ci-phase1.md) (weekly ForgeKit runs; promote still open)
 - [x] Commercial discovery expansion — 10 comparisons + 10 best-api + 6 integrations on `/` + `/docs`
 - [x] Link density pass — cross-links, `EDITORIAL_LINKS.best_api`, integration sibling bumps
 - [x] `sameAs` scaffold — `organization-same-as.ts` wired to `JsonLd` (uncomment URLs when directories live)
@@ -110,6 +110,7 @@ Deferred intentionally to avoid breaking static build:
 - GSC CLI: `npm run pseo:gsc`
 - GSC regression: `npm run pseo:gsc-regression` (`--require-live` in weekly GHA)
 - Benchmark guard: `npm run pseo:refresh-benchmarks` · methodology: `/benchmarks/methodology`
+- Benchmark matrix: `npm run pseo:bench-matrix` · weekly CI: `.github/workflows/benchmark-ci.yml`
 - URL triage: `npm run pseo:url-triage` (use `NODE_ENV=development` if GSC creds are a file path)
 - Link density: `npm run pseo:link-density`
 - Orphan check: `npm run pseo:orphan-check`

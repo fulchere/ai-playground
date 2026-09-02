@@ -34,11 +34,11 @@ npm run build                              # pass (includes /benchmarks/methodol
 
 ## Deferred (P3-E follow-up)
 
-- `.github/workflows/benchmark-ci.yml` weekly matrix
+See [pseo-benchmark-ci-phase1.md](./pseo-benchmark-ci-phase1.md) for Phase 1 (weekly CI). Still open:
+
 - `scripts/pseo/promote-benchmarks.mjs` monthly promote
 - `BenchmarkTable` component + `benchmarkDatasetSchema()` JSON-LD
 - `/benchmarks/screenshot-api` landing page
-- `FORGEKIT_API_KEY` in GHA secrets
 
 ## Ops
 

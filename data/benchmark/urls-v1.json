@@ -1,21 +1,42 @@
 {
   "version": "v1",
+  "frozenAt": "2026-09-02",
   "description": "Rights-cleared public URLs for screenshot API latency benchmarking. SPA, static, and heavy-JS mix.",
+  "defaults": {
+    "viewport": { "width": 1280, "height": 720 },
+    "waitMs": 2000,
+    "format": "png",
+    "runsPerUrl": 3,
+    "timeoutMs": 60000
+  },
   "urls": [
-  {
-    "url": "https://example.com",
-    "label": "static-baseline",
-    "category": "static"
+    {
+      "id": "static-example",
+      "url": "https://example.com",
+      "tags": ["static", "baseline"],
+      "weight": 1.0
+    },
+    {
+      "id": "spa-hn",
+      "url": "https://news.ycombinator.com",
+      "tags": ["dynamic", "news"],
+      "weight": 1.0
+    },
+    {
+      "id": "spa-github",
+      "url": "https://github.com",
+      "tags": ["spa", "heavy-js"],
+      "weight": 1.0
+    }
+  ],
+  "providers": {
+    "forgekit": {
+      "adapter": "forgekit",
+      "env": ["FORGEKIT_API_KEY", "FORGEKIT_API_URL"]
+    }
   },
-  {
-    "url": "https://news.ycombinator.com",
-    "label": "text-heavy",
-    "category": "news"
-  },
-  {
-    "url": "https://github.com",
-    "label": "spa-heavy",
-    "category": "spa"
+  "aggregation": {
+    "method": "weighted_median",
+    "reportMetrics": ["p50", "p95", "success_rate"]
   }
-  ]
 }

@@ -9,6 +9,7 @@ const ADMIN_NAV = [
   { href: "/dashboard/admin", label: "Users", exact: true },
   { href: "/dashboard/admin/fraud", label: "Fraud log" },
   { href: "/dashboard/pseo", label: "pSEO ops" },
+  { href: "/dashboard/map", label: "Site graph" },
 ] as const;
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {

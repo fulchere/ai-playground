@@ -15,8 +15,9 @@
 | DB benchmark refresh | `GET /api/cron/pseo-refresh` - Sunday 06:00 UTC |
 | IndexNow | `INDEXNOW_KEY` env, rewrite `/:key.txt` → `/api/indexnow-key`, publish-batch ping, deploy cron `/api/cron/pseo-indexnow`, GHA [indexnow-deploy.yml](../../.github/workflows/indexnow-deploy.yml) |
 | Vercel env sync | `npm run pseo:setup-vercel-env` |
-| JSON corpus refresh | `.github/workflows/pseo-refresh.yml` (monthly benchmarks, weekly screenshot metadata) |
+| JSON corpus refresh | `.github/workflows/pseo-refresh.yml` (weekly screenshot metadata) |
 | Weekly GSC regression CI | `.github/workflows/pseo-gsc-weekly.yml` (Mon 09:00 UTC), `npm run pseo:gsc-regression`, PR unit tests in `pseo-ci.yml` |
+| Weekly benchmark CI | `.github/workflows/benchmark-ci.yml` (Mon 08:00 UTC), `npm run pseo:bench-matrix`, secret `FORGEKIT_BENCHMARK_API_KEY` |
 
 ## Env vars
 
@@ -25,6 +26,7 @@
 - `CRUX_API_KEY` - optional origin-level Core Web Vitals on `/dashboard/pseo`
 - `CRON_SECRET` - protects `/api/cron/*`
 - `INDEXNOW_KEY` - IndexNow verification
+- `FORGEKIT_BENCHMARK_API_KEY` - GitHub Actions only; maps to `FORGEKIT_API_KEY` in benchmark-ci workflow
 
 ## Verification
 
@@ -38,6 +40,13 @@ npm run cron:test -- pseo-indexnow --prod
 # GSC regression gate (local; skips without GOOGLE_SERVICE_ACCOUNT_JSON)
 npm run pseo:gsc-regression
 npm run pseo:gsc-regression -- --require-live
+
+# Benchmark schema (no API key)
+node scripts/pseo/benchmark-run-schema.test.mjs
+
+# Benchmark matrix (local; requires FORGEKIT_API_KEY)
+FORGEKIT_API_KEY=... npm run pseo:bench-matrix -- \
+  --corpus data/benchmark/urls-v1.json --runs 1 --providers forgekit --output /tmp/bench-run.json
 
 # Unit tests (PR CI)
 npx tsx --test src/lib/gsc/search-analytics.test.ts

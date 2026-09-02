@@ -34,3 +34,14 @@ Strategy lives in playbooks; status lives in `done/` and `todo/`. See [`docs/REA
 - Done record: `docs/done/pseo-platform-and-seed.md`
 - Backlog: `docs/todo/pseo-operations.md`
 - Seed verification: `npm run pseo:seed -- --dry-run`, `npm run pseo:orphan-check`
+
+## Site capability graph
+
+After structural changes to `docs/`, `PRODUCT.md`, or pSEO segment registries, refresh the derived graph:
+
+```bash
+npm run docs:graph          # write data/site-graph/graph.json
+npm run docs:graph:check    # compile + validate (CI)
+```
+
+Interactive admin explorer: `/dashboard/map`
