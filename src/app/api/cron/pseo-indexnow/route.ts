@@ -3,8 +3,6 @@ import { sendGscOpsAlert } from "@/lib/alerts/gsc-alerts";
 import { isCronAuthorized } from "@/lib/cron/auth";
 import { pingDeployIndexNow } from "@/lib/pseo/indexnow-deploy";
 
-export const dynamic = "force-dynamic";
-
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
