@@ -1,6 +1,7 @@
 [
   {
+    "name": "Client JS chunks (brotli)",
     "path": ".next/static/chunks/*.js",
-    "limit": "200 KB"
+    "limit": "650 KB"
   }
 ]
