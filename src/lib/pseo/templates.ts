@@ -290,6 +290,165 @@ print(res.json())`;
 const data = await res.json();`;
 }
 
+const PDF_API = "https://useforgekit.dev/api/v1/pdf";
+
+export function pdfCodeExample(slug: string): string {
+  const pilots: Record<string, string> = {
+    "html-to-pdf": `# Render inline HTML to PDF
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "html": "<html><head><style>@page { margin: 1in; }</style></head><body><h1>Invoice</h1><p>Line items...</p></body></html>",
+    "format": "A4"
+  }'`,
+    "url-to-pdf": `# Capture a public URL as PDF (headless Chrome + JS)
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com/report", "format": "A4", "blockAds": true}'`,
+    "markdown-to-pdf": `# Pipeline: render Markdown to HTML, then POST html
+# const html = markdownToHtml(mdSource);
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"html": "<article><h1>Release notes</h1><pre><code>npm install</code></pre></article>", "format": "A4"}'`,
+    "docx-to-pdf": `# Pipeline: convert DOCX to HTML (LibreOffice/pandoc), host or inline
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://cdn.example.com/exports/contract.html", "format": "Letter"}'`,
+    "csv-to-pdf": `# Pipeline: build an HTML table from CSV rows, POST html
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"html": "<table><tr><th>SKU</th><th>Qty</th></tr><tr><td>A1</td><td>12</td></tr></table>", "format": "A4"}'`,
+    "json-to-pdf": `# Wrap pretty-printed JSON in HTML for readable PDF reports
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"html": "<pre style=\\"font-family:monospace\\">{\\"status\\":\\"ok\\",\\"count\\":42}</pre>", "format": "A4"}'`,
+    "xml-to-pdf": `# Host transformed XML-as-HTML or inline escaped markup
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://reports.example.com/feed/summary.html", "format": "A4"}'`,
+    "pptx-to-pdf": `# Pipeline: export slides to HTML (or PDF host page), then url capture
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://slides.example.com/deck-q3/", "format": "A4"}'`,
+    "xlsx-to-pdf": `# Pipeline: render sheet range to HTML table, POST html
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"html": "<h1>Q3 Revenue</h1><table><tr><td>North</td><td>$1.2M</td></tr></table>", "format": "A4"}'`,
+    "email-to-pdf": `# Archive email HTML body (inline styles preserved)
+curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"html": "<div><p>Hi team,</p><p>See attached summary below.</p></div>", "format": "A4"}'`,
+  };
+  if (pilots[slug]) return pilots[slug];
+  return `curl -X POST ${PDF_API} \\
+  -H "Authorization: Bearer fk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com", "format": "A4"}'`;
+}
+
+const PDF_SLUG_MARKERS: Record<string, string[]> = {
+  "html-to-pdf": ['"html":'],
+  "url-to-pdf": ['"url":', "blockAds"],
+  "markdown-to-pdf": ["Pipeline:", '"html":'],
+  "docx-to-pdf": ["Pipeline:", '"url":'],
+  "csv-to-pdf": ["Pipeline:", "<table>"],
+  "json-to-pdf": ["<pre"],
+  "xml-to-pdf": ["Pipeline:", '"url":'],
+  "pptx-to-pdf": ["Pipeline:", '"url":'],
+  "xlsx-to-pdf": ["Pipeline:", "<table>"],
+  "email-to-pdf": ['"html":', "email"],
+};
+
+export function isGenericPdfCodeExample(slug: string): boolean {
+  const code = pdfCodeExample(slug);
+  const markers = PDF_SLUG_MARKERS[slug];
+  if (!markers) return code.includes('"url": "https://example.com"') && !code.includes("Pipeline:");
+  return !markers.every((m) => code.includes(m));
+}
+
+export function pdfUseCases(slug: string, format: string): string[] {
+  const cases: Record<string, string[]> = {
+    "html-to-pdf": [
+      "Invoice and receipt generation from server-rendered HTML",
+      "Certificate and letter PDFs with custom CSS",
+      "Batch document rendering from templating engines",
+      "Agent-generated reports via MCP pdf tools",
+    ],
+    "url-to-pdf": [
+      "Archive marketing landing pages with JavaScript widgets",
+      "Compliance snapshots of authenticated public dashboards",
+      "Scheduled captures of competitor pricing pages",
+      "Print-ready exports of SPA admin consoles",
+    ],
+    "markdown-to-pdf": [
+      "Developer docs and README exports for customers",
+      "Release notes PDFs from CI markdown artifacts",
+      "Internal wiki pages rendered for offline review",
+      "Technical spec handoffs with code blocks preserved",
+    ],
+    "docx-to-pdf": [
+      "Contract PDFs after DOCX-to-HTML conversion in your pipeline",
+      "Legal document archival from Word exports",
+      "HR policy packets distributed as PDF",
+      "Proposal generation from templated Word files",
+    ],
+    "csv-to-pdf": [
+      "Tabular sales reports from CSV ETL output",
+      "Inventory snapshots for warehouse teams",
+      "Finance close packs from spreadsheet extracts",
+      "Data shareouts with print-friendly layouts",
+    ],
+    "json-to-pdf": [
+      "API audit logs formatted for compliance review",
+      "Configuration dumps for change-management records",
+      "Webhook payload archives in human-readable PDF",
+      "Debug bundles attached to support tickets",
+    ],
+    "xml-to-pdf": [
+      "Enterprise feed summaries rendered for stakeholders",
+      "Legacy XML report distribution as PDF",
+      "Schema-validated document exports",
+      "Regulatory filing previews before submission",
+    ],
+    "pptx-to-pdf": [
+      "Slide deck distribution after HTML export",
+      "Investor update PDFs from presentation sources",
+      "Training material archives",
+      "Sales enablement packets from slide libraries",
+    ],
+    "xlsx-to-pdf": [
+      "Financial statement PDFs from sheet exports",
+      "Budget workbooks shared as read-only PDF",
+      "Ops metrics tables from Excel extracts",
+      "Board reporting packs with formatted tables",
+    ],
+    "email-to-pdf": [
+      "Customer communication archival",
+      "Support thread PDFs for CRM records",
+      "Newsletter snapshots for compliance",
+      "Transactional email proof-of-delivery",
+    ],
+  };
+  return (
+    cases[slug] ?? [
+      `Automated ${format} to PDF generation pipelines`,
+      "Invoice and document archival",
+      "Scheduled PDF exports in CI/CD workflows",
+      "Agent-driven document creation via MCP tools",
+    ]
+  );
+}
+
 export function integrationQuickStart(slug: string, name: string, category: string): string {
   const pilots: Record<string, string> = {
     nextjs: `// app/api/screenshot/route.ts

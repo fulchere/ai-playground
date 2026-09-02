@@ -10,7 +10,7 @@ import {
   type SeedBundle,
 } from "./seed-mappers";
 import { COMMERCIAL_TEMPLATES, MID_INTENT_TEMPLATES } from "./template-priority";
-import { isGenericIntegrationQuickStart } from "./templates";
+import { isGenericIntegrationQuickStart, isGenericPdfCodeExample } from "./templates";
 import type { BestApiEntry, Competitor, Integration, PdfFormat, QrUseCase, ScreenshotTarget } from "./types";
 
 export const T0_TEMPLATES = new Set<string>([
@@ -66,6 +66,12 @@ function bestApiForPath(path: string): BestApiEntry | undefined {
   );
 }
 
+function pdfForPath(path: string): PdfFormat | undefined {
+  const m = path.match(/^\/pdf\/([^/]+)$/);
+  if (!m) return undefined;
+  return (pdfFormatsJson as PdfFormat[]).find((f) => f.slug === m[1]);
+}
+
 export function auditLeaderPage(
   path: string,
   bundle: SeedBundle,
@@ -88,18 +94,23 @@ export function auditLeaderPage(
 
   const integration = integrationForPath(path);
   const bestApi = bestApiForPath(path);
+  const pdf = pdfForPath(path);
   const hasFaqs = Boolean(
-    (integration?.faqs?.length ?? 0) > 0 || (bestApi?.faqs?.length ?? 0) > 0,
+    (integration?.faqs?.length ?? 0) > 0 ||
+      (bestApi?.faqs?.length ?? 0) > 0 ||
+      (pdf?.faqs?.length ?? 0) > 0,
   );
-  if (!hasFaqs && (template === "integration" || template === "best_api")) {
+  if (!hasFaqs && (template === "integration" || template === "best_api" || template === "pdf")) {
     gaps.push("missing_faqs");
   }
 
   const usesGenericFallback = integration
     ? isGenericIntegrationQuickStart(integration.slug, integration.name, integration.category)
-    : false;
+    : pdf
+      ? isGenericPdfCodeExample(pdf.slug)
+      : false;
   if (usesGenericFallback) {
-    gaps.push("generic_quick_start");
+    gaps.push(integration ? "generic_quick_start" : "generic_pdf_example");
   }
 
   return {
@@ -128,6 +139,9 @@ export function suggestedActions(audit: LeaderAudit): string[] {
   }
   if (audit.gaps.includes("generic_quick_start")) {
     actions.push("Add slug-specific integrationQuickStart override in templates.ts");
+  }
+  if (audit.gaps.includes("generic_pdf_example")) {
+    actions.push("Add slug-specific pdfCodeExample override in templates.ts");
   }
   if (audit.gaps.some((g) => g.startsWith("data_points:"))) {
     actions.push("Ensure seed-mappers emit 8 PageDataPointRow keys; re-seed");

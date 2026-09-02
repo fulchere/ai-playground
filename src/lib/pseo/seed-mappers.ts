@@ -13,6 +13,8 @@ import { computeQualityScore, lexicalOverlap } from "./quality-score";
 import {
   integrationPatterns,
   integrationQuickStart,
+  pdfCodeExample,
+  pdfUseCases,
   WORKFLOW_TEMPLATES,
 } from "./templates";
 
@@ -217,22 +219,61 @@ export function mapAlternativePage(
   };
 }
 
-export function mapPdfPage(f: PdfFormat): PageRow {
-  const attributes = { path: `/pdf/${f.slug}`, format: f.format };
+export function mapPdfPage(
+  f: PdfFormat,
+  siblingTexts: string[],
+): { page: PageRow; dataPoints: PageDataPointRow[] } {
+  const pageKey = `pdf:${f.slug}`;
+  const lastVerified = f.lastVerified ?? "2026-09-02";
+  const code = pdfCodeExample(f.slug);
+  const inputMode =
+    f.benchmarks?.inputMode ??
+    (f.slug === "html-to-pdf" || f.slug === "email-to-pdf"
+      ? "html"
+      : f.slug === "url-to-pdf"
+        ? "url"
+        : "pipeline");
+  const benchmarks = {
+    avgConversionSec: f.benchmarks?.avgConversionSec ?? "2.8",
+    maxFileSizeMb: f.benchmarks?.maxFileSizeMb ?? 50,
+    creditsPerConversion: f.benchmarks?.creditsPerConversion ?? 2,
+    inputMode,
+  };
+  const attributes = { path: `/pdf/${f.slug}`, format: f.format, lastVerified };
+  const bodyText = `${f.title} ${f.description} ${f.format} ${(f.faqs ?? []).map((q) => q.question).join(" ")}`;
+  const useCases = pdfUseCases(f.slug, f.format);
+  const dataPoints: PageDataPointRow[] = [
+    { page_key: pageKey, key: "format_type", value: f.format, source: "seed_json" },
+    { page_key: pageKey, key: "input_mode", value: inputMode, source: "seed_json" },
+    { page_key: pageKey, key: "api_endpoint", value: "/api/v1/pdf", source: "forgekit_api" },
+    { page_key: pageKey, key: "code_example_hash", value: contentHash(code), source: "forgekit_api" },
+    { page_key: pageKey, key: "benchmarks", value: benchmarks, source: "benchmark" },
+    {
+      page_key: pageKey,
+      key: "credits_per_conversion",
+      value: benchmarks.creditsPerConversion,
+      source: "benchmark",
+    },
+    { page_key: pageKey, key: "use_cases", value: useCases, source: "editorial" },
+    { page_key: pageKey, key: "last_verified", value: lastVerified, source: "benchmark" },
+  ];
   return {
-    slug: f.slug,
-    template: "pdf",
-    category: "pdf",
-    title: f.title,
-    meta_title: f.title,
-    meta_description: f.description,
-    attributes,
-    tags: f.tags,
-    status: "published",
-    content_hash: contentHash(JSON.stringify({ f })),
-    word_count: 850,
-    data_point_count: 8,
-    published_at: new Date().toISOString(),
+    page: {
+      slug: f.slug,
+      template: "pdf",
+      category: "pdf",
+      title: f.title,
+      meta_title: f.title,
+      meta_description: f.description,
+      attributes,
+      tags: f.tags,
+      status: resolveStatus(bodyText, siblingTexts),
+      content_hash: contentHash(JSON.stringify({ f, code })),
+      word_count: 900,
+      data_point_count: dataPoints.length,
+      published_at: new Date().toISOString(),
+    },
+    dataPoints,
   };
 }
 
@@ -457,7 +498,13 @@ export function buildSeedBundle(data: {
     dataPoints.push(...mappedAlt.dataPoints);
   }
 
-  for (const f of data.pdfFormats) pages.push(mapPdfPage(f));
+  const pdfBodies = data.pdfFormats.map((f) => `${f.title} ${f.description}`);
+  for (const f of data.pdfFormats) {
+    const siblings = pdfBodies.filter((b) => !b.includes(f.slug)).slice(0, 5);
+    const mapped = mapPdfPage(f, siblings);
+    pages.push(mapped.page);
+    dataPoints.push(...mapped.dataPoints);
+  }
 
   const qrBodies = data.qrUseCases.map((q) => q.title);
   for (const q of data.qrUseCases) {

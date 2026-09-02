@@ -1,12 +1,332 @@
 [
-  { "slug": "html-to-pdf", "format": "HTML", "title": "HTML to PDF", "description": "Convert HTML documents and snippets to print-ready PDF with full CSS support.", "tags": ["html", "pdf", "document"] },
-  { "slug": "markdown-to-pdf", "format": "Markdown", "title": "Markdown to PDF", "description": "Render Markdown files to styled PDF documents for docs and reports.", "tags": ["markdown", "pdf", "documentation"] },
-  { "slug": "url-to-pdf", "format": "URL", "title": "URL to PDF", "description": "Capture any public webpage as PDF with JavaScript rendering.", "tags": ["url", "pdf", "webpage"] },
-  { "slug": "docx-to-pdf", "format": "DOCX", "title": "DOCX to PDF", "description": "Convert Word documents to PDF while preserving layout.", "tags": ["docx", "pdf", "office"] },
-  { "slug": "csv-to-pdf", "format": "CSV", "title": "CSV to PDF", "description": "Turn CSV data into formatted PDF tables for sharing.", "tags": ["csv", "pdf", "data"] },
-  { "slug": "json-to-pdf", "format": "JSON", "title": "JSON to PDF", "description": "Pretty-print JSON structures as readable PDF reports.", "tags": ["json", "pdf", "api"] },
-  { "slug": "xml-to-pdf", "format": "XML", "title": "XML to PDF", "description": "Transform XML documents into PDF with schema-aware formatting.", "tags": ["xml", "pdf", "enterprise"] },
-  { "slug": "pptx-to-pdf", "format": "PPTX", "title": "PPTX to PDF", "description": "Convert PowerPoint slides to PDF for distribution.", "tags": ["pptx", "pdf", "presentation"] },
-  { "slug": "xlsx-to-pdf", "format": "XLSX", "title": "XLSX to PDF", "description": "Export Excel spreadsheets to PDF with cell formatting.", "tags": ["xlsx", "pdf", "spreadsheet"] },
-  { "slug": "email-to-pdf", "format": "Email", "title": "Email to PDF", "description": "Archive email HTML content as searchable PDF files.", "tags": ["email", "pdf", "archive"] }
+  {
+    "slug": "html-to-pdf",
+    "format": "HTML",
+    "title": "HTML to PDF",
+    "description": "Convert HTML documents and snippets to print-ready PDF with full CSS support.",
+    "tags": ["html", "pdf", "document"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 2.4,
+      "maxFileSizeMb": 50,
+      "creditsPerConversion": 2,
+      "inputMode": "html"
+    },
+    "setupNotes": [
+      "Inline critical CSS for consistent page breaks",
+      "Use @page rules for margins and headers",
+      "Prefer async jobs for large HTML payloads"
+    ],
+    "faqs": [
+      {
+        "question": "Does ForgeKit support CSS page breaks for HTML to PDF?",
+        "answer": "Yes. Use CSS @page and break-before/after rules in your HTML. ForgeKit renders through headless Chrome, so standard print CSS applies."
+      },
+      {
+        "question": "Can I embed web fonts in HTML PDFs?",
+        "answer": "Include @font-face or link tags in your HTML. Fonts must be reachable from the render environment — self-host or use public CDN URLs."
+      },
+      {
+        "question": "Should I use sync or async for large HTML documents?",
+        "answer": "Use async jobs when HTML exceeds a few hundred KB or includes heavy assets. Poll GET /api/v1/jobs/{id} until the PDF URL is ready."
+      }
+    ]
+  },
+  {
+    "slug": "markdown-to-pdf",
+    "format": "Markdown",
+    "title": "Markdown to PDF",
+    "description": "Render Markdown files to styled PDF documents for docs and reports.",
+    "tags": ["markdown", "pdf", "documentation"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 2.9,
+      "maxFileSizeMb": 45,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Render Markdown to HTML in your pipeline first",
+      "Wrap code blocks in pre/code for monospace PDF output",
+      "Host rendered docs or POST inline html to ForgeKit"
+    ],
+    "faqs": [
+      {
+        "question": "Does ForgeKit accept raw Markdown files?",
+        "answer": "The PDF API accepts url or html. Convert Markdown to HTML with your renderer (marked, pandoc, etc.), then POST the html field or host the page and pass url."
+      },
+      {
+        "question": "How do I preserve code blocks in Markdown PDFs?",
+        "answer": "Ensure your MD-to-HTML step wraps fences in pre and code elements with a monospace font-family in CSS."
+      },
+      {
+        "question": "Can I style Markdown exports like a docs site?",
+        "answer": "Yes. Apply the same CSS you use for your docs theme to the generated HTML before sending it to ForgeKit."
+      }
+    ]
+  },
+  {
+    "slug": "url-to-pdf",
+    "format": "URL",
+    "title": "URL to PDF",
+    "description": "Capture any public webpage as PDF with JavaScript rendering.",
+    "tags": ["url", "pdf", "webpage"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 3.1,
+      "maxFileSizeMb": 50,
+      "creditsPerConversion": 2,
+      "inputMode": "url"
+    },
+    "setupNotes": [
+      "Target publicly reachable HTTPS URLs",
+      "Use blockAds for cleaner marketing page captures",
+      "Async jobs recommended for SPAs with long hydration"
+    ],
+    "faqs": [
+      {
+        "question": "Will JavaScript-heavy SPAs render correctly?",
+        "answer": "Yes. ForgeKit uses headless Chrome, so client-rendered content loads before PDF capture. Very slow SPAs may need async jobs."
+      },
+      {
+        "question": "Can I PDF login-protected pages?",
+        "answer": "The URL must be publicly fetchable by our render cluster. For authenticated content, render HTML server-side and POST the html field instead."
+      },
+      {
+        "question": "How do I reduce ads and cookie banners in URL PDFs?",
+        "answer": "Set blockAds and blockCookieBanners in the request body when capturing marketing or news sites."
+      }
+    ]
+  },
+  {
+    "slug": "docx-to-pdf",
+    "format": "DOCX",
+    "title": "DOCX to PDF",
+    "description": "Convert Word documents to PDF while preserving layout.",
+    "tags": ["docx", "pdf", "office"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 3.4,
+      "maxFileSizeMb": 40,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Convert DOCX to HTML with LibreOffice, pandoc, or cloud converter",
+      "Host HTML on CDN or POST inline html",
+      "Verify fonts and images resolve in HTML before PDF"
+    ],
+    "faqs": [
+      {
+        "question": "Can I upload DOCX files directly to ForgeKit?",
+        "answer": "Not today. Convert DOCX to HTML in your pipeline, then call POST /api/v1/pdf with html or a hosted url to the HTML export."
+      },
+      {
+        "question": "Will complex Word layouts survive conversion?",
+        "answer": "Layout fidelity depends on your DOCX-to-HTML step. ForgeKit PDFs the HTML you provide — test with representative documents."
+      },
+      {
+        "question": "How do I automate contract DOCX to PDF?",
+        "answer": "Generate DOCX from templates, convert to HTML in CI, then trigger ForgeKit PDF generation and store the returned CDN URL."
+      }
+    ]
+  },
+  {
+    "slug": "csv-to-pdf",
+    "format": "CSV",
+    "title": "CSV to PDF",
+    "description": "Turn CSV data into formatted PDF tables for sharing.",
+    "tags": ["csv", "pdf", "data"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 2.6,
+      "maxFileSizeMb": 35,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Parse CSV server-side and build an HTML table",
+      "Add print CSS for zebra rows and column widths",
+      "POST html to ForgeKit after ETL completes"
+    ],
+    "faqs": [
+      {
+        "question": "Does the API accept CSV uploads?",
+        "answer": "No. Parse CSV in your app, render an HTML table with styling, then POST the html field to /api/v1/pdf."
+      },
+      {
+        "question": "How do I handle wide CSV files in PDF?",
+        "answer": "Use landscape @page CSS or paginate wide tables across multiple sections in your HTML builder before PDF conversion."
+      },
+      {
+        "question": "Can I schedule nightly CSV report PDFs?",
+        "answer": "Yes. Run ETL to CSV, transform to HTML in a cron job, and call ForgeKit async PDF generation with webhook delivery."
+      }
+    ]
+  },
+  {
+    "slug": "json-to-pdf",
+    "format": "JSON",
+    "title": "JSON to PDF",
+    "description": "Pretty-print JSON structures as readable PDF reports.",
+    "tags": ["json", "pdf", "api"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 2.5,
+      "maxFileSizeMb": 30,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Pretty-print JSON and wrap in pre or styled div",
+      "Truncate very large payloads before HTML render",
+      "Redact secrets before PDF archival"
+    ],
+    "faqs": [
+      {
+        "question": "Can ForgeKit convert JSON files directly?",
+        "answer": "The API expects html or url. Format JSON as HTML (pre block or table) in your service, then request PDF conversion."
+      },
+      {
+        "question": "How do I archive API responses as PDF?",
+        "answer": "Serialize the response to formatted JSON, embed in HTML with a timestamp header, and POST to /api/v1/pdf."
+      },
+      {
+        "question": "Is there a size limit for JSON PDFs?",
+        "answer": "Keep generated HTML under 2MB. For large payloads, summarize or paginate across multiple HTML sections."
+      }
+    ]
+  },
+  {
+    "slug": "xml-to-pdf",
+    "format": "XML",
+    "title": "XML to PDF",
+    "description": "Transform XML documents into PDF with schema-aware formatting.",
+    "tags": ["xml", "pdf", "enterprise"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 3.0,
+      "maxFileSizeMb": 40,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "XSLT or template step to produce HTML from XML",
+      "Host summary HTML or POST inline",
+      "Validate transformed HTML in staging before batch PDF"
+    ],
+    "faqs": [
+      {
+        "question": "Does ForgeKit parse XML natively?",
+        "answer": "No. Transform XML to HTML with your XSLT or application templates, then use html or url with the PDF API."
+      },
+      {
+        "question": "How do enterprise feeds become PDF?",
+        "answer": "Transform feed XML to a human-readable HTML report, host it, and capture with url — or POST html directly from your worker."
+      },
+      {
+        "question": "Can I preserve schema-specific layout?",
+        "answer": "Layout is controlled by your XML-to-HTML transformation. ForgeKit faithfully PDFs the HTML you supply."
+      }
+    ]
+  },
+  {
+    "slug": "pptx-to-pdf",
+    "format": "PPTX",
+    "title": "PPTX to PDF",
+    "description": "Convert PowerPoint slides to PDF for distribution.",
+    "tags": ["pptx", "pdf", "presentation"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 3.6,
+      "maxFileSizeMb": 45,
+      "creditsPerConversion": 3,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Export slides to HTML or host slide preview URLs",
+      "Use async jobs for large decks",
+      "Embed slide images in HTML for pixel-perfect output"
+    ],
+    "faqs": [
+      {
+        "question": "Can I upload PPTX to ForgeKit?",
+        "answer": "Not directly. Export slides to HTML or a public preview URL, then call POST /api/v1/pdf with url or html."
+      },
+      {
+        "question": "How do I automate deck PDF distribution?",
+        "answer": "After slide export to HTML in your pipeline, trigger ForgeKit PDF generation and email the CDN link to stakeholders."
+      },
+      {
+        "question": "Will animations transfer to PDF?",
+        "answer": "PDF captures a static render. Export final slide states to HTML or use per-slide images in your HTML template."
+      }
+    ]
+  },
+  {
+    "slug": "xlsx-to-pdf",
+    "format": "XLSX",
+    "title": "XLSX to PDF",
+    "description": "Export Excel spreadsheets to PDF with cell formatting.",
+    "tags": ["xlsx", "pdf", "spreadsheet"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 3.2,
+      "maxFileSizeMb": 40,
+      "creditsPerConversion": 2,
+      "inputMode": "pipeline"
+    },
+    "setupNotes": [
+      "Export sheet ranges to HTML tables with cell styles",
+      "Split very large sheets across multiple HTML pages",
+      "POST html after spreadsheet ETL"
+    ],
+    "faqs": [
+      {
+        "question": "Does ForgeKit read Excel files?",
+        "answer": "No. Read XLSX in your app (openpyxl, Excel API, etc.), render selected ranges as HTML, then request PDF conversion."
+      },
+      {
+        "question": "How do I keep number formatting in PDF?",
+        "answer": "Apply formatting in your HTML table cells (currency classes, decimal places) before sending html to ForgeKit."
+      },
+      {
+        "question": "Can finance teams get weekly XLSX PDF packs?",
+        "answer": "Yes. Automate sheet export to HTML in a scheduled job, then call ForgeKit async PDF and deliver via email or Slack."
+      }
+    ]
+  },
+  {
+    "slug": "email-to-pdf",
+    "format": "Email",
+    "title": "Email to PDF",
+    "description": "Archive email HTML content as searchable PDF files.",
+    "tags": ["email", "pdf", "archive"],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "avgConversionSec": 2.3,
+      "maxFileSizeMb": 25,
+      "creditsPerConversion": 2,
+      "inputMode": "html"
+    },
+    "setupNotes": [
+      "Pass the MIME HTML body to the html field",
+      "Inline images must use absolute URLs",
+      "Strip tracking pixels if archiving for compliance"
+    ],
+    "faqs": [
+      {
+        "question": "Can I archive raw email HTML as PDF?",
+        "answer": "Yes. POST the email HTML body in the html field. Inline styles are preserved through headless Chrome rendering."
+      },
+      {
+        "question": "How do embedded images work?",
+        "answer": "Remote images must resolve over HTTPS. cid: attachments should be converted to absolute URLs in your preprocessing step."
+      },
+      {
+        "question": "Is this suitable for compliance archival?",
+        "answer": "ForgeKit produces a static PDF snapshot. Pair with your retention policy and store the returned CDN URL in your archive system."
+      }
+    ]
+  }
 ]

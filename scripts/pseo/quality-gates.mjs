@@ -4,6 +4,7 @@
  * Usage: node scripts/pseo/quality-gates.mjs --slug screenshots/google-com
  */
 import { readFileSync, existsSync } from "fs";
+import { execSync } from "child_process";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -34,10 +35,10 @@ function computeScore(input) {
   for (const s of input.siblingTexts ?? []) {
     maxOverlap = Math.max(maxOverlap, lexicalOverlap(input.bodyText ?? "", s));
   }
-  gates.uniqueness = maxOverlap <= 0.85;
+  gates.uniqueness = maxOverlap <= 0.6;
   const passed = Object.values(gates).every(Boolean);
   const score = Math.round(Object.values(gates).filter(Boolean).length / Object.keys(gates).length * 100);
-  return { passed, score, gates, recommendation: maxOverlap > 0.85 ? "noindex" : passed ? "publish" : "reject" };
+  return { passed, score, gates, recommendation: maxOverlap > 0.6 ? "noindex" : passed ? "publish" : "reject" };
 }
 
 const args = process.argv.slice(2);
@@ -66,6 +67,23 @@ if (!slug) {
 }
 
 console.log(`Validating slug: ${slug}`);
+
+if (slug.startsWith("pdf/")) {
+  const pagePath = `/pdf/${slug.slice(4)}`;
+  try {
+    const out = execSync(
+      `npx tsx -e "import { buildAuditSeedBundle, auditLeaderPage } from './src/lib/pseo/enrich-audit.ts'; const a = auditLeaderPage('${pagePath}', buildAuditSeedBundle()); console.log(JSON.stringify({ passed: !a.underEnriched, dataPointCount: a.dataPointCount, gaps: a.gaps }));"`,
+      { cwd: root, encoding: "utf8" },
+    );
+    const result = JSON.parse(out.trim());
+    console.log(JSON.stringify(result, null, 2));
+    process.exit(result.passed ? 0 : 1);
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  }
+}
+
 const result = computeScore({
   slug,
   wordCount: 900,

@@ -26,10 +26,26 @@ npm run pseo:orphan-check                           # PASSED
 npm run build                                       # pass
 ```
 
-**Enrich output (GSC unavailable, fallback leaders):** 6 leaders audited; `/integrations/nextjs` and `/best-api/screenshot-api/nodejs` meet 8 data-point + FAQ floor; `/pdf/html-to-pdf` flagged `data_points:0/8` (pdf mapper still page-only — P3 scope).
+**Enrich output (GSC unavailable, fallback leaders):** All 6 fallback leaders pass; PDF gap closed in follow-up (see PDF format enrichment section below).
 
 ## Ops
 
 - Alert emails to `PSEO_OPS_EMAIL` when crawled-not-indexed rate exceeds 5% on inspected sample (min 20 URLs).
 - Runbook in alert body: `npm run pseo:url-triage`, `npm run pseo:enrich`, check `/dashboard/pseo`.
 - Full 100-integration enrich deferred to P3-0; this sprint ships leader floor + audit tooling only.
+
+## PDF format enrichment (2026-09-02 follow-up)
+
+All **10** `/pdf/*` spokes now emit 8 `page_data_points` keys via `mapPdfPage`, with format-specific `pdfCodeExample()`, 3 FAQs each in `pdf-formats.json`, and JSON-driven benchmarks on the page component.
+
+### Verification
+
+```bash
+npm run pseo:seed -- --dry-run    # 9736 data points (+80 vs prior)
+npm run pseo:enrich               # underEnriched: [] (includes /pdf/html-to-pdf)
+npm run pseo:validate -- --slug pdf/html-to-pdf   # passed: true, dataPointCount: 8
+npm run pseo:orphan-check         # PASSED
+npm run build                     # pass
+```
+
+**Note:** Live `npm run pseo:seed` may fail until Supabase `page_template` enum includes `workflow` (pre-existing from workflow mapper work). Dry-run and static pages are unaffected.

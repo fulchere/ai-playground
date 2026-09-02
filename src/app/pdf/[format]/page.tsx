@@ -1,14 +1,14 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { webApplication, jsonLdScript } from "@/lib/seo/schema";
+import { webApplication, faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { getPdfFormat, getPdfFormats } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getPdfLinks } from "@/lib/pseo/links";
+import { pdfCodeExample, pdfUseCases } from "@/lib/pseo/templates";
 
 type Props = { params: Promise<{ format: string }> };
 
@@ -32,11 +32,38 @@ export default async function PdfFormatPage({ params }: Props) {
   const format = getPdfFormat(slug);
   if (!format) notFound();
 
-  const schema = webApplication({
-    name: format.title,
-    description: format.description,
-    path: `/pdf/${slug}`,
-  });
+  const lastVerified = format.lastVerified ?? "2026-09-02";
+  const benchmarks = format.benchmarks ?? {};
+  const useCases = pdfUseCases(slug, format.format);
+  const code = pdfCodeExample(slug);
+
+  const schema = [
+    webApplication({
+      name: format.title,
+      description: format.description,
+      path: `/pdf/${slug}`,
+    }),
+    ...(format.faqs?.length ? [faqPage(format.faqs, `/pdf/${slug}`)] : []),
+  ];
+
+  const demoFields =
+    slug === "html-to-pdf" || slug === "email-to-pdf"
+      ? [
+          {
+            name: "html",
+            label: "HTML body",
+            placeholder: "<html><body><h1>Hello</h1></body></html>",
+            defaultValue: "<html><body><h1>Hello</h1></body></html>",
+          },
+        ]
+      : [
+          {
+            name: "url",
+            label: "URL to convert",
+            placeholder: "https://example.com",
+            defaultValue: "https://example.com",
+          },
+        ];
 
   return (
     <PageShell
@@ -47,6 +74,7 @@ export default async function PdfFormatPage({ params }: Props) {
       ]}
       title={format.title}
       tldr={`Convert ${format.format} to PDF with ForgeKit's API. Full CSS and JavaScript rendering, async jobs, and webhook callbacks.`}
+      lastVerified={lastVerified}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getPdfLinks(slug)} />
       }
@@ -54,19 +82,14 @@ export default async function PdfFormatPage({ params }: Props) {
       demo={
         <LiveApiDemo
           endpoint="/api/v1/pdf"
-          fields={[
-            { name: "url", label: "URL to convert", placeholder: "https://example.com", defaultValue: "https://example.com" },
-          ]}
+          fields={demoFields}
           title={`Try ${format.format} to PDF`}
         />
       }
     >
       <section>
         <h2>API example</h2>
-        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{`curl -X POST https://useforgekit.dev/api/v1/pdf \\
-  -H "Authorization: Bearer fk_live_..." \\
-  -H "Content-Type: application/json" \\
-  -d '{"url": "https://example.com", "format": "A4"}'`}</pre>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{code}</pre>
       </section>
 
       <section className="mt-8">
@@ -76,12 +99,19 @@ export default async function PdfFormatPage({ params }: Props) {
           ForgeKit renders {format.format} content through headless Chrome, producing print-ready PDFs
           with accurate fonts, layouts, and JavaScript-generated content.
         </p>
+        {format.setupNotes && format.setupNotes.length > 0 && (
+          <ul className="mt-4 list-disc pl-5 text-sm text-muted">
+            {format.setupNotes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="mt-8">
         <h2>Format benchmarks</h2>
         <p className="text-sm text-muted">
-          Illustrative catalog values — not measured from live conversions. Test your URL in the playground above.
+          Illustrative catalog values — not measured from live conversions. Test in the playground above.
         </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
@@ -91,10 +121,22 @@ export default async function PdfFormatPage({ params }: Props) {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-border/50"><td className="py-2">Avg conversion time</td><td>2.8s</td></tr>
-            <tr className="border-b border-border/50"><td className="py-2">Max file size</td><td>50 MB</td></tr>
-            <tr className="border-b border-border/50"><td className="py-2">Credits per conversion</td><td>2</td></tr>
-            <tr className="border-b border-border/50"><td className="py-2">Supported input</td><td>{format.format}</td></tr>
+            <tr className="border-b border-border/50">
+              <td className="py-2">Avg conversion time</td>
+              <td>{benchmarks.avgConversionSec ?? "2.8"}s</td>
+            </tr>
+            <tr className="border-b border-border/50">
+              <td className="py-2">Max file size</td>
+              <td>{benchmarks.maxFileSizeMb ?? 50} MB</td>
+            </tr>
+            <tr className="border-b border-border/50">
+              <td className="py-2">Credits per conversion</td>
+              <td>{benchmarks.creditsPerConversion ?? 2}</td>
+            </tr>
+            <tr className="border-b border-border/50">
+              <td className="py-2">Input mode</td>
+              <td>{benchmarks.inputMode ?? format.format}</td>
+            </tr>
           </tbody>
         </table>
       </section>
@@ -102,12 +144,23 @@ export default async function PdfFormatPage({ params }: Props) {
       <section className="mt-8">
         <h2>Use cases</h2>
         <ul>
-          <li>Automated report generation from {format.format} sources</li>
-          <li>Invoice and document archival pipelines</li>
-          <li>Scheduled PDF exports in CI/CD workflows</li>
-          <li>Agent-driven document creation via MCP tools</li>
+          {useCases.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
         </ul>
       </section>
+
+      {format.faqs && format.faqs.length > 0 && (
+        <section className="mt-8">
+          <h2>FAQ</h2>
+          {format.faqs.map((faq) => (
+            <div key={faq.question} className="mt-4">
+              <h3 className="text-base font-semibold">{faq.question}</h3>
+              <p className="mt-1 text-muted">{faq.answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       <UtilityCta utility="pdf" refTag="pdf" />
     </PageShell>

@@ -69,6 +69,15 @@ export type PdfFormat = {
   title: string;
   description: string;
   tags: string[];
+  faqs?: Array<{ question: string; answer: string }>;
+  lastVerified?: string;
+  setupNotes?: string[];
+  benchmarks?: {
+    avgConversionSec?: number | string;
+    maxFileSizeMb?: number | string;
+    creditsPerConversion?: number | string;
+    inputMode?: "url" | "html" | "pipeline";
+  };
 };
 
 export type QrUseCase = {
