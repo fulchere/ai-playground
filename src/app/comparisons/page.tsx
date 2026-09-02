@@ -26,7 +26,7 @@ export default function ComparisonsHubPage() {
     <PageShell
       breadcrumbs={[{ name: "Home", path: "/" }, { name: "Comparisons", path: "/comparisons" }]}
       title="API Comparisons"
-      tldr="Side-by-side feature and pricing tables from our public tier config and competitor seed catalog — not independent benchmarks."
+      tldr="Side-by-side feature and pricing tables from our public tier config and competitor seed catalog. Live CI latency lives on the screenshot API benchmark hub."
       schemaScript={jsonLdScript(schema)}
       demo={<LiveApiDemo endpoint="/api/v1/screenshot" title="Test ForgeKit side-by-side" />}
     >
@@ -34,8 +34,12 @@ export default function ComparisonsHubPage() {
         <h2>Why comparison pages matter</h2>
         <p>
           Developers evaluate tools before committing. Each ForgeKit comparison includes a feature matrix,
-          pricing at three volume tiers, and a REST migration snippet. Response times in the catalog are
-          illustrative — use the playground to measure your URLs.
+          pricing at three volume tiers, and a REST migration snippet. ForgeKit P50 latency is CI-measured
+          on a frozen corpus — see the{" "}
+          <Link href="/benchmarks/screenshot-api" className="text-accent hover:underline">
+            screenshot API benchmark
+          </Link>
+          .
         </p>
       </section>
 

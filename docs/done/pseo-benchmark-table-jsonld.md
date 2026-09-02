@@ -33,5 +33,5 @@ npm run build
 ## Deferred
 
 - Competitor provider adapters → two-sided Dataset + statistics prose
-- `/benchmarks/screenshot-api` hub
 - BenchmarkTable on three-way pages
+- Hub shipped: [pseo-benchmark-hub.md](./pseo-benchmark-hub.md)

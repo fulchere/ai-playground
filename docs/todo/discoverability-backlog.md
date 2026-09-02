@@ -104,8 +104,8 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Browserless, Microlink. Publish methodology at `/benchmarks/screenshot-api`.
 
-- [x] In-repo benchmark harness — [screenshot-benchmark-oss.md](../done/screenshot-benchmark-oss.md) (`packages/screenshot-benchmark/`; separate public repo + `/benchmarks/screenshot-api` page still open)
-- [ ] Ship `/benchmarks/screenshot-api` page
+- [x] In-repo benchmark harness — [screenshot-benchmark-oss.md](../done/screenshot-benchmark-oss.md) (`packages/screenshot-benchmark/`; separate public repo still open)
+- [x] Ship `/benchmarks/screenshot-api` page — [pseo-benchmark-hub.md](../done/pseo-benchmark-hub.md)
 - [ ] Distribute via Show HN → Dev.to → API newsletter pitch
 
 ### GEO content retrofits (20–30 pages, not 1,493)

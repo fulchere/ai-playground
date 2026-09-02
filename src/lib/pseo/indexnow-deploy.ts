@@ -6,6 +6,7 @@ import { pathsToIndexNowUrls, pingIndexNow, type IndexNowResult } from "@/lib/ps
 export const DEPLOY_INDEXNOW_PATHS = [
   "/",
   "/docs",
+  "/benchmarks/screenshot-api",
   ...HUB_PATHS,
   ...SCREENSHOT_CATEGORY_HUBS,
 ] as const;

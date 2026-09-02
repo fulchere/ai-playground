@@ -140,4 +140,6 @@ export const STATIC_PATHS = [
   "/tools/qr",
   "/tools/link-preview",
   "/tools/json-validator",
+  "/benchmarks/screenshot-api",
+  "/benchmarks/methodology",
 ];
