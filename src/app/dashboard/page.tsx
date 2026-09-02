@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ReferralWidget } from "@/components/dashboard/ReferralWidget";
+import { AttributionSurvey } from "@/components/dashboard/AttributionSurvey";
 import { WelcomePanel } from "@/components/dashboard/WelcomePanel";
 import { AutoRefillSettings } from "@/components/dashboard/AutoRefillSettings";
 import { PurchaseHistory } from "@/components/dashboard/PurchaseHistory";
@@ -36,6 +37,7 @@ type UsageData = {
   alert: string | null;
   trustStatus: string;
   trustBlockReason: string | null;
+  signupAttribution: string | null;
   hasBillingAccount: boolean;
   stripeConfigured: boolean;
   autoRefillEnabled: boolean;
@@ -200,6 +202,14 @@ export default function DashboardPage() {
           apiKey={newKey}
           creditsAvailable={usage.creditsAvailable}
           onDismiss={dismissWelcome}
+        />
+      ) : null}
+
+      {usage && !usage.signupAttribution ? (
+        <AttributionSurvey
+          onSubmitted={() =>
+            setUsage((u) => (u ? { ...u, signupAttribution: "submitted" } : u))
+          }
         />
       ) : null}
 

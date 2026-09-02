@@ -17,7 +17,7 @@ export async function GET() {
   const { data: profile } = await auth.supabase
     .from("profiles")
     .select(
-      "email, created_at, account_type, credit_balance, free_credits_remaining, stripe_customer_id, auto_refill_enabled, trust_status, trust_block_reason",
+      "email, created_at, account_type, credit_balance, free_credits_remaining, stripe_customer_id, auto_refill_enabled, trust_status, trust_block_reason, signup_attribution",
     )
     .eq("id", auth.user.id)
     .single();
@@ -61,6 +61,7 @@ export async function GET() {
     alert: alertKeyFromBalance(available),
     trustStatus: profile.trust_status ?? "pending",
     trustBlockReason: profile.trust_block_reason,
+    signupAttribution: profile.signup_attribution ?? null,
     hasBillingAccount: Boolean(profile.stripe_customer_id),
     autoRefillEnabled: Boolean(profile.auto_refill_enabled),
     stripeConfigured: isStripeConfigured(),

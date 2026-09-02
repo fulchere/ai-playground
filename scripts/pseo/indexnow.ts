@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** IndexNow ping on deploy. Set INDEXNOW_KEY env var. */
+/** IndexNow ping for deploy hubs. Set INDEXNOW_KEY env var. */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 
@@ -25,38 +25,25 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
-const KEY = process.env.INDEXNOW_KEY;
-
 async function main() {
-  if (!KEY) {
-    console.log("INDEXNOW_KEY not set - skipping IndexNow ping");
+  const { pingDeployIndexNow } = await import("../../src/lib/pseo/indexnow-deploy");
+
+  const result = await pingDeployIndexNow();
+
+  if (result.skipped) {
+    console.log(`IndexNow: skipped (${result.skipped})`);
     process.exit(0);
   }
 
-  const urls = [
-    `${BASE}/`,
-    `${BASE}/screenshots`,
-    `${BASE}/comparisons`,
-    `${BASE}/pdf`,
-    `${BASE}/qr-codes`,
-  ];
+  console.log(
+    `IndexNow: ${result.status} - pinged ${result.urlCount} URLs` +
+      (result.attempts && result.attempts > 1 ? ` (${result.attempts} attempts)` : ""),
+  );
 
-  const body = {
-    host: new URL(BASE).host,
-    key: KEY,
-    keyLocation: `${BASE}/${KEY}.txt`,
-    urlList: urls,
-  };
-
-  const res = await fetch("https://api.indexnow.org/indexnow", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-
-  console.log(`IndexNow: ${res.status} - pinged ${urls.length} URLs`);
-  process.exit(res.ok ? 0 : 1);
+  if (!result.ok) {
+    console.error(result.error ?? "IndexNow ping failed");
+    process.exit(1);
+  }
 }
 
 main().catch((e) => {

@@ -17,6 +17,8 @@ export const X402_PRICES = {
   pdf: priceFor("pdf"),
   shipPack: priceFor("shipPack"),
   shipVerify: priceFor("shipVerify"),
+  shipBundle: priceFor("shipBundle"),
+  shipBundlePremium: priceFor("shipBundlePremium"),
   moneyAllocate: priceFor("moneyAllocate"),
   businessDays: priceFor("businessDays"),
   qrDecode: priceFor("qrDecode"),

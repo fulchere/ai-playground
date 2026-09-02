@@ -1,8 +1,8 @@
 import { APP_URL } from "@/lib/seo/constants";
-import { MCP_TOOLS } from "@/lib/mcp/tools";
+import { listMcpToolsForDiscovery } from "@/lib/mcp/tools";
 
 export const MCP_SERVER_NAME = "dev.useforgekit/forgekit";
-export const MCP_SERVER_VERSION = "1.1.0";
+export const MCP_SERVER_VERSION = "1.2.0";
 
 const CACHE_HEADERS: HeadersInit = {
   "Content-Type": "application/json",
@@ -22,15 +22,15 @@ export function buildMcpServerCard() {
       version: MCP_SERVER_VERSION,
     },
     description:
-      "Developer utility MCP: screenshots, PDFs, OG, QR, link preview, JSON validate, ShipPack.",
+      "Developer utility MCP: screenshots, PDFs, OG, QR, ShipPack, ShipVerify, Ship Bundle. x402-native paid tools.",
     websiteUrl: `${APP_URL}/docs`,
     transport: { type: "streamable-http", endpoint: "/mcp" },
     authentication: {
-      required: true,
-      schemes: ["bearer"],
-      instructions: `Authorization: Bearer fk_live_... OR x402 USDC. See ${APP_URL}/auth.md`,
+      required: false,
+      schemes: ["bearer", "x402"],
+      instructions: `API key: Authorization: Bearer fk_live_... OR x402 via _meta['x402/payment']. See ${APP_URL}/auth.md`,
     },
-    tools: MCP_TOOLS,
+    tools: listMcpToolsForDiscovery(),
   };
 }
 

@@ -7,6 +7,8 @@ export type OperationType =
   | "jsonValidate"
   | "shipPack"
   | "shipVerify"
+  | "shipBundle"
+  | "shipBundlePremium"
   | "moneyAllocate"
   | "businessDays"
   | "qrDecode";
@@ -25,8 +27,10 @@ export const CREDIT_WEIGHTS: Record<OperationType, number> = {
   linkPreview: 0.5,
   jsonValidate: 0.5,
   shipPack: 0.5,
-  screenshot: 1.0,
   shipVerify: 1.0,
+  shipBundle: 1.5,
+  shipBundlePremium: 2.5,
+  screenshot: 1.0,
   pdf: 2.5,
 };
 

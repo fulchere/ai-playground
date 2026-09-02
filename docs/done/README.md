@@ -25,6 +25,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [CWV pass on tool hubs](./cwv-tool-hubs-pass.md) | Hero LCP images, CLS skeletons, lightweight /tools shell, pSEO lazy islands |
 | [Performance & assets](./performance-and-assets.md) | Full CWV + R2/CDN + LHCI track (Sep 2026) |
 | [pSEO indexation engineering](./pseo-indexation-engineering.md) | Commercial sitemap, internal links, pilot gate, GSC alerts (Sep 2026) |
+| [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
 | [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |
@@ -33,6 +34,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Google SEO & Quality APIs Research](./google-seo-apis-research.md) | Comprehensive programmatic inventory, parameters, quotas, and feasibility planner for a 1,500-page pSEO site |
 | [Stripe billing (production)](./stripe-billing-production.md) | Catalog setup, Customer Portal, webhook, Vercel env vars, dashboard billing UX (superseded) |
 | [Prepaid billing (PAYG)](./prepaid-billing-payg.md) | Credit packs, auto-refill, balance RPCs, one-time signup grant |
+| [Agent Ship Verification](./agent-ship-verification.md) | SSRF hardening, ship-bundle, verify v2, x402 MCP transport, analytics, legal (Sep 2026) |
 | [Discoverability Phase 0](./discoverability-phase0.md) | Well-known URIs, MCP server-card, x402 Bazaar extension, privacy, robots, agent-skills |
 | [Discoverability Phase 1](./discoverability-phase1.md) | P0 MCP listings, homepage honesty, signup hygiene, x402 playground gate |
 | [App-wide perf roadmap](./app-wide-perf-roadmap.md) | Proxy scoping, deferred shell, streaming pSEO, hub prefetch, CWV tooling |

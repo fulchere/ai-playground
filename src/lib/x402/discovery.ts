@@ -116,7 +116,17 @@ const DISCOVERY: Partial<
           fullPage: { type: "boolean" },
         },
       },
-      output: { example: { jobId: "abc123", status: "completed" } },
+      output: {
+        example: {
+          jobId: "abc123",
+          status: "completed",
+          poll: "/api/v1/jobs/abc123",
+          format: "png",
+          width: 1280,
+          height: 720,
+          url: "https://cdn.useforgekit.dev/screenshots/abc123.png",
+        },
+      },
     },
   },
   pdf: {
@@ -131,7 +141,15 @@ const DISCOVERY: Partial<
           format: { type: "string" },
         },
       },
-      output: { example: { jobId: "pdf123", status: "processing" } },
+      output: {
+        example: {
+          jobId: "pdf123",
+          status: "processing",
+          poll: "/api/v1/jobs/pdf123",
+          format: "A4",
+          pages: 3,
+        },
+      },
     },
   },
   shipPack: {
@@ -147,7 +165,16 @@ const DISCOVERY: Partial<
         },
         required: ["name", "url"],
       },
-      output: { example: { robotsTxt: "User-agent: *\\nAllow: /" } },
+      output: {
+        example: {
+          robotsTxt: "User-agent: *\\nAllow: /",
+          sitemapXml: "<?xml version='1.0'?>...",
+          llmsTxt: "# My App\\n> Description",
+          aiTxt: "# AI access policy",
+          webManifest: { name: "My App", display: "standalone" },
+          faviconHints: ["Place icon at /icon.svg"],
+        },
+      },
     },
   },
   shipVerify: {
@@ -159,7 +186,61 @@ const DISCOVERY: Partial<
         properties: { url: { type: "string" } },
         required: ["url"],
       },
-      output: { example: { score: 85, checks: [] } },
+      output: {
+        example: {
+          url: "https://example.com",
+          score: 85,
+          grade: "B",
+          checks: [
+            { id: "title", pass: true, message: "Found <title>" },
+            { id: "og_title", pass: true, message: "og:title present" },
+          ],
+        },
+      },
+    },
+  },
+  shipBundle: {
+    POST: {
+      bodyType: "json",
+      input: { name: "My App", url: "https://example.com" },
+      inputSchema: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          url: { type: "string" },
+          description: { type: "string" },
+        },
+        required: ["name", "url"],
+      },
+      output: {
+        example: {
+          pack: { robotsTxt: "User-agent: *", llmsTxt: "# My App" },
+          liveAudit: { score: 72, grade: "C" },
+          certificate: { contentType: "image/png", dataUri: "data:image/png;base64,..." },
+          meta: { note: "pack is generated-not-deployed" },
+        },
+      },
+    },
+  },
+  shipBundlePremium: {
+    POST: {
+      bodyType: "json",
+      input: { name: "My App", url: "https://example.com" },
+      inputSchema: {
+        type: "object",
+        properties: {
+          name: { type: "string" },
+          url: { type: "string" },
+        },
+        required: ["name", "url"],
+      },
+      output: {
+        example: {
+          pack: { robotsTxt: "User-agent: *" },
+          liveAudit: { score: 72, grade: "C" },
+          screenshotJob: { jobId: "job123", status: "processing", poll: "/api/v1/jobs/job123" },
+        },
+      },
     },
   },
   moneyAllocate: {

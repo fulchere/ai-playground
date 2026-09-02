@@ -39,7 +39,7 @@
 - [x] Schedule `pseo:gsc` + `pseo-gsc-inspect` crons — [vercel.json](../../vercel.json)
 - [x] IndexNow production key + publish-batch ping — `INDEXNOW_KEY` + rewrite to `/api/indexnow-key`
 - [ ] Add `pseo:gsc` to weekly CI regression check (optional)
-- [ ] Bing Webmaster Tools + IndexNow receipt verification
+- [x] Bing Webmaster Tools + IndexNow — site verified via GSC import, sitemap submitted, pings return 200 ([bing-webmaster-indexnow-checklist.md](../ops/bing-webmaster-indexnow-checklist.md), [indexnow-deploy-integration.md](../done/indexnow-deploy-integration.md))
 
 ## P1 - Content freshness
 
@@ -58,7 +58,7 @@
 - [ ] Enrich best-api + integration templates (triage: still "unknown to Google")
 - [ ] i18n eval pass (`pseo:i18n-eval`) before locale expansion — gate ≥80%
 - [ ] Organization schema `sameAs[]` after directory URLs live
-- [ ] Deploy hook IndexNow on Vercel deploy (not just publish batches)
+- [x] Deploy hook IndexNow on Vercel deploy — GHA `repository_dispatch` → `/api/cron/pseo-indexnow` ([indexnow-deploy.md](../ops/indexnow-deploy.md))
 - [ ] Wire orphan-check to real `buildIncomingLinkMap()` (CI still simulates rings)
 
 ## P2 - Architecture (optional)

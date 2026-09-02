@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight">Terms of Service</h1>
-      <p className="mt-2 text-sm text-muted">Last updated: August 27, 2026</p>
+      <p className="mt-2 text-sm text-muted">Last updated: September 2, 2026</p>
 
       <div className="prose prose-invert mt-10 max-w-none">
         <p>
@@ -39,16 +39,39 @@ export default function TermsPage() {
           Free tiers include a one-time starter credit grant at signup. Credit packs are prepaid; x402 micropayments are final once settled on-chain.
         </p>
 
-        <h2>Availability</h2>
+        <h2>Scanning, verification &amp; scoring services</h2>
         <p>
-          We aim for high availability but provide the service &quot;as is&quot; without
-          uptime guarantees unless covered by a separate enterprise agreement.
+          ShipPack, ShipVerify, Ship Bundle, and related tools may fetch publicly
+          reachable URLs you submit. Results are <strong>automated scores</strong>,
+          not certifications, warranties, or guarantees of search ranking, AI
+          citation, or compliance. You must have authority to request scans of
+          target URLs.
+        </p>
+        <p>
+          ForgeKit disclaims liability for decisions made based on scan output,
+          mirroring industry practice for tools such as SSL Labs and
+          securityheaders.com.
+        </p>
+
+        <h2>Indemnification</h2>
+        <p>
+          You agree to indemnify ForgeKit against claims arising from your
+          unauthorized scanning of third-party sites, misuse of generated files,
+          or violation of applicable law.
         </p>
 
         <h2>Liability</h2>
         <p>
-          To the maximum extent permitted by law, ForgeKit is not liable for indirect
-          or consequential damages arising from API use.
+          To the maximum extent permitted by law, ForgeKit&apos;s aggregate
+          liability for all claims in any twelve-month period is limited to fees
+          you paid to ForgeKit in that period. ForgeKit is not liable for
+          indirect, incidental, or consequential damages.
+        </p>
+
+        <h2>Availability</h2>
+        <p>
+          We aim for high availability but provide the service &quot;as is&quot; without
+          uptime guarantees unless covered by a separate enterprise agreement.
         </p>
 
         <h2>Changes</h2>

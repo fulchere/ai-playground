@@ -1,14 +1,10 @@
 #!/usr/bin/env npx tsx
 /**
- * Settle QR + OG x402 payments through CDP so routes index on CDP Bazaar.
- *
- * Prerequisites (in .env.local or env):
- *   CDP_API_KEY_ID, CDP_API_KEY_SECRET, CDP_WALLET_SECRET
- *   Server prod must use the same CDP API keys (CDP facilitator, not PayAI).
+ * Settle all ForgeKit x402 routes through CDP so they index on CDP Bazaar.
  *
  * Usage:
- *   npx tsx scripts/discovery/settle-cdp-bazaar.mts
- *   FORGEKIT_URL=https://useforgekit.dev npx tsx scripts/discovery/settle-cdp-bazaar.mts
+ *   npm run discovery:settle-bazaar
+ *   FORGEKIT_URL=https://useforgekit.dev npm run discovery:settle-bazaar
  */
 
 import { readFileSync, existsSync } from "node:fs";
@@ -66,26 +62,7 @@ async function settle(
   );
   if (!res.ok) {
     const body = await res.text();
-    const paymentRequired = res.headers.get("payment-required");
-    let hint = "";
-    if (res.status === 402 && paymentRequired) {
-      try {
-        const decoded = JSON.parse(
-          Buffer.from(paymentRequired, "base64").toString("utf8"),
-        ) as { error?: string };
-        if (decoded.error?.includes("execution reverted")) {
-          hint =
-            " — payer wallet likely has no USDC on Base; fund the address printed above (~$0.01)";
-        } else if (decoded.error) {
-          hint = ` — ${decoded.error}`;
-        }
-      } catch {
-        /* ignore decode errors */
-      }
-    }
-    throw new Error(
-      `${label} failed: ${res.status} ${body.slice(0, 300)}${hint}`,
-    );
+    throw new Error(`${label} failed: ${res.status} ${body.slice(0, 300)}`);
   }
   return res;
 }
@@ -101,30 +78,76 @@ async function main() {
   const { evmAddress } = await client.getAddresses();
   console.log(`CDP payer wallet (fund with USDC on Base): ${evmAddress}\n`);
 
-  const fetchWithPayment = wrapFetchWithPayment(fetch, client);
+  const pay = wrapFetchWithPayment(fetch, client);
 
   await settle(
     "GET /api/v1/qr",
-    fetchWithPayment,
+    pay,
     `${base}/api/v1/qr?data=${encodeURIComponent("https://example.com")}`,
   );
 
-  await settle(
-    "POST /api/v1/og",
-    fetchWithPayment,
-    `${base}/api/v1/og`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: "ForgeKit Bazaar",
-        description: "CDP settlement test",
-      }),
-    },
-  );
+  await settle("POST /api/v1/qr/decode", pay, `${base}/api/v1/qr/decode`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" }),
+  });
 
-  console.log("\nSettlements complete. Poll indexing in 10–15 min:");
-  console.log("  ./scripts/discovery/verify-cdp-bazaar.sh");
+  await settle("POST /api/v1/og", pay, `${base}/api/v1/og`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "ForgeKit Bazaar", description: "CDP test" }),
+  });
+
+  await settle("POST /api/v1/link-preview", pay, `${base}/api/v1/link-preview`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com" }),
+  });
+
+  await settle("POST /api/v1/json/validate", pay, `${base}/api/v1/json/validate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ json: { ok: true } }),
+  });
+
+  await settle("POST /api/v1/screenshot", pay, `${base}/api/v1/screenshot`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com", fullPage: false }),
+  });
+
+  await settle("POST /api/v1/pdf", pay, `${base}/api/v1/pdf`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com" }),
+  });
+
+  await settle("POST /api/v1/ship-pack", pay, `${base}/api/v1/ship-pack`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Bazaar Test", url: "https://example.com" }),
+  });
+
+  await settle("POST /api/v1/ship-verify", pay, `${base}/api/v1/ship-verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: "https://example.com" }),
+  });
+
+  await settle("POST /api/v1/compute/money/allocate", pay, `${base}/api/v1/compute/money/allocate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ total: "10.00", weights: [1, 1] }),
+  });
+
+  await settle("POST /api/v1/compute/business-days", pay, `${base}/api/v1/compute/business-days`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ start: "2026-01-02", n: 5, country: "US" }),
+  });
+
+  console.log("\nSettlements complete (11 routes). Poll indexing in 10–15 min:");
+  console.log("  npm run discovery:verify-bazaar");
 }
 
 main().catch((err) => {

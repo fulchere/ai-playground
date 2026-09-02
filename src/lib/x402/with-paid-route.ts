@@ -21,7 +21,7 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Headers":
     "Authorization, Content-Type, X-Api-Key, Idempotency-Key, PAYMENT-SIGNATURE, PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT",
   "Access-Control-Expose-Headers":
-    "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-ForgeKit-X402, X-ForgeKit-Operation",
+    "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-ForgeKit-X402, X-ForgeKit-Operation, EXTENSION-RESPONSES",
 };
 
 function withCors(response: Response): Response {

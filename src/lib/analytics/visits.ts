@@ -17,7 +17,16 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const BOT_UA =
-  /bot|crawl|spider|slurp|facebookexternalhit|mediapartners|bingpreview|bytespider|gptbot|claudebot|anthropic|chatgpt|wget|curl|python-requests|scrapy|headless/i;
+  /bot|crawl|spider|slurp|facebookexternalhit|mediapartners|bingpreview|bytespider|wget|curl|python-requests|scrapy|headless/i;
+
+/** AI training/search crawlers tracked server-side (not dropped). */
+const AI_CRAWLER_UA =
+  /gptbot|chatgpt-user|claudebot|claude-web|perplexitybot|anthropic-ai|google-extended|cohere-ai/i;
+
+export function isAiCrawlerUserAgent(ua: string | null): boolean {
+  if (!ua) return false;
+  return AI_CRAWLER_UA.test(ua);
+}
 
 export function visitorCookieOptions(): {
   httpOnly: true;

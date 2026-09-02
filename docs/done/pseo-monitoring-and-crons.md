@@ -13,7 +13,7 @@
 | Daily GSC snapshot cron | `GET /api/cron/pseo-gsc` - 08:00 UTC daily |
 | Daily URL Inspection cron | `GET /api/cron/pseo-gsc-inspect` - 07:00 UTC daily (300 URLs/day rotation) |
 | DB benchmark refresh | `GET /api/cron/pseo-refresh` - Sunday 06:00 UTC |
-| IndexNow | `INDEXNOW_KEY` env, rewrite `/:key.txt` → `/api/indexnow-key`, `npm run pseo:indexnow` |
+| IndexNow | `INDEXNOW_KEY` env, rewrite `/:key.txt` → `/api/indexnow-key`, publish-batch ping, deploy cron `/api/cron/pseo-indexnow`, GHA [indexnow-deploy.yml](../../.github/workflows/indexnow-deploy.yml) |
 | Vercel env sync | `npm run pseo:setup-vercel-env` |
 | JSON corpus refresh | `.github/workflows/pseo-refresh.yml` (monthly benchmarks, weekly screenshot metadata) |
 
@@ -32,6 +32,7 @@
 npm run cron:test -- pseo-gsc --prod
 npm run cron:test -- pseo-gsc-inspect --prod
 npm run cron:test -- email --prod
+npm run cron:test -- pseo-indexnow --prod
 
 # Or export manually before curl:
 export $(grep '^CRON_SECRET=' .env.local | xargs)

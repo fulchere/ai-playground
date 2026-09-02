@@ -47,6 +47,8 @@ const CATALOG_META: Array<{
   { operation: "linkPreview", label: "Link Preview", endpoint: "/api/v1/link-preview", category: "shipping" },
   { operation: "shipPack", label: "ShipPack", endpoint: "/api/v1/ship-pack", category: "shipping" },
   { operation: "shipVerify", label: "ShipVerify", endpoint: "/api/v1/ship-verify", category: "shipping" },
+  { operation: "shipBundle", label: "Ship Bundle", endpoint: "/api/v1/ship-bundle", category: "shipping" },
+  { operation: "shipBundlePremium", label: "Ship Bundle Premium", endpoint: "/api/v1/ship-bundle-premium", category: "shipping" },
   { operation: "jsonValidate", label: "JSON Validate", endpoint: "/api/v1/json/validate", category: "compute" },
   { operation: "moneyAllocate", label: "Money Allocate", endpoint: "/api/v1/compute/money/allocate", category: "compute" },
   { operation: "businessDays", label: "Business Days", endpoint: "/api/v1/compute/business-days", category: "compute" },

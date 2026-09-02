@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-muted">Last updated: August 27, 2026</p>
+      <p className="mt-2 text-sm text-muted">Last updated: September 2, 2026</p>
 
       <div className="prose prose-invert mt-10 max-w-none">
         <p>
@@ -57,10 +57,21 @@ export default function PrivacyPage() {
           Each has its own privacy policy.
         </p>
 
+        <h2>Scanning &amp; third-party content</h2>
+        <p>
+          When you use ShipVerify, Ship Bundle, link preview, screenshot, or PDF
+          features, we may fetch URLs you submit and temporarily store derived
+          metadata (titles, scores, headers) for up to <strong>30 days</strong> for
+          abuse prevention, support, and product improvement. We do not sell scanned
+          content.
+        </p>
+
         <h2>Data retention</h2>
         <p>
-          Account and usage logs are retained while your account is active. You may
-          request deletion by emailing{" "}
+          Account and usage logs are retained while your account is active.
+          Third-party scan metadata is deleted on a rolling 30-day basis unless
+          required for billing disputes or legal holds. You may request deletion by
+          emailing{" "}
           <a href="mailto:ops@useforgekit.dev">ops@useforgekit.dev</a>.
         </p>
 

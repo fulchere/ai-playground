@@ -18,6 +18,7 @@ Strategy playbooks, implementation status, and remaining work for ForgeKit.
 | [Core Web Vitals](./playbooks/cwv-playbook.md) | LCP, INP, CLS targets for tool and pSEO pages |
 | [Asset Pipeline](./playbooks/asset-pipeline-playbook.md) | Images, fonts, API binary delivery, caching |
 | [Growth Loops](./playbooks/growth-loops-playbook.md) | Viral badges, email, upsell, docs-as-growth |
+| [Passive Income Runner-Ups](./playbooks/passive-income-runner-ups-playbook.md) | Monetization ideas #4–#10 (strategy; top 3 in `todo/`) |
 
 ## Status at a glance
 

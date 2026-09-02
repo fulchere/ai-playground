@@ -6,6 +6,7 @@
  *        npm run cron:test -- pseo-gsc --prod
  *        npm run cron:test -- pseo-gsc-inspect --limit 10
  *        npm run cron:test -- auto-refill
+ *        npm run cron:test -- pseo-indexnow --prod
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";

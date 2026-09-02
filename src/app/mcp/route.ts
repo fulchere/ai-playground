@@ -3,24 +3,38 @@ import {
   OAUTH_PROTECTED_RESOURCE_URL,
   WWW_AUTHENTICATE_RESOURCE_METADATA,
 } from "@/lib/discovery/auth-md";
-import { MCP_TOOLS } from "@/lib/mcp/tools";
+import {
+  listMcpToolsForDiscovery,
+  MCP_TOOLS,
+  resolveMcpToolName,
+} from "@/lib/mcp/tools";
 import { MCP_SERVER_VERSION } from "@/lib/mcp/server-card";
+import {
+  executePaidMcpTool,
+  hasMcpPaymentMeta,
+  isX402Configured,
+  MCP_PAID_TOOLS,
+} from "@/lib/mcp/x402-tools";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const MCP_ORIGIN = "mcp";
 
 const UNAUTH_HEADERS: HeadersInit = {
   "WWW-Authenticate": WWW_AUTHENTICATE_RESOURCE_METADATA,
   Link: `<${OAUTH_PROTECTED_RESOURCE_URL}>; rel="oauth-protected-resource"`,
 };
 
-function hasMcpAuth(request: Request): boolean {
+function hasMcpAuth(request: Request, meta?: Record<string, unknown>): boolean {
   if (extractApiKey(request)) return true;
   const h = request.headers;
-  return Boolean(
+  if (
     h.get("PAYMENT-SIGNATURE") ||
-      h.get("PAYMENT-REQUIRED") ||
-      h.get("X-PAYMENT"),
-  );
+    h.get("PAYMENT-REQUIRED") ||
+    h.get("X-PAYMENT")
+  ) {
+    return true;
+  }
+  return hasMcpPaymentMeta(meta);
 }
 
 function unauthorizedResponse(id: unknown): Response {
@@ -40,7 +54,7 @@ export async function GET() {
     version: MCP_SERVER_VERSION,
     protocol: "mcp",
     transport: "streamable-http",
-    tools: MCP_TOOLS,
+    tools: listMcpToolsForDiscovery(),
     endpoint: `${APP_URL}/mcp`,
     documentation: `${APP_URL}/docs`,
   });
@@ -51,12 +65,19 @@ export async function POST(request: Request) {
   const { method, params } = body as {
     method?: string;
     id?: unknown;
-    params?: { name?: string; arguments?: Record<string, unknown> };
+    params?: {
+      name?: string;
+      arguments?: Record<string, unknown>;
+      _meta?: Record<string, unknown>;
+    };
   };
 
   const publicMethods = new Set(["tools/list", "notifications/initialized"]);
 
-  if (!publicMethods.has(method ?? "") && !hasMcpAuth(request)) {
+  if (
+    !publicMethods.has(method ?? "") &&
+    !hasMcpAuth(request, params?._meta)
+  ) {
     return unauthorizedResponse(body.id);
   }
 
@@ -64,7 +85,7 @@ export async function POST(request: Request) {
     return Response.json({
       jsonrpc: "2.0",
       id: body.id ?? 1,
-      result: { tools: MCP_TOOLS },
+      result: { tools: listMcpToolsForDiscovery() },
     });
   }
 
@@ -77,8 +98,29 @@ export async function POST(request: Request) {
   }
 
   if (method === "tools/call" && params?.name) {
+    const canonical = resolveMcpToolName(params.name);
     const authHeader = request.headers.get("Authorization");
-    const result = await callTool(params.name, params.arguments ?? {}, authHeader);
+    const hasApiKey = Boolean(extractApiKey(request));
+    const isPaid = Boolean(MCP_PAID_TOOLS[canonical]);
+
+    if (isPaid && !hasApiKey && isX402Configured()) {
+      const paid = await executePaidMcpTool(
+        canonical,
+        params.arguments ?? {},
+        params._meta,
+      );
+      return Response.json({
+        jsonrpc: "2.0",
+        id: body.id ?? 1,
+        result: paid,
+      });
+    }
+
+    const result = await callTool(
+      canonical,
+      params.arguments ?? {},
+      authHeader,
+    );
     return Response.json({
       jsonrpc: "2.0",
       id: body.id ?? 1,
@@ -110,11 +152,14 @@ async function callTool(
   args: Record<string, unknown>,
   authHeader: string | null,
 ): Promise<string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "X-ForgeKit-Origin": MCP_ORIGIN,
+  };
   if (authHeader) headers.Authorization = authHeader;
 
   switch (name) {
-    case "generate_qr": {
+    case "forgekit_generate_qr": {
       const res = await fetch(`${APP_URL}/api/v1/qr`, {
         method: "POST",
         headers,
@@ -122,7 +167,7 @@ async function callTool(
       });
       return res.ok ? "QR code generated" : await res.text();
     }
-    case "decode_qr": {
+    case "forgekit_decode_qr": {
       const res = await fetch(`${APP_URL}/api/v1/qr/decode`, {
         method: "POST",
         headers,
@@ -130,14 +175,14 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "generate_og_image": {
+    case "forgekit_generate_og_image": {
       const title = String(args.title ?? "");
       const desc = args.description
         ? `&description=${encodeURIComponent(String(args.description))}`
         : "";
       return `OG image: ${APP_URL}/api/v1/og?title=${encodeURIComponent(title)}${desc}`;
     }
-    case "extract_link_preview": {
+    case "forgekit_extract_link_preview": {
       const res = await fetch(`${APP_URL}/api/v1/link-preview`, {
         method: "POST",
         headers,
@@ -145,7 +190,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "validate_json": {
+    case "forgekit_validate_json": {
       const res = await fetch(`${APP_URL}/api/v1/json/validate`, {
         method: "POST",
         headers,
@@ -153,7 +198,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "capture_screenshot": {
+    case "forgekit_capture_screenshot": {
       const res = await fetch(`${APP_URL}/api/v1/screenshot`, {
         method: "POST",
         headers,
@@ -161,7 +206,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "render_pdf": {
+    case "forgekit_render_pdf": {
       const res = await fetch(`${APP_URL}/api/v1/pdf`, {
         method: "POST",
         headers,
@@ -169,7 +214,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "ship_pack": {
+    case "forgekit_ship_pack": {
       const res = await fetch(`${APP_URL}/api/v1/ship-pack`, {
         method: "POST",
         headers,
@@ -177,7 +222,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "ship_verify": {
+    case "forgekit_ship_verify": {
       const res = await fetch(`${APP_URL}/api/v1/ship-verify`, {
         method: "POST",
         headers,
@@ -185,7 +230,23 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "allocate_money": {
+    case "forgekit_ship_verify_v2": {
+      const res = await fetch(`${APP_URL}/api/v2/ship-verify`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "forgekit_ship_bundle": {
+      const res = await fetch(`${APP_URL}/api/v1/ship-bundle`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
+    case "forgekit_allocate_money": {
       const res = await fetch(`${APP_URL}/api/v1/compute/money/allocate`, {
         method: "POST",
         headers,
@@ -193,7 +254,7 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
-    case "business_days": {
+    case "forgekit_business_days_add": {
       const res = await fetch(`${APP_URL}/api/v1/compute/business-days`, {
         method: "POST",
         headers,
@@ -201,7 +262,18 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
+    case "forgekit_business_days_count": {
+      const res = await fetch(`${APP_URL}/api/v1/compute/business-days`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ...args, n: undefined }),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
     default:
       return `Unknown tool: ${name}`;
   }
 }
+
+// Re-export for server-card sync checks
+void MCP_TOOLS;

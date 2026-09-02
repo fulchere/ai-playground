@@ -22,7 +22,8 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 5. SQL: inspection rotation coverage (see week-1 log)
 6. **Active holds:** [indexation-gates.md](./indexation-gates.md)
 7. **Directory authority:** [directory-submissions-indexation.md](./directory-submissions-indexation.md)
-8. **Do not:** prune execute, staged seed, paid ads until gates pass
+8. **Bing IndexNow receipts:** [bing-webmaster-indexnow-checklist.md](./bing-webmaster-indexnow-checklist.md)
+9. **Do not:** prune execute, staged seed, paid ads until gates pass
 
 ## Asset / CDN monitoring
 

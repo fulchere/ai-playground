@@ -87,6 +87,18 @@ export const shipVerifySchema = z.object({
   url: z.string().url(),
 });
 
+export const shipBundleSchema = z.object({
+  name: z.string().min(1).max(120),
+  url: z.string().url(),
+  description: z.string().max(500).optional(),
+  logoUrl: z.string().url().optional(),
+  certificateTitle: z.string().max(120).optional(),
+});
+
+export const shipBundlePremiumSchema = shipBundleSchema.extend({
+  screenshotFullPage: z.boolean().optional().default(true),
+});
+
 export const moneyAllocateSchema = z.object({
   /** Decimal string total in major units, e.g. "100.00". */
   total: z.string().regex(/^\d+(\.\d{1,8})?$/),
@@ -117,5 +129,7 @@ export type LinkPreviewInput = z.infer<typeof linkPreviewSchema>;
 export type JsonValidateInput = z.infer<typeof jsonValidateSchema>;
 export type ShipPackInput = z.infer<typeof shipPackSchema>;
 export type ShipVerifyInput = z.infer<typeof shipVerifySchema>;
+export type ShipBundleInput = z.infer<typeof shipBundleSchema>;
+export type ShipBundlePremiumInput = z.infer<typeof shipBundlePremiumSchema>;
 export type MoneyAllocateInput = z.infer<typeof moneyAllocateSchema>;
 export type BusinessDaysInput = z.infer<typeof businessDaysSchema>;

@@ -19,6 +19,7 @@ export async function recordUsage(
   operation: OperationType,
   quantity = 1,
   idempotencyKey?: string,
+  clientOrigin?: string | null,
 ): Promise<{
   ok: boolean;
   error?: string;
@@ -43,6 +44,7 @@ export async function recordUsage(
     p_operation: operation,
     p_api_key_id: auth.apiKeyId,
     p_idempotency_key: idempotencyKey ?? null,
+    p_client_origin: clientOrigin ?? null,
   });
 
   if (error) {

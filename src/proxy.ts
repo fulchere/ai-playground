@@ -15,9 +15,11 @@ import { HOMEPAGE_LINK_HEADER } from "@/lib/discovery/link-headers";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import {
   VISITOR_COOKIE,
+  isAiCrawlerUserAgent,
   parseVisitorId,
   visitorCookieOptions,
 } from "@/lib/analytics/visits";
+import { logAiCrawlerVisit } from "@/lib/analytics/ai-crawlers";
 
 function withVaryAccept(response: NextResponse): NextResponse {
   const existing = response.headers.get("Vary");
@@ -87,6 +89,13 @@ export async function proxy(request: NextRequest) {
   }
 
   const pathname = request.nextUrl.pathname;
+
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    isAiCrawlerUserAgent(request.headers.get("user-agent"))
+  ) {
+    logAiCrawlerVisit(request, pathname);
+  }
 
   if (shouldRewriteToMarkdown(request)) {
     const pathWithSearch = pathname + request.nextUrl.search;

@@ -20,6 +20,7 @@ export type LogX402EventInput = {
   errorMessage?: string | null;
   idempotencyKey?: string | null;
   network?: string;
+  clientOrigin?: string | null;
 };
 
 export function logX402Event(input: LogX402EventInput): void {
@@ -37,6 +38,7 @@ export function logX402Event(input: LogX402EventInput): void {
         http_status: input.httpStatus ?? null,
         error_message: input.errorMessage ?? null,
         idempotency_key: input.idempotencyKey ?? null,
+        client_origin: input.clientOrigin ?? null,
       });
     } catch (err) {
       console.error("[x402_events] log failed", err);

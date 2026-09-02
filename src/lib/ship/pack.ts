@@ -2,6 +2,8 @@
  * Agent shipping helpers: discovery file pack + post-ship verification gate.
  */
 
+import { safeFetch } from "@/lib/ssrf";
+
 export type ShipPackInput = {
   name: string;
   url: string;
@@ -136,10 +138,9 @@ export async function verifyShip(url: string): Promise<ShipVerifyResult> {
 
   const fetchText = async (path: string) => {
     try {
-      const res = await fetch(`${origin}${path}`, {
+      const res = await safeFetch(`${origin}${path}`, {
         headers: { "User-Agent": "ForgeKit-ShipVerify/1.0" },
-        signal: AbortSignal.timeout(8_000),
-        redirect: "follow",
+        timeoutMs: 8_000,
       });
       const text = await res.text();
       return { ok: res.ok, status: res.status, text, contentType: res.headers.get("content-type") };
@@ -194,10 +195,10 @@ export async function verifyShip(url: string): Promise<ShipVerifyResult> {
   if (ogImage) {
     try {
       const abs = new URL(ogImage, url).href;
-      const img = await fetch(abs, {
+      const img = await safeFetch(abs, {
         method: "HEAD",
         headers: { "User-Agent": "ForgeKit-ShipVerify/1.0" },
-        signal: AbortSignal.timeout(6_000),
+        timeoutMs: 6_000,
       });
       const ok = img.ok;
       checks.push({
