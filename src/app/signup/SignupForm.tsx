@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { AUTH_ERROR_MESSAGES } from "@/lib/auth/auth-errors";
 import { SIGNUP_CREDITS } from "@/lib/pricing";
 import { isAuthConfigured } from "@/lib/supabase/public-config";
@@ -15,15 +14,17 @@ import { AuthTrustSignals } from "@/components/auth/AuthTrustSignals";
 import { EmailAuthForm } from "@/components/auth/EmailAuthForm";
 import { GitHubAuthButton } from "@/components/auth/GitHubAuthButton";
 
-export function SignupForm() {
-  const searchParams = useSearchParams();
-  const errorParam = searchParams.get("error");
-  const refParam = searchParams.get("ref");
+type SignupFormProps = {
+  initialError?: string | null;
+  refParam?: string | null;
+};
 
+export function SignupForm({
+  initialError = null,
+  refParam = null,
+}: SignupFormProps) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(
-    errorParam ? (AUTH_ERROR_MESSAGES[errorParam] ?? "Sign-up failed.") : null,
-  );
+  const [error, setError] = useState<string | null>(initialError);
   const configured = isAuthConfigured();
 
   useEffect(() => {
