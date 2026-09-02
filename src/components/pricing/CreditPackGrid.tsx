@@ -53,7 +53,7 @@ export function CreditPackGrid({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={() => handleBuy(pack.id)}
             disabled={loadingPack === pack.id}
-            className="pressable btn-primary mt-4 w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50"
+            className="pressable btn-primary mt-auto w-full rounded-md py-2.5 text-sm font-medium disabled:opacity-50"
           >
             {loadingPack === pack.id ? "Loading…" : "Buy credits"}
           </button>

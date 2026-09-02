@@ -37,7 +37,7 @@ export function PricingSection() {
       </div>
 
       <div className="mt-12 grid gap-px border border-border bg-border lg:grid-cols-2">
-        <div className="bg-background p-6">
+        <div className="flex flex-col bg-background p-6">
           <h3 className="text-lg font-semibold">Free</h3>
           <p className="mt-1 text-sm text-muted">
             Integrate and evaluate, no credit card required.
@@ -55,13 +55,13 @@ export function PricingSection() {
           </ul>
           <Link
             href="/signup"
-            className="pressable mt-6 inline-flex w-full items-center justify-center rounded-md border border-border py-2.5 text-sm font-medium hover:border-foreground/40"
+            className="pressable mt-auto inline-flex w-full items-center justify-center rounded-md border border-border py-2.5 text-sm font-medium hover:border-foreground/40"
           >
             Start free
           </Link>
         </div>
 
-        <div className="bg-background p-6">
+        <div className="flex flex-col bg-background p-6">
           <h3 className="text-lg font-semibold">Paid</h3>
           <p className="mt-1 text-sm text-muted">
             Prepaid credits. No watermark, higher rate limits.
@@ -91,7 +91,7 @@ export function PricingSection() {
           </ul>
           <Link
             href="/signup"
-            className="pressable btn-primary mt-6 inline-flex w-full items-center justify-center rounded-md py-2.5 text-sm font-medium"
+            className="pressable btn-primary mt-auto inline-flex w-full items-center justify-center rounded-md py-2.5 text-sm font-medium"
           >
             Get API key
           </Link>

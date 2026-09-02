@@ -17,8 +17,10 @@
 | 1 | isitagentready ≥ Level 4 | [markdown-for-agents.md](../done/markdown-for-agents.md) | [ ] Set `VERCEL_AUTOMATION_BYPASS_SECRET` in Vercel + redeploy |
 | 2 | MCP Registry published | [mcp-registry-publish.md](../ops/mcp-registry-publish.md) | [ ] DNS TXT + publish |
 | 3 | CDP Bazaar indexed | [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) | [ ] CDP keys prod + QR/OG settlements |
-| 4 | Email routing | [email-routing.md](../ops/email-routing.md) | [ ] ops@ → AgentMail |
-| 5 | Entity batch (G2, AlternativeTo, SaaSHub) | [entity-submission-tracker.md](../ops/entity-submission-tracker.md) | [ ] |
+| 4 | Email routing | [email-routing.md](../ops/email-routing.md) | [x] Verified 2026-08-29 |
+| 5 | Entity batch (G2, AlternativeTo, SaaSHub) | [entity-submission-tracker.md](../ops/entity-submission-tracker.md) | [x] Submitted — reviews pending |
+
+**Parallel (not a Phase 1 gate):** Indexation ramp — [indexation-week-3.md](../ops/indexation-week-3.md)
 
 Verify: `./scripts/discovery/verify-phase1-gates.sh`
 

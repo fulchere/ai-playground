@@ -57,10 +57,10 @@ export function inspectX402Response(
   const status = response.status;
 
   if (status === 402) {
-    const paymentError = getPaymentRequiredError(response);
-    const paymentAttempted = hasPaymentAttempt(ctx.request);
-
-    if (paymentError || paymentAttempted) {
+    // PAYMENT-REQUIRED always includes error: "Payment required" on challenges —
+    // only count 402 as failed when the client retried with a payment signature.
+    if (hasPaymentAttempt(ctx.request)) {
+      const paymentError = getPaymentRequiredError(response);
       logX402Event({
         operation: ctx.operation,
         routePath: ctx.routePath,

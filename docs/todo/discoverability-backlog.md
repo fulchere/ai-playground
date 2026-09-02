@@ -1,11 +1,12 @@
 # Discoverability Backlog (Phases 2–7)
 
 **Active work:** [discoverability-phase1.md](./discoverability-phase1.md) (Phase 1)  
+**Indexation ops:** [indexation-week-3.md](../ops/indexation-week-3.md) (137 indexed, 3.8% impression rate)  
 **Strategy source:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)
 
 Phase 1 engineering + runbooks are shipped. Directory submissions are ops-tracked in [phase1-mcp-directory-runbook.md](../ops/phase1-mcp-directory-runbook.md).
 
-Phases 2–7 are deferred until Phase 1 exit criteria pass.
+Phases 2–7 are deferred until Phase 1 exit criteria pass. **Paid acquisition (Phase 5) and paid G2 tiers (Phase 7) remain gated at ≥50% / ≥70% impression indexation** — see [indexation-gates.md](../ops/indexation-gates.md).
 
 ---
 
@@ -60,12 +61,14 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 ## Phase 2 - Human API discovery (Weeks 2–4)
 
+**Indexation authority track:** [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md) (do in parallel with indexation ramp)
+
 ### Free API marketplaces
 
 | Platform | Action | Status |
 |----------|--------|--------|
-| Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] |
-| APIs.guru | Submit `https://useforgekit.dev/openapi.json` | [ ] |
+| Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] **P0 for indexation** |
+| APIs.guru | Submit `https://useforgekit.dev/openapi.json` | [ ] **P0 for indexation** |
 | APIs.io | Auto-detects OpenAPI + llms.txt + MCP | [ ] |
 | public-apis GitHub PR | Emphasize 1,000 free credits at signup, no CC | [ ] |
 
@@ -107,8 +110,10 @@ Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Bro
 ### GEO content retrofits (20–30 pages, not 1,493)
 
 - [x] Retrofit `/comparisons/*` + `/alternatives/*` — FAQPage schema, API-first copy — [pseo-platform-and-seed](../done/pseo-platform-and-seed.md#high-intent-retrofit-2026-09-01)
+- [x] Commercial discovery links on `/` + `/docs` — Sep 2026 indexation pass
+- [x] Cross-category internal links on all pSEO templates — Sep 2026
 - [ ] New hubs: `/best-api/screenshot`, `/best-api/pdf`, `/best-api/qr`, `/best-api/og`
-- [ ] Organization schema with `sameAs[]` → Wikidata QID, G2, LinkedIn, GitHub
+- [ ] Organization schema with `sameAs[]` → G2, StackShare, Crunchbase URLs (after listings live)
 
 ### Backlink playbook
 
@@ -152,6 +157,8 @@ Run **two parallel tracks** - human devs and agent builders.
 ---
 
 ## Phase 5 - Paid acquisition (after indexation ≥50%)
+
+**Current:** 3.8% impression index rate — **blocked**. See [indexation-gates.md](../ops/indexation-gates.md).
 
 At $19–$99/mo ACV, optimize for **activated users** (first API call), not raw clicks.
 
