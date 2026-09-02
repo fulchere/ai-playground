@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-02T21:55:12.076Z",
+  "generatedAt": "2026-09-02T22:03:31.333Z",
   "nodes": [
     {
       "id": "doc:README",
@@ -419,6 +419,18 @@
       }
     },
     {
+      "id": "doc:done/pseo-benchmark-zero-touch",
+      "kind": "initiative",
+      "label": "pSEO Benchmark Zero-Touch Automation (Sep 2026)",
+      "layer": 1,
+      "track": "pseo",
+      "path": "docs/done/pseo-benchmark-zero-touch.md",
+      "meta": {
+        "openItems": 0,
+        "closedItems": 0
+      }
+    },
+    {
       "id": "doc:done/pseo-indexation-engineering",
       "kind": "initiative",
       "label": "pSEO indexation engineering (Sep 2026)",
@@ -613,6 +625,18 @@
       "meta": {
         "openItems": 5,
         "closedItems": 0
+      }
+    },
+    {
+      "id": "doc:ops/benchmark-substantiation/forgekit",
+      "kind": "ops",
+      "label": "Benchmark substantiation — ForgeKit",
+      "layer": -1,
+      "track": "general",
+      "path": "docs/ops/benchmark-substantiation/forgekit.md",
+      "meta": {
+        "openItems": 0,
+        "closedItems": 4
       }
     },
     {
@@ -4206,7 +4230,16 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/indexnow-deploy-integration:25",
+      "id": "doc:done/README:references:doc:done/pseo-benchmark-zero-touch:25",
+      "source": "doc:done/README",
+      "target": "doc:done/pseo-benchmark-zero-touch",
+      "rel": "references",
+      "meta": {
+        "label": "pSEO benchmark zero-touch"
+      }
+    },
+    {
+      "id": "doc:done/README:references:doc:done/indexnow-deploy-integration:26",
       "source": "doc:done/README",
       "target": "doc:done/indexnow-deploy-integration",
       "rel": "references",
@@ -4215,7 +4248,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/visual-taste:26",
+      "id": "doc:done/README:references:doc:done/visual-taste:27",
       "source": "doc:done/README",
       "target": "doc:done/visual-taste",
       "rel": "references",
@@ -4224,7 +4257,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/markdown-for-agents:27",
+      "id": "doc:done/README:references:doc:done/markdown-for-agents:28",
       "source": "doc:done/README",
       "target": "doc:done/markdown-for-agents",
       "rel": "references",
@@ -4233,7 +4266,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/api-catalog-rfc9727:28",
+      "id": "doc:done/README:references:doc:done/api-catalog-rfc9727:29",
       "source": "doc:done/README",
       "target": "doc:done/api-catalog-rfc9727",
       "rel": "references",
@@ -4242,7 +4275,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/link-headers:29",
+      "id": "doc:done/README:references:doc:done/link-headers:30",
       "source": "doc:done/README",
       "target": "doc:done/link-headers",
       "rel": "references",
@@ -4251,7 +4284,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/auth-md:30",
+      "id": "doc:done/README:references:doc:done/auth-md:31",
       "source": "doc:done/README",
       "target": "doc:done/auth-md",
       "rel": "references",
@@ -4260,7 +4293,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/google-seo-apis-research:31",
+      "id": "doc:done/README:references:doc:done/google-seo-apis-research:32",
       "source": "doc:done/README",
       "target": "doc:done/google-seo-apis-research",
       "rel": "references",
@@ -4269,7 +4302,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/stripe-billing-production:32",
+      "id": "doc:done/README:references:doc:done/stripe-billing-production:33",
       "source": "doc:done/README",
       "target": "doc:done/stripe-billing-production",
       "rel": "references",
@@ -4278,7 +4311,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/prepaid-billing-payg:33",
+      "id": "doc:done/README:references:doc:done/prepaid-billing-payg:34",
       "source": "doc:done/README",
       "target": "doc:done/prepaid-billing-payg",
       "rel": "references",
@@ -4287,7 +4320,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/agent-ship-verification:34",
+      "id": "doc:done/README:references:doc:done/agent-ship-verification:35",
       "source": "doc:done/README",
       "target": "doc:done/agent-ship-verification",
       "rel": "references",
@@ -4296,7 +4329,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/discoverability-phase0:35",
+      "id": "doc:done/README:references:doc:done/discoverability-phase0:36",
       "source": "doc:done/README",
       "target": "doc:done/discoverability-phase0",
       "rel": "references",
@@ -4305,7 +4338,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/discoverability-phase1:36",
+      "id": "doc:done/README:references:doc:done/discoverability-phase1:37",
       "source": "doc:done/README",
       "target": "doc:done/discoverability-phase1",
       "rel": "references",
@@ -4314,7 +4347,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/app-wide-perf-roadmap:37",
+      "id": "doc:done/README:references:doc:done/app-wide-perf-roadmap:38",
       "source": "doc:done/README",
       "target": "doc:done/app-wide-perf-roadmap",
       "rel": "references",
@@ -4323,7 +4356,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/gtm-messaging-pivot:38",
+      "id": "doc:done/README:references:doc:done/gtm-messaging-pivot:39",
       "source": "doc:done/README",
       "target": "doc:done/gtm-messaging-pivot",
       "rel": "references",
@@ -4332,7 +4365,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/integration-starters:39",
+      "id": "doc:done/README:references:doc:done/integration-starters:40",
       "source": "doc:done/README",
       "target": "doc:done/integration-starters",
       "rel": "references",
@@ -4341,7 +4374,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/link-preview-extraction:40",
+      "id": "doc:done/README:references:doc:done/link-preview-extraction:41",
       "source": "doc:done/README",
       "target": "doc:done/link-preview-extraction",
       "rel": "references",
@@ -4350,7 +4383,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/screenshot-benchmark-oss:41",
+      "id": "doc:done/README:references:doc:done/screenshot-benchmark-oss:42",
       "source": "doc:done/README",
       "target": "doc:done/screenshot-benchmark-oss",
       "rel": "references",
@@ -4359,7 +4392,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/hn-show-dataset:42",
+      "id": "doc:done/README:references:doc:done/hn-show-dataset:43",
       "source": "doc:done/README",
       "target": "doc:done/hn-show-dataset",
       "rel": "references",
@@ -4368,7 +4401,7 @@
       }
     },
     {
-      "id": "doc:done/README:references:doc:done/site-graph-explorer:43",
+      "id": "doc:done/README:references:doc:done/site-graph-explorer:44",
       "source": "doc:done/README",
       "target": "doc:done/site-graph-explorer",
       "rel": "references",
@@ -5703,7 +5736,16 @@
       }
     },
     {
-      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/run-benchmark-matrix.mjs:2",
+      "id": "doc:done/pseo-benchmark-ci-phase1:references:doc:done/pseo-benchmark-zero-touch:2",
+      "source": "doc:done/pseo-benchmark-ci-phase1",
+      "target": "doc:done/pseo-benchmark-zero-touch",
+      "rel": "references",
+      "meta": {
+        "label": "pseo-benchmark-zero-touch.md"
+      }
+    },
+    {
+      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/run-benchmark-matrix.mjs:3",
       "source": "doc:done/pseo-benchmark-ci-phase1",
       "target": "code:scripts/pseo/run-benchmark-matrix.mjs",
       "rel": "implements",
@@ -5712,7 +5754,7 @@
       }
     },
     {
-      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/benchmark-run-schema.test.mjs:3",
+      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/benchmark-run-schema.test.mjs:4",
       "source": "doc:done/pseo-benchmark-ci-phase1",
       "target": "code:scripts/pseo/benchmark-run-schema.test.mjs",
       "rel": "implements",
@@ -5721,7 +5763,7 @@
       }
     },
     {
-      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/promote-benchmarks.mjs:4",
+      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/promote-benchmarks.mjs:5",
       "source": "doc:done/pseo-benchmark-ci-phase1",
       "target": "code:scripts/pseo/promote-benchmarks.mjs",
       "rel": "implements",
@@ -5730,7 +5772,7 @@
       }
     },
     {
-      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/benchmark-regression-gate.mjs:5",
+      "id": "doc:done/pseo-benchmark-ci-phase1:implements:code:scripts/pseo/benchmark-regression-gate.mjs:6",
       "source": "doc:done/pseo-benchmark-ci-phase1",
       "target": "code:scripts/pseo/benchmark-regression-gate.mjs",
       "rel": "implements",
@@ -5790,6 +5832,15 @@
       "rel": "implements",
       "meta": {
         "codePath": "scripts/pseo/promote-benchmarks.mjs"
+      }
+    },
+    {
+      "id": "doc:done/pseo-benchmark-zero-touch:references:doc:done/pseo-benchmark-ci-phase1:0",
+      "source": "doc:done/pseo-benchmark-zero-touch",
+      "target": "doc:done/pseo-benchmark-ci-phase1",
+      "rel": "references",
+      "meta": {
+        "label": "pseo-benchmark-ci-phase1.md"
       }
     },
     {
@@ -5925,7 +5976,16 @@
       }
     },
     {
-      "id": "doc:done/pseo-monitoring-and-crons:implements:code:scripts/pseo/pilot-gate.mjs:0",
+      "id": "doc:done/pseo-monitoring-and-crons:references:doc:done/pseo-benchmark-zero-touch:0",
+      "source": "doc:done/pseo-monitoring-and-crons",
+      "target": "doc:done/pseo-benchmark-zero-touch",
+      "rel": "references",
+      "meta": {
+        "label": "pseo-benchmark-zero-touch.md"
+      }
+    },
+    {
+      "id": "doc:done/pseo-monitoring-and-crons:implements:code:scripts/pseo/pilot-gate.mjs:1",
       "source": "doc:done/pseo-monitoring-and-crons",
       "target": "code:scripts/pseo/pilot-gate.mjs",
       "rel": "implements",
@@ -5934,7 +5994,7 @@
       }
     },
     {
-      "id": "doc:done/pseo-monitoring-and-crons:implements:code:scripts/pseo/gsc-regression-gate.mjs:1",
+      "id": "doc:done/pseo-monitoring-and-crons:implements:code:scripts/pseo/gsc-regression-gate.mjs:2",
       "source": "doc:done/pseo-monitoring-and-crons",
       "target": "code:scripts/pseo/gsc-regression-gate.mjs",
       "rel": "implements",
@@ -8364,7 +8424,16 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/pseo-t0-enrichment-p0:8",
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-benchmark-zero-touch:8",
+      "source": "doc:todo/pseo-operations",
+      "target": "doc:done/pseo-benchmark-zero-touch",
+      "rel": "references",
+      "meta": {
+        "label": "pseo-benchmark-zero-touch.md"
+      }
+    },
+    {
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-t0-enrichment-p0:9",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/pseo-t0-enrichment-p0",
       "rel": "references",
@@ -8373,7 +8442,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:ops/indexation-week-4:9",
+      "id": "doc:todo/pseo-operations:references:doc:ops/indexation-week-4:10",
       "source": "doc:todo/pseo-operations",
       "target": "doc:ops/indexation-week-4",
       "rel": "references",
@@ -8382,7 +8451,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:ops/directory-submissions-indexation:10",
+      "id": "doc:todo/pseo-operations:references:doc:ops/directory-submissions-indexation:11",
       "source": "doc:todo/pseo-operations",
       "target": "doc:ops/directory-submissions-indexation",
       "rel": "references",
@@ -8391,7 +8460,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:ops/indexation-week-4-decision:11",
+      "id": "doc:todo/pseo-operations:references:doc:ops/indexation-week-4-decision:12",
       "source": "doc:todo/pseo-operations",
       "target": "doc:ops/indexation-week-4-decision",
       "rel": "references",
@@ -8400,7 +8469,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:ops/bing-webmaster-indexnow-checklist:12",
+      "id": "doc:todo/pseo-operations:references:doc:ops/bing-webmaster-indexnow-checklist:13",
       "source": "doc:todo/pseo-operations",
       "target": "doc:ops/bing-webmaster-indexnow-checklist",
       "rel": "references",
@@ -8409,7 +8478,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/indexnow-deploy-integration:13",
+      "id": "doc:todo/pseo-operations:references:doc:done/indexnow-deploy-integration:14",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/indexnow-deploy-integration",
       "rel": "references",
@@ -8418,7 +8487,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/pseo-shot-seeding:14",
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-shot-seeding:15",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/pseo-shot-seeding",
       "rel": "references",
@@ -8427,7 +8496,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/pseo-publish-queue:15",
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-publish-queue:16",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/pseo-publish-queue",
       "rel": "references",
@@ -8436,7 +8505,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:ops/indexnow-deploy:16",
+      "id": "doc:todo/pseo-operations:references:doc:ops/indexnow-deploy:17",
       "source": "doc:todo/pseo-operations",
       "target": "doc:ops/indexnow-deploy",
       "rel": "references",
@@ -8445,7 +8514,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/pseo-platform-and-seed:18",
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-platform-and-seed:19",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/pseo-platform-and-seed",
       "rel": "references",
@@ -8454,7 +8523,7 @@
       }
     },
     {
-      "id": "doc:todo/pseo-operations:references:doc:done/pseo-monitoring-and-crons:19",
+      "id": "doc:todo/pseo-operations:references:doc:done/pseo-monitoring-and-crons:20",
       "source": "doc:todo/pseo-operations",
       "target": "doc:done/pseo-monitoring-and-crons",
       "rel": "references",
@@ -8463,61 +8532,67 @@
       }
     },
     {
-      "id": "doc:done/pseo-indexation-engineering:closes:doc:todo/pseo-operations:21",
+      "id": "doc:done/pseo-indexation-engineering:closes:doc:todo/pseo-operations:22",
       "source": "doc:done/pseo-indexation-engineering",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-indexation-p0-sprint:closes:doc:todo/pseo-operations:22",
+      "id": "doc:done/pseo-indexation-p0-sprint:closes:doc:todo/pseo-operations:23",
       "source": "doc:done/pseo-indexation-p0-sprint",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-t0-enrichment-p0:closes:doc:todo/pseo-operations:23",
+      "id": "doc:done/pseo-t0-enrichment-p0:closes:doc:todo/pseo-operations:24",
       "source": "doc:done/pseo-t0-enrichment-p0",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-benchmark-phase0:closes:doc:todo/pseo-operations:24",
+      "id": "doc:done/pseo-benchmark-phase0:closes:doc:todo/pseo-operations:25",
       "source": "doc:done/pseo-benchmark-phase0",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-benchmark-ci-phase1:closes:doc:todo/pseo-operations:25",
+      "id": "doc:done/pseo-benchmark-ci-phase1:closes:doc:todo/pseo-operations:26",
       "source": "doc:done/pseo-benchmark-ci-phase1",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/indexnow-deploy-integration:closes:doc:todo/pseo-operations:26",
+      "id": "doc:done/pseo-benchmark-zero-touch:closes:doc:todo/pseo-operations:27",
+      "source": "doc:done/pseo-benchmark-zero-touch",
+      "target": "doc:todo/pseo-operations",
+      "rel": "closes"
+    },
+    {
+      "id": "doc:done/indexnow-deploy-integration:closes:doc:todo/pseo-operations:28",
       "source": "doc:done/indexnow-deploy-integration",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-shot-seeding:closes:doc:todo/pseo-operations:27",
+      "id": "doc:done/pseo-shot-seeding:closes:doc:todo/pseo-operations:29",
       "source": "doc:done/pseo-shot-seeding",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-publish-queue:closes:doc:todo/pseo-operations:28",
+      "id": "doc:done/pseo-publish-queue:closes:doc:todo/pseo-operations:30",
       "source": "doc:done/pseo-publish-queue",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-platform-and-seed:closes:doc:todo/pseo-operations:29",
+      "id": "doc:done/pseo-platform-and-seed:closes:doc:todo/pseo-operations:31",
       "source": "doc:done/pseo-platform-and-seed",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
     },
     {
-      "id": "doc:done/pseo-monitoring-and-crons:closes:doc:todo/pseo-operations:30",
+      "id": "doc:done/pseo-monitoring-and-crons:closes:doc:todo/pseo-operations:32",
       "source": "doc:done/pseo-monitoring-and-crons",
       "target": "doc:todo/pseo-operations",
       "rel": "closes"
@@ -9111,6 +9186,24 @@
       "rel": "implements"
     },
     {
+      "id": "doc:done/pseo-benchmark-zero-touch:implements:pseo:segment:commercial",
+      "source": "doc:done/pseo-benchmark-zero-touch",
+      "target": "pseo:segment:commercial",
+      "rel": "implements"
+    },
+    {
+      "id": "doc:done/pseo-benchmark-zero-touch:implements:pseo:segment:comparisons",
+      "source": "doc:done/pseo-benchmark-zero-touch",
+      "target": "pseo:segment:comparisons",
+      "rel": "implements"
+    },
+    {
+      "id": "doc:done/pseo-benchmark-zero-touch:implements:pseo:segment:workflows",
+      "source": "doc:done/pseo-benchmark-zero-touch",
+      "target": "pseo:segment:workflows",
+      "rel": "implements"
+    },
+    {
       "id": "doc:done/pseo-indexation-engineering:implements:pseo:segment:commercial",
       "source": "doc:done/pseo-indexation-engineering",
       "target": "pseo:segment:commercial",
@@ -9667,6 +9760,7 @@
         "doc:done/prepaid-billing-payg",
         "doc:done/pseo-benchmark-ci-phase1",
         "doc:done/pseo-benchmark-phase0",
+        "doc:done/pseo-benchmark-zero-touch",
         "doc:done/pseo-indexation-engineering",
         "doc:done/pseo-indexation-p0-sprint",
         "doc:done/pseo-monitoring-and-crons",
@@ -9698,6 +9792,7 @@
         "doc:ops/README",
         "doc:ops/agent-directories-submit",
         "doc:ops/ai-crawler-geo-checklist",
+        "doc:ops/benchmark-substantiation/forgekit",
         "doc:ops/bing-webmaster-indexnow-checklist",
         "doc:ops/cursor-directory-submit",
         "doc:ops/directory-submissions-indexation",
@@ -9952,7 +10047,8 @@
       "general": [
         "doc:README",
         "doc:done/site-graph-explorer",
-        "doc:done/visual-taste"
+        "doc:done/visual-taste",
+        "doc:ops/benchmark-substantiation/forgekit"
       ],
       "pseo": [
         "doc:done/README",
@@ -9963,6 +10059,7 @@
         "doc:done/performance-and-assets",
         "doc:done/pseo-benchmark-ci-phase1",
         "doc:done/pseo-benchmark-phase0",
+        "doc:done/pseo-benchmark-zero-touch",
         "doc:done/pseo-indexation-engineering",
         "doc:done/pseo-indexation-p0-sprint",
         "doc:done/pseo-monitoring-and-crons",
@@ -10357,6 +10454,7 @@
         "doc:done/prepaid-billing-payg",
         "doc:done/pseo-benchmark-ci-phase1",
         "doc:done/pseo-benchmark-phase0",
+        "doc:done/pseo-benchmark-zero-touch",
         "doc:done/pseo-indexation-engineering",
         "doc:done/pseo-indexation-p0-sprint",
         "doc:done/pseo-monitoring-and-crons",
@@ -10418,6 +10516,7 @@
         "doc:ops/README",
         "doc:ops/agent-directories-submit",
         "doc:ops/ai-crawler-geo-checklist",
+        "doc:ops/benchmark-substantiation/forgekit",
         "doc:ops/bing-webmaster-indexnow-checklist",
         "doc:ops/cursor-directory-submit",
         "doc:ops/directory-submissions-indexation",
@@ -10711,6 +10810,7 @@
           "doc:done/pseo-t0-enrichment-p0",
           "doc:done/pseo-benchmark-phase0",
           "doc:done/pseo-benchmark-ci-phase1",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/indexnow-deploy-integration",
           "doc:done/visual-taste",
           "doc:done/markdown-for-agents",
@@ -11246,6 +11346,7 @@
         "out": [
           "doc:todo/monetization-pseo-compounding-implementation",
           "doc:done/pseo-benchmark-phase0",
+          "doc:done/pseo-benchmark-zero-touch",
           "code:scripts/pseo/run-benchmark-matrix.mjs",
           "code:scripts/pseo/benchmark-run-schema.test.mjs",
           "code:scripts/pseo/promote-benchmarks.mjs",
@@ -11258,6 +11359,7 @@
         "in": [
           "doc:done/README",
           "doc:done/pseo-benchmark-phase0",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:todo/pseo-operations"
         ]
       },
@@ -11277,6 +11379,21 @@
         "in": [
           "doc:done/README",
           "doc:done/pseo-benchmark-ci-phase1",
+          "doc:todo/pseo-operations"
+        ]
+      },
+      "doc:done/pseo-benchmark-zero-touch": {
+        "out": [
+          "doc:done/pseo-benchmark-ci-phase1",
+          "doc:todo/pseo-operations",
+          "pseo:segment:commercial",
+          "pseo:segment:comparisons",
+          "pseo:segment:workflows"
+        ],
+        "in": [
+          "doc:done/README",
+          "doc:done/pseo-benchmark-ci-phase1",
+          "doc:done/pseo-monitoring-and-crons",
           "doc:todo/pseo-operations"
         ]
       },
@@ -11346,6 +11463,7 @@
       },
       "doc:done/pseo-monitoring-and-crons": {
         "out": [
+          "doc:done/pseo-benchmark-zero-touch",
           "code:scripts/pseo/pilot-gate.mjs",
           "code:scripts/pseo/gsc-regression-gate.mjs",
           "doc:todo/pseo-operations",
@@ -11591,6 +11709,10 @@
           "doc:todo/discoverability",
           "doc:todo/monetization-pseo-compounding-implementation"
         ]
+      },
+      "doc:ops/benchmark-substantiation/forgekit": {
+        "out": [],
+        "in": []
       },
       "doc:ops/bing-webmaster-indexnow-checklist": {
         "out": [
@@ -12273,6 +12395,7 @@
           "doc:done/pseo-indexation-p0-sprint",
           "doc:done/pseo-benchmark-phase0",
           "doc:done/pseo-benchmark-ci-phase1",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/pseo-t0-enrichment-p0",
           "doc:ops/indexation-week-4",
           "doc:ops/directory-submissions-indexation",
@@ -12299,6 +12422,7 @@
           "doc:done/pseo-t0-enrichment-p0",
           "doc:done/pseo-benchmark-phase0",
           "doc:done/pseo-benchmark-ci-phase1",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/indexnow-deploy-integration",
           "doc:done/pseo-shot-seeding",
           "doc:done/pseo-publish-queue",
@@ -12455,6 +12579,7 @@
           "doc:done/agent-api-opportunities",
           "doc:done/google-seo-apis-research",
           "doc:done/indexnow-deploy-integration",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/pseo-indexation-engineering",
           "doc:done/pseo-monitoring-and-crons",
           "doc:done/pseo-platform-and-seed",
@@ -12485,6 +12610,7 @@
           "doc:done/integration-starters",
           "doc:done/pseo-benchmark-ci-phase1",
           "doc:done/pseo-benchmark-phase0",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/pseo-indexation-engineering",
           "doc:done/pseo-indexation-p0-sprint",
           "doc:done/pseo-platform-and-seed",
@@ -12575,6 +12701,7 @@
           "doc:done/performance-and-assets",
           "doc:done/pseo-benchmark-ci-phase1",
           "doc:done/pseo-benchmark-phase0",
+          "doc:done/pseo-benchmark-zero-touch",
           "doc:done/pseo-indexation-engineering",
           "doc:done/pseo-monitoring-and-crons",
           "doc:done/pseo-platform-and-seed",
@@ -13795,9 +13922,10 @@
     }
   },
   "stats": {
-    "nodeCount": 341,
-    "edgeCount": 705,
+    "nodeCount": 343,
+    "edgeCount": 714,
     "orphans": [
+      "doc:ops/benchmark-substantiation/forgekit",
       "doc:ops/launch-execution-plan",
       "doc:ops/vercel-analytics",
       "cap:rest:json-validate",

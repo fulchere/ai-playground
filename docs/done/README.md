@@ -29,6 +29,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO T0 enrichment P0](./pseo-t0-enrichment-p0.md) | Leader enrich CLI, seed data points, crawled-not-indexed alerts (Sep 2026) |
 | [pSEO benchmark Phase 0](./pseo-benchmark-phase0.md) | Remove jitter latency, pending benchmark UI, methodology page (Sep 2026) |
 | [pSEO benchmark CI Phase 1](./pseo-benchmark-ci-phase1.md) | Weekly ForgeKit matrix CI, run artifacts, harness export (Sep 2026) |
+| [pSEO benchmark zero-touch](./pseo-benchmark-zero-touch.md) | Auto-promote, weekly log GHA, sitemap resubmit, failure alerts (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |

@@ -51,8 +51,9 @@ node -e "const c=require('./data/pseo/competitors.json'); console.log([...new Se
 gh workflow run benchmark-ci.yml
 ```
 
-## Deferred (Phase 2)
+## Deferred (Phase 2b)
 
+See [pseo-benchmark-zero-touch.md](./pseo-benchmark-zero-touch.md) for auto-promote. Still open:
 - `scripts/pseo/promote-benchmarks.mjs` — aggregate runs → `forgekit-latest.json`
 - `scripts/pseo/benchmark-regression-gate.mjs` — 15% P95 WoW threshold (needs 2+ runs)
 - `.github/workflows/benchmark-promote.yml` — monthly promote PR

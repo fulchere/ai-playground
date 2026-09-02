@@ -44,11 +44,10 @@ describe("formatLatencyMs", () => {
 });
 
 describe("comparisonTableRows", () => {
-  it("shows pending latency for competitor and ForgeKit when unmeasured", () => {
+  it("shows pending competitor latency when unmeasured", () => {
     const rows = comparisonTableRows(pendingCompetitor);
     const latency = rows.find((r) => r.feature === "P50 response time (CI corpus)");
     assert.ok(latency);
-    assert.equal(latency!.forgekit, "Pending measurement");
     assert.equal(latency!.competitor, "Pending measurement");
   });
 });

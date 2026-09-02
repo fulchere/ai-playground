@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "provider": "forgekit",
+  "corpusVersion": "v1",
+  "measuredAt": "2026-09-02",
+  "p50Ms": 3001,
+  "p95Ms": 3818,
+  "successRate": 1,
+  "sampleRuns": 9,
+  "sampleUrls": 3,
+  "runIds": [
+    "2026-W36"
+  ],
+  "methodologyUrl": "/benchmarks/methodology"
+}

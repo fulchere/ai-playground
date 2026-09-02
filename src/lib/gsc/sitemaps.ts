@@ -42,3 +42,10 @@ export async function fetchGscSitemaps(): Promise<GscSitemapEntry[]> {
     ),
   }));
 }
+
+/** Resubmit sitemap feed URL to Google Search Console. */
+export async function submitGscSitemap(feedPath: string): Promise<GscSitemapEntry[]> {
+  const encodedFeed = encodeURIComponent(feedPath);
+  await gscFetch(`/sitemaps/${encodedFeed}`, { method: "PUT" }, { write: true });
+  return fetchGscSitemaps();
+}

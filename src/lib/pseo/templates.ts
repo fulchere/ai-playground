@@ -36,8 +36,13 @@ function loadForgekitBenchmark(): {
 
   const data = JSON.parse(readFileSync(path, "utf8")) as {
     p50Ms?: number;
+    p95Ms?: number;
     measuredAt?: string;
     corpusVersion?: string;
+    successRate?: number;
+    sampleRuns?: number;
+    sampleUrls?: number;
+    runIds?: string[];
   };
 
   return {
@@ -48,8 +53,21 @@ function loadForgekitBenchmark(): {
       measuredAt: data.measuredAt,
       corpusVersion: data.corpusVersion,
       p50Ms: data.p50Ms,
+      p95Ms: data.p95Ms,
+      successRate: data.successRate,
+      sampleRuns: data.sampleRuns,
+      sampleUrls: data.sampleUrls,
+      runIds: data.runIds,
       methodologyUrl: "/benchmarks/methodology",
     },
+  };
+}
+
+export function forgekitBenchmarkStatus() {
+  const bench = loadForgekitBenchmark();
+  return {
+    measured: bench.benchmarkSnapshot.status === "measured",
+    measuredAt: bench.benchmarkSnapshot.measuredAt,
   };
 }
 

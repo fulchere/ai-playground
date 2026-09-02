@@ -13,6 +13,7 @@ import {
   comparisonTableRows,
   comparisonVerdict,
   competitorDemoEndpoint,
+  forgekitBenchmarkStatus,
   pricingComparison,
 } from "@/lib/pseo/templates";
 
@@ -24,16 +25,36 @@ function comparisonFreshness(competitor: { benchmarkSnapshot?: { status?: string
   return benchmarkPending(competitor) ? undefined : competitor.lastVerified;
 }
 
-function benchmarkDisclaimer() {
+function benchmarkDisclaimer(competitorPending: boolean) {
+  const fk = forgekitBenchmarkStatus();
   return (
     <p className="text-sm text-muted">
       Latency figures are measured via our{" "}
       <Link href="/benchmarks/methodology" className="text-accent hover:underline">
         open-source harness
       </Link>{" "}
-      on a frozen URL corpus. Benchmark data pending first CI promote.
+      on a frozen URL corpus.
+      {fk.measured ? (
+        <>
+          {" "}
+          ForgeKit last promoted: {fk.measuredAt}.
+          {competitorPending ? " Competitor latency pending provider adapter." : ""}
+        </>
+      ) : (
+        " Benchmark data pending first CI promote."
+      )}
     </p>
   );
+}
+
+function benchmarkDisclaimerText(competitorPending: boolean) {
+  const fk = forgekitBenchmarkStatus();
+  if (fk.measured) {
+    return competitorPending
+      ? `ForgeKit benchmark promoted ${fk.measuredAt}; competitor latency pending.`
+      : undefined;
+  }
+  return "Benchmark pending — latency figures await first CI promote.";
 }
 
 type Props = { params: Promise<{ competitor: string }> };
@@ -111,7 +132,7 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
       title={`${a.name} vs ${b.name} vs ForgeKit`}
       tldr={`${a.name} for self-hosted automation. ${b.name} for ${b.category}. ForgeKit for managed utility APIs with MCP.`}
       lastVerified={comparisonFreshness(a)}
-      disclaimer={benchmarkPending(a) || benchmarkPending(b) ? "Benchmark pending — latency figures await first CI promote." : undefined}
+      disclaimer={benchmarkDisclaimerText(benchmarkPending(a) || benchmarkPending(b))}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getComparisonLinks(aSlug)} />
       }
@@ -180,8 +201,8 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
         </p>
       </section>
 
-      {(benchmarkPending(a) || benchmarkPending(b)) && (
-        <section className="mt-4">{benchmarkDisclaimer()}</section>
+      {(benchmarkPending(a) || benchmarkPending(b) || !forgekitBenchmarkStatus().measured) && (
+        <section className="mt-4">{benchmarkDisclaimer(benchmarkPending(a) || benchmarkPending(b))}</section>
       )}
     </PageShell>
   );
@@ -230,7 +251,7 @@ export default async function ComparisonPage({ params }: Props) {
       title={`${competitor.name} vs ForgeKit`}
       tldr={competitor.verdict}
       lastVerified={comparisonFreshness(competitor)}
-      disclaimer={benchmarkPending(competitor) ? "Benchmark pending — latency figures await first CI promote." : undefined}
+      disclaimer={benchmarkDisclaimerText(benchmarkPending(competitor))}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getComparisonLinks(slug)} />
       }
@@ -335,8 +356,8 @@ export default async function ComparisonPage({ params }: Props) {
         </p>
       </section>
 
-      {benchmarkPending(competitor) && (
-        <section className="mt-4">{benchmarkDisclaimer()}</section>
+      {(benchmarkPending(competitor) || !forgekitBenchmarkStatus().measured) && (
+        <section className="mt-4">{benchmarkDisclaimer(benchmarkPending(competitor))}</section>
       )}
     </PageShell>
   );

@@ -1,15 +1,16 @@
 import { GoogleAuth } from "google-auth-library";
 import { getGscSiteUrl, parseServiceAccount } from "./config";
 
-const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+const GSC_READ_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+const GSC_WRITE_SCOPE = "https://www.googleapis.com/auth/webmasters";
 
-export async function getGscAccessToken(): Promise<string | null> {
+export async function getGscAccessToken(options?: { write?: boolean }): Promise<string | null> {
   const credentials = parseServiceAccount();
   if (!credentials) return null;
 
   const auth = new GoogleAuth({
     credentials,
-    scopes: [GSC_SCOPE],
+    scopes: [options?.write ? GSC_WRITE_SCOPE : GSC_READ_SCOPE],
   });
   const client = await auth.getClient();
   const token = await client.getAccessToken();
@@ -19,8 +20,9 @@ export async function getGscAccessToken(): Promise<string | null> {
 export async function gscFetch<T>(
   path: string,
   init?: RequestInit,
+  options?: { write?: boolean },
 ): Promise<T> {
-  const token = await getGscAccessToken();
+  const token = await getGscAccessToken(options);
   if (!token) {
     throw new Error("GSC not configured. Set GOOGLE_SERVICE_ACCOUNT_JSON");
   }

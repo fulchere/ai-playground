@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 /**
  * Run benchmark matrix across corpus URLs and providers.
- *
- * Usage:
- *   FORGEKIT_API_KEY=... npm run pseo:bench-matrix -- \
- *     --corpus data/benchmark/urls-v1.json \
- *     --runs 3 \
- *     --providers forgekit \
- *     --output data/benchmark/runs/2026-W36.json
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runOnce } from "../../packages/screenshot-benchmark/bench.mjs";
+import {
+  aggregateProviderFromUrls,
+  aggregateUrlRuns,
+  isoWeekFromDate,
+  weekFromFilename,
+} from "./benchmark-stats.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "../..");
@@ -48,42 +47,6 @@ function loadCorpus(corpusPath) {
   return { corpus, abs };
 }
 
-function percentile(sorted, p) {
-  if (sorted.length === 0) return null;
-  const idx = (sorted.length - 1) * p;
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo));
-}
-
-function weightedMedian(items) {
-  const valid = items.filter((i) => i.value != null);
-  if (valid.length === 0) return null;
-  const sorted = [...valid].sort((a, b) => a.value - b.value);
-  const totalWeight = sorted.reduce((s, i) => s + i.weight, 0);
-  let cumulative = 0;
-  const half = totalWeight / 2;
-  for (const item of sorted) {
-    cumulative += item.weight;
-    if (cumulative >= half) return item.value;
-  }
-  return sorted[sorted.length - 1].value;
-}
-
-function weekFromOutput(outputPath) {
-  const match = outputPath.match(/(\d{4}-W\d{2})\.json$/i);
-  return match ? match[1] : null;
-}
-
-function isoWeekFromDate(date) {
-  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((d - yearStart) / 86400000 + 1) / 7);
-  return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
-}
-
 async function runForgekitUrl(entry, runsPerUrl) {
   const runs = [];
   for (let i = 0; i < runsPerUrl; i++) {
@@ -97,34 +60,13 @@ async function runForgekitUrl(entry, runsPerUrl) {
     }
   }
 
-  const succeeded = runs.filter((r) => r.ok);
-  const latencies = succeeded.map((r) => r.totalMs).sort((a, b) => a - b);
-
+  const stats = aggregateUrlRuns(runs);
   return {
     id: entry.id,
     url: entry.url,
     weight: entry.weight ?? 1.0,
     runs,
-    attempted: runs.length,
-    succeeded: succeeded.length,
-    p50Ms: percentile(latencies, 0.5),
-    p95Ms: percentile(latencies, 0.95),
-    successRate: runs.length ? succeeded.length / runs.length : 0,
-  };
-}
-
-function aggregateProvider(urlResults) {
-  const totalAttempted = urlResults.reduce((s, u) => s + u.attempted, 0);
-  const totalSucceeded = urlResults.reduce((s, u) => s + u.succeeded, 0);
-
-  return {
-    p50Ms: weightedMedian(
-      urlResults.map((u) => ({ value: u.p50Ms, weight: u.weight })),
-    ),
-    p95Ms: weightedMedian(
-      urlResults.map((u) => ({ value: u.p95Ms, weight: u.weight })),
-    ),
-    successRate: totalAttempted ? totalSucceeded / totalAttempted : 0,
+    ...stats,
   };
 }
 
@@ -142,7 +84,7 @@ async function main() {
   const { corpus } = loadCorpus(args.corpus);
   const runsPerUrl = args.runs ?? corpus.defaults?.runsPerUrl ?? 3;
   const measuredAt = new Date();
-  const week = weekFromOutput(args.output) ?? isoWeekFromDate(measuredAt);
+  const week = weekFromFilename(args.output) ?? isoWeekFromDate(measuredAt);
 
   const providers = {};
 
@@ -161,7 +103,7 @@ async function main() {
 
     providers[provider] = {
       urls: urlResults,
-      aggregate: aggregateProvider(urlResults),
+      aggregate: aggregateProviderFromUrls(urlResults),
     };
   }
 

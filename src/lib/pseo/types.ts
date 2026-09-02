@@ -38,12 +38,16 @@ export type InternalLink = {
 };
 
 export type BenchmarkSnapshot = {
-  status: "pending" | "measured";
+  status: "pending" | "measured" | "stale";
   provider: string;
   measuredAt?: string;
   corpusVersion?: string;
   p50Ms?: number;
   p95Ms?: number;
+  successRate?: number;
+  sampleRuns?: number;
+  sampleUrls?: number;
+  runIds?: string[];
   methodologyUrl?: string;
 };
 

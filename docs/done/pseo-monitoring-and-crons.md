@@ -18,6 +18,8 @@
 | JSON corpus refresh | `.github/workflows/pseo-refresh.yml` (weekly screenshot metadata) |
 | Weekly GSC regression CI | `.github/workflows/pseo-gsc-weekly.yml` (Mon 09:00 UTC), `npm run pseo:gsc-regression`, PR unit tests in `pseo-ci.yml` |
 | Weekly benchmark CI | `.github/workflows/benchmark-ci.yml` (Mon 08:00 UTC), `npm run pseo:bench-matrix`, secret `FORGEKIT_BENCHMARK_API_KEY` |
+| Benchmark zero-touch promote | Same workflow auto-commits `forgekit-latest.json`; [pseo-benchmark-zero-touch.md](./pseo-benchmark-zero-touch.md) |
+| Weekly indexation log CI | `.github/workflows/pseo-weekly-log.yml` (Mon 09:30 UTC) |
 
 ## Env vars
 
