@@ -2,7 +2,6 @@ name: pSEO content refresh
 
 on:
   schedule:
-    - cron: "0 6 1 * *"
     - cron: "0 7 * * 0"
   workflow_dispatch:
 
@@ -18,9 +17,6 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Monthly benchmark refresh
-        if: github.event.schedule == '0 6 1 * *' || github.event_name == 'workflow_dispatch'
-        run: npm run pseo:refresh-benchmarks
       - name: Weekly screenshot metadata refresh
         if: github.event.schedule == '0 7 * * 0' || github.event_name == 'workflow_dispatch'
         run: npm run pseo:refresh-jobs

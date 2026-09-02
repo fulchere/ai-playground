@@ -135,6 +135,29 @@ export function mapComparisonPage(c: Competitor, siblingTexts: string[]): { page
   const title = `${c.name} vs ForgeKit: Comparison (2026)`;
   const attributes = { path: `/comparisons/${c.slug}-vs-forgekit`, verdict: c.verdict, competitor: c.slug };
   const bodyText = `${title} ${c.verdict ?? ""} ${c.strengths.join(" ")}`;
+  const dataPoints: PageDataPointRow[] = [
+    { page_key: `comparison:${c.slug}`, key: "feature_matrix", value: c.featureMatrix, source: "benchmark" },
+    { page_key: `comparison:${c.slug}`, key: "pricing_tiers", value: c.pricingTiers, source: "competitor_db" },
+    { page_key: `comparison:${c.slug}`, key: "last_verified", value: c.lastVerified, source: "benchmark" },
+    { page_key: `comparison:${c.slug}`, key: "strengths", value: c.strengths, source: "research" },
+    { page_key: `comparison:${c.slug}`, key: "weaknesses", value: c.weaknesses, source: "research" },
+    ...(typeof c.featureMatrix.api_response_ms === "number"
+      ? [{
+          page_key: `comparison:${c.slug}`,
+          key: "api_response_ms",
+          value: c.featureMatrix.api_response_ms,
+          source: "benchmark",
+        }]
+      : []),
+    {
+      page_key: `comparison:${c.slug}`,
+      key: "benchmark_snapshot",
+      value: c.benchmarkSnapshot ?? { status: "pending", provider: c.slug },
+      source: "benchmark",
+    },
+    { page_key: `comparison:${c.slug}`, key: "verdict", value: c.verdict ?? "", source: "editorial" },
+    { page_key: `comparison:${c.slug}`, key: "migration_notes", value: c.migrationNotes ?? [], source: "editorial" },
+  ];
   return {
     page: {
       slug: c.slug,
@@ -148,19 +171,10 @@ export function mapComparisonPage(c: Competitor, siblingTexts: string[]): { page
       status: "published",
       content_hash: contentHash(JSON.stringify({ title, attributes, c })),
       word_count: 900,
-      data_point_count: 8,
+      data_point_count: dataPoints.length,
       published_at: new Date().toISOString(),
     },
-    dataPoints: [
-      { page_key: `comparison:${c.slug}`, key: "feature_matrix", value: c.featureMatrix, source: "benchmark" },
-      { page_key: `comparison:${c.slug}`, key: "pricing_tiers", value: c.pricingTiers, source: "competitor_db" },
-      { page_key: `comparison:${c.slug}`, key: "last_verified", value: c.lastVerified, source: "benchmark" },
-      { page_key: `comparison:${c.slug}`, key: "strengths", value: c.strengths, source: "research" },
-      { page_key: `comparison:${c.slug}`, key: "weaknesses", value: c.weaknesses, source: "research" },
-      { page_key: `comparison:${c.slug}`, key: "api_response_ms", value: c.featureMatrix.api_response_ms, source: "benchmark" },
-      { page_key: `comparison:${c.slug}`, key: "verdict", value: c.verdict ?? "", source: "editorial" },
-      { page_key: `comparison:${c.slug}`, key: "migration_notes", value: c.migrationNotes ?? [], source: "editorial" },
-    ],
+    dataPoints,
   };
 }
 

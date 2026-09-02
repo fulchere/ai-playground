@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "description": "Rights-cleared public URLs for screenshot API latency benchmarking. SPA, static, and heavy-JS mix.",
+  "urls": [
+  {
+    "url": "https://example.com",
+    "label": "static-baseline",
+    "category": "static"
+  },
+  {
+    "url": "https://news.ycombinator.com",
+    "label": "text-heavy",
+    "category": "news"
+  },
+  {
+    "url": "https://github.com",
+    "label": "spa-heavy",
+    "category": "spa"
+  }
+  ]
+}

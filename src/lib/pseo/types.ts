@@ -37,6 +37,16 @@ export type InternalLink = {
   type: "hub" | "sibling" | "cross_category" | "editorial";
 };
 
+export type BenchmarkSnapshot = {
+  status: "pending" | "measured";
+  provider: string;
+  measuredAt?: string;
+  corpusVersion?: string;
+  p50Ms?: number;
+  p95Ms?: number;
+  methodologyUrl?: string;
+};
+
 export type Competitor = {
   slug: string;
   name: string;
@@ -46,6 +56,7 @@ export type Competitor = {
   strengths: string[];
   weaknesses: string[];
   lastVerified: string;
+  benchmarkSnapshot?: BenchmarkSnapshot;
   verdict?: string;
   migrationNotes?: string[];
   faqs?: Array<{ question: string; answer: string }>;

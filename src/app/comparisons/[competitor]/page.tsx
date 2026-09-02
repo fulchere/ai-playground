@@ -16,6 +16,26 @@ import {
   pricingComparison,
 } from "@/lib/pseo/templates";
 
+function benchmarkPending(competitor: { benchmarkSnapshot?: { status?: string }; lastVerified: string }) {
+  return competitor.benchmarkSnapshot?.status === "pending";
+}
+
+function comparisonFreshness(competitor: { benchmarkSnapshot?: { status?: string }; lastVerified: string }) {
+  return benchmarkPending(competitor) ? undefined : competitor.lastVerified;
+}
+
+function benchmarkDisclaimer() {
+  return (
+    <p className="text-sm text-muted">
+      Latency figures are measured via our{" "}
+      <Link href="/benchmarks/methodology" className="text-accent hover:underline">
+        open-source harness
+      </Link>{" "}
+      on a frozen URL corpus. Benchmark data pending first CI promote.
+    </p>
+  );
+}
+
 type Props = { params: Promise<{ competitor: string }> };
 
 function isThreeWay(slug: string): boolean {
@@ -90,7 +110,8 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
       ]}
       title={`${a.name} vs ${b.name} vs ForgeKit`}
       tldr={`${a.name} for self-hosted automation. ${b.name} for ${b.category}. ForgeKit for managed utility APIs with MCP.`}
-      lastVerified="2026-02-01"
+      lastVerified={comparisonFreshness(a)}
+      disclaimer={benchmarkPending(a) || benchmarkPending(b) ? "Benchmark pending — latency figures await first CI promote." : undefined}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getComparisonLinks(aSlug)} />
       }
@@ -158,6 +179,10 @@ function ThreeWayPage({ param, aSlug, bSlug }: { param: string; aSlug: string; b
           <Link href={`/comparisons/${bSlug}-vs-forgekit`} className="text-accent hover:underline">{b.name} vs ForgeKit</Link>
         </p>
       </section>
+
+      {(benchmarkPending(a) || benchmarkPending(b)) && (
+        <section className="mt-4">{benchmarkDisclaimer()}</section>
+      )}
     </PageShell>
   );
 }
@@ -204,7 +229,8 @@ export default async function ComparisonPage({ params }: Props) {
       ]}
       title={`${competitor.name} vs ForgeKit`}
       tldr={competitor.verdict}
-      lastVerified={competitor.lastVerified}
+      lastVerified={comparisonFreshness(competitor)}
+      disclaimer={benchmarkPending(competitor) ? "Benchmark pending — latency figures await first CI promote." : undefined}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getComparisonLinks(slug)} />
       }
@@ -308,6 +334,10 @@ export default async function ComparisonPage({ params }: Props) {
           .
         </p>
       </section>
+
+      {benchmarkPending(competitor) && (
+        <section className="mt-4">{benchmarkDisclaimer()}</section>
+      )}
     </PageShell>
   );
 }

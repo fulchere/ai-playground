@@ -19,7 +19,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": false,
-      "api_response_ms": 3304,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -59,7 +58,11 @@
         "question": "Which is faster for a single screenshot?",
         "answer": "ForgeKit typically responds in under 3 seconds for standard pages because browsers are warm and pooled."
       }
-    ]
+    ],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "puppeteer"
+    }
   },
   {
     "slug": "playwright",
@@ -80,7 +83,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": false,
-      "api_response_ms": 2875,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -110,7 +112,11 @@
         "question": "Playwright vs ForgeKit for production screenshots?",
         "answer": "Use Playwright in CI for tests. Use ForgeKit in production for user-facing captures, webhooks, and agent workflows."
       }
-    ]
+    ],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "playwright"
+    }
   },
   {
     "slug": "browserless",
@@ -138,7 +144,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 2028,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -158,7 +163,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "Browserless is strong if you need raw Puppeteer over WebSocket. ForgeKit bundles screenshots, PDFs, OG images, and QR in one credit-based API.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "browserless"
+    }
   },
   {
     "slug": "html2pdf",
@@ -173,7 +182,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": false,
-      "api_response_ms": 4372,
       "javascript_rendering": false,
       "pdf_generation": true,
       "mcp_support": false,
@@ -192,7 +200,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "html2pdf works for static HTML exports in the browser. ForgeKit handles URL-to-PDF with full JavaScript rendering server-side.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "html2pdf"
+    }
   },
   {
     "slug": "screenshotone",
@@ -214,7 +226,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 1898,
       "javascript_rendering": true,
       "pdf_generation": false,
       "mcp_support": false,
@@ -234,7 +245,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "ScreenshotOne is a focused screenshot vendor. ForgeKit adds PDF, OG, QR, link preview, and MCP in one platform.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "screenshotone"
+    }
   },
   {
     "slug": "urlbox",
@@ -256,7 +271,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 2317,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -276,7 +290,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "Urlbox is a solid screenshot + PDF API. ForgeKit matches core features and adds agent-native discovery (MCP, llms.txt).",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "urlbox"
+    }
   },
   {
     "slug": "pdfshift",
@@ -298,7 +316,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 3617,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -317,7 +334,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "PDFShift is budget-friendly for PDF-only use cases. ForgeKit consolidates PDF with screenshots and other utilities under one credit system.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "pdfshift"
+    }
   },
   {
     "slug": "apify",
@@ -338,7 +359,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 5087,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -358,7 +378,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "Apify powers large scraping workflows. ForgeKit is the better fit when you only need utility APIs (screenshot, PDF, QR) with predictable credits.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "apify"
+    }
   },
   {
     "slug": "scrapingbee",
@@ -380,7 +404,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 4066,
       "javascript_rendering": true,
       "pdf_generation": false,
       "mcp_support": false,
@@ -400,7 +423,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "ScrapingBee excels at anti-bot scraping. ForgeKit is simpler and cheaper when you control the target URLs.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "scrapingbee"
+    }
   },
   {
     "slug": "wkhtmltopdf",
@@ -415,7 +442,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": false,
-      "api_response_ms": 5201,
       "javascript_rendering": false,
       "pdf_generation": true,
       "mcp_support": false,
@@ -434,7 +460,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "wkhtmltopdf is legacy. ForgeKit uses modern headless Chrome for accurate JS-rendered PDFs.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "wkhtmltopdf"
+    }
   },
   {
     "slug": "apiflash",
@@ -456,7 +486,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 2449,
       "javascript_rendering": true,
       "pdf_generation": false,
       "mcp_support": false,
@@ -476,7 +505,11 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "APIFlash is a lightweight screenshot API. ForgeKit offers broader utility APIs and MCP for AI agents.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "apiflash"
+    }
   },
   {
     "slug": "phantomjscloud",
@@ -492,7 +525,6 @@
     ],
     "featureMatrix": {
       "managed_infrastructure": true,
-      "api_response_ms": 3876,
       "javascript_rendering": true,
       "pdf_generation": true,
       "mcp_support": false,
@@ -512,6 +544,10 @@
     ],
     "lastVerified": "2026-09-01",
     "verdict": "PhantomJSCloud uses older rendering engines. ForgeKit uses modern Chrome for accurate renders and faster response times.",
-    "faqs": []
+    "faqs": [],
+    "benchmarkSnapshot": {
+      "status": "pending",
+      "provider": "phantomjscloud"
+    }
   }
 ]

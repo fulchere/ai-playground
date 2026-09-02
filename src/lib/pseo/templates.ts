@@ -1,4 +1,6 @@
-import type { Competitor } from "./types";
+import { existsSync, readFileSync } from "fs";
+import { resolve } from "path";
+import type { BenchmarkSnapshot, Competitor } from "./types";
 import {
   CREDIT_PACKS,
   CREDIT_WEIGHTS,
@@ -8,10 +10,55 @@ import {
 import { paygUsdForScreenshots } from "@/lib/marketing/billing-copy";
 import { getCompetitors } from "./data";
 
+export function formatLatencyMs(
+  ms: number | null | undefined,
+  snap?: BenchmarkSnapshot,
+): string {
+  if (snap?.status === "pending" || ms == null) return "Pending measurement";
+  return `${ms}ms`;
+}
+
+function loadForgekitBenchmark(): {
+  api_response_ms: number | null;
+  benchmarkSnapshot: BenchmarkSnapshot;
+} {
+  const path = resolve(process.cwd(), "data/benchmark/forgekit-latest.json");
+  if (!existsSync(path)) {
+    return {
+      api_response_ms: null,
+      benchmarkSnapshot: {
+        status: "pending",
+        provider: "forgekit",
+        methodologyUrl: "/benchmarks/methodology",
+      },
+    };
+  }
+
+  const data = JSON.parse(readFileSync(path, "utf8")) as {
+    p50Ms?: number;
+    measuredAt?: string;
+    corpusVersion?: string;
+  };
+
+  return {
+    api_response_ms: data.p50Ms ?? null,
+    benchmarkSnapshot: {
+      status: data.measuredAt ? "measured" : "pending",
+      provider: "forgekit",
+      measuredAt: data.measuredAt,
+      corpusVersion: data.corpusVersion,
+      p50Ms: data.p50Ms,
+      methodologyUrl: "/benchmarks/methodology",
+    },
+  };
+}
+
 export function forgekitFeatureRow() {
+  const bench = loadForgekitBenchmark();
   return {
     managed_infrastructure: true,
-    api_response_ms: 1800,
+    api_response_ms: bench.api_response_ms,
+    benchmarkSnapshot: bench.benchmarkSnapshot,
     javascript_rendering: true,
     pdf_generation: true,
     mcp_support: true,
@@ -24,9 +71,15 @@ export function forgekitFeatureRow() {
 export function comparisonTableRows(competitor: Competitor) {
   const fk = forgekitFeatureRow();
   const cm = competitor.featureMatrix;
+  const competitorMs =
+    typeof cm.api_response_ms === "number" ? cm.api_response_ms : null;
   return [
     { feature: "Managed infrastructure", forgekit: fk.managed_infrastructure, competitor: cm.managed_infrastructure },
-    { feature: "Avg response time (catalog)", forgekit: `${fk.api_response_ms}ms`, competitor: `${cm.api_response_ms}ms` },
+    {
+      feature: "P50 response time (CI corpus)",
+      forgekit: formatLatencyMs(fk.api_response_ms, fk.benchmarkSnapshot),
+      competitor: formatLatencyMs(competitorMs, competitor.benchmarkSnapshot),
+    },
     { feature: "JavaScript rendering", forgekit: fk.javascript_rendering, competitor: cm.javascript_rendering },
     { feature: "PDF generation", forgekit: fk.pdf_generation, competitor: cm.pdf_generation },
     { feature: "MCP / agent support", forgekit: fk.mcp_support, competitor: cm.mcp_support },
