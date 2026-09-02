@@ -9,6 +9,8 @@
 
 ### Engineering shipped (2026-09-01)
 
+**Done record:** [pseo-indexation-engineering.md](../done/pseo-indexation-engineering.md)
+
 - [x] Commercial-first sitemap (`commercial` shard, 500-URL cap, `screenshots-head` only — tail deferred)
 - [x] Sitemap index order: commercial → comparisons → best-api → pdf → … → qr
 - [x] Internal linking: `CommercialDiscoveryLinks` on `/` + `/docs`; cross-category links all templates; footer `/alternatives` + `/workflows`

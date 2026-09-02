@@ -5,11 +5,10 @@ Work derived from playbooks that is **not yet done** or only partially implement
 | Track | File | Priority |
 |-------|------|----------|
 | **Discoverability Phase 0** (ops) | [discoverability.md](./discoverability.md) | **P0** - indexation ramp + remaining Phase 0 ops |
-| **Discoverability Phase 1** (active) | [discoverability-phase1.md](./discoverability-phase1.md) | **P0** - MCP directory blitz (after Week 0 gates) |
+| **Discoverability Phase 1** (ops remainder) | [discoverability-phase1.md](./discoverability-phase1.md) | **P0** - CDP Bazaar + Show HN blockers |
 | **Discoverability Phases 2–7** (backlog) | [discoverability-backlog.md](./discoverability-backlog.md) | P1+ after Phase 1 exit |
-| Performance (CWV + assets) | [performance-and-assets.md](./performance-and-assets.md) | P1–P2 |
 | pSEO operations & phase 2 | [pseo-operations.md](./pseo-operations.md) | P1–P2 (indexation engineering shipped Sep 2026) |
-| Growth & conversion | [growth-and-conversion.md](./growth-and-conversion.md) | P3 scale only |
+| Growth & conversion (remainder) | [growth-and-conversion.md](./growth-and-conversion.md) | P3 scale only |
 
 ## Indexation snapshot (2026-09-01)
 
@@ -29,7 +28,7 @@ Work derived from playbooks that is **not yet done** or only partially implement
 1. **Indexation ops** — weekly [ops/README.md](../ops/README.md); hub manual indexing; `npm run pseo:weekly-log` + `npm run pseo:url-triage`; directory submissions (Postman, APIs.guru, StackShare, Crunchbase)
 2. **Discoverability Phase 1 Week 0 gates** — markdown L4, MCP Registry DNS, CDP Bazaar settlements — [discoverability-phase1.md](./discoverability-phase1.md)
 3. **Hold until ≥50% impression index** — paid ads, corpus expansion, prune execute ([indexation-gates.md](../ops/indexation-gates.md))
-4. **CWV pass on tool hubs** — shipped [done/cwv-tool-hubs-pass.md](../done/cwv-tool-hubs-pass.md)
+4. **CWV pass on tool hubs** — shipped [done/cwv-tool-hubs-pass.md](../done/cwv-tool-hubs-pass.md); full track [done/performance-and-assets.md](../done/performance-and-assets.md)
 5. **pSEO P2 remainder** — quarterly prune execute (≥70%), i18n eval, hub backlink campaign
 6. **Growth P3** — expansion emails shipped; G2 paid tiers after ≥70% + 20 reviews
 

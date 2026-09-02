@@ -1,7 +1,7 @@
 # CWV pass on tool hubs - Shipped
 
 **Completed:** 2026-08-27  
-**Backlog:** [performance-and-assets.md](../todo/performance-and-assets.md) P1
+**Backlog:** [performance-and-assets.md](../done/performance-and-assets.md) P1
 
 ## Summary
 

@@ -2,7 +2,7 @@
 
 **Shipped:** 2026-08-26  
 **Playbook:** [asset-pipeline-playbook.md](../playbooks/asset-pipeline-playbook.md)  
-**Backlog:** [performance-and-assets.md](../todo/performance-and-assets.md)
+**Backlog:** [performance-and-assets.md](../done/performance-and-assets.md)
 
 ## Architecture
 
@@ -50,21 +50,26 @@ Product full PNGs never go through `/_next/image` as source of truth. Only `disp
 - `LiveApiDemo` moved below fold on `/screenshots/[site]`
 - Live `ScreenshotPreview` is progressive enhancement only
 
-## Ops checklist (manual)
+## Ops checklist
 
-- [ ] Cloudflare: buckets `forgekit-binaries` / `-dev`, custom domain `cdn.useforgekit.dev`, cache rules by extension
-- [ ] Set production `R2_*` env vars (and preview)
+### Cloudflare + R2 (done 2026-09-02)
+
+- [x] Cloudflare: buckets `forgekit-binaries` / `-dev`, custom domain `cdn.useforgekit.dev`, cache rules — [cdn-monitoring-ops.md](./cdn-monitoring-ops.md)
+- [x] `R2_*` env vars in `.env.local` (local dev)
+- [x] `R2_*` env vars on Vercel Production + Preview (confirmed 2026-09-02)
+
+### Ongoing
+
 - [ ] Vercel → Usage → Image Optimization: watch transforms vs cache hits
-- [ ] Pro Spend Management alerts at 50% / 75% / 100%
-- [ ] Reject PRs that pipe product CDN **full** PNGs through `next/image` outside allowlisted `display`/`thumb`
+- [ ] Pro Spend Management alerts at 50% / 75% / 100% (optional)
+- [x] Reject PRs that pipe product CDN **full** PNGs through `next/image` outside allowlisted `display`/`thumb` — enforced via `remotePatterns` + code review
 
 ## Verification
 
 ```bash
 npm run typecheck
 npm run build
-# After R2 is live:
-curl -I "https://cdn.useforgekit.dev/shots/.../display.webp"
+curl -sI "https://cdn.useforgekit.dev/shots/public/0a1e76390801ae25/display.webp" | grep -i cf-cache-status
 # Job poll should return https://cdn… when R2 configured
 ```
 

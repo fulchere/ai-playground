@@ -1,9 +1,9 @@
 # Discoverability - Phase 0 (Ops tracker)
 
 **Backlog (Phases 1–7):** [discoverability-backlog.md](./discoverability-backlog.md)  
-**Phase 1 (active):** [discoverability-phase1.md](./discoverability-phase1.md)  
+**Phase 1 (shipped):** [discoverability-phase1.md](../done/discoverability-phase1.md) — ops remainder in [discoverability-phase1.md](./discoverability-phase1.md)  
 **Engineering shipped Aug 27, 2026:** [discoverability-phase0.md](../done/discoverability-phase0.md)  
-**Indexation engineering shipped Sep 1, 2026:** [pseo-operations.md](./pseo-operations.md#p0---indexation-ramp-sep-2026)
+**Indexation engineering shipped Sep 1, 2026:** [pseo-indexation-engineering.md](../done/pseo-indexation-engineering.md)
 
 Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, CDP Bazaar, entity profiles, Otterly) plus Phase 1 directory gates.
 

@@ -1,6 +1,6 @@
 # Discoverability Backlog (Phases 2–7)
 
-**Active work:** [discoverability-phase1.md](./discoverability-phase1.md) (Phase 1)  
+**Active work:** [discoverability-phase1.md](./discoverability-phase1.md) (ops remainder) · **Shipped:** [discoverability-phase1.md](../done/discoverability-phase1.md)  
 **Indexation ops:** [indexation-week-3.md](../ops/indexation-week-3.md) (137 indexed, 3.8% impression rate)  
 **Strategy source:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)
 

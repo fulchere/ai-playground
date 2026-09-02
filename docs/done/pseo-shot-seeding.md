@@ -1,7 +1,7 @@
 # pSEO shot seeding pipeline
 
 **Shipped:** 2026-09-02  
-**Backlog:** [performance-and-assets.md](../todo/performance-and-assets.md)
+**Backlog:** [performance-and-assets.md](../done/performance-and-assets.md)
 
 ## Architecture
 

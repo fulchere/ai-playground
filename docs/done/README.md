@@ -12,7 +12,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Auth signup & login](./auth-signup-login.md) | Email magic link primary, GitHub secondary, welcome panel, provider-aware trust |
 | [Signup trust & abuse prevention](./signup-trust-abuse-prevention.md) | Block throwaway GitHub accounts from free credits; fraud admin dashboard |
 | [Asset pipeline](./asset-pipeline.md) | Hybrid next/image marketing + R2 product binaries; poster LCP; durable jobs |
-| [CDN monitoring ops](./cdn-monitoring-ops.md) | R2/CDN cache report cron, CrUX monitor, Cloudflare runbook |
+| [CDN monitoring ops](./cdn-monitoring-ops.md) | Cloudflare R2 CDN (free tier), CrUX monitor, Performance CI |
 | [pSEO shot seeding](./pseo-shot-seeding.md) | shot_seed_queue worker, Browserless capture, shot-assets codegen |
 | [PDF streaming & download](./pdf-streaming-download.md) | Presigned job download, Chromium PDF watermark, r2_key on jobs |
 | [CWV CI gates](./cwv-ci-gates.md) | Lighthouse CI, size-limit, shot byte budget |
@@ -23,6 +23,8 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Growth API key lifecycle metrics](./growth-api-key-metrics.md) | API key creation, activation funnel, key health, usage by key type |
 | [Expansion revenue emails](./expansion-revenue-emails.md) | Usage-velocity expansion emails, deliverability compliance, 2-email sequence |
 | [CWV pass on tool hubs](./cwv-tool-hubs-pass.md) | Hero LCP images, CLS skeletons, lightweight /tools shell, pSEO lazy islands |
+| [Performance & assets](./performance-and-assets.md) | Full CWV + R2/CDN + LHCI track (Sep 2026) |
+| [pSEO indexation engineering](./pseo-indexation-engineering.md) | Commercial sitemap, internal links, pilot gate, GSC alerts (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
 | [API Catalog (RFC 9727)](./api-catalog-rfc9727.md) | `/.well-known/api-catalog` linkset for automated API discovery |
