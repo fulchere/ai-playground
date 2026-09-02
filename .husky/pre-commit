@@ -1,8 +1,0 @@
-#!/usr/bin/env sh
-
-npm run docs:graph:check || exit 1
-
-if ! git diff --quiet -- data/site-graph/graph.json 2>/dev/null; then
-  git add data/site-graph/graph.json
-  echo "pre-commit: staged updated data/site-graph/graph.json"
-fi

@@ -52,6 +52,6 @@ npm run build
 
 ## Deferred
 
-- `BenchmarkTable` component + JSON-LD (E.7–E.8)
 - Competitor provider adapters
 - Quarterly prune auto-execute (gate ≥70%)
+- `/benchmarks/screenshot-api` hub; three-way BenchmarkTable — see [pseo-benchmark-table-jsonld.md](./pseo-benchmark-table-jsonld.md)

@@ -5,8 +5,8 @@
  * - Eager chunks (everything not in react-loadable manifests): 650 KB
  * - Lazy chunks (dynamic import, route-level): 450 KB
  *
- * Admin-only deps such as three.js load lazily on /dashboard/map and must not
- * inflate the eager budget that guards public-route performance.
+ * Lazy chunks (dynamic import, route-level) are budgeted separately so they
+ * do not inflate the eager budget that guards public-route performance.
  */
 import { brotliCompressSync } from "node:zlib";
 import { readFileSync, readdirSync, statSync } from "node:fs";

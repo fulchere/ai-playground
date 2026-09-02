@@ -206,6 +206,53 @@ export function apiReferenceSchema() {
   };
 }
 
+export function benchmarkDatasetSchema(input: {
+  name: string;
+  description: string;
+  path: string;
+  dateModified: string;
+  corpusVersion: string;
+  variables: Array<{
+    name: string;
+    description: string;
+    unitText: string;
+  }>;
+  distributions: Array<{
+    propertyID: string;
+    name: string;
+    value: number;
+    unitText: string;
+  }>;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: input.name,
+    description: input.description,
+    url: `${APP_URL}${input.path}`,
+    dateModified: input.dateModified,
+    creator: { "@type": "Organization", name: "ForgeKit" },
+    license:
+      "https://github.com/forgekit/ai-playground/blob/main/packages/screenshot-benchmark/LICENSE",
+    isAccessibleForFree: true,
+    measurementTechnique:
+      "Automated screenshot API latency via open-source harness",
+    variableMeasured: input.variables.map((v) => ({
+      "@type": "PropertyValue",
+      name: v.name,
+      description: v.description,
+      unitText: v.unitText,
+    })),
+    distribution: input.distributions.map((d) => ({
+      "@type": "DataDownload",
+      contentUrl: `${APP_URL}/benchmarks/methodology#${d.propertyID}`,
+      encodingFormat: "application/json",
+      name: d.name,
+      ...(d.value != null ? { contentSize: String(d.value) } : {}),
+    })),
+  };
+}
+
 export function jsonLdScript(data: Record<string, unknown> | Record<string, unknown>[]) {
   return JSON.stringify(Array.isArray(data) ? data : data);
 }

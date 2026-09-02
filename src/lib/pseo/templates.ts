@@ -63,11 +63,15 @@ function loadForgekitBenchmark(): {
   };
 }
 
+export function getForgekitBenchmarkSnapshot(): BenchmarkSnapshot {
+  return loadForgekitBenchmark().benchmarkSnapshot;
+}
+
 export function forgekitBenchmarkStatus() {
-  const bench = loadForgekitBenchmark();
+  const snap = getForgekitBenchmarkSnapshot();
   return {
-    measured: bench.benchmarkSnapshot.status === "measured",
-    measuredAt: bench.benchmarkSnapshot.measuredAt,
+    measured: snap.status === "measured",
+    measuredAt: snap.measuredAt,
   };
 }
 
@@ -86,24 +90,45 @@ export function forgekitFeatureRow() {
   };
 }
 
-export function comparisonTableRows(competitor: Competitor) {
+export function benchmarkLatencyRow(competitor: Competitor) {
+  const fk = forgekitFeatureRow();
+  const competitorMs =
+    typeof competitor.featureMatrix.api_response_ms === "number"
+      ? competitor.featureMatrix.api_response_ms
+      : null;
+  return {
+    forgekitMs: fk.api_response_ms,
+    competitorMs,
+    forgekitSnapshot: fk.benchmarkSnapshot,
+    competitorSnapshot: competitor.benchmarkSnapshot,
+  };
+}
+
+export function comparisonFeatureRows(competitor: Competitor) {
   const fk = forgekitFeatureRow();
   const cm = competitor.featureMatrix;
-  const competitorMs =
-    typeof cm.api_response_ms === "number" ? cm.api_response_ms : null;
   return [
     { feature: "Managed infrastructure", forgekit: fk.managed_infrastructure, competitor: cm.managed_infrastructure },
-    {
-      feature: "P50 response time (CI corpus)",
-      forgekit: formatLatencyMs(fk.api_response_ms, fk.benchmarkSnapshot),
-      competitor: formatLatencyMs(competitorMs, competitor.benchmarkSnapshot),
-    },
     { feature: "JavaScript rendering", forgekit: fk.javascript_rendering, competitor: cm.javascript_rendering },
     { feature: "PDF generation", forgekit: fk.pdf_generation, competitor: cm.pdf_generation },
     { feature: "MCP / agent support", forgekit: fk.mcp_support, competitor: cm.mcp_support },
     { feature: "Free tier", forgekit: fk.free_tier, competitor: cm.free_tier },
     { feature: "Rate limit (req/min)", forgekit: fk.rate_limit_per_min, competitor: cm.rate_limit_per_min ?? "N/A" },
     { feature: "SDK languages", forgekit: fk.sdk_languages, competitor: cm.sdk_languages },
+  ];
+}
+
+export function comparisonTableRows(competitor: Competitor) {
+  const latency = benchmarkLatencyRow(competitor);
+  const features = comparisonFeatureRows(competitor);
+  return [
+    features[0],
+    {
+      feature: "P50 response time (CI corpus)",
+      forgekit: formatLatencyMs(latency.forgekitMs, latency.forgekitSnapshot),
+      competitor: formatLatencyMs(latency.competitorMs, latency.competitorSnapshot),
+    },
+    ...features.slice(1),
   ];
 }
 

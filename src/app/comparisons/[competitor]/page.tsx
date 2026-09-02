@@ -4,16 +4,20 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { ComparisonCta } from "@/components/pseo/ComparisonCta";
+import { BenchmarkTable } from "@/components/pseo/BenchmarkTable";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { comparisonPage, faqPage, jsonLdScript } from "@/lib/seo/schema";
+import { comparisonPage, faqPage, jsonLdScript, benchmarkDatasetSchema } from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getComparisonLinks } from "@/lib/pseo/links";
 import {
+  benchmarkLatencyRow,
+  comparisonFeatureRows,
   comparisonTableRows,
   comparisonVerdict,
   competitorDemoEndpoint,
   forgekitBenchmarkStatus,
+  getForgekitBenchmarkSnapshot,
   pricingComparison,
 } from "@/lib/pseo/templates";
 
@@ -224,12 +228,14 @@ export default async function ComparisonPage({ params }: Props) {
   const competitor = getCompetitor(slug);
   if (!competitor) notFound();
 
-  const rows = comparisonTableRows(competitor);
+  const rows = comparisonFeatureRows(competitor);
   const pricing = pricingComparison(competitor);
   const verdict = comparisonVerdict(competitor);
   const demoEndpoint = competitorDemoEndpoint(competitor);
+  const latency = benchmarkLatencyRow(competitor);
+  const fkSnap = getForgekitBenchmarkSnapshot();
 
-  const schema = [
+  const schema: Record<string, unknown>[] = [
     comparisonPage({
       title: `${competitor.name} vs ForgeKit`,
       description: competitor.verdict ?? "",
@@ -240,6 +246,49 @@ export default async function ComparisonPage({ params }: Props) {
       ? [faqPage(competitor.faqs, `/comparisons/${param}`)]
       : []),
   ];
+
+  if (fkSnap.status === "measured" && fkSnap.p50Ms != null && fkSnap.measuredAt) {
+    const distributions = [
+      {
+        propertyID: "forgekit_p50",
+        name: "ForgeKit P50",
+        value: fkSnap.p50Ms,
+        unitText: "ms",
+      },
+      ...(fkSnap.p95Ms != null
+        ? [
+            {
+              propertyID: "forgekit_p95",
+              name: "ForgeKit P95",
+              value: fkSnap.p95Ms,
+              unitText: "ms",
+            },
+          ]
+        : []),
+    ];
+    schema.push(
+      benchmarkDatasetSchema({
+        name: `${competitor.name} vs ForgeKit Screenshot API Benchmark`,
+        description: `P50/P95 latency on frozen corpus ${fkSnap.corpusVersion ?? "v1"}`,
+        path: `/comparisons/${param}`,
+        dateModified: fkSnap.measuredAt,
+        corpusVersion: fkSnap.corpusVersion ?? "v1",
+        variables: [
+          {
+            name: "p50_response_ms",
+            description: "Median end-to-end latency",
+            unitText: "millisecond",
+          },
+          {
+            name: "p95_response_ms",
+            description: "95th percentile latency",
+            unitText: "millisecond",
+          },
+        ],
+        distributions,
+      }),
+    );
+  }
 
   return (
     <PageShell
@@ -264,7 +313,15 @@ export default async function ComparisonPage({ params }: Props) {
         />
       }
     >
-      <section>
+      <BenchmarkTable
+        competitorName={competitor.name}
+        forgekitSnapshot={latency.forgekitSnapshot}
+        competitorSnapshot={latency.competitorSnapshot}
+        forgekitMs={latency.forgekitMs}
+        competitorMs={latency.competitorMs}
+      />
+
+      <section className="mt-8">
         <h2>Feature comparison</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[32rem] border-collapse text-sm">

@@ -30,6 +30,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO benchmark Phase 0](./pseo-benchmark-phase0.md) | Remove jitter latency, pending benchmark UI, methodology page (Sep 2026) |
 | [pSEO benchmark CI Phase 1](./pseo-benchmark-ci-phase1.md) | Weekly ForgeKit matrix CI, run artifacts, harness export (Sep 2026) |
 | [pSEO benchmark zero-touch](./pseo-benchmark-zero-touch.md) | Auto-promote, weekly log GHA, sitemap resubmit, failure alerts (Sep 2026) |
+| [pSEO BenchmarkTable + JSON-LD](./pseo-benchmark-table-jsonld.md) | Live benchmark section + ForgeKit Dataset schema on comparisons (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
@@ -48,7 +49,6 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Link preview extraction](./link-preview-extraction.md) | Metascraper-level fields, JSON-LD/Twitter/canonical |
 | [Screenshot benchmark OSS](./screenshot-benchmark-oss.md) | Reproducible latency harness for comparison pages |
 | [Show HN dataset](./hn-show-dataset.md) | Algolia chronological sample + fetch script |
-| [Site capability graph](./site-graph-explorer.md) | 3D admin explorer + docs graph compiler from markdown |
 
 ## Verification commands (pSEO)
 

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Competitor } from "./types";
-import { comparisonTableRows, formatLatencyMs } from "./templates";
+import {
+  benchmarkLatencyRow,
+  comparisonFeatureRows,
+  comparisonTableRows,
+  formatLatencyMs,
+} from "./templates";
 
 const pendingCompetitor: Competitor = {
   slug: "puppeteer",
@@ -40,6 +45,24 @@ describe("formatLatencyMs", () => {
       formatLatencyMs(1200, { status: "measured", provider: "forgekit", measuredAt: "2026-09-01" }),
       "1200ms",
     );
+  });
+});
+
+describe("comparisonFeatureRows", () => {
+  it("omits latency row from feature matrix", () => {
+    const rows = comparisonFeatureRows(pendingCompetitor);
+    assert.equal(
+      rows.some((r) => r.feature.includes("P50") || r.feature.includes("response time")),
+      false,
+    );
+  });
+});
+
+describe("benchmarkLatencyRow", () => {
+  it("keeps competitor pending when unmeasured", () => {
+    const latency = benchmarkLatencyRow(pendingCompetitor);
+    assert.equal(latency.competitorMs, null);
+    assert.equal(latency.competitorSnapshot?.status, "pending");
   });
 });
 

@@ -29,8 +29,6 @@
     "pseo:prune": "npx tsx scripts/pseo/prune-pages.ts",
     "pseo:enrich": "npx tsx scripts/pseo/enrich-top-pages.ts",
     "pseo:schema-ci": "node scripts/pseo/schema-ci.mjs",
-    "docs:graph": "npx tsx scripts/docs/build-site-graph.ts",
-    "docs:graph:check": "npx tsx scripts/docs/build-site-graph.ts --check",
     "pseo:i18n-eval": "node scripts/pseo/i18n-eval.mjs",
     "pseo:seed": "npx tsx scripts/pseo/seed-db.ts",
     "pseo:publish": "npx tsx scripts/pseo/publish.ts",
@@ -57,8 +55,7 @@
     "pseo:shot-byte-budget": "node scripts/pseo/shot-byte-budget.mjs",
     "pseo:enqueue-shot-refresh": "node scripts/pseo/enqueue-shot-refresh.mjs",
     "pseo:enqueue-shot-bulk": "node scripts/pseo/enqueue-shot-bulk.mjs",
-    "size-limit": "node scripts/perf/client-chunk-budget.mjs",
-    "prepare": "husky"
+    "size-limit": "node scripts/perf/client-chunk-budget.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1119.0",
@@ -94,18 +91,15 @@
     "qrcode": "^1.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-force-graph-3d": "^1.29.1",
     "recharts": "^3.10.1",
     "resend": "^6.24.0",
     "sharp": "^0.35.4",
     "sonner": "^2.0.8",
     "stripe": "^18.4.0",
     "tailwind-merge": "^3.3.1",
-    "three": "^0.185.1",
     "turndown": "^7.2.4",
     "undici": "^8.10.1",
-    "zod": "^4.1.5",
-    "zustand": "^5.0.15"
+    "zod": "^4.1.5"
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.1",
@@ -117,11 +111,9 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@types/three": "^0.185.4",
     "@types/turndown": "^5.0.6",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.3.0",
-    "husky": "^9.1.7",
     "postcss": "^8.4.0",
     "size-limit": "^13.0.3",
     "tailwindcss": "^4.1.12",
