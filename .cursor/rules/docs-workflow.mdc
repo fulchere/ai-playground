@@ -45,3 +45,5 @@ npm run docs:graph:check    # compile + validate (CI)
 ```
 
 Interactive admin explorer: `/dashboard/map`
+
+**Pre-commit:** Husky runs `docs:graph:check` on every commit and auto-stages `data/site-graph/graph.json` when it changes. Install hooks with `npm install` (runs `prepare` → `husky`).

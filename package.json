@@ -54,7 +54,8 @@
     "pseo:shot-byte-budget": "node scripts/pseo/shot-byte-budget.mjs",
     "pseo:enqueue-shot-refresh": "node scripts/pseo/enqueue-shot-refresh.mjs",
     "pseo:enqueue-shot-bulk": "node scripts/pseo/enqueue-shot-bulk.mjs",
-    "size-limit": "size-limit"
+    "size-limit": "size-limit",
+    "prepare": "husky"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1119.0",
@@ -117,6 +118,7 @@
     "@types/turndown": "^5.0.6",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.3.0",
+    "husky": "^9.1.7",
     "postcss": "^8.4.0",
     "size-limit": "^13.0.3",
     "tailwindcss": "^4.1.12",
