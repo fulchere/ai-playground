@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "icons:generate": "node scripts/generate-icons.mjs",
     "pseo:validate": "node scripts/pseo/quality-gates.mjs",
     "pseo:indexnow": "npx tsx scripts/pseo/indexnow.ts",
     "pseo:setup-vercel-env": "node scripts/setup-vercel-env.mjs",
