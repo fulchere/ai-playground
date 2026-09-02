@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import { PseoGscShell, PseoStatsShell } from "@/components/dashboard/PseoDashboardShell";
 import { PseoGscChartsLazy } from "@/components/dashboard/PseoGscChartsLazy";
-import { PseoGscTotalsLine } from "@/components/dashboard/PseoGscTotalsLine";
+import { PseoGscKpiRow } from "@/components/dashboard/PseoGscKpiRow";
 import { PseoPublishQueuePanel } from "@/components/dashboard/PseoPublishQueuePanel";
 import { PseoShotSeedPanel } from "@/components/dashboard/PseoShotSeedPanel";
 import {
   PseoInspectionPanel,
   PseoSitemapsTable,
-  PseoTrafficExtras,
+  PseoZeroImpressionTable,
 } from "@/components/dashboard/PseoGscPanels";
+import { PseoPanel, PseoSubPanel } from "@/components/dashboard/PseoPanel";
+import { PseoTrafficExtras, PseoCruxPanel, PseoPathEngagementTable } from "@/components/dashboard/PseoTrafficPanels";
 import { PilotGateBadge } from "@/components/dashboard/PilotGateBadge";
 import { PseoPageStatsGrid, PseoSegmentTable } from "@/components/dashboard/PseoStatsBlocks";
 import { AnimatedNumber, AnimatedText } from "@/components/motion/AnimatedNumber";
@@ -36,7 +38,6 @@ async function PseoStatsSection() {
   const shotSeedStats = await getShotSeedQueueStats();
   const pruneReport = await buildPruneReport(0);
   const cadence = await getLivePublishCadence();
-  const segments = buildSegments(stats);
 
   return (
     <>
@@ -70,7 +71,6 @@ async function PseoStatsSection() {
       />
 
       <PseoShotSeedPanel stats={shotSeedStats} />
-
     </>
   );
 }
@@ -129,7 +129,8 @@ async function PseoGscSection() {
                 passed={gsc.pilotGate.ctrCommercial.passed}
               />
             </div>
-            <PseoGscTotalsLine
+
+            <PseoGscKpiRow
               clicks={gsc.totals.clicks}
               impressions={gsc.totals.impressions}
               ctr={gsc.totals.ctr}
@@ -145,53 +146,39 @@ async function PseoGscSection() {
               />
             </div>
 
-            <section className="mt-10">
-              <h3 className="text-base font-semibold">URL Inspection</h3>
-              <div className="mt-3">
-                <PseoInspectionPanel
-                  inspection={gsc.inspection}
-                  impressionIndexRate={gsc.totals.indexRate}
-                  loaded
-                />
-              </div>
-            </section>
+            <div className="mt-10 space-y-10">
+              <PseoPanel
+                title="Indexation health"
+                description="URL Inspection verdicts, sitemap status, and pages missing impressions"
+              >
+                <div className="space-y-8">
+                  <PseoSubPanel title="URL Inspection">
+                    <PseoInspectionPanel
+                      inspection={gsc.inspection}
+                      impressionIndexRate={gsc.totals.indexRate}
+                      loaded
+                    />
+                  </PseoSubPanel>
 
-            <section className="mt-10">
-              <h3 className="text-base font-semibold">Sitemaps</h3>
-              <div className="mt-3">
-                <PseoSitemapsTable sitemaps={gsc.sitemaps} loaded />
-              </div>
-            </section>
+                  <PseoSubPanel title="Sitemaps">
+                    <PseoSitemapsTable sitemaps={gsc.sitemaps} loaded />
+                  </PseoSubPanel>
 
-            <section className="mt-10">
-              <h3 className="text-base font-semibold">
-                Zero-impression pages (
-                <AnimatedNumber value={gsc.zeroImpressionCount} />)
-              </h3>
-              <p className="mt-1 text-xs text-muted">
-                Published pages with no GSC impressions in the last 28 days (showing
-                first 20)
-              </p>
-              <div className="relative mt-3 min-h-[48px]">
-                {gsc.zeroImpressionPages.length > 0 ? (
-                  <ul className="max-h-48 space-y-1 overflow-y-auto font-mono text-xs text-muted">
-                    {gsc.zeroImpressionPages.map((p) => (
-                      <li key={p.path}>
-                        {p.path} <span className="text-border">·</span> {p.template}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted">
-                    All published pages have impressions.
-                  </p>
-                )}
-              </div>
-            </section>
+                  <PseoSubPanel
+                    title={`Zero-impression pages (${gsc.zeroImpressionCount})`}
+                  >
+                    <PseoZeroImpressionTable
+                      pages={gsc.zeroImpressionPages}
+                      totalCount={gsc.zeroImpressionCount}
+                    />
+                  </PseoSubPanel>
+                </div>
+              </PseoPanel>
 
-            <section className="mt-10">
-              <h3 className="text-base font-semibold">Traffic & quality signals</h3>
-              <div className="mt-4">
+              <PseoPanel
+                title="Traffic insights"
+                description="Search queries, audience breakdown, and near-real-time activity"
+              >
                 <PseoTrafficExtras
                   topQueries={gsc.topQueries}
                   cannibalization={gsc.cannibalization}
@@ -200,16 +187,30 @@ async function PseoGscSection() {
                   imageSearch={gsc.imageSearch}
                   searchAppearances={gsc.searchAppearances}
                   hourlyFresh={gsc.hourlyFresh}
-                  crux={gsc.crux}
-                  pathEngagement={gsc.pathEngagement}
                 />
-              </div>
-            </section>
+              </PseoPanel>
+
+              <PseoPanel
+                title="Quality"
+                description="Field Core Web Vitals and on-site engagement by path prefix"
+              >
+                <div className="space-y-8">
+                  <PseoCruxPanel crux={gsc.crux} />
+                  <PseoPathEngagementTable pathEngagement={gsc.pathEngagement} />
+                </div>
+              </PseoPanel>
+            </div>
           </>
         )}
       </section>
 
-      <PseoSegmentTable segments={segments} gscByTemplate={gscByTemplate} />
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold">Per-template segments</h2>
+        <p className="mt-1 text-sm text-muted">
+          Published counts and GSC index rate by template — target ≥70% indexation
+        </p>
+        <PseoSegmentTable segments={segments} gscByTemplate={gscByTemplate} />
+      </section>
 
       <p className="mt-8 text-sm text-muted">
         Static build indexable URLs: ~<AnimatedNumber value={getJsonIndexableTotal()} />.
