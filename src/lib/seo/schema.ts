@@ -144,7 +144,7 @@ export function organization(input?: { sameAs?: string[] }) {
     "@id": `${APP_URL}/#organization`,
     name: "ForgeKit",
     url: APP_URL,
-    logo: `${APP_URL}/icon.svg`,
+    logo: `${APP_URL}/icon.png`,
     ...(input?.sameAs?.length ? { sameAs: input.sameAs } : {}),
   };
 }
@@ -191,7 +191,7 @@ export function organizationLegacy() {
     "@type": "Organization",
     name: "ForgeKit",
     url: APP_URL,
-    logo: `${APP_URL}/icon.svg`,
+    logo: `${APP_URL}/icon.png`,
   };
 }
 
