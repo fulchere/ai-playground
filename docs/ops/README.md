@@ -21,7 +21,7 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 See [P0 Indexation Ops §1](../todo/monetization-pseo-compounding-implementation.md#1-weekly-ops-checklist-every-monday-45-min). Summary:
 
 1. GSC Page Indexing (manual) → log in `indexation-week-N.md`
-2. `npm run pseo:weekly-log`, `npm run pseo:gsc`, `npm run cron:test -- pseo-gsc --prod`
+2. `npm run pseo:weekly-log`, `npm run pseo:gsc`, `npm run cron:test -- pseo-gsc --prod` — GSC regression GHA runs automatically Mondays (`pseo-gsc-weekly.yml`); review artifact if red
 3. `npm run pseo:url-triage`, `npm run pseo:orphan-check`, link-density audit
 4. `/dashboard/pseo` — PilotGateBadge, segment table, URL Inspection panel
 5. Supabase SQL — inspection coverage, discovered-queue composition

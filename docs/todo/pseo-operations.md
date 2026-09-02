@@ -62,7 +62,7 @@
 - [x] Run pilot gate (`npm run pseo:gsc` / `pilot-gate.mjs`) against real GSC data
 - [x] Schedule `pseo:gsc` + `pseo-gsc-inspect` crons — [vercel.json](../../vercel.json)
 - [x] IndexNow production key + publish-batch ping — `INDEXNOW_KEY` + rewrite to `/api/indexnow-key`
-- [ ] Add `pseo:gsc` to weekly CI regression check (optional)
+- [x] Add `pseo:gsc` to weekly CI regression check — [pseo-gsc-weekly.yml](../../.github/workflows/pseo-gsc-weekly.yml), `npm run pseo:gsc-regression`
 - [x] Bing Webmaster Tools + IndexNow — site verified via GSC import, sitemap submitted, pings return 200 ([bing-webmaster-indexnow-checklist.md](../ops/bing-webmaster-indexnow-checklist.md), [indexnow-deploy-integration.md](../done/indexnow-deploy-integration.md))
 
 ## P1 - Content freshness
@@ -108,6 +108,7 @@ Deferred intentionally to avoid breaking static build:
 
 - Seed: `npm run pseo:seed`
 - GSC CLI: `npm run pseo:gsc`
+- GSC regression: `npm run pseo:gsc-regression` (`--require-live` in weekly GHA)
 - URL triage: `npm run pseo:url-triage` (use `NODE_ENV=development` if GSC creds are a file path)
 - Link density: `npm run pseo:link-density`
 - Orphan check: `npm run pseo:orphan-check`

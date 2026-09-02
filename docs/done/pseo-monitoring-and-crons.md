@@ -16,6 +16,7 @@
 | IndexNow | `INDEXNOW_KEY` env, rewrite `/:key.txt` → `/api/indexnow-key`, publish-batch ping, deploy cron `/api/cron/pseo-indexnow`, GHA [indexnow-deploy.yml](../../.github/workflows/indexnow-deploy.yml) |
 | Vercel env sync | `npm run pseo:setup-vercel-env` |
 | JSON corpus refresh | `.github/workflows/pseo-refresh.yml` (monthly benchmarks, weekly screenshot metadata) |
+| Weekly GSC regression CI | `.github/workflows/pseo-gsc-weekly.yml` (Mon 09:00 UTC), `npm run pseo:gsc-regression`, PR unit tests in `pseo-ci.yml` |
 
 ## Env vars
 
@@ -34,10 +35,44 @@ npm run cron:test -- pseo-gsc-inspect --prod
 npm run cron:test -- email --prod
 npm run cron:test -- pseo-indexnow --prod
 
+# GSC regression gate (local; skips without GOOGLE_SERVICE_ACCOUNT_JSON)
+npm run pseo:gsc-regression
+npm run pseo:gsc-regression -- --require-live
+
+# Unit tests (PR CI)
+npx tsx --test src/lib/gsc/search-analytics.test.ts
+
 # Or export manually before curl:
 export $(grep '^CRON_SECRET=' .env.local | xargs)
 curl -H "Authorization: Bearer $CRON_SECRET" https://useforgekit.dev/api/cron/pseo-gsc
 ```
+
+## Weekly GSC regression CI
+
+**Workflow:** `.github/workflows/pseo-gsc-weekly.yml` — runs every Monday 09:00 UTC (after daily `pseo-gsc` + `pseo-gsc-inspect` crons).
+
+**GitHub repository secrets** (copy from Vercel production):
+
+| Secret | Required | Notes |
+|--------|----------|-------|
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Yes | Inline JSON service account (same as Vercel prod) |
+| `GSC_SITE_URL` | No | Defaults to `sc-domain:useforgekit.dev` |
+| `CRON_SECRET` | Optional | Enables CLI vs prod cron index-rate parity check (2pp tolerance) |
+
+```bash
+# One-time setup (requires gh CLI + repo admin)
+gh secret set GOOGLE_SERVICE_ACCOUNT_JSON < /path/to/service-account.json
+gh secret set GSC_SITE_URL --body "sc-domain:useforgekit.dev"
+gh secret set CRON_SECRET --body "$(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)"
+```
+
+**Behavior:**
+- `scripts/pseo/gsc-regression-gate.mjs` runs `gsc-monitor.ts --ci` with DB-backed published counts (aligned with prod cron)
+- Hard-fails on API errors, missing report fields, or CLI/cron index-rate divergence >2pp
+- Does **not** fail on low pilot-gate index rate (expected during indexation ramp)
+- Uploads `/tmp/gsc-regression-YYYY-MM-DD.json` as a workflow artifact
+
+**PR CI:** `gsc-report-unit` job in `.github/workflows/pseo-ci.yml` runs `buildGscReport` unit tests (no secrets).
 
 ## Notes
 

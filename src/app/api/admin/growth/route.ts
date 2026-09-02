@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { API_CATALOG } from "@/lib/api/catalog";
+import {
+  parseGrowthDays,
+  parseGrowthLimit,
+} from "@/lib/admin/growth-params";
 import { requireSessionAdmin } from "@/lib/auth/session-api";
 import {
   createServiceClient,
@@ -187,24 +191,6 @@ type RenderJobErrorBreakdownRow = {
   pdf_count: number;
 };
 
-type RecentVisitRow = {
-  id: number;
-  created_at: string;
-  visitor_id: string;
-  user_id: string | null;
-  user_email: string | null;
-  path: string;
-  referrer: string | null;
-  referral_code: string | null;
-  client_ip: string | null;
-  country: string | null;
-  region: string | null;
-  city: string | null;
-  device_type: string | null;
-  user_agent: string | null;
-  converted: boolean;
-};
-
 type ApiKeysSummaryRow = {
   keys_created: number;
   keys_revoked: number;
@@ -253,41 +239,6 @@ type UsageByKeyTypeRow = {
   unique_users: number;
 };
 
-type RecentApiKeyRow = {
-  id: string;
-  created_at: string;
-  key_prefix: string;
-  key_type: string;
-  name: string;
-  user_id: string;
-  user_email: string | null;
-  last_used_at: string | null;
-  revoked_at: string | null;
-};
-
-type RecentActivationRow = {
-  user_id: string;
-  user_email: string | null;
-  signup_at: string;
-  first_key_at: string | null;
-  first_call_at: string;
-  hours_signup_to_call: number;
-  first_operation: string;
-};
-
-const VISIT_PAGE_SIZE = 50;
-const API_KEY_PAGE_SIZE = 50;
-
-/** Parse days query: 1–365, or 0 for all time. Default 30. */
-function parseGrowthDays(searchParams: URLSearchParams): number {
-  const raw = searchParams.get("days");
-  if (raw === null || raw === "") return 30;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n < 0) return 30;
-  if (n === 0) return 0;
-  return Math.min(365, Math.max(1, n));
-}
-
 export async function GET(request: Request) {
   const session = await requireSessionAdmin();
   if ("error" in session) return session.error;
@@ -301,109 +252,79 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const days = parseGrowthDays(searchParams);
-  const limitRaw = Number.parseInt(searchParams.get("limit") ?? "15", 10);
-  const limit = Number.isFinite(limitRaw)
-    ? Math.min(50, Math.max(1, limitRaw))
-    : 15;
-  const visitOffsetRaw = Number.parseInt(
-    searchParams.get("visitOffset") ?? "0",
-    10,
-  );
-  const visitOffset = Number.isFinite(visitOffsetRaw)
-    ? Math.max(0, visitOffsetRaw)
-    : 0;
-  const keyOffsetRaw = Number.parseInt(
-    searchParams.get("keyOffset") ?? "0",
-    10,
-  );
-  const keyOffset = Number.isFinite(keyOffsetRaw)
-    ? Math.max(0, keyOffsetRaw)
-    : 0;
+  const limit = parseGrowthLimit(searchParams);
 
   const service = createServiceClient();
 
   const [
     summaryRes,
+    visitSummaryRes,
+    apiKeysSummaryRes,
+    apiKeyMetricsRes,
+    activationFunnelRes,
+    x402SummaryRes,
+    publicStatsRes,
     signupsRes,
     operationsRes,
-    activityRes,
-    visitSummaryRes,
-    visitsRes,
-    pathsRes,
-    apiKeyMetricsRes,
-    apiKeysSummaryRes,
-    apiKeysCreatedOverTimeRes,
-    activationFunnelRes,
-    activationsOverTimeRes,
-    usageByKeyTypeRes,
-    recentApiKeysRes,
-    recentApiKeysCountRes,
-    recentActivationsRes,
-    x402SummaryRes,
-    x402ByOpRes,
-    x402OverTimeRes,
-    x402OverTimeProductRes,
-    x402OverTimeDiscoveryRes,
-    callsOverTimeRes,
-    x402RecentRes,
-    x402RecentFailuresRes,
-    renderJobsRes,
-    renderJobFailuresRes,
-    renderJobErrorBreakdownRes,
-    publicStatsRes,
-    recentVisitsRes,
-    recentVisitsCountRes,
   ] = await Promise.all([
     service.rpc("growth_user_summary", { p_days: days }),
+    service.rpc("growth_visit_summary", { p_days: days }),
+    service.rpc("growth_api_keys_summary", { p_days: days }),
+    service.rpc("growth_api_key_metrics", { p_days: days }),
+    service.rpc("growth_activation_funnel", { p_days: days }),
+    service.rpc("growth_x402_summary", { p_days: days }),
+    service.from("public_stats").select("by_operation").eq("id", 1).single(),
     service.rpc("growth_signups_over_time", { p_days: days }),
     service.rpc("growth_top_operations", {
       p_days: days,
       p_limit: limit,
     }),
+  ]);
+
+  const [
+    activityRes,
+    visitsRes,
+    pathsRes,
+    apiKeysCreatedOverTimeRes,
+    activationsOverTimeRes,
+    usageByKeyTypeRes,
+    callsOverTimeRes,
+    x402ByOpRes,
+    x402OverTimeRes,
+    x402OverTimeProductRes,
+    x402OverTimeDiscoveryRes,
+    renderJobsRes,
+  ] = await Promise.all([
     service.rpc("growth_usage_heatmap", { p_days: days }),
-    service.rpc("growth_visit_summary", { p_days: days }),
     service.rpc("growth_visits_over_time", { p_days: days }),
     service.rpc("growth_unconverted_paths", {
       p_days: days,
       p_limit: limit,
     }),
-    service.rpc("growth_api_key_metrics", { p_days: days }),
-    service.rpc("growth_api_keys_summary", { p_days: days }),
     service.rpc("growth_api_keys_created_over_time", { p_days: days }),
-    service.rpc("growth_activation_funnel", { p_days: days }),
     service.rpc("growth_activations_over_time", { p_days: days }),
     service.rpc("growth_usage_by_key_type", { p_days: days }),
-    service.rpc("growth_recent_api_keys", {
-      p_days: days,
-      p_limit: API_KEY_PAGE_SIZE,
-      p_offset: keyOffset,
-    }),
-    service.rpc("growth_recent_api_keys_count", { p_days: days }),
-    service.rpc("growth_recent_activations", {
-      p_days: days,
-      p_limit: 25,
-    }),
-    service.rpc("growth_x402_summary", { p_days: days }),
+    service.rpc("growth_api_calls_over_time", { p_days: days }),
     service.rpc("growth_x402_by_operation", { p_days: days }),
     service.rpc("growth_x402_over_time", { p_days: days }),
     service.rpc("growth_x402_over_time_product", { p_days: days }),
     service.rpc("growth_x402_over_time_discovery", { p_days: days }),
-    service.rpc("growth_api_calls_over_time", { p_days: days }),
+    service.rpc("growth_render_jobs_summary", { p_days: days }),
+  ]);
+
+  const [
+    x402RecentRes,
+    x402RecentFailuresRes,
+    renderJobFailuresRes,
+    renderJobErrorBreakdownRes,
+  ] = await Promise.all([
     service.rpc("growth_x402_recent", { p_limit: 25 }),
     service.rpc("growth_x402_recent_failures", { p_limit: 15 }),
-    service.rpc("growth_render_jobs_summary", { p_days: days }),
     service.rpc("growth_render_jobs_recent_failures", {
       p_days: days,
       p_limit: 50,
     }),
     service.rpc("growth_render_jobs_error_breakdown", { p_days: days }),
-    service.from("public_stats").select("by_operation").eq("id", 1).single(),
-    service.rpc("growth_recent_visits", {
-      p_days: days,
-      p_limit: VISIT_PAGE_SIZE,
-      p_offset: visitOffset,
-    }),
-    service.rpc("growth_recent_visits_count", { p_days: days }),
   ]);
 
   if (
@@ -429,8 +350,6 @@ export async function GET(request: Request) {
       visitSummary: visitSummaryRes.error?.message,
       visits: visitsRes.error?.message,
       paths: pathsRes.error?.message,
-      recentVisits: recentVisitsRes.error?.message,
-      recentVisitsCount: recentVisitsCountRes.error?.message,
     });
   }
 
@@ -453,18 +372,12 @@ export async function GET(request: Request) {
   if (
     apiKeysCreatedOverTimeRes.error ||
     activationsOverTimeRes.error ||
-    usageByKeyTypeRes.error ||
-    recentApiKeysRes.error ||
-    recentApiKeysCountRes.error ||
-    recentActivationsRes.error
+    usageByKeyTypeRes.error
   ) {
     console.error("[admin/growth] api keys", {
       createdOverTime: apiKeysCreatedOverTimeRes.error?.message,
       activationsOverTime: activationsOverTimeRes.error?.message,
       usageByKeyType: usageByKeyTypeRes.error?.message,
-      recentApiKeys: recentApiKeysRes.error?.message,
-      recentApiKeysCount: recentApiKeysCountRes.error?.message,
-      recentActivations: recentActivationsRes.error?.message,
     });
   }
 
@@ -509,8 +422,6 @@ export async function GET(request: Request) {
     []) as RenderJobFailureRow[];
   const renderJobErrorBreakdownRows = (renderJobErrorBreakdownRes.data ??
     []) as RenderJobErrorBreakdownRow[];
-  const recentVisitRows = (recentVisitsRes.data ?? []) as RecentVisitRow[];
-  const recentVisitsTotal = Number(recentVisitsCountRes.data ?? 0);
 
   const apiKeysSummaryRow = Array.isArray(apiKeysSummaryRes.data)
     ? (apiKeysSummaryRes.data[0] as ApiKeysSummaryRow | undefined)
@@ -524,10 +435,6 @@ export async function GET(request: Request) {
     []) as ActivationsOverTimeRow[];
   const usageByKeyTypeRows = (usageByKeyTypeRes.data ??
     []) as UsageByKeyTypeRow[];
-  const recentApiKeyRows = (recentApiKeysRes.data ?? []) as RecentApiKeyRow[];
-  const recentApiKeysTotal = Number(recentApiKeysCountRes.data ?? 0);
-  const recentActivationRows = (recentActivationsRes.data ??
-    []) as RecentActivationRow[];
 
   const distinctActiveUsers = Number(
     apiKeysSummaryRow?.distinct_active_callers ?? 0,
@@ -656,28 +563,6 @@ export async function GET(request: Request) {
       visitors: Number(r.visitor_count),
       pageviews: Number(r.pageviews),
     })),
-    recentVisits: {
-      rows: recentVisitRows.map((r) => ({
-        id: String(r.id),
-        createdAt: r.created_at,
-        visitorId: r.visitor_id,
-        userId: r.user_id,
-        userEmail: r.user_email,
-        path: r.path,
-        referrer: r.referrer,
-        referralCode: r.referral_code,
-        clientIp: r.client_ip,
-        country: r.country,
-        region: r.region,
-        city: r.city,
-        deviceType: r.device_type,
-        userAgent: r.user_agent,
-        converted: Boolean(r.converted),
-      })),
-      total: recentVisitsTotal,
-      limit: VISIT_PAGE_SIZE,
-      offset: visitOffset,
-    },
     operations: operationRows.map((r) => ({
       name: r.operation_name,
       count: Number(r.operation_count),
@@ -830,31 +715,6 @@ export async function GET(request: Request) {
         creditsSum: Number(r.credits_sum),
         uniqueKeys: Number(r.unique_keys),
         uniqueUsers: Number(r.unique_users),
-      })),
-      recent: {
-        rows: recentApiKeyRows.map((r) => ({
-          id: r.id,
-          createdAt: r.created_at,
-          keyPrefix: r.key_prefix,
-          keyType: r.key_type,
-          name: r.name,
-          userId: r.user_id,
-          userEmail: r.user_email,
-          lastUsedAt: r.last_used_at,
-          revokedAt: r.revoked_at,
-        })),
-        total: recentApiKeysTotal,
-        limit: API_KEY_PAGE_SIZE,
-        offset: keyOffset,
-      },
-      recentActivations: recentActivationRows.map((r) => ({
-        userId: r.user_id,
-        userEmail: r.user_email,
-        signupAt: r.signup_at,
-        firstKeyAt: r.first_key_at,
-        firstCallAt: r.first_call_at,
-        hoursSignupToCall: Number(r.hours_signup_to_call),
-        firstOperation: r.first_operation,
       })),
     },
   });

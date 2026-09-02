@@ -34,3 +34,14 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/pseo/schema-ci.mjs
+
+  gsc-report-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npx tsx --test src/lib/gsc/search-analytics.test.ts

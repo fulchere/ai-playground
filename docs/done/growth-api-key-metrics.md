@@ -56,14 +56,18 @@ supabase db push
 ```bash
 npm run typecheck
 
-# RPC spot-checks
-select * from growth_api_keys_summary(30);
-select * from growth_activation_funnel(30);
-select * from growth_activations_over_time(30);
+# RPC spot-checks (after applying perf migration)
+select * from growth_api_keys_summary(1);
+select * from growth_activation_funnel(1);
+select * from growth_recent_activations(1, 25);
 
 # Admin API (requires admin session cookie)
-curl -s "/api/admin/growth?days=30" | jq '.apiKeys.summary, .apiKeys.funnel, .summary.distinctActiveUsers'
+curl -s "/api/admin/growth?days=1" | jq '.apiKeys.summary, .apiKeys.funnel, .summary.distinctActiveUsers'
+curl -s "/api/admin/growth/visits?days=1&visitOffset=0" | jq '.total, .rows | length'
+curl -s "/api/admin/growth/api-keys?days=1&keyOffset=0" | jq '.recent.total, .recentActivations | length'
 ```
+
+Performance fix: `20260902210000_growth_api_key_metrics_perf.sql` scopes cohort scans, batches main route RPCs, and lazy-loads visit/key tables via sub-endpoints.
 
 ## Related
 

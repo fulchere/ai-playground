@@ -1,7 +1,7 @@
 import { getVelocityCandidates } from "@/lib/email/velocity";
 
 export async function VelocityCandidatesCard() {
-  const candidates = await getVelocityCandidates(1000);
+  const candidates = await getVelocityCandidates(100);
 
   return (
     <div className="mt-8 border border-border bg-card p-6">

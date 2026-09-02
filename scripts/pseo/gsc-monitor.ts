@@ -2,14 +2,17 @@
 /**
  * GSC segment report for CI / weekly cron.
  * Usage: npm run pseo:gsc
+ *        npx tsx scripts/pseo/gsc-monitor.ts --ci
  */
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 import { getGscSiteUrl, isGscConfigured } from "../../src/lib/gsc/config";
 import {
   buildGscReport,
+  dateRange,
   fetchGscPageMetrics,
 } from "../../src/lib/gsc/search-analytics";
+import { getPseoDbStats } from "../../src/lib/pseo/db-stats";
 
 function loadEnvLocal() {
   const path = resolve(process.cwd(), ".env.local");
@@ -33,47 +36,36 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
+const ciMode = process.argv.includes("--ci");
+
 async function main() {
   if (!isGscConfigured()) {
-    console.log(
-      JSON.stringify(
-        {
-          configured: false,
-          note: "Set GOOGLE_SERVICE_ACCOUNT_JSON to enable live GSC data",
-        },
-        null,
-        2,
-      ),
-    );
+    const payload = {
+      configured: false,
+      note: "Set GOOGLE_SERVICE_ACCOUNT_JSON to enable live GSC data",
+    };
+    console.log(JSON.stringify(payload, null, 2));
+    if (ciMode) process.exit(1);
     return;
   }
 
-  const end = new Date();
-  const start = new Date(end);
-  start.setDate(start.getDate() - 28);
+  const stats = await getPseoDbStats();
+  const publishedByTemplate: Record<string, number> = {};
+  for (const [template, counts] of Object.entries(stats.byTemplate)) {
+    publishedByTemplate[template] = counts.published;
+  }
 
+  const { startDate, endDate } = dateRange(28);
   const pageMetrics = await fetchGscPageMetrics(28);
-
-  // Default published counts from JSON corpus when DB unavailable
-  const publishedByTemplate: Record<string, number> = {
-    screenshot: 1003,
-    comparison: 12,
-    alternative: 12,
-    pdf: 10,
-    qr: 200,
-    integration: 100,
-    best_api: 84,
-  };
-
   const report = buildGscReport(
     pageMetrics,
     publishedByTemplate,
     getGscSiteUrl(),
-    start.toISOString().slice(0, 10),
-    end.toISOString().slice(0, 10),
+    startDate,
+    endDate,
   );
 
-  console.log(JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ...report, statsSource: stats.source }, null, 2));
 }
 
 main().catch((err) => {

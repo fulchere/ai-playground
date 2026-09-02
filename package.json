@@ -16,6 +16,7 @@
     "pseo:orphan-check": "npx tsx scripts/pseo/orphan-check.ts",
     "pseo:link-density": "npx tsx scripts/pseo/link-density-audit.ts",
     "pseo:gsc": "npx tsx scripts/pseo/gsc-monitor.ts",
+    "pseo:gsc-regression": "node scripts/pseo/gsc-regression-gate.mjs",
     "pseo:url-triage": "npx tsx scripts/pseo/url-triage.ts",
     "pseo:weekly-log": "npx tsx scripts/pseo/weekly-log.ts",
     "pseo:refresh-benchmarks": "node scripts/pseo/refresh-benchmarks.mjs",

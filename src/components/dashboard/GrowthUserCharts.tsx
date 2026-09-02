@@ -200,7 +200,7 @@ type GrowthPayload = {
       uniqueKeys: number;
       uniqueUsers: number;
     }>;
-    recent: {
+    recent?: {
       rows: Array<{
         id: string;
         createdAt: string;
@@ -216,7 +216,7 @@ type GrowthPayload = {
       limit: number;
       offset: number;
     };
-    recentActivations: Array<{
+    recentActivations?: Array<{
       userId: string;
       userEmail: string | null;
       signupAt: string;
@@ -226,6 +226,34 @@ type GrowthPayload = {
       firstOperation: string;
     }>;
   };
+};
+
+type ApiKeysTablesPayload = {
+  recent: {
+    rows: Array<{
+      id: string;
+      createdAt: string;
+      keyPrefix: string;
+      keyType: string;
+      name: string;
+      userId: string;
+      userEmail: string | null;
+      lastUsedAt: string | null;
+      revokedAt: string | null;
+    }>;
+    total: number;
+    limit: number;
+    offset: number;
+  };
+  recentActivations: Array<{
+    userId: string;
+    userEmail: string | null;
+    signupAt: string;
+    firstKeyAt: string | null;
+    firstCallAt: string;
+    hoursSignupToCall: number;
+    firstOperation: string;
+  }>;
 };
 
 function utcDayBounds(
@@ -417,6 +445,16 @@ export function GrowthUserCharts() {
     Record<string, number>
   >({});
   const [apiKeys, setApiKeys] = useState<GrowthPayload["apiKeys"] | null>(null);
+  const [apiKeysTables, setApiKeysTables] = useState<ApiKeysTablesPayload>({
+    recent: {
+      rows: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+    },
+    recentActivations: [],
+  });
+  const [tablesFetching, setTablesFetching] = useState(false);
   const [heatTooltip, setHeatTooltip] = useState<{
     row: number;
     hour: number;
@@ -425,52 +463,80 @@ export function GrowthUserCharts() {
     y: number;
   } | null>(null);
 
-  const load = useCallback(async (days: number, nextVisitOffset = 0, nextKeyOffset = 0) => {
-    setFetching(true);
-    setError(null);
-    try {
-      const data = await fetchJson<GrowthPayload>(
-        `/api/admin/growth?days=${days}&visitOffset=${nextVisitOffset}&keyOffset=${nextKeyOffset}`,
-      );
-      setSummary(data.summary);
-      setVisitSummary(
-        data.visitSummary ?? {
-          pageviews: 0,
-          uniqueVisitors: 0,
-          convertedVisitors: 0,
-          unconvertedVisitors: 0,
-          conversionPct: 0,
-        },
-      );
-      setTimeSeries(data.signups);
-      setVisits(data.visits ?? []);
-      setUnconvertedPaths(data.unconvertedPaths ?? []);
-      setRecentVisits(
-        data.recentVisits ?? {
-          rows: [],
-          total: 0,
-          limit: 50,
-          offset: nextVisitOffset,
-        },
-      );
-      setVisitOffset(nextVisitOffset);
-      setKeyOffset(nextKeyOffset);
-      setOperations(data.operations);
-      setActivity(data.activity);
-      setCatalogMetrics(data.catalogMetrics ?? []);
-      setX402(data.x402 ?? null);
-      setCallsOverTime(data.callsOverTime ?? []);
-      setRenderJobs(data.renderJobs ?? {});
-      setRenderJobFailures(data.renderJobFailures ?? EMPTY_RENDER_JOB_FAILURES);
-      setLifetimeByOperation(data.lifetimeByOperation ?? {});
-      setApiKeys(data.apiKeys ?? null);
-      setLoaded(true);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load growth metrics");
-    } finally {
-      setFetching(false);
-    }
-  }, []);
+  const loadTables = useCallback(
+    async (days: number, nextVisitOffset = 0, nextKeyOffset = 0) => {
+      setTablesFetching(true);
+      try {
+        const [visitsData, apiKeysData] = await Promise.all([
+          fetchJson<RecentVisitsPayload>(
+            `/api/admin/growth/visits?days=${days}&visitOffset=${nextVisitOffset}`,
+          ),
+          fetchJson<ApiKeysTablesPayload>(
+            `/api/admin/growth/api-keys?days=${days}&keyOffset=${nextKeyOffset}`,
+          ),
+        ]);
+        setRecentVisits(visitsData);
+        setVisitOffset(nextVisitOffset);
+        setApiKeysTables(apiKeysData);
+        setKeyOffset(nextKeyOffset);
+      } catch (e) {
+        setError(
+          e instanceof Error ? e.message : "Failed to load growth table data",
+        );
+      } finally {
+        setTablesFetching(false);
+      }
+    },
+    [],
+  );
+
+  const load = useCallback(
+    async (days: number, nextVisitOffset = 0, nextKeyOffset = 0) => {
+      setFetching(true);
+      setError(null);
+      try {
+        const data = await fetchJson<GrowthPayload>(
+          `/api/admin/growth?days=${days}`,
+        );
+        setSummary(data.summary);
+        setVisitSummary(
+          data.visitSummary ?? {
+            pageviews: 0,
+            uniqueVisitors: 0,
+            convertedVisitors: 0,
+            unconvertedVisitors: 0,
+            conversionPct: 0,
+          },
+        );
+        setTimeSeries(data.signups);
+        setVisits(data.visits ?? []);
+        setUnconvertedPaths(data.unconvertedPaths ?? []);
+        setOperations(data.operations);
+        setActivity(data.activity);
+        setCatalogMetrics(data.catalogMetrics ?? []);
+        setX402(data.x402 ?? null);
+        setCallsOverTime(data.callsOverTime ?? []);
+        setRenderJobs(data.renderJobs ?? {});
+        setRenderJobFailures(data.renderJobFailures ?? EMPTY_RENDER_JOB_FAILURES);
+        setLifetimeByOperation(data.lifetimeByOperation ?? {});
+        setApiKeys(data.apiKeys ?? null);
+        setLoaded(true);
+        await loadTables(days, nextVisitOffset, nextKeyOffset);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Failed to load growth metrics");
+      } finally {
+        setFetching(false);
+      }
+    },
+    [loadTables],
+  );
+
+  const loadTablesOnly = useCallback(
+    (days: number, nextVisitOffset: number, nextKeyOffset: number) => {
+      void loadTables(days, nextVisitOffset, nextKeyOffset);
+    },
+    [loadTables],
+  );
 
   useEffect(() => {
     void load(rangeRef.current);
@@ -586,20 +652,13 @@ export function GrowthUserCharts() {
         activationsOverTime={apiKeys?.activationsOverTime ?? []}
         signups={timeSeries}
         usageByKeyType={apiKeys?.usageByKeyType ?? []}
-        recent={
-          apiKeys?.recent ?? {
-            rows: [],
-            total: 0,
-            limit: 50,
-            offset: keyOffset,
-          }
-        }
-        recentActivations={apiKeys?.recentActivations ?? []}
+        recent={apiKeysTables.recent}
+        recentActivations={apiKeysTables.recentActivations}
         days={range}
         onKeyPageChange={(nextOffset) => {
-          void load(range, visitOffset, nextOffset);
+          loadTablesOnly(range, visitOffset, nextOffset);
         }}
-        pending={pending}
+        pending={pending || tablesFetching}
         loaded={loaded}
       />
       <GrowthApiCatalogTable rows={effectiveCatalog} pending={pending} />
@@ -866,10 +925,10 @@ export function GrowthUserCharts() {
             total={recentVisits.total}
             limit={recentVisits.limit}
             offset={visitOffset}
-            pending={fetching}
+            pending={fetching || tablesFetching}
             loaded={loaded}
             onPageChange={(nextOffset) => {
-              void load(range, nextOffset, keyOffset);
+              loadTablesOnly(range, nextOffset, keyOffset);
             }}
           />
 

@@ -312,7 +312,9 @@ export function mapIntegrationPage(
   const bodyText = `${i.name} ${i.description} ${i.category} ${i.tags.join(" ")} ${(i.faqs ?? []).map((f) => f.question).join(" ")}`;
   const dataPoints: PageDataPointRow[] = [
     { page_key: pageKey, key: "category", value: i.category, source: "seed_json" },
-    { page_key: pageKey, key: "starter_repo", value: i.starterRepo ?? null, source: "seed_json" },
+    ...(i.starterRepo
+      ? [{ page_key: pageKey, key: "starter_repo", value: i.starterRepo, source: "seed_json" }]
+      : []),
     { page_key: pageKey, key: "quick_start_hash", value: contentHash(quickStart), source: "forgekit_api" },
     { page_key: pageKey, key: "patterns", value: integrationPatterns(i.category), source: "editorial" },
     {
