@@ -25,6 +25,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [CWV pass on tool hubs](./cwv-tool-hubs-pass.md) | Hero LCP images, CLS skeletons, lightweight /tools shell, pSEO lazy islands |
 | [Performance & assets](./performance-and-assets.md) | Full CWV + R2/CDN + LHCI track (Sep 2026) |
 | [pSEO indexation engineering](./pseo-indexation-engineering.md) | Commercial sitemap, internal links, pilot gate, GSC alerts (Sep 2026) |
+| [pSEO indexation P0 sprint](./pseo-indexation-p0-sprint.md) | Tail isolation, real link CI, link density, jitter halt (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |
@@ -48,7 +49,8 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 
 ```bash
 npm run pseo:seed -- --dry-run   # bundle counts only
-npm run pseo:orphan-check        # link graph ≥3 incoming per page
+npm run pseo:orphan-check        # T0 link graph ≥3 inbound
+npm run pseo:link-density        # T0 spoke density report
 npm run build                    # static generation from JSON
 ```
 

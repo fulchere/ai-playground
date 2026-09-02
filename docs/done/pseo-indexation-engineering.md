@@ -24,6 +24,7 @@ Engineering pass to improve crawl priority and pilot safety while impression ind
 
 ## Related done records
 
+- [pseo-indexation-p0-sprint.md](./pseo-indexation-p0-sprint.md) — P0 crawl-priority sprint (Sep 2026)
 - [pseo-monitoring-and-crons.md](./pseo-monitoring-and-crons.md) — GSC crons, IndexNow, pilot gate CLI
 - [pseo-publish-queue.md](./pseo-publish-queue.md) — staged rollout worker
 - [pseo-platform-and-seed.md](./pseo-platform-and-seed.md) — corpus + high-intent retrofit

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node scripts/pseo/orphan-check.mjs
+      - run: npm run pseo:orphan-check
 
   quality-gates:
     runs-on: ubuntu-latest

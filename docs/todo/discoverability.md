@@ -37,6 +37,7 @@ Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, CDP B
 - [ ] Manual hub indexing (~10/day, 15 URLs) — [week-3 checklist](../ops/indexation-week-3.md#manual-hub-indexing-gsc-ui)
 - [ ] Re-submit `sitemap.xml` in GSC after indexation deploys
 - [x] Indexation engineering (sitemap, links, pilot gate, alerts) — Sep 2026
+- [x] Indexation P0 sprint (tail isolation, real link CI, jitter halt, link density) — [pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md) Sep 2026
 
 ### Gates (do not bypass)
 

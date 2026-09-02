@@ -67,7 +67,8 @@ Repo scaffold: `forgekit-agent-plugin/` (live at `fulchere/forgekit-agent-plugin
 
 | Platform | Action | Status |
 |----------|--------|--------|
-| Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] **P0 for indexation** |
+| Postman API Network | Public workspace from `/openapi.json`, verified publisher | [ ] **P0 for indexation** — [checklist](../ops/directory-submissions-indexation.md) |
+| GitHub org profile | Bio + canonical URL + `/docs` link | [ ] **P0 for indexation** — [checklist](../ops/directory-submissions-indexation.md) |
 | APIs.guru | Submit `https://useforgekit.dev/openapi.json` | [ ] **P0 for indexation** |
 | APIs.io | Auto-detects OpenAPI + llms.txt + MCP | [ ] |
 | public-apis GitHub PR | Emphasize 1,000 free credits at signup, no CC | [ ] |
@@ -113,7 +114,7 @@ Public GitHub repo benchmarking ForgeKit vs ScreenshotOne, Urlbox, ApiFlash, Bro
 - [x] Commercial discovery links on `/` + `/docs` — Sep 2026 indexation pass
 - [x] Cross-category internal links on all pSEO templates — Sep 2026
 - [ ] New hubs: `/best-api/screenshot`, `/best-api/pdf`, `/best-api/qr`, `/best-api/og`
-- [ ] Organization schema with `sameAs[]` → G2, StackShare, Crunchbase URLs (after listings live)
+- [ ] Organization schema with `sameAs[]` → G2, StackShare, Crunchbase URLs (scaffold shipped — uncomment in `organization-same-as.ts` after listings live)
 
 ### Backlink playbook
 

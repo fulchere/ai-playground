@@ -73,31 +73,31 @@ Code is merged locally; these steps are **on you** before the Day 30/60/90 clock
 
 ### Deploy & database
 
-- [ ] Deploy current branch to Vercel prod
-- [ ] Apply migration: `npm run db:push` (`20260902200000_idempotency_key_scope.sql` — idempotency scoping, `client_origin`, `signup_attribution`)
+- [ ] Deploy current branch to Vercel prod — **prod still on 1.1.0** (ship-bundle/v2 return 404; server-card has 11 tools not 14)
+- [x] Apply migration: `npm run db:push` — applied `20260902200000_idempotency_key_scope.sql` on 2026-09-02
 
 ### P0 — Unblock discovery (do first)
 
-- [ ] Add `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` to **Vercel prod** ([portal.cdp.coinbase.com](https://portal.cdp.coinbase.com))
+- [ ] Add `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` to **Vercel prod** (local `.env.local` has keys; prod CDP validate works but `index` still null)
 - [ ] Confirm `X402_FACILITATOR_URL` is **unset** in prod (CDP facilitator auto-selected when CDP keys present)
-- [ ] Add `CDP_WALLET_SECRET` to local `.env.local` (buyer wallet for settlement script only)
-- [ ] Fund CDP payer wallet with ~$0.50 USDC on Base (script prints address)
-- [ ] Run prod settlements: `FORGEKIT_URL=https://useforgekit.dev npm run discovery:settle-bazaar`
-- [ ] Verify Bazaar indexing: `npm run discovery:verify-bazaar` — expect `bazaarExtension.found` on all 11 routes ([x402-discovery-checklist.md](../ops/x402-discovery-checklist.md))
-- [ ] MCP Registry: DNS TXT at **apex** `useforgekit.dev` → `mcp-publisher publish` ([mcp-registry-publish-checklist.md](../ops/mcp-registry-publish-checklist.md))
-- [ ] Smoke-test x402 MCP paid tools (`forgekit_ship_pack` / `forgekit_ship_verify`) with `_meta["x402/payment"]` — not just REST
-- [ ] Re-scan ForgeKit on [isitagentready.com](https://isitagentready.com) — target ≥ Level 4 (Cloudflare's tool; validates *our* site only)
+- [x] Add `CDP_WALLET_SECRET` to local `.env.local` (present)
+- [ ] Fund CDP payer wallet with ~$0.50 USDC on Base — **`0x0dE60910cc9c2f0C30dbC45307ea88aBD999b871`** (settlement script failed at first route with 402)
+- [ ] Run prod settlements: `FORGEKIT_URL=https://useforgekit.dev npm run discovery:settle-bazaar` — attempted 2026-09-02, blocked on unfunded wallet
+- [ ] Verify Bazaar indexing: `npm run discovery:verify-bazaar` — 402 challenges OK; `bazaarExtension` metadata OK; **`index: null`**, CDP discovery search returns 0 listings (needs settlement)
+- [x] MCP Registry — **already live** since 2026-08-27 (`registry.modelcontextprotocol.io` returns `dev.useforgekit/forgekit`). Republish after deploy to bump version/icons to 1.2.0.
+- [ ] Smoke-test x402 MCP paid tools (`forgekit_ship_pack` / `forgekit_ship_verify`) with `_meta["x402/payment"]` — blocked until prod deploy (new MCP/x402 code not live)
+- [x] Re-scan ForgeKit on [isitagentready.com](https://isitagentready.com/useforgekit.dev) — **Level 5 Agent-Native (80/100)** on 2026-09-02. Only gap: DNS-AID records (3/4 Discoverability).
 
 ### P0 — Directory fan-out (after Registry publish)
 
 - [ ] Smithery: `smithery mcp publish https://useforgekit.dev/mcp -n dev.useforgekit/forgekit`
-- [ ] Glama: confirm `/.well-known/glama.json` lists MCP endpoint
+- [ ] Glama: `/.well-known/glama.json` exists but minimal (maintainers only) — add MCP endpoint metadata
 - [ ] mcp.so web form
 - [ ] Cline / awesome-mcp-servers GitHub issue + 400×400 logo
 
 ### P1 — Start the metrics clock
 
-- [ ] Record **Day 0** date when Bazaar + MCP Registry are both live
+- [ ] Record **Day 0** date when Bazaar + MCP Registry are both live — Registry live since 2026-08-27; Bazaar index still pending
 - [ ] Day 30 ops gate — [ship-verify-implementation-plan.md](../ops/ship-verify-implementation-plan.md)
 - [ ] Enable Vercel **AI Bots** managed ruleset (one-click; complements server-side crawler logging)
 

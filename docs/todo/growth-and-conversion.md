@@ -18,7 +18,7 @@ pSEO comparison/alternative/integration pages are shipped — [pseo-platform-and
 - [x] Expansion revenue emails (usage velocity)
 - [ ] G2 / Capterra listing + review collection — [g2-listing-checklist.md](../ops/g2-listing-checklist.md); overlaps [discoverability](./discoverability.md) Phase 0D + Phase 7
 - [ ] Build-in-public content calendar — overlaps [discoverability-backlog](./discoverability-backlog.md) Phase 4
-- [ ] GSC feedback loop tied to content pruning — overlaps [pseo-operations](./pseo-operations.md)
+- [ ] GSC feedback loop tied to content pruning — overlaps [pseo-operations](./pseo-operations.md); orphan CI shipped ([pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md))
 
 ## Cross-track
 

@@ -9,7 +9,7 @@ import { ScreenshotPreviewLazy } from "@/components/pseo/ScreenshotPreviewLazy";
 import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
-import { getScreenshotTarget, getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
+import { getScreenshotHeadTargetsByCategory, getScreenshotTarget, getScreenshotTargets } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getScreenshotLinks } from "@/lib/pseo/links";
 import { captureNotesForCategory, screenshotCodeExamples, screenshotPageDataPoints } from "@/lib/pseo/templates";
@@ -53,7 +53,7 @@ export default async function ScreenshotSitePage({ params }: Props) {
   const { site: slug } = await params;
 
   if (CATEGORY_HUBS.includes(slug as typeof CATEGORY_HUBS[number])) {
-    const targets = getScreenshotTargetsByCategory(slug, 100);
+    const targets = getScreenshotHeadTargetsByCategory(slug, 30);
     const hubSchema = webApplication({
       name: `${slug} Website Screenshots`,
       description: `Screenshot API guides for ${slug} websites.`,

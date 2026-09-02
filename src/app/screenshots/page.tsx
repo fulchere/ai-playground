@@ -5,7 +5,7 @@ import { PageShell } from "@/components/seo/PageShell";
 import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { webApplication, jsonLdScript } from "@/lib/seo/schema";
-import { getScreenshotTargets, getScreenshotTargetsByCategory } from "@/lib/pseo/data";
+import { getScreenshotHeadTargets, getScreenshotHeadTargetsByCategory } from "@/lib/pseo/data";
 import { PseoHubFooter } from "@/components/pseo/UtilityCta";
 import { HubRelatedLinks } from "@/components/pseo/HubRelatedLinks";
 
@@ -16,10 +16,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function ScreenshotsHubPage() {
-  const topTargets = getScreenshotTargets(20);
-  const saas = getScreenshotTargetsByCategory("saas", 10);
-  const news = getScreenshotTargetsByCategory("news", 10);
-  const ecommerce = getScreenshotTargetsByCategory("ecommerce", 10);
+  const topTargets = getScreenshotHeadTargets(20);
+  const saas = getScreenshotHeadTargetsByCategory("saas", 10);
+  const news = getScreenshotHeadTargetsByCategory("news", 10);
+  const ecommerce = getScreenshotHeadTargetsByCategory("ecommerce", 10);
   const schema = webApplication({
     name: "ForgeKit Screenshot API",
     description: "Capture website screenshots programmatically.",

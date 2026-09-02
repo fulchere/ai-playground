@@ -4,6 +4,7 @@ import qrUseCases from "../../../data/pseo/qr-use-cases.json";
 import integrations from "../../../data/pseo/integrations.json";
 import bestApiMatrix from "../../../data/pseo/best-api-matrix.json";
 import screenshotTargets from "../../../data/pseo/screenshot-targets.json";
+import { hasRealShotAsset } from "./shot-assets";
 import type {
   BestApiEntry,
   Competitor,
@@ -67,6 +68,18 @@ export function getScreenshotTarget(slug: string): ScreenshotTarget | undefined 
 
 export function getScreenshotTargetsByCategory(category: string, limit?: number): ScreenshotTarget[] {
   const filtered = getScreenshotTargets().filter((s) => s.category === category);
+  return limit ? filtered.slice(0, limit) : filtered;
+}
+
+/** Head segment only — seeded shot assets when available, else corpus order (sitemap head parity). */
+export function getScreenshotHeadTargets(limit?: number): ScreenshotTarget[] {
+  const withAssets = getScreenshotTargets().filter((s) => hasRealShotAsset(s.slug));
+  const pool = withAssets.length > 0 ? withAssets : getScreenshotTargets();
+  return limit ? pool.slice(0, limit) : pool;
+}
+
+export function getScreenshotHeadTargetsByCategory(category: string, limit?: number): ScreenshotTarget[] {
+  const filtered = getScreenshotHeadTargets().filter((s) => s.category === category);
   return limit ? filtered.slice(0, limit) : filtered;
 }
 

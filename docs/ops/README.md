@@ -11,7 +11,7 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 | 1 | [indexation-week-1.md](./indexation-week-1.md) | Baseline |
 | 2 | [indexation-week-2.md](./indexation-week-2.md) | Monitor |
 | 3 | [indexation-week-3.md](./indexation-week-3.md) | First indexed pages (137) |
-| 4 | [indexation-week-4-decision.md](./indexation-week-4-decision.md) | Prune prep + publish gate check (2026-09-15) |
+| 4 | [indexation-week-4.md](./indexation-week-4.md) / [indexation-week-4-decision.md](./indexation-week-4-decision.md) | Prune prep + publish gate (2026-09-15) |
 | 5–7 | `indexation-week-N.md` | Monitor |
 | 8 | [indexation-week-8-decision.md](./indexation-week-8-decision.md) | Corpus expansion / P1 parallel (2026-10-13) |
 | 12 | [indexation-gates.md](./indexation-gates.md) | 50% publish gate (2026-11-10) |

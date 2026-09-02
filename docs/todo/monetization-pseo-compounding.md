@@ -8,7 +8,7 @@
 
 ## The bet
 
-ForgeKit already has ~1,493 pSEO pages. Engineering is shipped. **3.8% impression index rate** is the only blocker to the highest-true-passive income channel in the category.
+ForgeKit already has ~1,493 pSEO pages. **P0 engineering shipped 2026-09-02** ([done record](../done/pseo-indexation-p0-sprint.md)). **2.7–3.8% impression index rate** is the blocker to monetization.
 
 Commercial surface (high intent):
 
@@ -68,10 +68,21 @@ Phases: P0 indexation → P1 conversion (ToolShell, migration CTAs) → P2 attri
 
 ## Backlog
 
-### P0 — Indexation (active)
+### P0 — Indexation engineering shipped (2026-09-02)
+
+**Done record:** [pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md)
+
+- [x] Screenshot tail crawl isolation (head-only hubs, category cap 30)
+- [x] Real link graph CI (`pseo:orphan-check`, `pseo:link-density`)
+- [x] URL Inspection priority expanded to T0 templates
+- [x] Benchmark jitter halted (awaiting P3-E benchmark CI)
+- [x] Commercial discovery + link density pass
+- [x] `sameAs` scaffold wired to homepage schema
+
+### P0 — Indexation ops (active)
 
 - [ ] Weekly GSC + `/dashboard/pseo` segment review
-- [ ] `npm run pseo:weekly-log` → week-N log
+- [ ] `npm run pseo:weekly-log` → [indexation-week-4.md](../ops/indexation-week-4.md)
 - [ ] Manual hub indexing (~10/day, 15 URLs) — [indexation-week-3.md](../ops/indexation-week-3.md)
 - [ ] Directory authority: Postman, APIs.guru, StackShare — [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md)
 - [ ] Re-submit `sitemap.xml` in GSC after deploys

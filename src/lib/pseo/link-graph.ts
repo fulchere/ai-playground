@@ -27,6 +27,11 @@ export const EDITORIAL_LINKS: Record<string, InternalLink[]> = {
     { href: "/docs", title: "MCP Setup", anchorText: "MCP server setup", type: "editorial" },
     { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
   ],
+  best_api: [
+    { href: "/docs", title: "API Documentation", anchorText: "API documentation", type: "editorial" },
+    { href: "/signup", title: "Sign Up", anchorText: "Get API key", type: "editorial" },
+    { href: "/comparisons", title: "All Comparisons", anchorText: "Browse API comparisons", type: "editorial" },
+  ],
 };
 
 export const HUB_MAP: Record<string, { href: string; title: string }> = {
@@ -55,7 +60,8 @@ export function pickSiblings<T extends { slug: string; tags?: string[]; category
   getTitle: (item: T) => string,
   getHref: (item: T) => string,
 ): InternalLink[] {
-  const current = items.find((i) => i.slug === currentSlug);
+  const currentIdx = items.findIndex((i) => i.slug === currentSlug);
+  const current = items[currentIdx];
   if (!current) return [];
 
   const scored = items
@@ -64,12 +70,41 @@ export function pickSiblings<T extends { slug: string; tags?: string[]; category
       item,
       score: jaccardSimilarity(current.tags ?? [current.category ?? ""], item.tags ?? [item.category ?? ""]),
     }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, count);
+    .sort((a, b) => b.score - a.score);
+
+  const jaccardSlots = Math.max(1, Math.floor(count / 2));
+  const ringSlots = count - jaccardSlots;
+
+  const picked: T[] = [];
+  const used = new Set<string>([currentSlug]);
+
+  for (const { item } of scored) {
+    if (picked.length >= jaccardSlots) break;
+    if (used.has(item.slug)) continue;
+    picked.push(item);
+    used.add(item.slug);
+  }
+
+  if (currentIdx >= 0) {
+    for (let offset = 1; picked.length < count && offset < items.length; offset++) {
+      const item = items[(currentIdx + offset) % items.length];
+      if (used.has(item.slug)) continue;
+      picked.push(item);
+      used.add(item.slug);
+      if (picked.length >= jaccardSlots + ringSlots) break;
+    }
+  }
+
+  for (const { item } of scored) {
+    if (picked.length >= count) break;
+    if (used.has(item.slug)) continue;
+    picked.push(item);
+    used.add(item.slug);
+  }
 
   const anchors = ["Compare", "See also", "Related", "Explore", "View"];
 
-  return scored.map(({ item }, i) => ({
+  return picked.slice(0, count).map((item, i) => ({
     href: getHref(item),
     title: getTitle(item),
     anchorText: `${anchors[i % anchors.length]}: ${getTitle(item)}`,

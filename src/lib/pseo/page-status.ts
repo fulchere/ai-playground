@@ -27,10 +27,15 @@ async function loadStatusByPath(): Promise<Record<string, PageStatus>> {
   }
 }
 
-const getStatusByPath = unstable_cache(loadStatusByPath, ["pseo-status-by-path"], {
+const getStatusByPathCached = unstable_cache(loadStatusByPath, ["pseo-status-by-path"], {
   revalidate: 300,
   tags: [CACHE_TAG],
 });
+
+async function getStatusByPath(): Promise<Record<string, PageStatus>> {
+  if (process.env.PSEO_CLI === "1") return loadStatusByPath();
+  return getStatusByPathCached();
+}
 
 export async function getPageDbStatus(path: string): Promise<PageStatus | null> {
   const record = await getStatusByPath();

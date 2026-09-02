@@ -10,7 +10,7 @@ export type PublishedPagePath = {
   updatedAt?: string;
 };
 
-const PRIORITY_TEMPLATES = new Set(["hub", "comparison", "alternative"]);
+const PRIORITY_TEMPLATES = new Set(["hub", "comparison", "alternative", "best_api", "pdf", "integration"]);
 
 export async function getPublishedPagePaths(): Promise<PublishedPagePath[]> {
   if (isSupabaseServiceConfigured()) {

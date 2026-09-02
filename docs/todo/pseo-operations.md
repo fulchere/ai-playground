@@ -23,9 +23,23 @@
 - [x] `/results/[slug]` noindex; quality gate sibling overlap **60%** (was 85%)
 - [x] Redirect `/sitemap-screenshots.xml` → `screenshots-head`
 
+### Engineering shipped (2026-09-02)
+
+**Done record:** [pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md)
+
+- [x] Screenshot tail isolation — `getScreenshotHeadTargets()`; category hubs capped at 30 head slugs
+- [x] Real link graph CI — `scripts/pseo/orphan-check.ts` + `npm run pseo:link-density`
+- [x] `buildIncomingLinkMap()` counts footer + `CommercialDiscoveryLinks` paths
+- [x] `pickSiblings()` Jaccard + corpus-order ring (PDF/integration tail orphans)
+- [x] URL Inspection priority: `best_api`, `pdf`, `integration` in `PRIORITY_TEMPLATES`
+- [x] Benchmark jitter halted — `refresh-benchmarks.mjs`, `refresh-jobs.mjs`, `pseo-refresh` cron (awaiting P3-E CI)
+- [x] Commercial discovery expansion — 10 comparisons + 10 best-api + 6 integrations on `/` + `/docs`
+- [x] Link density pass — cross-links, `EDITORIAL_LINKS.best_api`, integration sibling bumps
+- [x] `sameAs` scaffold — `organization-same-as.ts` wired to `JsonLd` (uncomment URLs when directories live)
+
 ### Ops (ongoing)
 
-- [ ] Weekly GSC review + [indexation-week-N.md](../ops/indexation-week-3.md) log
+- [ ] Weekly GSC review + [indexation-week-4.md](../ops/indexation-week-4.md) log
 - [ ] Manual hub indexing (15 URLs, GSC UI ~10/day) — checklist in week-3
 - [ ] Re-submit `sitemap.xml` in GSC after deploy
 - [ ] Directory authority: Postman, APIs.guru, StackShare, Crunchbase — [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md)
@@ -44,7 +58,8 @@
 ## P1 - Content freshness
 
 - [x] Cron for `pseo:refresh-benchmarks` (comparison feature matrices, pricing) - GitHub Actions monthly + Vercel `/api/cron/pseo-refresh`
-- [x] Cron for screenshot data-point refresh (load times, mobile scores) - GitHub Actions weekly (`pseo:refresh-jobs`)
+- [x] Cron for screenshot data-point refresh — weekly job retained; **jitter disabled** (P0)
+- [x] Halt benchmark/screenshot jitter (P0) — scripts no-op / `lastVerified` only; real CI in P3-E
 - [x] Shot capture seeding pipeline - [pseo-shot-seeding.md](../done/pseo-shot-seeding.md); cron `/api/cron/pseo-shot-seed`
 - [x] `publish_queue` batch cadence for staged rollouts - see [pseo-publish-queue.md](../done/pseo-publish-queue.md)
 - [ ] Quarterly `pseo:prune` sprint (bottom 20% performers) - dry-run only until pilot gate ≥70%
@@ -55,11 +70,11 @@
 - [x] Enable quality-based `noindex` in seed (overlap heuristics; threshold tightened to 60% Sep 2026)
 - [x] Live screenshot previews on page - `ScreenshotPreview` on `/screenshots/[site]`
 - [x] A/B CTAs (`ComparisonCta` on comparison pages) in production
-- [ ] Enrich best-api + integration templates (triage: still "unknown to Google")
+- [ ] Enrich best-api + integration templates (triage: still "unknown to Google" — url-triage 2026-09-02)
 - [ ] i18n eval pass (`pseo:i18n-eval`) before locale expansion — gate ≥80%
-- [ ] Organization schema `sameAs[]` after directory URLs live
+- [x] Organization schema `sameAs[]` scaffold — `organization-same-as.ts` + `JsonLd`; uncomment URLs when Postman/GitHub/Crunchbase live
 - [x] Deploy hook IndexNow on Vercel deploy — GHA `repository_dispatch` → `/api/cron/pseo-indexnow` ([indexnow-deploy.md](../ops/indexnow-deploy.md))
-- [ ] Wire orphan-check to real `buildIncomingLinkMap()` (CI still simulates rings)
+- [x] Wire orphan-check to real `buildIncomingLinkMap()` — [pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md)
 
 ## P2 - Architecture (optional)
 
@@ -74,7 +89,6 @@ Deferred intentionally to avoid breaking static build:
 **FROZEN (2026-09-01):** Do not expand corpus until GSC impression indexation ≥50%. Screenshot tail excluded from sitemap until head ≥60%.
 
 - [x] High-intent retrofit (FAQPage schema, API-first templates, corpus freeze) — [done record](../done/pseo-platform-and-seed.md#high-intent-retrofit-2026-09-01)
-- [x] Indexation engineering pass (sitemap, links, pilot gate, alerts) — Sep 2026
 - [ ] ~~Expand screenshot corpus beyond 1,000 targets~~ frozen
 - [ ] ~~Screenshot tail in sitemap~~ deferred until head ≥60% indexed
 - [ ] PR / hub backlink campaign (`scripts/pseo/hub-backlinks.mjs`)
@@ -84,7 +98,9 @@ Deferred intentionally to avoid breaking static build:
 
 - Seed: `npm run pseo:seed`
 - GSC CLI: `npm run pseo:gsc`
-- URL triage: `npm run pseo:url-triage`
+- URL triage: `npm run pseo:url-triage` (use `NODE_ENV=development` if GSC creds are a file path)
+- Link density: `npm run pseo:link-density`
+- Orphan check: `npm run pseo:orphan-check`
 - Weekly log: `npm run pseo:weekly-log`
 - Vercel env sync: `npm run pseo:setup-vercel-env`
 - Done: [pSEO platform & seed](../done/pseo-platform-and-seed.md), [pSEO monitoring](../done/pseo-monitoring-and-crons.md), [pSEO publish queue](../done/pseo-publish-queue.md)

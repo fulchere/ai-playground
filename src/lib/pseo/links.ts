@@ -2,19 +2,35 @@ import {
   getCompetitors,
   getPdfFormats,
   getQrUseCases,
+  getScreenshotHeadTargets,
   getScreenshotTargets,
   getIntegrations,
   getBestApiEntries,
   HUB_PATHS,
+  STATIC_PATHS,
+  getAllPublishedSlugs,
 } from "./data";
 import {
   EDITORIAL_LINKS,
   getHubLink,
   pickSiblings,
 } from "./link-graph";
-import { WORKFLOW_TEMPLATES } from "./templates";
+import { getCommercialDiscoveryPaths } from "./commercial-discovery";
 import { filterPublishedLinks } from "./page-status";
+import { WORKFLOW_TEMPLATES } from "./templates";
 import type { InternalLink } from "./types";
+
+/** Hub paths linked from sitewide footer (SiteFooter Guides column). */
+const FOOTER_HUB_PATHS = [
+  "/screenshots",
+  "/pdf",
+  "/qr-codes",
+  "/comparisons",
+  "/alternatives",
+  "/integrations",
+  "/best-api",
+  "/workflows",
+] as const;
 
 export { buildLinkGraph } from "./link-graph";
 
@@ -30,9 +46,7 @@ function crossPdfLinks(count = 2): InternalLink[] {
 }
 
 function crossScreenshotLinks(count = 2): InternalLink[] {
-  return getScreenshotTargets()
-    .slice(0, count)
-    .map((t) => ({
+  return getScreenshotHeadTargets(count).map((t) => ({
       href: `/screenshots/${t.slug}`,
       title: `${t.name} Screenshot`,
       anchorText: `${t.name} screenshot example`,
@@ -51,6 +65,17 @@ function crossComparisonLinks(count = 2): InternalLink[] {
     }));
 }
 
+function crossIntegrationLinks(count = 2): InternalLink[] {
+  return getIntegrations()
+    .slice(0, count)
+    .map((i) => ({
+      href: `/integrations/${i.slug}`,
+      title: i.name,
+      anchorText: `${i.name} integration guide`,
+      type: "cross_category" as const,
+    }));
+}
+
 function crossBestApiLinks(count = 2): InternalLink[] {
   return getBestApiEntries()
     .slice(0, count)
@@ -63,7 +88,7 @@ function crossBestApiLinks(count = 2): InternalLink[] {
 }
 
 export async function getScreenshotLinks(slug: string): Promise<InternalLink[]> {
-  const targets = getScreenshotTargets();
+  const targets = getScreenshotHeadTargets();
   const hub = getHubLink("screenshot")!;
   const siblings = pickSiblings(targets, slug, 4, (t) => `${t.name} Screenshot`, (t) => `/screenshots/${t.slug}`);
   const crossCategory = getPdfFormats()
@@ -89,13 +114,13 @@ export async function getComparisonLinks(slug: string): Promise<InternalLink[]> 
     (c) => `/comparisons/${c.slug}-vs-forgekit`,
   );
   const editorial = EDITORIAL_LINKS.comparison ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...crossPdfLinks(2), ...crossBestApiLinks(1), ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossPdfLinks(2), ...crossBestApiLinks(1), ...crossComparisonLinks(4), ...crossIntegrationLinks(2), ...editorial]);
 }
 
 export async function getPdfLinks(slug: string): Promise<InternalLink[]> {
   const formats = getPdfFormats();
   const hub = getHubLink("pdf")!;
-  const siblings = pickSiblings(formats, slug, 4, (f) => f.title, (f) => `/pdf/${f.slug}`);
+  const siblings = pickSiblings(formats, slug, 6, (f) => f.title, (f) => `/pdf/${f.slug}`);
   const editorial = EDITORIAL_LINKS.pdf ?? [];
   return filterPublishedLinks([hub, ...siblings, ...crossScreenshotLinks(2), ...crossComparisonLinks(1), ...editorial]);
 }
@@ -111,18 +136,19 @@ export async function getQrLinks(slug: string): Promise<InternalLink[]> {
 export async function getIntegrationLinks(slug: string): Promise<InternalLink[]> {
   const items = getIntegrations();
   const hub = getHubLink("integration")!;
-  const siblings = pickSiblings(items, slug, 4, (i) => i.name, (i) => `/integrations/${i.slug}`);
+  const siblings = pickSiblings(items, slug, 6, (i) => i.name, (i) => `/integrations/${i.slug}`);
   const editorial = EDITORIAL_LINKS.integration ?? [];
-  return filterPublishedLinks([hub, ...siblings, ...crossComparisonLinks(2), ...crossBestApiLinks(1), ...editorial]);
+  return filterPublishedLinks([hub, ...siblings, ...crossComparisonLinks(4), ...crossBestApiLinks(1), ...editorial]);
 }
 
 export async function getBestApiLinks(utility: string, language: string): Promise<InternalLink[]> {
   const entries = getBestApiEntries();
   const slug = `${utility}-for-${language}`;
   const hub = getHubLink("best_api")!;
-  const siblings = pickSiblings(entries, slug, 4, (e) => e.title, (e) => `/best-api/${e.utility}/${e.language}`);
-  const cross = [...crossComparisonLinks(2), ...crossPdfLinks(1)];
-  return filterPublishedLinks([hub, ...siblings, ...cross]);
+  const siblings = pickSiblings(entries, slug, 6, (e) => e.title, (e) => `/best-api/${e.utility}/${e.language}`);
+  const editorial = EDITORIAL_LINKS.best_api ?? [];
+  const cross = [...crossComparisonLinks(2), ...crossPdfLinks(1), ...crossIntegrationLinks(2)];
+  return filterPublishedLinks([hub, ...siblings, ...cross, ...editorial]);
 }
 
 export async function getAlternativeLinks(slug: string): Promise<InternalLink[]> {
@@ -132,7 +158,7 @@ export async function getAlternativeLinks(slug: string): Promise<InternalLink[]>
   const siblings = pickSiblings(
     competitors,
     slug,
-    4,
+    6,
     (c) => `${c.name} alternative`,
     (c) => `/alternatives/${c.slug}`,
   );
@@ -168,8 +194,10 @@ export async function getWorkflowLinks(slug: string): Promise<InternalLink[]> {
 export async function buildIncomingLinkMap(): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
 
+  const inc = (path: string, n = 1) => counts.set(path, (counts.get(path) ?? 0) + n);
+
   for (const path of [...HUB_PATHS, ...getCompetitors().flatMap((c) => [`/comparisons/${c.slug}-vs-forgekit`, `/alternatives/${c.slug}`]), ...WORKFLOW_TEMPLATES.map((w) => `/workflows/${w.slug}`)]) {
-    counts.set(path, (counts.get(path) ?? 0) + 1);
+    inc(path);
   }
 
   const linkFns: Array<() => Promise<InternalLink[]>> = [];
@@ -186,8 +214,17 @@ export async function buildIncomingLinkMap(): Promise<Map<string, number>> {
 
   for (const fn of linkFns) {
     for (const link of await fn()) {
-      counts.set(link.href, (counts.get(link.href) ?? 0) + 1);
+      inc(link.href);
     }
+  }
+
+  const pagesWithFooter = getAllPublishedSlugs().length + STATIC_PATHS.length;
+  for (const path of FOOTER_HUB_PATHS) {
+    inc(path, pagesWithFooter);
+  }
+
+  for (const path of getCommercialDiscoveryPaths()) {
+    inc(path, 2);
   }
 
   return counts;
