@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ForceGraph3DLib from "react-force-graph-3d";
 import type { ForceGraphMethods } from "react-force-graph-3d";
 
@@ -14,6 +14,7 @@ interface GraphNodeDatum {
   blocked?: boolean;
   pathActive?: boolean;
   dimmed?: boolean;
+  fy?: number;
   x?: number;
   y?: number;
   z?: number;
@@ -40,23 +41,55 @@ export default function SiteGraph3DCanvas({
   selectedId,
   onNodeClick,
 }: SiteGraph3DCanvasProps) {
-  const ref = useRef<ForceGraphMethods<GraphNodeDatum, GraphLinkDatum> | undefined>(
+  const containerRef = useRef<HTMLDivElement>(null);
+  const graphRef = useRef<ForceGraphMethods<GraphNodeDatum, GraphLinkDatum> | undefined>(
     undefined,
   );
+  const hasZoomedRef = useRef(false);
+  const [dimensions, setDimensions] = useState({ width: 800, height: 560 });
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    const updateSize = () => {
+      const { width, height } = element.getBoundingClientRect();
+      if (width > 0 && height > 0) {
+        setDimensions({ width: Math.floor(width), height: Math.floor(height) });
+      }
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    hasZoomedRef.current = false;
+  }, [data.nodes.length, data.links.length]);
+
+  const layoutData = {
+    nodes: data.nodes.map((node) => ({
+      ...node,
+      fy: node.layer * 55,
+    })),
+    links: data.links,
+  };
 
   const handleNodeColor = useCallback(
     (node: GraphNodeDatum) => {
       if (node.id === selectedId) return "#ffffff";
-      if (node.dimmed) return "rgba(100,116,139,0.35)";
+      if (node.dimmed) return "#475569";
       return node.color;
     },
     [selectedId],
   );
 
   useEffect(() => {
-    const api = ref.current;
+    const api = graphRef.current;
     if (!api || !selectedId) return;
-    const node = data.nodes.find((n) => n.id === selectedId);
+    const node = layoutData.nodes.find((n) => n.id === selectedId);
     if (
       node &&
       typeof node.x === "number" &&
@@ -64,32 +97,44 @@ export default function SiteGraph3DCanvas({
       typeof node.z === "number"
     ) {
       const lookAt = { x: node.x, y: node.y, z: node.z };
-      api.cameraPosition({ x: node.x, y: node.y, z: node.z + 120 }, lookAt, 800);
+      api.cameraPosition({ x: node.x, y: node.y, z: node.z + 180 }, lookAt, 800);
     }
-  }, [selectedId, data.nodes]);
+  }, [selectedId, layoutData.nodes]);
 
   return (
-    <div className="h-[560px] overflow-hidden rounded-lg border border-border bg-[#0a0c10]">
-      <ForceGraph3DLib
-        ref={ref}
-        graphData={data}
-        backgroundColor="#0a0c10"
-        nodeLabel={(node) => `${node.name} (${node.kind})`}
-        nodeVal="val"
-        nodeColor={handleNodeColor}
-        nodeOpacity={0.92}
-        linkColor={(link) => link.color}
-        linkOpacity={0.85}
-        linkWidth={(link) => (link.rel === "gates" ? 1.5 : 0.6)}
-        linkDirectionalParticles={(link) => (link.rel === "gates" ? 2 : 0)}
-        linkDirectionalParticleWidth={2}
-        warmupTicks={120}
-        cooldownTicks={0}
-        dagMode="td"
-        dagLevelDistance={40}
-        onNodeClick={(node) => onNodeClick(node.id)}
-        enableNodeDrag
-      />
+    <div
+      ref={containerRef}
+      className="h-[560px] w-full overflow-hidden rounded-lg border border-border bg-[#0a0c10]"
+    >
+      {dimensions.width > 0 && dimensions.height > 0 && (
+        <ForceGraph3DLib
+          ref={graphRef}
+          width={dimensions.width}
+          height={dimensions.height}
+          graphData={layoutData}
+          backgroundColor="#0a0c10"
+          showNavInfo={false}
+          nodeLabel={(node) => `${node.name} (${node.kind})`}
+          nodeVal="val"
+          nodeRelSize={4}
+          nodeColor={handleNodeColor}
+          nodeOpacity={0.95}
+          linkColor={(link) => link.color}
+          linkOpacity={0.6}
+          linkWidth={(link) => (link.rel === "gates" ? 1.5 : 0.5)}
+          linkDirectionalParticles={(link) => (link.rel === "gates" ? 2 : 0)}
+          linkDirectionalParticleWidth={2}
+          warmupTicks={100}
+          cooldownTicks={50}
+          onEngineStop={() => {
+            if (hasZoomedRef.current) return;
+            hasZoomedRef.current = true;
+            graphRef.current?.zoomToFit(500, 80);
+          }}
+          onNodeClick={(node) => onNodeClick(node.id)}
+          enableNodeDrag
+        />
+      )}
     </div>
   );
 }
