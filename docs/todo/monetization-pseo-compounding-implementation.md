@@ -2,6 +2,7 @@
 
 **Source backlog:** [monetization-pseo-compounding.md](./monetization-pseo-compounding.md)  
 **Research:** 15 parallel deep-research agents (Sep 2026) — indexation, ScreenshotOne playbook, comparison conversion, PLG/ToolShell, GEO, Zapier architecture, pricing, attribution, directories, migration guides, MCP pages, benchmarks, pruning, layered revenue, AI attribution tracking  
+**Refinements:** 5 code-specific addenda (P0 indexation ops, P1-C ToolShell, P2 attribution pipeline, P3-E benchmark CI, P3 publish gate)  
 **Status:** Ready to execute — **P0 indexation gate blocks all revenue work**
 
 ---
@@ -141,6 +142,650 @@ Prioritized by effort/impact:
 Priority order for entity resolution: Wikidata > LinkedIn > Crunchbase > GitHub. Name and URL must match exactly across all profiles.
 
 **Timeline:** Directory → first crawl 2–4 weeks; measurable indexation lift 6–10 weeks (secondary signal, not primary).
+
+---
+
+## P0 Refinement: Indexation Ops Playbook
+
+**Baseline:** [indexation-week-3.md](../ops/indexation-week-3.md) (137 indexed, 928 discovered, 3.8% impression index)  
+**Calendar anchor:** W3 = week of 2026-09-01 → W4 = 2026-09-08, W8 = 2026-10-06, W12 = 2026-11-03
+
+---
+
+### Definitions (use consistently in every weekly log)
+
+| Term | Formula | Source |
+|------|---------|--------|
+| **Raw index rate** | GSC "Indexed" ÷ ("Indexed" + "Discovered" + "Crawled — not indexed") | GSC → Page indexing (manual) |
+| **Impression index rate** | Pages with ≥1 impression (28d) ÷ published corpus | `npm run pseo:gsc` → `totals.indexRate` |
+| **True index rate** | URL Inspection PASS ÷ inspected URLs | `gsc_url_inspections` table / `npm run pseo:weekly-log` |
+| **T0 commercial spine** | `comparison` (12) + `best_api` (80) + `pdf` (10) + `alternative` (12) + `integration` (100) + `workflow` (3) = **217 URLs** | `data/pseo/*.json`, `WORKFLOW_TEMPLATES` |
+| **T2 screenshot head** | First 150 slugs with `hasRealShotAsset(slug)` in sitemap | `SCREENSHOT_HEAD_LIMIT` in `src/lib/pseo/template-priority.ts` |
+| **T3 screenshot tail** | ~850 published screenshot pages outside head segment | DB `pages` where `template='screenshot'` minus head |
+
+**Pilot gate thresholds** (from `src/lib/pseo/pilot-gate.ts`):
+
+| Impression index | Publish behavior |
+|------------------|------------------|
+| `< 0.50` | **Paused** (`batchLimit: 0`) |
+| `0.50 – 0.69` | 25/day, frozen templates excluded |
+| `≥ 0.70` | 30/day normal |
+
+Frozen templates (always excluded): `screenshot`, `qr` (`FROZEN_PUBLISH_TEMPLATES`).
+
+---
+
+### 1. Weekly ops checklist (every Monday, ~45 min)
+
+#### 1.1 GSC Page Indexing (manual UI — 10 min)
+
+1. Open [Google Search Console](https://search.google.com/search-console) → property `https://useforgekit.dev`
+2. **Indexing → Pages**
+3. Record these five numbers in today's `docs/ops/indexation-week-N.md`:
+
+| Field | GSC label |
+|-------|-----------|
+| `indexed_count` | Indexed |
+| `discovered_count` | Discovered — currently not indexed |
+| `crawled_not_indexed` | Crawled — currently not indexed |
+| `noindex_count` | Excluded by 'noindex' tag |
+| `redirect_count` | Page with redirect |
+
+4. Compute raw index rate: `indexed_count / (indexed_count + discovered_count + crawled_not_indexed)`
+5. **Red flag:** `crawled_not_indexed` > 5% of `(indexed + discovered + crawled_not_indexed)` → run `npm run pseo:url-triage` same day
+
+#### 1.2 Automated metrics (CLI — 15 min)
+
+Run from repo root with `.env.local` present (`GOOGLE_SERVICE_ACCOUNT_JSON`, `CRON_SECRET`, Supabase vars):
+
+```bash
+# 1. Auto-generate weekly snapshot (stdout → copy into week log)
+npm run pseo:weekly-log > /tmp/indexation-week-$(date +%Y-%m-%d).md
+
+# 2. Full GSC segment JSON (save for diff week-over-week)
+npm run pseo:gsc | tee /tmp/gsc-$(date +%Y-%m-%d).json
+
+# 3. Confirm production cron state matches local
+npm run cron:test -- pseo-gsc --prod
+
+# 4. URL triage (8 sample URLs, one per template)
+npm run pseo:url-triage | tee /tmp/url-triage-$(date +%Y-%m-%d).json
+
+# 5. Internal link orphan CI check
+npm run pseo:orphan-check
+
+# 6. Link density audit (T0 spokes) — see §4
+npx tsx scripts/pseo/link-density-audit.ts 2>/dev/null || npx tsx -e "
+import { buildIncomingLinkMap } from './src/lib/pseo/links.ts';
+import { getAllPublishedSlugs } from './src/lib/pseo/data.ts';
+import { COMMERCIAL_TEMPLATES, MID_INTENT_TEMPLATES } from './src/lib/pseo/template-priority.ts';
+const T0 = new Set([...COMMERCIAL_TEMPLATES, ...MID_INTENT_TEMPLATES]);
+const map = await buildIncomingLinkMap();
+const spokes = getAllPublishedSlugs().filter(e => T0.has(e.template as any));
+const rows = spokes.map(s => ({ path: s.path, template: s.template, inbound: map.get(s.path) ?? 0 }));
+rows.sort((a,b) => a.inbound - b.inbound);
+const avg = rows.reduce((s,r) => s + r.inbound, 0) / rows.length;
+const below3 = rows.filter(r => r.inbound < 3);
+const below8 = rows.filter(r => r.inbound < 8);
+console.log(JSON.stringify({ avgInbound: +avg.toFixed(1), total: rows.length, below3: below3.length, below8: below8.length, worst10: rows.slice(0,10) }, null, 2));
+"
+
+# 7. Prune dry-run (never --apply before 70% gate)
+npm run pseo:prune | tee /tmp/prune-$(date +%Y-%m-%d).json
+```
+
+> **Note:** If `scripts/pseo/link-density-audit.ts` does not exist yet, the inline `npx tsx -e` block above is the canonical audit. Promote to a script when wiring `buildIncomingLinkMap()` into CI (step 0.11).
+
+#### 1.3 Dashboard review (5 min)
+
+Open `https://useforgekit.dev/dashboard/pseo` and copy:
+
+- Impression index rate (`pilotGate.indexation.current`)
+- Per-template segment table: `template`, `published`, `indexRate`, `impressions`
+- Inspection summary: PASS count, true index rate, fetch errors
+
+#### 1.4 Supabase SQL (5 min)
+
+Run in Supabase SQL editor:
+
+```sql
+-- Inspection coverage + crawled-not-indexed proxy
+SELECT
+  COUNT(*) AS inspected_total,
+  COUNT(*) FILTER (WHERE verdict = 'PASS') AS pass_count,
+  COUNT(*) FILTER (WHERE coverage_state = 'Crawled - currently not indexed') AS crawled_not_indexed,
+  ROUND(100.0 * COUNT(*) FILTER (WHERE verdict = 'PASS') / NULLIF(COUNT(*), 0), 1) AS pass_pct,
+  MAX(inspected_at) AS last_run
+FROM gsc_url_inspections;
+
+-- Discovered-queue composition (what's bloating the queue)
+SELECT template, status, COUNT(*) AS cnt
+FROM pages
+GROUP BY template, status
+ORDER BY cnt DESC;
+
+-- Week-over-week impression index (from cron snapshots)
+SELECT snapshot_date, index_rate, pages_in_search, published_count
+FROM gsc_daily_snapshots
+ORDER BY snapshot_date DESC
+LIMIT 4;
+```
+
+#### 1.5 Manual hub indexing (10 min, Mon–Fri)
+
+GSC → URL Inspection → paste URL → **Test live URL** → **Request indexing**
+
+- **Quota:** 10 URLs/day (GSC UI limit ~10–15/day per property; do not use API for this)
+- **Order:** Follow §3 list; check off in weekly log
+- **Do not re-request** a URL within 7 days unless coverage state changed
+
+#### 1.6 What to log (copy into `docs/ops/indexation-week-N.md`)
+
+```markdown
+## Week N — YYYY-MM-DD
+
+### Track A — GSC Page Indexing (manual)
+| indexed | discovered | crawled_not_indexed | raw_index_rate |
+|---------|------------|---------------------|----------------|
+|         |            |                     |                |
+
+### Track B — Impression index (28d)
+| impression_index_rate | pages_w_impressions | clicks | impressions | published |
+|-----------------------|---------------------|--------|-------------|-----------|
+|                       |                     |        |             |           |
+
+### Track C — URL Inspection
+| inspected | PASS | pass_pct | crawled_not_indexed (inspected) | coverage_pct_of_corpus |
+|-----------|------|----------|--------------------------------|------------------------|
+|           |      |          |                                |                        |
+
+### Track D — Link density (T0 spokes)
+| avg_inbound | spokes_below_3 | spokes_below_8 | worst_spoke | inbound |
+|-------------|----------------|----------------|-------------|---------|
+|             |                |                |             |         |
+
+### Track E — Screenshot tail
+| tail_published | tail_in_sitemap | tail_linked_from_commercial | pass |
+|----------------|-----------------|----------------------------|------|
+|                |                 |                            |      |
+
+### Hub indexing this week
+- [ ] Day 1: URL #___
+- [ ] Day 2: URL #___
+...
+
+### WoW delta
+- Discovered Δ: ___ (target: negative by W4+)
+- Impression index Δ: ___pp
+- Indexed Δ: ___
+```
+
+#### 1.7 Post-deploy checklist (after any merge to `main` touching sitemap, links, schema, or hubs)
+
+```bash
+# 1. Verify IndexNow deploy ping (GitHub Action or manual)
+npm run cron:test -- pseo-indexnow --prod
+# Expected: { "ok": true, "indexNow": { "ok": true, "status": 200, "urlCount": 13 } }
+
+# 2. Re-submit sitemap in GSC UI
+#    GSC → Sitemaps → https://useforgekit.dev/sitemap.xml → Resubmit
+
+# 3. Verify sitemap ordering (commercial first)
+curl -s https://useforgekit.dev/sitemap.xml | head -20
+
+# 4. Dry-run seed integrity
+npm run pseo:seed -- --dry-run
+```
+
+---
+
+### 2. Contingency playbook — discovered count not decreasing by W8
+
+**Trigger:** Week of 2026-10-06 (W8), `discovered_count ≥ 800` OR WoW decrease `< 50` for 2 consecutive weeks, while `impression_index_rate < 15%`.
+
+**Diagnosis sequence (Day 1):**
+
+```bash
+# A. Confirm queue composition
+npm run pseo:gsc | jq '.segments[] | {template, published, pagesInSearch, indexRate}'
+
+# B. Count screenshot tail in discovered queue (proxy: published minus sitemap)
+curl -s https://useforgekit.dev/sitemap-screenshots-head.xml 2>/dev/null | grep -c '<loc>' || echo "0"
+# Compare to: SELECT COUNT(*) FROM pages WHERE template='screenshot' AND status='published';
+
+# C. Coverage state breakdown
+# SQL: SELECT coverage_state, COUNT(*) FROM gsc_url_inspections GROUP BY 1 ORDER BY 2 DESC;
+```
+
+#### Action ladder (execute in order; stop when discovered drops ≥100 WoW)
+
+| Priority | Action | File(s) | Verification |
+|----------|--------|---------|--------------|
+| **P0** | Expand inspection priority templates beyond comparison/alternative | `src/lib/pseo/page-paths.ts` — add `"best_api"`, `"pdf"`, `"integration"` to `PRIORITY_TEMPLATES` | Re-deploy; confirm `pseo-gsc-inspect` inspects T0 spokes first |
+| **P0** | Raise priority cap from 50 → 100 | `src/app/api/cron/pseo-gsc-inspect/route.ts` — `PRIORITY_INSPECT_CAP = 100` | `npm run cron:test -- pseo-gsc-inspect --prod --full` |
+| **P0** | Bulk-noindex screenshot tail in DB (not just metadata) | Run SQL: `UPDATE pages SET status='noindex' WHERE template='screenshot' AND attributes->>'path' NOT IN (...)` for slugs outside `SCREENSHOT_HEAD_LIMIT` head; or `npm run pseo:prune` dry-run review | GSC noindex count rises; discovered should fall in 2–4 weeks |
+| **P1** | Cap hub outbound links to head-only slugs | `src/app/screenshots/page.tsx` — limit `topTargets` to `listSeededShotSlugs()` or first 20 with `hasRealShotAsset`; `src/app/screenshots/[site]/page.tsx` — category hubs: `.slice(0, 30)` not 100 | `rg '/screenshots/' src/app/comparisons src/app/alternatives src/app/best-api src/app/pdf src/components/seo` returns 0 tail slugs |
+| **P1** | Increase cross-category link density on weak T0 templates | `src/lib/pseo/links.ts` — bump `crossComparisonLinks(2)` → `(4)`, `pickSiblings` count 4 → 6 for `getIntegrationLinks`, `getBestApiLinks` | Link density audit: `spokes_below_3` → 0 |
+| **P1** | Expand homepage/docs commercial discovery rotation | `src/components/seo/CommercialDiscoveryLinks.tsx` — `.slice(0, 6)` → `.slice(0, 10)` for competitors; add integrations column | Visual check on `/` and `/docs` |
+| **P1** | Add editorial cross-links for under-linked templates | `src/lib/pseo/link-graph.ts` — `EDITORIAL_LINKS.integration`, `EDITORIAL_LINKS.best_api` arrays | `npm run pseo:orphan-check` passes |
+| **P2** | Wire real link graph into CI (replace simulated rings) | `scripts/pseo/orphan-check.mjs` — import `buildIncomingLinkMap` from `src/lib/pseo/links.ts` instead of `buildLinkMap()` simulation | CI fails on real orphans |
+| **P2** | Enrich top impression pages | `npm run pseo:enrich` → update JSON → `npm run pseo:seed -- --dry-run` | Content diff only on leaders |
+| **P2** | Escalate manual GSC indexing to 15/day for 2 weeks | §3 URLs #8–15 (commercial spokes) | Log in week doc |
+| **P3** | Directory authority blitz (if not done) | Postman API Network, GitHub org — see P0-Directory table | Referring domains in GSC Links report at W10+ |
+| **Never** | Resume bulk publish | `src/lib/pseo/pilot-gate.ts` blocks at `<50%` | Confirm `/api/cron/pseo-publish` returns `paused: true` |
+
+**Rollback criteria:** If commercial clicks (28d) drop >10% after P0 tail-noindex batch, revert DB status for screenshot head slugs only and re-deploy.
+
+---
+
+### 3. Hub indexing priority list — exact 15 URLs, strict order
+
+Request via GSC UI only. One pass through this list = 15 days at 1/day, or 2 days at 10/day (do #1–10 Mon, #11–15 Tue).
+
+| # | URL | Rationale | Template tier |
+|---|-----|-----------|---------------|
+| 1 | `https://useforgekit.dev/` | Root authority; `CommercialDiscoveryLinks` origin | Static |
+| 2 | `https://useforgekit.dev/docs` | Indexed hub; high crawl frequency | Static |
+| 3 | `https://useforgekit.dev/comparisons` | T0 hub; 12 spokes depend on it | Hub |
+| 4 | `https://useforgekit.dev/best-api` | T0 hub; 80 spokes, weakest index rate | Hub |
+| 5 | `https://useforgekit.dev/alternatives` | T1 hub; high conversion intent | Hub |
+| 6 | `https://useforgekit.dev/integrations` | T1 hub; 100 spokes, NEUTRAL triage | Hub |
+| 7 | `https://useforgekit.dev/workflows` | Commercial hub; only 3 spokes, high uniqueness | Hub |
+| 8 | `https://useforgekit.dev/pdf/html-to-pdf` | Top PDF spoke; PASS in W3 triage | T0 spoke |
+| 9 | `https://useforgekit.dev/comparisons/puppeteer-vs-forgekit` | #1 competitor; PASS in W3 triage | T0 spoke |
+| 10 | `https://useforgekit.dev/alternatives/puppeteer` | Migration intent; PASS in W3 triage | T1 spoke |
+| 11 | `https://useforgekit.dev/comparisons/playwright-vs-forgekit` | #2 competitor by priority list | T0 spoke |
+| 12 | `https://useforgekit.dev/comparisons/browserless-vs-forgekit` | #3 competitor | T0 spoke |
+| 13 | `https://useforgekit.dev/best-api/screenshot-api/nodejs` | Top best-api; NEUTRAL in W3 triage (needs links) | T0 spoke |
+| 14 | `https://useforgekit.dev/integrations/nextjs` | Top integration; NEUTRAL in W3 triage | T1 spoke |
+| 15 | `https://useforgekit.dev/tools/screenshot` | ToolShell anchor; in `DEPLOY_INDEXNOW_PATHS` | Static/tool |
+
+**Explicitly deprioritized** (do not manual-index before list complete): `/privacy`, `/terms`, `/openapi.json`, `/screenshots/google-com` (T2), individual screenshot tail URLs.
+
+**After list complete (round 2, days 16–30):** Top 5 remaining comparisons by competitor priority: `screenshotone`, `urlbox`, `pdfshift`, `apiflash`, `wkhtmltopdf` — paths from `data/pseo/competitors.json` order.
+
+---
+
+### 4. Internal linking audit — inbound link density per T0 spoke
+
+#### 4.1 Primary method: `buildIncomingLinkMap()` (production link graph)
+
+```bash
+npx tsx -e "
+import { buildIncomingLinkMap } from './src/lib/pseo/links.ts';
+import { getAllPublishedSlugs } from './src/lib/pseo/data.ts';
+import { COMMERCIAL_TEMPLATES, MID_INTENT_TEMPLATES } from './src/lib/pseo/template-priority.ts';
+
+const T0 = new Set([...COMMERCIAL_TEMPLATES, ...MID_INTENT_TEMPLATES]);
+const map = await buildIncomingLinkMap();
+const spokes = getAllPublishedSlugs().filter(e => T0.has(e.template as typeof COMMERCIAL_TEMPLATES[number]));
+const rows = spokes.map(s => ({ path: s.path, template: s.template, inbound: map.get(s.path) ?? 0 }));
+rows.sort((a, b) => a.inbound - b.inbound);
+
+const byTemplate: Record<string, { count: number; sum: number; min: number }> = {};
+for (const r of rows) {
+  const t = byTemplate[r.template] ?? { count: 0, sum: 0, min: Infinity };
+  t.count++; t.sum += r.inbound; t.min = Math.min(t.min, r.inbound);
+  byTemplate[r.template] = t;
+}
+
+console.log(JSON.stringify({
+  totalSpokes: rows.length,
+  avgInbound: +(rows.reduce((s,r) => s + r.inbound, 0) / rows.length).toFixed(1),
+  below3: rows.filter(r => r.inbound < 3).length,
+  below5: rows.filter(r => r.inbound < 5).length,
+  below8: rows.filter(r => r.inbound < 8).length,
+  byTemplate: Object.fromEntries(Object.entries(byTemplate).map(([k,v]) => [k, { avg: +(v.sum/v.count).toFixed(1), min: v.min, count: v.count }])),
+  worst15: rows.slice(0, 15),
+}, null, 2));
+"
+```
+
+#### 4.2 Thresholds by week
+
+| Week | Avg inbound (T0 spokes) | Spokes with `< 3` inbound | Spokes with `< 8` inbound |
+|------|-------------------------|---------------------------|---------------------------|
+| W4 | ≥ 3.0 | ≤ 10% of spokes (≤ 22) | — |
+| W8 | ≥ 3.0 | ≤ 5% (≤ 11) | ≤ 50% |
+| W12 (50% gate) | ≥ 5.0 | 0 | ≤ 20% |
+| 70% gate | ≥ 8.0 | 0 | ≤ 5% |
+
+#### 4.3 CI gate (current vs target)
+
+| Check | Command | Pass criteria | File |
+|-------|---------|---------------|------|
+| **Current CI** (simulated rings) | `npm run pseo:orphan-check` | All pages ≥ 3 inbound | `scripts/pseo/orphan-check.mjs` |
+| **Target CI** (real graph) | Wire `buildIncomingLinkMap()` per step 0.11 | T0 spokes ≥ 3 inbound; sitewide < 5% orphans | `src/lib/pseo/links.ts:168` |
+
+#### 4.4 Indexed-page inbound (advanced — weekly, optional)
+
+`buildIncomingLinkMap()` counts all inbound links, not just from indexed pages. To approximate "indexed inbound":
+
+```sql
+-- URLs Google says are indexed (PASS verdict)
+CREATE TEMP TABLE indexed_urls AS
+SELECT url FROM gsc_url_inspections WHERE verdict = 'PASS';
+
+-- Manual: for each spoke in worst15 list, count inbound links
+-- from pages whose URL appears in indexed_urls
+-- (Full automation = future script; triage with url-triage PASS templates first)
+```
+
+**Pragmatic W4–W8 shortcut:** If a template's URL triage verdict is `NEUTRAL` and inbound `< 5`, prioritize editorial links in `src/lib/pseo/link-graph.ts` `EDITORIAL_LINKS` for that template.
+
+---
+
+### 5. Screenshot tail verification checklist
+
+**Goal:** Tail (~850 URLs) must not be discoverable from indexed commercial pages or sitemap. Head-only in sitemap.
+
+#### 5.1 Sitemap exclusion
+
+```bash
+# Head segment URL count (expect ≤ 150; may be 0 if no shot assets seeded)
+curl -s https://useforgekit.dev/sitemap-screenshots-head.xml | grep -c '<loc>'
+
+# Confirm tail slugs absent (pick 3 known tail slugs from DB)
+TAIL_SLUG="some-obscure-domain-com"  # replace with slug ranked > 150 in screenshot-targets.json
+curl -s https://useforgekit.dev/sitemap-screenshots-head.xml | grep -F "$TAIL_SLUG" && echo "FAIL: tail in sitemap" || echo "PASS"
+
+# Commercial sitemap has no screenshot tail
+curl -s https://useforgekit.dev/sitemap-commercial.xml | grep -c '/screenshots/'  # expect 0
+```
+
+**Code refs:** `src/lib/pseo/sitemap.ts:77-82` (`screenshotHeadSlugs()`), `SCREENSHOT_HEAD_LIMIT = 150` in `src/lib/pseo/template-priority.ts`.
+
+#### 5.2 Noindex metadata on tail
+
+```bash
+# Tail pages must serve noindex (no real shot asset = noindex)
+TAIL_SLUG="event-ticket"  # or any slug NOT in shot-assets manifest
+curl -s "https://useforgekit.dev/screenshots/${TAIL_SLUG}" | grep -i 'noindex' || echo "FAIL: missing noindex"
+
+# Head page (if asset exists) must NOT be noindex
+HEAD_SLUG="google-com"
+curl -s "https://useforgekit.dev/screenshots/${HEAD_SLUG}" | grep -i 'noindex' && echo "WARN: head is noindex" || echo "PASS"
+```
+
+**Code ref:** `src/app/screenshots/[site]/page.tsx:48` — `noIndex: !hasRealShotAsset(slug)`.
+
+#### 5.3 No inbound links from commercial/T0 pages
+
+```bash
+# Commercial page components must not link to /screenshots/{slug} leaf URLs
+rg '/screenshots/' \
+  src/app/comparisons \
+  src/app/alternatives \
+  src/app/best-api \
+  src/app/pdf \
+  src/app/integrations \
+  src/components/seo/CommercialDiscoveryLinks.tsx \
+  src/components/layout/SiteFooter.tsx
+# PASS: only /screenshots hub (no leaf slugs) in SiteFooter
+# FAIL: any /screenshots/{slug} in T0 template dirs
+
+# crossScreenshotLinks in links.ts only uses first 2 targets (head)
+rg 'crossScreenshotLinks' src/lib/pseo/links.ts
+# Verify count=2 on pdf and comparison link builders
+
+# Hub page must not expose > 50 tail slugs (W3 ships 20 + 30 category)
+rg 'getScreenshotTargets\(' src/app/screenshots/page.tsx
+# PASS: getScreenshotTargets(20), getScreenshotTargetsByCategory(.*, 10)
+```
+
+#### 5.4 robots.txt
+
+```bash
+curl -s https://useforgekit.dev/robots.txt | grep -i screenshot
+# PASS: no Disallow for /screenshots/ (tail uses noindex, not robots block)
+# Current: src/app/robots.ts — no screenshot disallow (correct)
+```
+
+#### 5.5 DB published count vs head
+
+```sql
+SELECT
+  COUNT(*) FILTER (WHERE status = 'published') AS tail_plus_head_published,
+  COUNT(*) FILTER (WHERE status = 'noindex') AS noindex_count
+FROM pages
+WHERE template = 'screenshot';
+```
+
+**Pass criteria (log in Track E):**
+
+| Check | Pass |
+|-------|------|
+| `sitemap-screenshots-head.xml` loc count ≤ 150 | ☐ |
+| Tail slug absent from all sitemap shards | ☐ |
+| Tail URLs return `noindex` in HTML | ☐ |
+| Zero `/screenshots/{slug}` links from T0 template source dirs | ☐ |
+| `crossScreenshotLinks` count ≤ 2 per builder | ☐ |
+| Hub page lists ≤ 50 leaf screenshot URLs | ☐ |
+
+---
+
+### 6. Week 4 / 8 / 12 decision trees
+
+#### 6.1 Week 4 — 2026-09-15 (prune prep + publish gate check)
+
+**Fill:** [`docs/ops/indexation-week-4-decision.md`](../ops/indexation-week-4-decision.md)
+
+```
+START
+├─ impression_index_rate ≥ 50%?
+│   ├─ YES → discovered flat/declining 2 weeks?
+│   │   ├─ YES → ✅ RESUME publish (25/day commercial only)
+│   │   └─ NO  → ⏸ Stay paused; investigate discovered queue (§2)
+│   └─ NO  → continue below
+│
+├─ impression_index_rate ≥ 5%?
+│   ├─ YES → discovered_count decreased ≥ 30 from W3?
+│   │   ├─ YES → ✅ ON TRACK for W8; continue hub indexing + links
+│   │   └─ NO  → ⚠️ EARLY WARNING; run §5 screenshot tail checklist + §4 link audit
+│   └─ NO  → 🔴 OFF TRACK; escalate §2 P0 actions immediately (don't wait for W8)
+│
+├─ crawled_not_indexed > 5% of inspected?
+│   ├─ YES → run npm run pseo:url-triage; enrich flagged URLs; check canonical regressions
+│   └─ NO  → continue
+│
+├─ Prune pilot prep (≥70% gate)?
+│   └─ impression_index_rate ≥ 70% → NO at W4 → ❌ NO-GO prune prep
+│       Action: npm run pseo:prune (dry-run only)
+│
+└─ OUTPUT: Update indexation-week-4-decision.md sign-off checklist
+```
+
+| Metric | W4 target (scorecard) | W4 action if missed |
+|--------|----------------------|---------------------|
+| Indexed (GSC) | 180–220 | Increase manual indexing to 15/day |
+| Discovered | 850–900 (decreasing) | §2 contingency if flat |
+| Impression index | 5–8% | §4 link density pass on `best_api` + `integration` |
+| Inspection coverage | ≥ 10% corpus (~141 URLs) | Confirm `pseo-gsc-inspect` cron running daily |
+
+#### 6.2 Week 8 — 2026-10-13 (corpus expansion gate + P1 parallel start)
+
+**Fill:** [`docs/ops/indexation-week-8-decision.md`](../ops/indexation-week-8-decision.md)
+
+```
+START
+├─ impression_index_rate ≥ 50%?
+│   ├─ YES → ✅ PASS 50% gate → resume publish 25/day; begin P3 corpus expansion planning
+│   └─ NO  → continue
+│
+├─ impression_index_rate ≥ 25%?
+│   ├─ YES → ✅ Begin P1 parallel (ToolShell on top 4 alternatives + 4 comparisons only)
+│   │         Publish stays PAUSED until 50%
+│   └─ NO  → ⏸ P1 blocked; all engineering on P0 indexation
+│
+├─ discovered_count ≤ 650?
+│   ├─ YES → ✅ Queue draining on schedule
+│   └─ NO  → 🔴 CONTINGENCY §2 full ladder (discovered ≥ 800 = mandatory)
+│
+├─ indexed_count ≥ 400?
+│   ├─ YES → on track for W12
+│   └─ NO  → audit sitemap submit date + directory backlinks (GSC Links report)
+│
+├─ T0 avg inbound ≥ 3?
+│   ├─ NO  → PR to links.ts + CommercialDiscoveryLinks.tsx before any other work
+│   └─ YES → continue
+│
+├─ crawled_not_indexed (inspected) > 5%?
+│   ├─ YES → 4R framework on affected templates; npm run pseo:enrich on leaders
+│   └─ NO  → continue
+│
+└─ Prune execute?
+    └─ impression_index_rate ≥ 70%? → NO → dry-run only
+```
+
+| Metric | W8 target | Mandatory action if missed |
+|--------|-----------|---------------------------|
+| Impression index | 25–35% | §2 contingency if `< 15%` |
+| Indexed | 400–500 | Hub indexing round 2 (§3 days 16–30) |
+| Discovered | 500–650 | §2 full ladder if `≥ 800` |
+| T0 indexed (40%) | ≥ 87 of 217 | Per-template link pass in `links.ts` |
+| Inspection coverage | ≥ 50% corpus (~705 URLs) | Raise `PRIORITY_INSPECT_CAP` to 100 |
+
+#### 6.3 Week 12 — 2026-11-10 (50% gate — resume publish)
+
+```
+START
+├─ impression_index_rate ≥ 50%?
+│   ├─ YES → discovered flat/declining 2 weeks?
+│   │   ├─ YES → ✅ PASS → decidePublishCadence() returns batchLimit: 25
+│   │   │         Action: confirm pseo-publish cron unpaused; commercial only; screenshot/qr frozen
+│   │   └─ NO  → ⏸ Hold at paused; queue still growing
+│   └─ NO  → continue
+│
+├─ impression_index_rate ≥ 40%?
+│   ├─ YES → ⚠️ EXTEND P0 by 4 weeks; W16 re-decision; do NOT expand corpus
+│   └─ NO  → 🔴 STRATEGY REVIEW: audit template quality, consider 410 pilot on screenshot tail (dry-run first)
+│
+├─ discovered_count < 300?
+│   ├─ YES → ✅ aligned with scorecard
+│   └─ NO  → queue still bloated; execute §2 P0 tail-noindex if not done
+│
+├─ indexed_count ≥ 700?
+│   └─ informational; impression index is the gate metric
+│
+└─ Never at W12:
+    ├─ pseo:prune --apply (needs 70%)
+    ├─ screenshot/qr bulk publish
+    └─ paid ads to commercial pages
+```
+
+| Metric | W12 target | Gate |
+|--------|------------|------|
+| Impression index | **≥ 50%** | `PILOT_GATE_TARGETS.reduceCadence` in `pilot-gate.ts` |
+| Discovered | < 300 | Soft; directional only |
+| Publish cadence | 25/day commercial | `REDUCED_BATCH_LIMIT` until 70% |
+| T0 avg inbound | ≥ 5 | Per success metrics dashboard |
+
+---
+
+### 7. Integration with existing crons
+
+#### 7.1 Cron schedule (UTC, from `vercel.json`)
+
+| Cron route | Schedule | Purpose | Ops action |
+|------------|----------|---------|------------|
+| `/api/cron/pseo-gsc-inspect` | `0 7 * * *` (07:00 daily) | Inspect up to 1,200 URLs; 50 priority cap | Review PASS rate Monday; check email alert if `< 5%` PASS |
+| `/api/cron/pseo-gsc` | `0 8 * * *` (08:00 daily) | Fetch GSC 28d metrics; save `gsc_daily_snapshots`; pilot gate alert | Monday: compare snapshot to `npm run pseo:gsc` |
+| `/api/cron/pseo-publish` | `0 10 * * *` (10:00 daily) | Publish worker (currently paused at `< 50%`) | Confirm JSON shows `paused: true` until gate |
+| `/api/cron/pseo-indexnow` | **Deploy only** (not in `vercel.json` crons) | Ping 13 hub URLs | Triggered by `.github/workflows/indexnow-deploy.yml` on prod deploy |
+
+#### 7.2 `pseo-gsc` (impression index + alerts)
+
+**Local test:**
+```bash
+npm run cron:test -- pseo-gsc --prod
+```
+
+**What it does** (`src/app/api/cron/pseo-gsc/route.ts`):
+- Builds report via `buildGscReport()` → `totals.indexRate` = impression index rate
+- Saves to `gsc_daily_snapshots`
+- Emails if impression index `< 70%` (pilot gate target — fires every day until passed)
+- Emails on impression vs true rate divergence `> 20pp` (`indexRateDivergenceAlert` threshold in `src/lib/alerts/gsc-alerts.ts:38`)
+
+**Monday read:** `report.pilotGate.indexation.current` and `report.segments[]`.
+
+#### 7.3 `pseo-gsc-inspect` (triage only — not an indexing accelerator)
+
+**Local test:**
+```bash
+npm run cron:test -- pseo-gsc-inspect          # 10 URLs, streamed
+npm run cron:test -- pseo-gsc-inspect --full   # 300 URLs (~5–10 min)
+```
+
+**Priority logic** (`src/lib/pseo/gsc-persistence.ts:205-244`):
+1. Up to 50 URLs from `PRIORITY_TEMPLATES` = `hub`, `comparison`, `alternative` (`src/lib/pseo/page-paths.ts:13`)
+2. Remainder: oldest-inspected rotation from non-priority corpus
+3. Daily limit: 1,200 (`DAILY_INSPECT_LIMIT`)
+
+**Ops rule:** Do not increase limit beyond 1,200. Use data for triage and coverage tracking only. Manual GSC indexing (§3) is the Google crawl-demand signal.
+
+**Coverage target:** `inspected_count / published_count` ≥ 10% by W4, ≥ 50% by W8, ≥ 80% by W12.
+
+#### 7.4 IndexNow (Bing/Yandex — deploy + publish)
+
+| Trigger | Mechanism | URLs | File |
+|---------|-----------|------|------|
+| **Production deploy** | `.github/workflows/indexnow-deploy.yml` → `GET /api/cron/pseo-indexnow` | 13 hubs (`DEPLOY_INDEXNOW_PATHS`) | `src/lib/pseo/indexnow-deploy.ts` |
+| **Publish batch** (when unpaused) | `pseo-publish` cron → `runPublishWorker()` | New leaf paths only (≤ 500) | `src/lib/pseo/publish-worker.ts:98` |
+| **Manual** | `npm run pseo:indexnow` or `npm run cron:test -- pseo-indexnow --prod` | Same 13 hubs | `scripts/pseo/indexnow.ts` |
+
+**Hub list (13 URLs):**
+`/`, `/docs`, `/screenshots`, `/pdf`, `/qr-codes`, `/comparisons`, `/alternatives`, `/integrations`, `/best-api`, `/workflows`, `/screenshots/saas`, `/screenshots/news`, `/screenshots/ecommerce`
+
+**Monday verify (after any deploy):**
+1. Bing WMT → URL Submission → IndexNow → confirm receipts (see `docs/ops/bing-webmaster-indexnow-checklist.md`)
+2. `npm run cron:test -- pseo-indexnow --prod` → `urlCount: 13`, `status: 200`
+3. Alert on 403/422 → check `INDEXNOW_KEY` and `/{key}.txt` rewrite
+
+**Do not:** Add commercial spoke URLs to `DEPLOY_INDEXNOW_PATHS` — Bing treats full-corpus pings as batch mode.
+
+#### 7.5 Monday cron health check (2 min)
+
+```bash
+# Confirm last 3 days of snapshots exist
+# SQL: SELECT snapshot_date, index_rate FROM gsc_daily_snapshots ORDER BY 1 DESC LIMIT 3;
+
+# Confirm inspect cron ran
+# SQL: SELECT MAX(inspected_at) FROM gsc_url_inspections;
+# Expected: within last 26 hours
+
+# Check email for [ForgeKit pSEO] alerts over the past week
+# Subjects: "Pilot gate below target", "Index rate divergence", "URL Inspection fetch errors", "Low URL Inspection PASS rate"
+```
+
+#### 7.6 Publish worker interaction
+
+When impression index crosses 50%, `decidePublishCadence()` in `src/lib/pseo/pilot-gate.ts` automatically sets `batchLimit: 25`. The `pseo-publish` cron at 10:00 UTC picks this up via GSC snapshot. **No manual env change needed.**
+
+Verify after gate:
+```bash
+npm run cron:test -- pseo-publish --prod
+# Expect: { "paused": false, "batchLimit": 25, "excludedTemplates": ["screenshot", "qr", ...] }
+```
+
+---
+
+### Quick-reference: file map for indexation ops
+
+| Concern | File |
+|---------|------|
+| Publish gate logic | `src/lib/pseo/pilot-gate.ts` |
+| Link graph + inbound map | `src/lib/pseo/links.ts`, `src/lib/pseo/link-graph.ts` |
+| Sitemap head/tail split | `src/lib/pseo/sitemap.ts`, `src/lib/pseo/template-priority.ts` |
+| Screenshot noindex | `src/app/screenshots/[site]/page.tsx` |
+| Inspection priority | `src/lib/pseo/page-paths.ts`, `src/lib/pseo/gsc-persistence.ts` |
+| IndexNow hubs | `src/lib/pseo/indexnow-deploy.ts` |
+| Commercial discovery links | `src/components/seo/CommercialDiscoveryLinks.tsx` |
+| Weekly log generator | `scripts/pseo/weekly-log.ts` |
+| Orphan CI | `scripts/pseo/orphan-check.mjs` |
+| Ops logs | `docs/ops/indexation-week-*.md` |
+| Gate holds | `docs/ops/indexation-gates.md` |
+
+[REDACTED]
 
 ---
 

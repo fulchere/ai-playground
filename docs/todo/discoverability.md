@@ -25,7 +25,7 @@ Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, CDP B
 |-----|---------|
 | [indexation-week-3.md](../ops/indexation-week-3.md) | Current baseline + hub indexing checklist |
 | [indexation-gates.md](../ops/indexation-gates.md) | Active holds (no paid, no prune, no expansion) |
-| [indexation-week-4-decision.md](../ops/indexation-week-4-decision.md) | Prune pilot go/no-go (week of 2026-09-29) |
+| [indexation-week-4-decision.md](../ops/indexation-week-4-decision.md) | Prune prep + publish gate (week of 2026-09-15) |
 | [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md) | Postman, APIs.guru, StackShare, Crunchbase |
 | [ops/README.md](../ops/README.md) | Weekly checklist |
 

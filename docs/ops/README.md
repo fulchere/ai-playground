@@ -2,6 +2,8 @@
 
 Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: dual-track GSC impressions + URL Inspection.
 
+**Detailed playbook:** [P0 Indexation Ops](../todo/monetization-pseo-compounding-implementation.md#p0-refinement-indexation-ops-playbook) — Monday checklist, contingency ladder, hub priority list, link-density audit, W4/W8/W12 decision trees.
+
 ## Schedule
 
 | Week | Log file | Decision |
@@ -9,21 +11,25 @@ Weekly dual-track monitoring after full corpus publish (1,411 pages). See plan: 
 | 1 | [indexation-week-1.md](./indexation-week-1.md) | Baseline |
 | 2 | [indexation-week-2.md](./indexation-week-2.md) | Monitor |
 | 3 | [indexation-week-3.md](./indexation-week-3.md) | First indexed pages (137) |
-| 4 | [indexation-week-4-decision.md](./indexation-week-4-decision.md) | Prune pilot prep go/no-go |
+| 4 | [indexation-week-4-decision.md](./indexation-week-4-decision.md) | Prune prep + publish gate check (2026-09-15) |
 | 5–7 | `indexation-week-N.md` | Monitor |
-| 8 | [../done/indexation-week-8-decision.md](../done/indexation-week-8-decision.md) | Corpus expansion / i18n go/no-go |
+| 8 | [indexation-week-8-decision.md](./indexation-week-8-decision.md) | Corpus expansion / P1 parallel (2026-10-13) |
+| 12 | [indexation-gates.md](./indexation-gates.md) | 50% publish gate (2026-11-10) |
 
 ## Weekly checklist
 
-1. `/dashboard/pseo` - PilotGateBadge, segment table, URL Inspection panel
-2. `npm run pseo:gsc` - capture JSON (requires `GOOGLE_SERVICE_ACCOUNT_JSON`)
-3. `npm run pseo:weekly-log` - markdown snapshot for ops logs
-4. `npm run pseo:url-triage` - per-template URL Inspection samples
-5. SQL: inspection rotation coverage (see week-1 log)
-6. **Active holds:** [indexation-gates.md](./indexation-gates.md)
-7. **Directory authority:** [directory-submissions-indexation.md](./directory-submissions-indexation.md)
-8. **Bing IndexNow receipts:** [bing-webmaster-indexnow-checklist.md](./bing-webmaster-indexnow-checklist.md)
-9. **Do not:** prune execute, staged seed, paid ads until gates pass
+See [P0 Indexation Ops §1](../todo/monetization-pseo-compounding-implementation.md#1-weekly-ops-checklist-every-monday-45-min). Summary:
+
+1. GSC Page Indexing (manual) → log in `indexation-week-N.md`
+2. `npm run pseo:weekly-log`, `npm run pseo:gsc`, `npm run cron:test -- pseo-gsc --prod`
+3. `npm run pseo:url-triage`, `npm run pseo:orphan-check`, link-density audit
+4. `/dashboard/pseo` — PilotGateBadge, segment table, URL Inspection panel
+5. Supabase SQL — inspection coverage, discovered-queue composition
+6. Manual hub indexing (~10/day, [priority list](../todo/monetization-pseo-compounding-implementation.md#3-hub-indexing-priority-list--exact-15-urls-strict-order))
+7. **Active holds:** [indexation-gates.md](./indexation-gates.md)
+8. **Directory authority:** [directory-submissions-indexation.md](./directory-submissions-indexation.md)
+9. **Bing IndexNow receipts:** [bing-webmaster-indexnow-checklist.md](./bing-webmaster-indexnow-checklist.md)
+10. **Do not:** prune execute, staged seed, paid ads until gates pass
 
 ## Asset / CDN monitoring
 

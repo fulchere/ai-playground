@@ -1,7 +1,7 @@
 # pSEO - Operations & Phase 2
 
 **Playbook:** [Programmatic SEO](../playbooks/programmatic-seo-playbook.md) - Parts 3, 7–9, Phase 4  
-**Indexation ops:** [indexation-week-3.md](../ops/indexation-week-3.md) · [indexation-gates.md](../ops/indexation-gates.md)
+**Indexation ops:** [P0 playbook](./monetization-pseo-compounding-implementation.md#p0-refinement-indexation-ops-playbook) · [indexation-week-3.md](../ops/indexation-week-3.md) · [indexation-gates.md](../ops/indexation-gates.md)
 
 ## P0 - Indexation ramp (Sep 2026)
 

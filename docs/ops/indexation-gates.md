@@ -42,4 +42,4 @@ Frozen templates (always excluded): `screenshot`, `qr` until gates pass.
 
 - **Weekly:** Monday GSC Page Indexing + `/dashboard/pseo`
 - **Week 4:** [indexation-week-4-decision.md](./indexation-week-4-decision.md)
-- **Week 8:** [indexation-week-8-decision.md](./indexation-week-8-decision.md) (create when W4 passes)
+- **Week 8:** [indexation-week-8-decision.md](./indexation-week-8-decision.md)

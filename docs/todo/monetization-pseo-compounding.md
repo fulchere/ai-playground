@@ -2,7 +2,7 @@
 
 **Rank:** #2 passive-income lead (Sep 2026 research)  
 **Strategy:** Fix indexation, then let **~224 commercial pages** compound into credit-pack revenue — the ScreenshotOne playbook ($32K MRR solo, no sales team).  
-**Playbook:** [programmatic-seo-playbook.md](../playbooks/programmatic-seo-playbook.md) · **Ops:** [pseo-operations.md](./pseo-operations.md)
+**Playbook:** [programmatic-seo-playbook.md](../playbooks/programmatic-seo-playbook.md) · **Ops:** [pseo-operations.md](./pseo-operations.md) · **Implementation plan:** [monetization-pseo-compounding-implementation.md](./monetization-pseo-compounding-implementation.md)
 
 ---
 
@@ -45,6 +45,14 @@ Screenshot tail (~1,000 pages): **frozen** — indexation ballast, not monetizat
 | **Mature commercial** | ~400 commercial | 1.0–2.0% | $100 | $240K–$480K |
 
 Break-even: month 7–9. 18-month ROI: 5–10× invested capital (industry benchmarks).
+
+---
+
+## Implementation plan
+
+Step-by-step ForgeKit execution spec (15 research agents + 5 refinement passes, Sep 2026): **[monetization-pseo-compounding-implementation.md](./monetization-pseo-compounding-implementation.md)**
+
+Phases: P0 indexation → P1 conversion (ToolShell, migration CTAs) → P2 attribution/GEO → P3 corpus expansion (post-50% gate) → P4 prune → P5 layered revenue.
 
 ---
 

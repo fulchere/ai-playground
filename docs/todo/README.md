@@ -10,7 +10,7 @@ Work derived from playbooks that is **not yet done** or only partially implement
 | pSEO operations & phase 2 | [pseo-operations.md](./pseo-operations.md) | P1–P2 (indexation engineering shipped Sep 2026) |
 | Growth & conversion (remainder) | [growth-and-conversion.md](./growth-and-conversion.md) | P3 scale only |
 | **Monetization — agent ship verification** (#1) | [monetization-agent-ship-verification.md](./monetization-agent-ship-verification.md) | P1 after Phase 0 ops |
-| **Monetization — pSEO compounding** (#2) | [monetization-pseo-compounding.md](./monetization-pseo-compounding.md) | P0 gated on indexation |
+| **Monetization — pSEO compounding** (#2) | [monetization-pseo-compounding.md](./monetization-pseo-compounding.md) · [implementation plan](./monetization-pseo-compounding-implementation.md) | P0 gated on indexation |
 | **Monetization — benchmark data product** (#3) | [monetization-benchmark-data.md](./monetization-benchmark-data.md) | P2 parallel track |
 
 **Runner-ups (#4–#10):** [passive-income-runner-ups-playbook.md](../playbooks/passive-income-runner-ups-playbook.md)
