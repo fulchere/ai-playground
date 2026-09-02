@@ -12,12 +12,16 @@ export type GscSnapshotHistoryRow = {
   avgPosition: number | null;
 };
 
+export const CRAWLED_NOT_INDEXED_STATE = "Crawled - currently not indexed";
+
 export type GscInspectionSummary = {
   lastRun: string | null;
   inspectedCount: number;
   passCount: number;
   trueIndexRate: number | null;
   inspectedIndexRate: number | null;
+  crawledNotIndexedCount: number;
+  crawledNotIndexedRate: number | null;
   coverageStates: Array<{ state: string; count: number }>;
   canonicalMismatches: Array<{ url: string; google: string; user: string }>;
   staleCrawlCount: number;
@@ -116,6 +120,8 @@ export async function loadInspectionSummary(
     passCount: 0,
     trueIndexRate: null,
     inspectedIndexRate: null,
+    crawledNotIndexedCount: 0,
+    crawledNotIndexedRate: null,
     coverageStates: [],
     canonicalMismatches: [],
     staleCrawlCount: 0,
@@ -139,6 +145,7 @@ export async function loadInspectionSummary(
   let staleCrawlCount = 0;
   let fetchErrorCount = 0;
   let passCount = 0;
+  let crawledNotIndexedCount = 0;
 
   const staleCutoff = new Date();
   staleCutoff.setDate(staleCutoff.getDate() - 30);
@@ -148,6 +155,7 @@ export async function loadInspectionSummary(
 
     const state = (row.coverage_state as string) ?? "Unknown";
     coverageMap.set(state, (coverageMap.get(state) ?? 0) + 1);
+    if (state === CRAWLED_NOT_INDEXED_STATE) crawledNotIndexedCount++;
 
     const template = (row.template as string) ?? "unknown";
     const t = templateMap.get(template) ?? { pass: 0, total: 0 };
@@ -184,12 +192,19 @@ export async function loadInspectionSummary(
       ? Math.round((passCount / data.length) * 1000) / 1000
       : null;
 
+  const crawledNotIndexedRate =
+    data.length > 0
+      ? Math.round((crawledNotIndexedCount / data.length) * 1000) / 1000
+      : null;
+
   return {
     lastRun: data[0].inspected_at as string,
     inspectedCount: data.length,
     passCount,
     trueIndexRate,
     inspectedIndexRate,
+    crawledNotIndexedCount,
+    crawledNotIndexedRate,
     coverageStates: [...coverageMap.entries()]
       .map(([state, count]) => ({ state, count }))
       .sort((a, b) => b.count - a.count),

@@ -8,6 +8,7 @@ export type PageTemplate =
   | "alternative"
   | "best_api"
   | "integration"
+  | "workflow"
   | "hub"
   | "tool";
 
@@ -86,6 +87,10 @@ export type Integration = {
   description: string;
   tags: string[];
   starterRepo?: string;
+  faqs?: Array<{ question: string; answer: string }>;
+  lastVerified?: string;
+  setupNotes?: string[];
+  benchmarks?: Record<string, number | string>;
 };
 
 export type BestApiEntry = {
@@ -95,4 +100,8 @@ export type BestApiEntry = {
   title: string;
   description: string;
   tags: string[];
+  faqs?: Array<{ question: string; answer: string }>;
+  lastVerified?: string;
+  setupNotes?: string[];
+  benchmarks?: Record<string, number | string>;
 };

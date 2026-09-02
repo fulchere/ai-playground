@@ -10,6 +10,26 @@
       "nodejs",
       "best-api",
       "developer"
+    ],
+    "lastVerified": "2026-09-02",
+    "benchmarks": {
+      "setupTime": "5 min",
+      "maintenance": "None",
+      "costAt10k": "$29 PAYG"
+    },
+    "faqs": [
+      {
+        "question": "Do I need Puppeteer for Node.js screenshots?",
+        "answer": "Not with ForgeKit. You call a REST API and receive a PNG or PDF URL without running Chrome in your Node process."
+      },
+      {
+        "question": "Does ForgeKit ship a Node.js SDK?",
+        "answer": "Use any HTTP client (fetch, axios, got). OpenAPI spec is available for code generation."
+      },
+      {
+        "question": "How do async jobs work from Node?",
+        "answer": "POST returns a job ID. Poll GET /api/v1/jobs/{id} or use webhooks when the capture completes."
+      }
     ]
   },
   {

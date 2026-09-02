@@ -9,7 +9,22 @@
       "nextjs",
       "vercel"
     ],
-    "starterRepo": "forgekit-starter-nextjs"
+    "starterRepo": "forgekit-starter-nextjs",
+    "lastVerified": "2026-09-02",
+    "faqs": [
+      {
+        "question": "Can I call ForgeKit from Next.js Server Actions?",
+        "answer": "Yes. Use Server Actions or Route Handlers with FORGEKIT_API_KEY in server-only env vars. Never expose the key in client bundles."
+      },
+      {
+        "question": "Does ForgeKit work with Vercel serverless timeouts?",
+        "answer": "Use async jobs for long captures and poll /api/v1/jobs/{id} from a background function or client callback when waitMs exceeds your function limit."
+      },
+      {
+        "question": "How do I cache screenshots in Next.js?",
+        "answer": "Store returned CDN URLs in your database or KV store and serve them through next/image or your CDN. Re-capture on a schedule when content changes."
+      }
+    ]
   },
   {
     "slug": "express",

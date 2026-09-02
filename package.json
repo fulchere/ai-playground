@@ -21,7 +21,7 @@
     "pseo:generate-seeds": "node scripts/pseo/generate-screenshot-targets.mjs && node scripts/pseo/generate-qr-use-cases.mjs && node scripts/pseo/generate-integrations.mjs && node scripts/pseo/generate-best-api.mjs",
     "pseo:refresh-jobs": "node scripts/pseo/refresh-jobs.mjs",
     "pseo:prune": "npx tsx scripts/pseo/prune-pages.ts",
-    "pseo:enrich": "node scripts/pseo/enrich-top-pages.mjs",
+    "pseo:enrich": "npx tsx scripts/pseo/enrich-top-pages.ts",
     "pseo:schema-ci": "node scripts/pseo/schema-ci.mjs",
     "pseo:i18n-eval": "node scripts/pseo/i18n-eval.mjs",
     "pseo:seed": "npx tsx scripts/pseo/seed-db.ts",

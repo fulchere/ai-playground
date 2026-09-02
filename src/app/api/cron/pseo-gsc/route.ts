@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
 import {
+  crawledNotIndexedAlert,
   indexRateDivergenceAlert,
   sendGscOpsAlert,
 } from "@/lib/alerts/gsc-alerts";
@@ -81,6 +82,12 @@ export async function GET(request: Request) {
         ],
       });
       alerts.push("fetch_errors");
+    }
+
+    const crawledAlert = crawledNotIndexedAlert(inspection);
+    if (crawledAlert) {
+      await sendGscOpsAlert(crawledAlert);
+      alerts.push("crawled_not_indexed");
     }
 
     if (alert) {

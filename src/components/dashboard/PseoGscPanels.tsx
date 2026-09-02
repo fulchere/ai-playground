@@ -87,7 +87,7 @@ export function PseoInspectionPanel({
 
   return (
     <div className="relative min-h-[120px] space-y-4">
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-5">
         <div className="rounded-lg border border-border p-3">
           <p className="text-xs text-muted">True index (PASS)</p>
           <p className="mt-1 text-lg font-bold font-mono">
@@ -140,6 +140,26 @@ export function PseoInspectionPanel({
           value={inspection.fetchErrorCount}
           valueClassName="mt-1 text-lg font-bold"
         />
+        <div className="rounded-lg border border-border p-3">
+          <p className="text-xs text-muted">Crawled-not-indexed</p>
+          <p
+            className={`mt-1 text-lg font-bold font-mono ${
+              inspection.crawledNotIndexedRate !== null &&
+              inspection.crawledNotIndexedRate > 0.05
+                ? "text-red-400"
+                : ""
+            }`}
+          >
+            <AnimatedNumber
+              value={pctScale(inspection.crawledNotIndexedRate)}
+              format={(n) => `${(n / 100).toFixed(1)}%`}
+            />
+          </p>
+          <p className="text-xs text-muted">
+            <AnimatedNumber value={inspection.crawledNotIndexedCount} /> /{" "}
+            <AnimatedNumber value={inspection.inspectedCount} /> inspected
+          </p>
+        </div>
       </div>
 
       {loaded && !hasData && (

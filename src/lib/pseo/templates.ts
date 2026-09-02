@@ -305,6 +305,78 @@ export async function POST(req: Request) {
   });
   return Response.json(await res.json());
 }`,
+    express: `// routes/screenshot.js
+const express = require("express");
+const router = express.Router();
+
+router.post("/screenshot", async (req, res) => {
+  const r = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.FORGEKIT_API_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url: req.body.url, width: 1280 }),
+  });
+  res.json(await r.json());
+});
+
+module.exports = router;`,
+    rails: `# app/controllers/screenshots_controller.rb
+class ScreenshotsController < ApplicationController
+  def create
+    resp = HTTParty.post(
+      "https://useforgekit.dev/api/v1/screenshot",
+      headers: { "Authorization" => "Bearer #{ENV['FORGEKIT_API_KEY']}" },
+      body: { url: params[:url], width: 1280 }.to_json,
+    )
+    render json: resp.parsed_response
+  end
+end`,
+    laravel: `// routes/api.php + controller
+Route::post('/screenshot', function (Request $request) {
+    $resp = Http::withToken(env('FORGEKIT_API_KEY'))
+        ->post('https://useforgekit.dev/api/v1/screenshot', [
+            'url' => $request->input('url'),
+            'width' => 1280,
+        ]);
+    return $resp->json();
+});`,
+    "aws-lambda": `// handler.ts — store FORGEKIT_API_KEY in Lambda env
+export const handler = async (event) => {
+  const { url } = JSON.parse(event.body ?? "{}");
+  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${process.env.FORGEKIT_API_KEY}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url, width: 1280 }),
+  });
+  return { statusCode: 200, body: JSON.stringify(await res.json()) };
+};`,
+    supabase: `// supabase/functions/screenshot/index.ts
+Deno.serve(async (req) => {
+  const { url } = await req.json();
+  const res = await fetch("https://useforgekit.dev/api/v1/screenshot", {
+    method: "POST",
+    headers: {
+      Authorization: \`Bearer \${Deno.env.get("FORGEKIT_API_KEY")}\`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ url, width: 1280 }),
+  });
+  return new Response(JSON.stringify(await res.json()));
+});`,
+    n8n: `// n8n HTTP Request node
+// Method: POST
+// URL: https://useforgekit.dev/api/v1/screenshot
+// Header: Authorization = Bearer {{$env.FORGEKIT_API_KEY}}
+// Body: { "url": "{{$json.url}}", "width": 1280 }`,
+    zapier: `// Zapier Webhooks by Zapier → POST
+// URL: https://useforgekit.dev/api/v1/screenshot
+// Headers: Authorization: Bearer <FORGEKIT_API_KEY>
+// Data: url, width: 1280`,
     django: `# views.py
 import requests
 from django.conf import settings
@@ -384,6 +456,84 @@ async function captureScreenshot(url: string) {
   return res.json();
 }`;
 }
+
+export const GENERIC_INTEGRATION_MARKERS = [
+  "async function captureScreenshot(url: string)",
+  "const FORGEKIT_KEY = process.env.FORGEKIT_API_KEY",
+] as const;
+
+export function isGenericIntegrationQuickStart(
+  slug: string,
+  name: string,
+  category: string,
+): boolean {
+  const code = integrationQuickStart(slug, name, category);
+  return GENERIC_INTEGRATION_MARKERS.every((marker) => code.includes(marker));
+}
+
+export function workflowCodeExamples(
+  slug: string,
+  tool: string,
+): { node: string; python: string } {
+  const endpoint =
+    tool === "pdf" ? "/api/v1/pdf" : tool === "qr" ? "/api/v1/qr" : "/api/v1/screenshot";
+  const pyJson =
+    tool === "pdf"
+      ? '{"url": "https://example.com/report", "format": "A4"}'
+      : tool === "qr"
+        ? '{"data": "https://event.example.com/checkin", "size": 256}'
+        : '{"url": "https://example.com", "width": 1280}';
+  const jsBody =
+    tool === "pdf"
+      ? '{ url: "https://example.com/report", format: "A4" }'
+      : tool === "qr"
+        ? '{ data: "https://event.example.com/checkin", size: 256 }'
+        : '{ url: "https://example.com", width: 1280 }';
+
+  return {
+    node: `// Workflow: ${slug}
+const res = await fetch("https://useforgekit.dev${endpoint}", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer " + process.env.FORGEKIT_API_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(${jsBody}),
+});
+const job = await res.json();
+// Poll GET /api/v1/jobs/{job.id} until completed, then deliver to Slack/email`,
+    python: `# Workflow: ${slug}
+import os, requests
+
+resp = requests.post(
+    "https://useforgekit.dev${endpoint}",
+    headers={"Authorization": f"Bearer {os.environ['FORGEKIT_API_KEY']}"},
+    json=${pyJson},
+)
+job = resp.json()
+# Poll job status, then post result to your destination`,
+  };
+}
+
+export const WORKFLOW_FAQS: Record<string, Array<{ question: string; answer: string }>> = {
+  "screenshot-to-slack": [
+    {
+      question: "How do I send a ForgeKit screenshot to Slack?",
+      answer:
+        "Capture via POST /api/v1/screenshot, poll the async job until completed, then post the CDN URL to a Slack incoming webhook or chat.postMessage attachment.",
+    },
+    {
+      question: "Should I use sync or async jobs for Slack alerts?",
+      answer:
+        "Use async jobs when pages have heavy JavaScript. Slack notifications can fire from your job-completion handler once the screenshot URL is ready.",
+    },
+    {
+      question: "Can I schedule this workflow?",
+      answer:
+        "Yes. Trigger from cron (GitHub Actions, Vercel Cron, or Inngest) on a schedule, or chain from an event webhook when content changes.",
+    },
+  ],
+};
 
 export function screenshotCodeExamples(domain: string) {
   const url = `https://${domain}`;

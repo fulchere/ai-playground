@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
-import { sendGscOpsAlert } from "@/lib/alerts/gsc-alerts";
+import {
+  crawledNotIndexedAlert,
+  sendGscOpsAlert,
+} from "@/lib/alerts/gsc-alerts";
 import { isGscConfigured } from "@/lib/gsc/config";
 import {
   inspectUrlsBatch,
@@ -9,6 +12,7 @@ import {
 import { getPseoDbStats } from "@/lib/pseo/db-stats";
 import {
   getUrlsForInspection,
+  loadInspectionSummary,
   upsertUrlInspections,
 } from "@/lib/pseo/gsc-persistence";
 import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
@@ -61,6 +65,19 @@ async function runInspection(limit: number, onProgress: (e: InspectProgressEvent
   };
 }
 
+async function sendInspectionAlerts(publishedTotal: number): Promise<string[]> {
+  const alerts: string[] = [];
+  const inspection = await loadInspectionSummary(publishedTotal);
+
+  const crawledAlert = crawledNotIndexedAlert(inspection);
+  if (crawledAlert) {
+    await sendGscOpsAlert(crawledAlert);
+    alerts.push("crawled_not_indexed");
+  }
+
+  return alerts;
+}
+
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -92,7 +109,8 @@ export async function GET(request: Request) {
               logProgress(event);
               emit({ type: "progress", ...event });
             });
-            emit({ type: "done", ...summary });
+            const alerts = await sendInspectionAlerts(summary.publishedTotal);
+            emit({ type: "done", ...summary, alerts });
           } catch (err) {
             const message =
               err instanceof Error ? err.message : "GSC inspect cron failed";
@@ -109,6 +127,7 @@ export async function GET(request: Request) {
     }
 
     const summary = await runInspection(limit, logProgress);
+    const alerts: string[] = [];
     if (summary.inspected > 0 && summary.passCount / summary.inspected < 0.05) {
       await sendGscOpsAlert({
         subject: "Low URL Inspection PASS rate",
@@ -119,8 +138,10 @@ export async function GET(request: Request) {
           "Sample URLs may be blocked or quality-gated.",
         ],
       });
+      alerts.push("low_pass_rate");
     }
-    return NextResponse.json(summary);
+    alerts.push(...(await sendInspectionAlerts(summary.publishedTotal)));
+    return NextResponse.json({ ...summary, alerts });
   } catch (err) {
     const message = err instanceof Error ? err.message : "GSC inspect cron failed";
     console.error(`[pseo-gsc-inspect] error: ${message}`);

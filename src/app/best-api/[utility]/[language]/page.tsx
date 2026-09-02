@@ -6,7 +6,7 @@ import { paygUsdForScreenshots } from "@/lib/marketing/billing-copy";
 import { PageShell } from "@/components/seo/PageShell";
 import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { webPage, jsonLdScript } from "@/lib/seo/schema";
+import { webPage, faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { getBestApiEntries, getBestApiEntry } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getBestApiLinks } from "@/lib/pseo/links";
@@ -39,11 +39,17 @@ export default async function BestApiPage({ params }: Props) {
 
   const langName = language === "nodejs" ? "Node.js" : language === "csharp" ? "C#" : language.charAt(0).toUpperCase() + language.slice(1);
   const code = bestApiCodeExample(utility, language);
-  const schema = webPage({
-    name: entry.title,
-    description: entry.description,
-    path: `/best-api/${utility}/${language}`,
-  });
+  const lastVerified = entry.lastVerified ?? "2026-09-02";
+  const schema = [
+    webPage({
+      name: entry.title,
+      description: entry.description,
+      path: `/best-api/${utility}/${language}`,
+    }),
+    ...(entry.faqs?.length
+      ? [faqPage(entry.faqs, `/best-api/${utility}/${language}`)]
+      : []),
+  ];
 
 
   return (
@@ -56,6 +62,7 @@ export default async function BestApiPage({ params }: Props) {
       title={entry.title}
       tldr={entry.description}
       disclaimer="Comparison table uses illustrative catalog estimates — verify pricing and setup time for your workload."
+      lastVerified={lastVerified}
       relatedLinksSlot={
         <RelatedLinksSection
           loader={() => getBestApiLinks(utility, language)}
@@ -101,10 +108,22 @@ export default async function BestApiPage({ params }: Props) {
           <tbody>
             <tr className="border-b border-border/50"><td className="py-2">Setup time</td><td>5 min</td><td>Hours–days</td></tr>
             <tr className="border-b border-border/50"><td className="py-2">Maintenance</td><td>None</td><td>Chrome updates, scaling</td></tr>
-            <tr className="border-b border-border/50"><td className="py-2">Cost at 10K/mo</td><td>{paygUsdForScreenshots(10_000)} PAYG</td><td>$100+ infra</td></tr>
+            <tr className="border-b border-border/50"><td className="py-2">Cost at 10K/mo</td><td>{entry.benchmarks?.costAt10k ?? paygUsdForScreenshots(10_000) + " PAYG"}</td><td>$100+ infra</td></tr>
           </tbody>
         </table>
       </section>
+
+      {entry.faqs && entry.faqs.length > 0 && (
+        <section className="mt-8">
+          <h2>FAQ</h2>
+          {entry.faqs.map((faq) => (
+            <div key={faq.question} className="mt-4">
+              <h3 className="text-base font-semibold">{faq.question}</h3>
+              <p className="mt-1 text-muted">{faq.answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       <UtilityCta utility="screenshot" refTag="best-api" />
     </PageShell>

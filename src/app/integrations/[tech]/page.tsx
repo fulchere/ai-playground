@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/seo/PageShell";
 import { IntegrationCta } from "@/components/pseo/IntegrationCta";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { article, jsonLdScript } from "@/lib/seo/schema";
+import { article, faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { getIntegration, getIntegrations } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getIntegrationLinks } from "@/lib/pseo/links";
@@ -45,13 +45,19 @@ export default async function IntegrationPage({ params }: Props) {
   const starterUrl = integration.starterRepo
     ? STARTER_REPO_URLS[integration.starterRepo]
     : null;
+  const lastVerified = integration.lastVerified ?? "2026-09-02";
 
-  const schema = article({
-    headline: `ForgeKit ${integration.name} Integration`,
-    description: integration.description,
-    path: `/integrations/${slug}`,
-    dateModified: "2026-02-01",
-  });
+  const schema = [
+    article({
+      headline: `ForgeKit ${integration.name} Integration`,
+      description: integration.description,
+      path: `/integrations/${slug}`,
+      dateModified: lastVerified,
+    }),
+    ...(integration.faqs?.length
+      ? [faqPage(integration.faqs, `/integrations/${slug}`)]
+      : []),
+  ];
 
   return (
     <PageShell
@@ -63,7 +69,7 @@ export default async function IntegrationPage({ params }: Props) {
       title={`ForgeKit + ${integration.name}`}
       tldr={integration.description}
       disclaimer="Quick-start snippets are illustrative REST examples — adapt to your stack's HTTP client and auth patterns."
-      lastVerified="2026-02-01"
+      lastVerified={lastVerified}
       relatedLinksSlot={
         <RelatedLinksSection loader={() => getIntegrationLinks(slug)} />
       }
@@ -94,6 +100,9 @@ export default async function IntegrationPage({ params }: Props) {
             <li key={p}>{p}</li>
           ))}
         </ul>
+        {integration.faqs?.length ? (
+          <pre className="mt-4 overflow-x-auto rounded-lg bg-background p-4 text-xs">{quickStart}</pre>
+        ) : null}
       </section>
 
       <section className="mt-8">
@@ -115,6 +124,18 @@ export default async function IntegrationPage({ params }: Props) {
             </Link>
             {" — "}clone and deploy with your API key.
           </p>
+        </section>
+      )}
+
+      {integration.faqs && integration.faqs.length > 0 && (
+        <section className="mt-8">
+          <h2>FAQ</h2>
+          {integration.faqs.map((faq) => (
+            <div key={faq.question} className="mt-4">
+              <h3 className="text-base font-semibold">{faq.question}</h3>
+              <p className="mt-1 text-muted">{faq.answer}</p>
+            </div>
+          ))}
         </section>
       )}
     </PageShell>

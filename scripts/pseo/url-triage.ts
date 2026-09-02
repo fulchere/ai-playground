@@ -12,7 +12,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 
 const SAMPLES: Array<{ template: string; path: string }> = [
   { template: "comparison", path: "/comparisons/puppeteer-vs-forgekit" },
-  { template: "best_api", path: "/best-api/screenshot/nodejs" },
+  { template: "best_api", path: "/best-api/screenshot-api/nodejs" },
   { template: "pdf", path: "/pdf/html-to-pdf" },
   { template: "alternative", path: "/alternatives/puppeteer" },
   { template: "integration", path: "/integrations/nextjs" },

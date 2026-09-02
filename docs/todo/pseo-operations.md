@@ -17,7 +17,7 @@
 - [x] Pilot gate: screenshot + qr publish frozen; normal cadence **30/day** (reduced 25/day at 50–70%)
 - [x] Dashboard live GSC cadence via `getLivePublishCadence()`
 - [x] URL Inspection cron **1,200/day** with priority cap 50/day; PASS/inspected + PASS/published metrics
-- [x] GSC ops alerts (`PSEO_OPS_EMAIL`, default AgentMail inbox)
+- [x] GSC ops alerts (`PSEO_OPS_EMAIL`, default AgentMail inbox) — includes crawled-not-indexed when >5% inspected
 - [x] CLI: `npm run pseo:url-triage`, `npm run pseo:weekly-log`
 - [x] Schema `@graph` (Organization + SoftwareApplication) on homepage; FAQPage on tool pages
 - [x] `/results/[slug]` noindex; quality gate sibling overlap **60%** (was 85%)
@@ -36,6 +36,16 @@
 - [x] Commercial discovery expansion — 10 comparisons + 10 best-api + 6 integrations on `/` + `/docs`
 - [x] Link density pass — cross-links, `EDITORIAL_LINKS.best_api`, integration sibling bumps
 - [x] `sameAs` scaffold — `organization-same-as.ts` wired to `JsonLd` (uncomment URLs when directories live)
+
+### Engineering shipped (2026-09-02, enrichment)
+
+**Done record:** [pseo-t0-enrichment-p0.md](../done/pseo-t0-enrichment-p0.md)
+
+- [x] Crawled-not-indexed alert (>5% of inspected, min 20 URLs) — `crawledNotIndexedAlert` + dashboard badge
+- [x] `pseo:enrich` page-level leader audit (`enrich-audit.ts`) with GSC impression ranking
+- [x] Seed data points for integration, best_api, workflow templates (8 keys each)
+- [x] Leader content floor: nextjs integration + screenshot-api/nodejs best-api FAQs; workflow code examples
+- [x] url-triage best_api path fix (`/best-api/screenshot-api/nodejs`)
 
 ### Ops (ongoing)
 
@@ -66,11 +76,11 @@
 
 ## P2 - Enrichment & quality
 
-- [x] `pseo:enrich` for top pages (GSC impression ranking when configured)
+- [x] `pseo:enrich` page-level leader audit (GSC impression ranking + fallback paths)
 - [x] Enable quality-based `noindex` in seed (overlap heuristics; threshold tightened to 60% Sep 2026)
 - [x] Live screenshot previews on page - `ScreenshotPreview` on `/screenshots/[site]`
 - [x] A/B CTAs (`ComparisonCta` on comparison pages) in production
-- [ ] Enrich best-api + integration templates (triage: still "unknown to Google" — url-triage 2026-09-02)
+- [x] Enrich T0 leader floor (nextjs integration, screenshot-api/nodejs best-api, screenshot-to-slack workflow) — full 100-integration enrich in P3-0
 - [ ] i18n eval pass (`pseo:i18n-eval`) before locale expansion — gate ≥80%
 - [x] Organization schema `sameAs[]` scaffold — `organization-same-as.ts` + `JsonLd`; uncomment URLs when Postman/GitHub/Crunchbase live
 - [x] Deploy hook IndexNow on Vercel deploy — GHA `repository_dispatch` → `/api/cron/pseo-indexnow` ([indexnow-deploy.md](../ops/indexnow-deploy.md))
@@ -101,6 +111,7 @@ Deferred intentionally to avoid breaking static build:
 - URL triage: `npm run pseo:url-triage` (use `NODE_ENV=development` if GSC creds are a file path)
 - Link density: `npm run pseo:link-density`
 - Orphan check: `npm run pseo:orphan-check`
+- Enrich leaders: `npm run pseo:enrich`
 - Weekly log: `npm run pseo:weekly-log`
 - Vercel env sync: `npm run pseo:setup-vercel-env`
 - Done: [pSEO platform & seed](../done/pseo-platform-and-seed.md), [pSEO monitoring](../done/pseo-monitoring-and-crons.md), [pSEO publish queue](../done/pseo-publish-queue.md)

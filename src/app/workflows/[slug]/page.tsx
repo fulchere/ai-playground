@@ -4,9 +4,9 @@ import { PageShell } from "@/components/seo/PageShell";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { UtilityCta } from "@/components/pseo/UtilityCta";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { howTo, jsonLdScript } from "@/lib/seo/schema";
+import { howTo, faqPage, jsonLdScript } from "@/lib/seo/schema";
 import { getWorkflowLinks } from "@/lib/pseo/links";
-import { WORKFLOW_TEMPLATES } from "@/lib/pseo/templates";
+import { WORKFLOW_FAQS, WORKFLOW_TEMPLATES, workflowCodeExamples } from "@/lib/pseo/templates";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,12 +40,17 @@ export default async function WorkflowPage({ params }: Props) {
   if (!workflow) notFound();
 
   const utility = TOOL_MAP[workflow.tool as keyof typeof TOOL_MAP] ?? "screenshot";
-  const schema = howTo({
-    name: workflow.title,
-    description: `Automate ${workflow.tool} tasks with ForgeKit API and async jobs.`,
-    path: `/workflows/${slug}`,
-    steps: WORKFLOW_STEPS.map((step) => step.replace("endpoint", `${workflow.tool} endpoint`)),
-  });
+  const examples = workflowCodeExamples(slug, workflow.tool);
+  const faqs = WORKFLOW_FAQS[slug] ?? [];
+  const schema = [
+    howTo({
+      name: workflow.title,
+      description: `Automate ${workflow.tool} tasks with ForgeKit API and async jobs.`,
+      path: `/workflows/${slug}`,
+      steps: WORKFLOW_STEPS.map((step) => step.replace("endpoint", `${workflow.tool} endpoint`)),
+    }),
+    ...(faqs.length ? [faqPage(faqs, `/workflows/${slug}`)] : []),
+  ];
 
   return (
     <PageShell
@@ -56,6 +61,7 @@ export default async function WorkflowPage({ params }: Props) {
       ]}
       title={workflow.title}
       tldr={`Automate ${workflow.tool} tasks with ForgeKit API and async jobs.`}
+      lastVerified="2026-09-02"
       schemaScript={jsonLdScript(schema)}
       relatedLinksSlot={<RelatedLinksSection loader={() => getWorkflowLinks(slug)} />}
     >
@@ -69,12 +75,34 @@ export default async function WorkflowPage({ params }: Props) {
       </section>
 
       <section className="mt-8">
+        <h2>Node.js example</h2>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{examples.node}</pre>
+      </section>
+
+      <section className="mt-8">
+        <h2>Python example</h2>
+        <pre className="overflow-x-auto rounded-lg bg-background p-4 text-xs">{examples.python}</pre>
+      </section>
+
+      <section className="mt-8">
         <h2>Related integrations</h2>
         <p className="text-sm text-muted">
           Connect this workflow to your stack via our integration guides — Zapier for no-code,
           Next.js or FastAPI for custom apps, or MCP for AI agents.
         </p>
       </section>
+
+      {faqs.length > 0 && (
+        <section className="mt-8">
+          <h2>FAQ</h2>
+          {faqs.map((faq) => (
+            <div key={faq.question} className="mt-4">
+              <h3 className="text-base font-semibold">{faq.question}</h3>
+              <p className="mt-1 text-muted">{faq.answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       <UtilityCta utility={utility} refTag="workflow" />
     </PageShell>

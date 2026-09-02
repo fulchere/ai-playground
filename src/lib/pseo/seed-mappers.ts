@@ -10,6 +10,11 @@ import type {
   ScreenshotTarget,
 } from "./types";
 import { computeQualityScore, lexicalOverlap } from "./quality-score";
+import {
+  integrationPatterns,
+  integrationQuickStart,
+  WORKFLOW_TEMPLATES,
+} from "./templates";
 
 export type CompetitorRow = {
   slug: string;
@@ -251,43 +256,155 @@ export function mapQrPage(q: QrUseCase, siblingTexts: string[]): PageRow {
   };
 }
 
-export function mapIntegrationPage(i: Integration, siblingTexts: string[]): PageRow {
-  const attributes = { path: `/integrations/${i.slug}`, starterRepo: i.starterRepo };
-  const bodyText = `${i.name} ${i.description} ${i.category} ${i.tags.join(" ")}`;
+export function mapIntegrationPage(
+  i: Integration,
+  siblingTexts: string[],
+): { page: PageRow; dataPoints: PageDataPointRow[] } {
+  const pageKey = `integration:${i.slug}`;
+  const lastVerified = i.lastVerified ?? "2026-09-02";
+  const quickStart = integrationQuickStart(i.slug, i.name, i.category);
+  const attributes = {
+    path: `/integrations/${i.slug}`,
+    starterRepo: i.starterRepo,
+    lastVerified,
+  };
+  const bodyText = `${i.name} ${i.description} ${i.category} ${i.tags.join(" ")} ${(i.faqs ?? []).map((f) => f.question).join(" ")}`;
+  const dataPoints: PageDataPointRow[] = [
+    { page_key: pageKey, key: "category", value: i.category, source: "seed_json" },
+    { page_key: pageKey, key: "starter_repo", value: i.starterRepo ?? null, source: "seed_json" },
+    { page_key: pageKey, key: "quick_start_hash", value: contentHash(quickStart), source: "forgekit_api" },
+    { page_key: pageKey, key: "patterns", value: integrationPatterns(i.category), source: "editorial" },
+    {
+      page_key: pageKey,
+      key: "deployment_notes",
+      value: i.setupNotes ?? [
+        "Store FORGEKIT_API_KEY in environment variables",
+        "Use async jobs for pages with heavy JavaScript",
+        "Cache screenshot URLs in your database or CDN",
+        "Rate limit user-triggered captures to control costs",
+      ],
+      source: "editorial",
+    },
+    {
+      page_key: pageKey,
+      key: "architecture",
+      value: `[${i.name} App] → ForgeKit API → [Screenshot/PDF/QR Output]`,
+      source: "editorial",
+    },
+    { page_key: pageKey, key: "tags", value: i.tags, source: "seed_json" },
+    { page_key: pageKey, key: "last_verified", value: lastVerified, source: "benchmark" },
+  ];
   return {
-    slug: i.slug,
-    template: "integration",
-    category: i.category,
-    title: `ForgeKit + ${i.name} Integration Guide`,
-    meta_title: `ForgeKit + ${i.name}`,
-    meta_description: i.description,
-    attributes,
-    tags: i.tags,
-    status: resolveStatus(bodyText, siblingTexts),
-    content_hash: contentHash(JSON.stringify({ i })),
-    word_count: 850,
-    data_point_count: 8,
-    published_at: new Date().toISOString(),
+    page: {
+      slug: i.slug,
+      template: "integration",
+      category: i.category,
+      title: `ForgeKit + ${i.name} Integration Guide`,
+      meta_title: `ForgeKit + ${i.name}`,
+      meta_description: i.description,
+      attributes,
+      tags: i.tags,
+      status: resolveStatus(bodyText, siblingTexts),
+      content_hash: contentHash(JSON.stringify({ i, quickStart })),
+      word_count: 900,
+      data_point_count: dataPoints.length,
+      published_at: new Date().toISOString(),
+    },
+    dataPoints,
   };
 }
 
-export function mapBestApiPage(e: BestApiEntry, siblingTexts: string[]): PageRow {
+export function mapBestApiPage(
+  e: BestApiEntry,
+  siblingTexts: string[],
+): { page: PageRow; dataPoints: PageDataPointRow[] } {
+  const pageKey = `best_api:${e.slug}`;
+  const lastVerified = e.lastVerified ?? "2026-09-02";
   const attributes = { path: `/best-api/${e.utility}/${e.language}`, utility: e.utility, language: e.language };
-  const bodyText = `${e.title} ${e.description} ${e.utility} ${e.language}`;
+  const bodyText = `${e.title} ${e.description} ${e.utility} ${e.language} ${(e.faqs ?? []).map((f) => f.question).join(" ")}`;
+  const dataPoints: PageDataPointRow[] = [
+    { page_key: pageKey, key: "utility", value: e.utility, source: "seed_json" },
+    { page_key: pageKey, key: "language", value: e.language, source: "seed_json" },
+    { page_key: pageKey, key: "code_example", value: e.language, source: "forgekit_api" },
+    {
+      page_key: pageKey,
+      key: "comparison_table",
+      value: {
+        setupTime: e.benchmarks?.setupTime ?? "5 min",
+        maintenance: e.benchmarks?.maintenance ?? "None",
+        costAt10k: e.benchmarks?.costAt10k ?? "PAYG",
+      },
+      source: "editorial",
+    },
+    { page_key: pageKey, key: "setup_time", value: e.benchmarks?.setupTime ?? "5 min", source: "editorial" },
+    { page_key: pageKey, key: "pricing_estimate", value: e.benchmarks?.costAt10k ?? "PAYG", source: "benchmark" },
+    { page_key: pageKey, key: "openapi", value: true, source: "forgekit_api" },
+    { page_key: pageKey, key: "last_verified", value: lastVerified, source: "benchmark" },
+  ];
   return {
-    slug: e.slug,
-    template: "best_api",
-    category: e.language,
-    title: e.title,
-    meta_title: e.title,
-    meta_description: e.description,
-    attributes,
-    tags: e.tags,
-    status: resolveStatus(bodyText, siblingTexts),
-    content_hash: contentHash(JSON.stringify({ e })),
-    word_count: 850,
-    data_point_count: 8,
-    published_at: new Date().toISOString(),
+    page: {
+      slug: e.slug,
+      template: "best_api",
+      category: e.language,
+      title: e.title,
+      meta_title: e.title,
+      meta_description: e.description,
+      attributes,
+      tags: e.tags,
+      status: resolveStatus(bodyText, siblingTexts),
+      content_hash: contentHash(JSON.stringify({ e })),
+      word_count: 900,
+      data_point_count: dataPoints.length,
+      published_at: new Date().toISOString(),
+    },
+    dataPoints,
+  };
+}
+
+export function mapWorkflowPage(w: {
+  slug: string;
+  title: string;
+  tool: string;
+}): { page: PageRow; dataPoints: PageDataPointRow[] } {
+  const pageKey = `workflow:${w.slug}`;
+  const lastVerified = "2026-09-02";
+  const dataPoints: PageDataPointRow[] = [
+    { page_key: pageKey, key: "tool", value: w.tool, source: "seed_json" },
+    {
+      page_key: pageKey,
+      key: "steps",
+      value: [
+        "Configure ForgeKit API key",
+        "Set up trigger (schedule, webhook, or event)",
+        "Call ForgeKit endpoint with your payload",
+        "Deliver output to destination (Slack, email, storage)",
+      ],
+      source: "editorial",
+    },
+    { page_key: pageKey, key: "trigger_type", value: "schedule|webhook|event", source: "editorial" },
+    { page_key: pageKey, key: "node_example", value: w.slug, source: "forgekit_api" },
+    { page_key: pageKey, key: "python_example", value: w.slug, source: "forgekit_api" },
+    { page_key: pageKey, key: "async_jobs", value: true, source: "forgekit_api" },
+    { page_key: pageKey, key: "destination", value: "slack|email|storage", source: "editorial" },
+    { page_key: pageKey, key: "last_verified", value: lastVerified, source: "benchmark" },
+  ];
+  return {
+    page: {
+      slug: w.slug,
+      template: "workflow",
+      category: w.tool,
+      title: w.title,
+      meta_title: w.title,
+      meta_description: `Automate ${w.tool} tasks with ForgeKit API and async jobs.`,
+      attributes: { path: `/workflows/${w.slug}`, tool: w.tool },
+      tags: [w.tool, "workflow"],
+      status: "published",
+      content_hash: contentHash(JSON.stringify({ w })),
+      word_count: 900,
+      data_point_count: dataPoints.length,
+      published_at: new Date().toISOString(),
+    },
+    dataPoints,
   };
 }
 
@@ -353,7 +470,9 @@ export function buildSeedBundle(data: {
       .filter((x) => x.slug !== i.slug)
       .map((x) => `${x.name} ${x.description}`)
       .slice(0, 5);
-    pages.push(mapIntegrationPage(i, siblings));
+    const mapped = mapIntegrationPage(i, siblings);
+    pages.push(mapped.page);
+    dataPoints.push(...mapped.dataPoints);
   }
 
   for (const e of data.bestApi) {
@@ -361,7 +480,15 @@ export function buildSeedBundle(data: {
       .filter((x) => x.slug !== e.slug)
       .map((x) => x.title)
       .slice(0, 5);
-    pages.push(mapBestApiPage(e, siblings));
+    const mapped = mapBestApiPage(e, siblings);
+    pages.push(mapped.page);
+    dataPoints.push(...mapped.dataPoints);
+  }
+
+  for (const w of WORKFLOW_TEMPLATES) {
+    const mapped = mapWorkflowPage(w);
+    pages.push(mapped.page);
+    dataPoints.push(...mapped.dataPoints);
   }
 
   return { competitors, pages, dataPoints };
