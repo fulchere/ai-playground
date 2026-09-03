@@ -1,16 +1,21 @@
 {
   "schemaVersion": 1,
   "week": "2026-W36",
-  "measuredAt": "2026-09-02T21:53:14.540Z",
+  "measuredAt": "2026-09-03T22:24:56.019Z",
   "corpus": {
     "version": "v1",
     "path": "data/benchmark/urls-v1.json",
-    "urlCount": 3
+    "urlCount": 10
   },
   "config": {
     "runsPerUrl": 3,
     "providers": [
-      "forgekit"
+      "forgekit",
+      "screenshotone"
+    ],
+    "requestedProviders": [
+      "forgekit",
+      "screenshotone"
     ]
   },
   "providers": {
@@ -22,22 +27,22 @@
           "weight": 1,
           "runs": [
             {
-              "totalMs": 4176,
+              "totalMs": 4723,
               "ok": true
             },
             {
-              "totalMs": 3001,
+              "totalMs": 3876,
               "ok": true
             },
             {
-              "totalMs": 2471,
+              "totalMs": 3523,
               "ok": true
             }
           ],
           "attempted": 3,
           "succeeded": 3,
-          "p50Ms": 3001,
-          "p95Ms": 4059,
+          "p50Ms": 3876,
+          "p95Ms": 4638,
           "successRate": 1
         },
         {
@@ -46,22 +51,22 @@
           "weight": 1,
           "runs": [
             {
-              "totalMs": 3789,
+              "totalMs": 3931,
               "ok": true
             },
             {
-              "totalMs": 2574,
+              "totalMs": 3893,
               "ok": true
             },
             {
-              "totalMs": 2343,
+              "totalMs": 4154,
               "ok": true
             }
           ],
           "attempted": 3,
           "succeeded": 3,
-          "p50Ms": 2574,
-          "p95Ms": 3668,
+          "p50Ms": 3931,
+          "p95Ms": 4132,
           "successRate": 1
         },
         {
@@ -70,29 +75,450 @@
           "weight": 1,
           "runs": [
             {
-              "totalMs": 3840,
+              "totalMs": 3640,
               "ok": true
             },
             {
-              "totalMs": 2595,
+              "totalMs": 3353,
               "ok": true
             },
             {
-              "totalMs": 3615,
+              "totalMs": 3432,
               "ok": true
             }
           ],
           "attempted": 3,
           "succeeded": 3,
-          "p50Ms": 3615,
-          "p95Ms": 3818,
+          "p50Ms": 3432,
+          "p95Ms": 3619,
+          "successRate": 1
+        },
+        {
+          "id": "marketing-vercel",
+          "url": "https://vercel.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3217,
+              "ok": true
+            },
+            {
+              "totalMs": 3169,
+              "ok": true
+            },
+            {
+              "totalMs": 3335,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3217,
+          "p95Ms": 3323,
+          "successRate": 1
+        },
+        {
+          "id": "docs-mdn",
+          "url": "https://developer.mozilla.org/en-US/",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3274,
+              "ok": true
+            },
+            {
+              "totalMs": 3444,
+              "ok": true
+            },
+            {
+              "totalMs": 2291,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3274,
+          "p95Ms": 3427,
+          "successRate": 1
+        },
+        {
+          "id": "text-wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Web_browser",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3806,
+              "ok": true
+            },
+            {
+              "totalMs": 3486,
+              "ok": true
+            },
+            {
+              "totalMs": 3566,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3566,
+          "p95Ms": 3782,
+          "successRate": 1
+        },
+        {
+          "id": "docs-nodejs",
+          "url": "https://nodejs.org/en",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3350,
+              "ok": true
+            },
+            {
+              "totalMs": 3310,
+              "ok": true
+            },
+            {
+              "totalMs": 3661,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3350,
+          "p95Ms": 3630,
+          "successRate": 1
+        },
+        {
+          "id": "spa-react",
+          "url": "https://react.dev",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3414,
+              "ok": true
+            },
+            {
+              "totalMs": 3332,
+              "ok": true
+            },
+            {
+              "totalMs": 3465,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3414,
+          "p95Ms": 3460,
+          "successRate": 1
+        },
+        {
+          "id": "static-w3",
+          "url": "https://www.w3.org/",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3379,
+              "ok": true
+            },
+            {
+              "totalMs": 3256,
+              "ok": true
+            },
+            {
+              "totalMs": 3213,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3256,
+          "p95Ms": 3367,
+          "successRate": 1
+        },
+        {
+          "id": "marketing-stripe",
+          "url": "https://stripe.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3458,
+              "ok": true
+            },
+            {
+              "totalMs": 3428,
+              "ok": true
+            },
+            {
+              "totalMs": 3411,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3428,
+          "p95Ms": 3455,
           "successRate": 1
         }
       ],
       "aggregate": {
-        "p50Ms": 3001,
-        "p95Ms": 3818,
-        "successRate": 1
+        "p50Ms": 3414,
+        "p95Ms": 3460,
+        "successRate": 1,
+        "sampleRuns": 30,
+        "sampleUrls": 10
+      }
+    },
+    "screenshotone": {
+      "urls": [
+        {
+          "id": "static-example",
+          "url": "https://example.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 2977,
+              "ok": true
+            },
+            {
+              "totalMs": 3065,
+              "ok": true
+            },
+            {
+              "totalMs": 3396,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3065,
+          "p95Ms": 3363,
+          "successRate": 1
+        },
+        {
+          "id": "spa-hn",
+          "url": "https://news.ycombinator.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3901,
+              "ok": true
+            },
+            {
+              "totalMs": 3291,
+              "ok": true
+            },
+            {
+              "totalMs": 3783,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3783,
+          "p95Ms": 3889,
+          "successRate": 1
+        },
+        {
+          "id": "spa-github",
+          "url": "https://github.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 4903,
+              "ok": true
+            },
+            {
+              "totalMs": 4955,
+              "ok": true
+            },
+            {
+              "totalMs": 7743,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 4955,
+          "p95Ms": 7464,
+          "successRate": 1
+        },
+        {
+          "id": "marketing-vercel",
+          "url": "https://vercel.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 34655,
+              "ok": true
+            },
+            {
+              "totalMs": 29791,
+              "ok": true
+            },
+            {
+              "totalMs": 18023,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 29791,
+          "p95Ms": 34169,
+          "successRate": 1
+        },
+        {
+          "id": "docs-mdn",
+          "url": "https://developer.mozilla.org/en-US/",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3347,
+              "ok": true
+            },
+            {
+              "totalMs": 3314,
+              "ok": true
+            },
+            {
+              "totalMs": 3378,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3347,
+          "p95Ms": 3375,
+          "successRate": 1
+        },
+        {
+          "id": "text-wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Web_browser",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3393,
+              "ok": true
+            },
+            {
+              "totalMs": 4015,
+              "ok": true
+            },
+            {
+              "totalMs": 3472,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3472,
+          "p95Ms": 3961,
+          "successRate": 1
+        },
+        {
+          "id": "docs-nodejs",
+          "url": "https://nodejs.org/en",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3294,
+              "ok": true
+            },
+            {
+              "totalMs": 3368,
+              "ok": true
+            },
+            {
+              "totalMs": 3377,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3368,
+          "p95Ms": 3376,
+          "successRate": 1
+        },
+        {
+          "id": "spa-react",
+          "url": "https://react.dev",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3560,
+              "ok": true
+            },
+            {
+              "totalMs": 3645,
+              "ok": true
+            },
+            {
+              "totalMs": 4027,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3645,
+          "p95Ms": 3989,
+          "successRate": 1
+        },
+        {
+          "id": "static-w3",
+          "url": "https://www.w3.org/",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 3188,
+              "ok": true
+            },
+            {
+              "totalMs": 3851,
+              "ok": true
+            },
+            {
+              "totalMs": 3119,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 3188,
+          "p95Ms": 3785,
+          "successRate": 1
+        },
+        {
+          "id": "marketing-stripe",
+          "url": "https://stripe.com",
+          "weight": 1,
+          "runs": [
+            {
+              "totalMs": 5067,
+              "ok": true
+            },
+            {
+              "totalMs": 5341,
+              "ok": true
+            },
+            {
+              "totalMs": 9575,
+              "ok": true
+            }
+          ],
+          "attempted": 3,
+          "succeeded": 3,
+          "p50Ms": 5341,
+          "p95Ms": 9152,
+          "successRate": 1
+        }
+      ],
+      "aggregate": {
+        "p50Ms": 3472,
+        "p95Ms": 3889,
+        "successRate": 1,
+        "sampleRuns": 30,
+        "sampleUrls": 10
       }
     }
   }
