@@ -44,8 +44,24 @@ export default function BenchmarkMethodologyPage() {
       </section>
 
       <section className="mt-8">
-        <h2>Harness</h2>
+        <h2>Providers &amp; metric</h2>
         <p>
+          We measure <strong>end-to-end time to a usable screenshot</strong> on the same frozen
+          corpus (viewport 1280×720, PNG). APIs differ:
+        </p>
+        <ul className="mt-2 list-disc pl-5">
+          <li>
+            <strong>ForgeKit</strong> — async job create + poll until a completed image URL (same
+            path production API clients use).
+          </li>
+          <li>
+            <strong>ScreenshotOne</strong> — sync <code className="font-mono text-sm">POST /take</code>{" "}
+            until the image body is received. Included in weekly CI when{" "}
+            <code className="font-mono text-sm">SCREENSHOTONE_ACCESS_KEY</code> is set; otherwise
+            skipped.
+          </li>
+        </ul>
+        <p className="mt-2">
           Latency is captured with our open-source{" "}
           <Link
             href="https://github.com/forgekit/ai-playground/tree/main/packages/screenshot-benchmark"
@@ -53,8 +69,7 @@ export default function BenchmarkMethodologyPage() {
           >
             screenshot-benchmark
           </Link>{" "}
-          package (MIT). The harness records job creation TTFB and time-to-completed image URL via
-          async poll — the same path production API clients use.
+          package (MIT).
         </p>
       </section>
 
@@ -68,15 +83,17 @@ export default function BenchmarkMethodologyPage() {
           <li>
             The same workflow auto-promotes ForgeKit aggregates into{" "}
             <code className="font-mono text-sm">data/benchmark/forgekit-latest.json</code> when the
-            regression gate passes (or skips for insufficient history).
+            regression gate passes (or skips for insufficient history). Measured ScreenshotOne
+            aggregates update <code className="font-mono text-sm">competitors.json</code> for that
+            slug only.
           </li>
           <li>
             Comparison pages and the{" "}
             <Link href="/benchmarks/screenshot-api" className="text-accent hover:underline">
               benchmark hub
             </Link>{" "}
-            display ForgeKit P50 from the last promoted snapshot. Competitor latency stays pending
-            until provider adapters ship.
+            display ForgeKit P50 from the last promoted snapshot. ScreenshotOne shows live P50 when
+            promoted; other competitors stay pending until their adapters ship.
           </li>
         </ol>
       </section>
@@ -84,10 +101,10 @@ export default function BenchmarkMethodologyPage() {
       <section className="mt-8">
         <h2>Honesty policy</h2>
         <p>
-          We removed all synthetic jitter from benchmark refresh scripts. ForgeKit latency is
-          CI-measured; competitor columns show <strong>Pending measurement</strong> until live
-          adapters exist. Boolean feature rows (PDF, MCP, free tier) remain catalog-sourced and
-          unchanged.
+          We removed all synthetic jitter from benchmark refresh scripts. Published latency is
+          CI-measured only. Competitor columns show <strong>Pending measurement</strong> until a
+          live adapter promote writes real numbers. Boolean feature rows (PDF, MCP, free tier)
+          remain catalog-sourced and unchanged.
         </p>
       </section>
 

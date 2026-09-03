@@ -21,12 +21,13 @@ concurrency:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
       FORGEKIT_API_KEY: ${{ secrets.FORGEKIT_BENCHMARK_API_KEY }}
       FORGEKIT_API_URL: https://useforgekit.dev
+      SCREENSHOTONE_ACCESS_KEY: ${{ secrets.SCREENSHOTONE_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +68,7 @@ jobs:
           npm run pseo:bench-matrix -- \
             --corpus data/benchmark/urls-${{ github.event.inputs.corpus_version || 'v1' }}.json \
             --runs ${{ github.event.inputs.runs_per_url || '3' }} \
-            --providers forgekit \
+            --providers forgekit,screenshotone \
             --output ${{ steps.week.outputs.output }}
 
       - name: Upload run artifact
@@ -105,7 +106,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/benchmark/forgekit-latest.json docs/ops/benchmark-substantiation/
+          git add data/benchmark/forgekit-latest.json data/pseo/competitors.json docs/ops/benchmark-substantiation/
           git diff --staged --quiet || git commit -m "chore(benchmark): promote latency snapshots ${{ steps.week.outputs.week }}"
           git push
 

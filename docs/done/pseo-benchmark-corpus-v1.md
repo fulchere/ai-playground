@@ -51,5 +51,5 @@ Next Monday `benchmark-ci` writes a 10-URL run artifact. Regression gate skips o
 
 ## Deferred
 
-- Competitor provider adapters (needs secrets)
+- Urlbox / ApiFlash adapters — [pseo-benchmark-screenshotone-adapter.md](./pseo-benchmark-screenshotone-adapter.md) (ScreenshotOne shipped)
 - `urls-v2.json` → 25 URLs after ≥50% impression index gate

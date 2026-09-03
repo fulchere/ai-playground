@@ -90,7 +90,7 @@ export default function ScreenshotApiBenchmarkHubPage() {
         { name: "Screenshot API", path: "/benchmarks/screenshot-api" },
       ]}
       title="Screenshot API latency benchmark"
-      tldr="ForgeKit publishes CI-measured P50 latency on a frozen 10-URL public corpus. Cross-vendor rows stay pending until provider adapters ship — never synthetic jitter."
+      tldr="ForgeKit publishes CI-measured P50 latency on a frozen 10-URL public corpus. ScreenshotOne is included when CI has credentials; other vendors stay pending — never synthetic jitter."
       schemaScript={jsonLdScript(schema)}
     >
       <section>
@@ -133,7 +133,8 @@ export default function ScreenshotApiBenchmarkHubPage() {
               </div>
             </dl>
             <p className="mt-4 text-sm text-muted">
-              Cross-vendor rows pending provider adapters.
+              ScreenshotOne appears on comparison pages after CI promote when credentials are
+              configured. Other vendors stay pending until adapters ship.
             </p>
           </>
         ) : (

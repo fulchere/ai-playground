@@ -248,6 +248,11 @@ export default async function ComparisonPage({ params }: Props) {
   ];
 
   if (fkSnap.status === "measured" && fkSnap.p50Ms != null && fkSnap.measuredAt) {
+    const competitorSnap = latency.competitorSnapshot;
+    const competitorMeasured =
+      competitorSnap?.status === "measured" &&
+      typeof latency.competitorMs === "number";
+
     const distributions = [
       {
         propertyID: "forgekit_p50",
@@ -265,13 +270,35 @@ export default async function ComparisonPage({ params }: Props) {
             },
           ]
         : []),
+      ...(competitorMeasured
+        ? [
+            {
+              propertyID: `${competitor.slug}_p50`,
+              name: `${competitor.name} P50`,
+              value: latency.competitorMs!,
+              unitText: "ms",
+            },
+            ...(competitorSnap?.p95Ms != null
+              ? [
+                  {
+                    propertyID: `${competitor.slug}_p95`,
+                    name: `${competitor.name} P95`,
+                    value: competitorSnap.p95Ms,
+                    unitText: "ms",
+                  },
+                ]
+              : []),
+          ]
+        : []),
     ];
     schema.push(
       benchmarkDatasetSchema({
         name: `${competitor.name} vs ForgeKit Screenshot API Benchmark`,
         description: `P50/P95 latency on frozen corpus ${fkSnap.corpusVersion ?? "v1"}`,
         path: `/comparisons/${param}`,
-        dateModified: fkSnap.measuredAt,
+        dateModified: competitorMeasured
+          ? (competitorSnap?.measuredAt ?? fkSnap.measuredAt)
+          : fkSnap.measuredAt,
         corpusVersion: fkSnap.corpusVersion ?? "v1",
         variables: [
           {

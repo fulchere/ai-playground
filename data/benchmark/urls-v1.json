@@ -74,7 +74,12 @@
   "providers": {
     "forgekit": {
       "adapter": "forgekit",
-      "env": ["FORGEKIT_API_KEY", "FORGEKIT_API_URL"]
+      "env": ["FORGEKIT_API_KEY"]
+    },
+    "screenshotone": {
+      "adapter": "screenshotone",
+      "env": ["SCREENSHOTONE_ACCESS_KEY"],
+      "enabled": true
     }
   },
   "aggregation": {

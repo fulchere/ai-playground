@@ -26,5 +26,5 @@ npm run pseo:orphan-check
 
 ## Deferred
 
-- Competitor provider adapters → two-sided hub table
+- Two-sided hub table (ScreenshotOne adapter shipped — [pseo-benchmark-screenshotone-adapter.md](./pseo-benchmark-screenshotone-adapter.md); Urlbox/ApiFlash still pending)
 - Show HN / Dev.to distribution (ops)

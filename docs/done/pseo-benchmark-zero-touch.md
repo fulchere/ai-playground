@@ -28,8 +28,8 @@ npm run pseo:weekly-log -- --output docs/ops/indexation-log/2026-W36.md
 
 ## Invariants
 
-- `competitors.json` never mutated by promote (ForgeKit-only until adapters exist)
-- Comparison pages: ForgeKit measured vs competitor pending
+- `competitors.json` mutated only for measured adapters (currently ScreenshotOne when CI has credentials); all other slugs stay pending
+- Comparison pages: ForgeKit measured; ScreenshotOne two-sided when promoted; others pending
 - No `pseo:seed` required for public pages (JSON at build time)
 
 ## Optional secrets (failure alerts)
@@ -39,6 +39,7 @@ npm run pseo:weekly-log -- --output docs/ops/indexation-log/2026-W36.md
 | `RESEND_API_KEY` | Email on workflow failure (else GitHub issue) |
 | `PSEO_OPS_EMAIL` | Alert recipient |
 | `SUPABASE_SERVICE_ROLE_KEY` | Richer weekly log from DB |
+| `SCREENSHOTONE_ACCESS_KEY` | Enable ScreenshotOne weekly matrix + promote (see [pseo-benchmark-screenshotone-adapter.md](./pseo-benchmark-screenshotone-adapter.md)) |
 
 ## Verification
 
@@ -52,6 +53,6 @@ npm run build
 
 ## Deferred
 
-- Competitor provider adapters
+- Urlbox / ApiFlash adapters
 - Quarterly prune auto-execute (gate ≥70%)
-- `/benchmarks/screenshot-api` hub; three-way BenchmarkTable — see [pseo-benchmark-table-jsonld.md](./pseo-benchmark-table-jsonld.md)
+- Three-way BenchmarkTable on hub — see [pseo-benchmark-hub.md](./pseo-benchmark-hub.md)

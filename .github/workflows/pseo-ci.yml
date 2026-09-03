@@ -55,3 +55,4 @@ jobs:
           node-version: "22"
       - run: node scripts/pseo/benchmark-run-schema.test.mjs
       - run: node scripts/pseo/benchmark-promote.test.mjs
+      - run: node packages/screenshot-benchmark/screenshotone.test.mjs

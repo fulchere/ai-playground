@@ -17,6 +17,8 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "../..");
 
+const SUPPORTED_PROVIDERS = new Set(["forgekit", "screenshotone"]);
+
 function parseArgs(argv) {
   const out = {
     corpus: null,
@@ -47,10 +49,27 @@ function loadCorpus(corpusPath) {
   return { corpus, abs };
 }
 
-async function runForgekitUrl(entry, runsPerUrl) {
+function providerReady(corpus, provider) {
+  if (!SUPPORTED_PROVIDERS.has(provider)) {
+    return { ok: false, reason: "unsupported" };
+  }
+  const meta = corpus.providers?.[provider];
+  if (meta?.enabled === false) {
+    return { ok: false, reason: "disabled" };
+  }
+  const requiredEnv = meta?.env ?? [];
+  for (const name of requiredEnv) {
+    if (!process.env[name]) {
+      return { ok: false, reason: "missing_env", env: name };
+    }
+  }
+  return { ok: true };
+}
+
+async function runProviderUrl(provider, entry, runsPerUrl) {
   const runs = [];
   for (let i = 0; i < runsPerUrl; i++) {
-    const result = await runOnce(entry.url);
+    const result = await runOnce(entry.url, { provider });
     if (result.ok) {
       runs.push({ totalMs: result.totalMs, ok: true });
       console.log(`  ${entry.id} run ${i + 1}: ${result.totalMs}ms`);
@@ -73,7 +92,9 @@ async function runForgekitUrl(entry, runsPerUrl) {
 async function main() {
   const args = parseArgs(process.argv);
   if (!args.corpus) {
-    console.error("Usage: --corpus <path> --output <path> [--runs N] [--providers forgekit]");
+    console.error(
+      "Usage: --corpus <path> --output <path> [--runs N] [--providers forgekit,screenshotone]",
+    );
     process.exit(1);
   }
   if (!args.output) {
@@ -87,24 +108,34 @@ async function main() {
   const week = weekFromFilename(args.output) ?? isoWeekFromDate(measuredAt);
 
   const providers = {};
+  const skipped = {};
+  const ranProviders = [];
 
   for (const provider of args.providers) {
-    if (provider !== "forgekit") {
-      console.error(`Provider "${provider}" not supported in Phase 1`);
-      process.exit(1);
+    const ready = providerReady(corpus, provider);
+    if (!ready.ok) {
+      console.log(
+        `Skipping ${provider}: ${ready.reason}${ready.env ? ` (${ready.env})` : ""}`,
+      );
+      skipped[provider] = {
+        skipped: ready.reason,
+        ...(ready.env ? { env: ready.env } : {}),
+      };
+      continue;
     }
 
     console.log(`Running ${provider} (${corpus.urls.length} URLs × ${runsPerUrl} runs)`);
     const urlResults = [];
     for (const entry of corpus.urls) {
       console.log(`URL: ${entry.id} (${entry.url})`);
-      urlResults.push(await runForgekitUrl(entry, runsPerUrl));
+      urlResults.push(await runProviderUrl(provider, entry, runsPerUrl));
     }
 
     providers[provider] = {
       urls: urlResults,
       aggregate: aggregateProviderFromUrls(urlResults),
     };
+    ranProviders.push(provider);
   }
 
   const artifact = {
@@ -118,7 +149,9 @@ async function main() {
     },
     config: {
       runsPerUrl,
-      providers: args.providers,
+      providers: ranProviders,
+      requestedProviders: args.providers,
+      ...(Object.keys(skipped).length > 0 ? { skipped } : {}),
     },
     providers,
   };
@@ -131,12 +164,19 @@ async function main() {
     providers: Object.fromEntries(
       Object.entries(providers).map(([name, data]) => [name, data.aggregate]),
     ),
+    skipped: Object.keys(skipped).length > 0 ? skipped : undefined,
   };
   console.log(JSON.stringify(summary, null, 2));
 
-  const forgekitRate = providers.forgekit?.aggregate?.successRate ?? 0;
-  if (forgekitRate < 0.5) {
-    console.error(`Corpus-wide success rate ${forgekitRate} below 0.5 threshold`);
+  // Only ForgeKit corpus-wide success gates the job. Competitor failures must not block promote.
+  if (ranProviders.includes("forgekit")) {
+    const forgekitRate = providers.forgekit?.aggregate?.successRate ?? 0;
+    if (forgekitRate < 0.5) {
+      console.error(`Corpus-wide success rate ${forgekitRate} below 0.5 threshold`);
+      process.exit(1);
+    }
+  } else if (args.providers.includes("forgekit") && skipped.forgekit) {
+    console.error(`ForgeKit skipped (${skipped.forgekit.skipped}); cannot gate success`);
     process.exit(1);
   }
 }

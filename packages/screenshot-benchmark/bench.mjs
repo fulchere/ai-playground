@@ -4,18 +4,31 @@
  *
  * Usage:
  *   FORGEKIT_API_KEY=... node bench.mjs --url https://example.com [--runs 3]
+ *   SCREENSHOTONE_ACCESS_KEY=... node bench.mjs --provider screenshotone --url https://example.com
  *   FORGEKIT_API_KEY=... node bench.mjs --corpus data/benchmark/urls-v1.json [--runs 3] [--output out.json]
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const DEFAULT_API_URL = "https://useforgekit.dev";
+const DEFAULT_FORGEKIT_API_URL = "https://useforgekit.dev";
+const SCREENSHOTONE_TAKE_URL = "https://api.screenshotone.com/take";
 
-function resolveConfig(options = {}) {
+function resolveForgekitConfig(options = {}) {
   return {
-    apiUrl: options.apiUrl ?? process.env.FORGEKIT_API_URL ?? DEFAULT_API_URL,
+    apiUrl: options.apiUrl ?? process.env.FORGEKIT_API_URL ?? DEFAULT_FORGEKIT_API_URL,
     apiKey: options.apiKey ?? process.env.FORGEKIT_API_KEY,
     width: options.width ?? 1280,
+  };
+}
+
+function resolveScreenshotoneConfig(options = {}) {
+  return {
+    apiKey: options.apiKey ?? process.env.SCREENSHOTONE_ACCESS_KEY,
+    width: options.width ?? 1280,
+    height: options.height ?? 720,
+    format: options.format ?? "png",
   };
 }
 
@@ -35,8 +48,8 @@ async function pollJob(jobId, config) {
   throw new Error("poll timeout");
 }
 
-export async function runOnce(url, options = {}) {
-  const config = resolveConfig(options);
+export async function runForgekitOnce(url, options = {}) {
+  const config = resolveForgekitConfig(options);
   if (!config.apiKey) {
     return { url, ok: false, error: "FORGEKIT_API_KEY not set" };
   }
@@ -79,18 +92,92 @@ export async function runOnce(url, options = {}) {
   }
 }
 
+export async function runScreenshotoneOnce(url, options = {}) {
+  const config = resolveScreenshotoneConfig(options);
+  if (!config.apiKey) {
+    return { url, ok: false, error: "SCREENSHOTONE_ACCESS_KEY not set" };
+  }
+
+  try {
+    const t0 = performance.now();
+    const res = await fetch(SCREENSHOTONE_TAKE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Access-Key": config.apiKey,
+      },
+      body: JSON.stringify({
+        url,
+        viewport_width: config.width,
+        viewport_height: config.height,
+        format: config.format,
+        block_cookie_banners: true,
+      }),
+    });
+    // Consume body so totalMs includes full image download (time-to-usable screenshot).
+    await res.arrayBuffer();
+    const totalMs = Math.round(performance.now() - t0);
+    if (!res.ok) {
+      return {
+        url,
+        ok: false,
+        error: `screenshotone failed: ${res.status}`,
+      };
+    }
+    return {
+      url,
+      ok: true,
+      createMs: totalMs,
+      totalMs,
+    };
+  } catch (err) {
+    return {
+      url,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+/**
+ * @param {string} url
+ * @param {{ provider?: string, apiKey?: string, apiUrl?: string, width?: number, height?: number, format?: string }} [options]
+ */
+export async function runOnce(url, options = {}) {
+  const provider = options.provider ?? "forgekit";
+  if (provider === "screenshotone") {
+    return runScreenshotoneOnce(url, options);
+  }
+  if (provider === "forgekit") {
+    return runForgekitOnce(url, options);
+  }
+  return { url, ok: false, error: `Unknown provider: ${provider}` };
+}
+
 function parseArgs(argv) {
-  const out = { url: "https://example.com", runs: 1, output: null, corpus: null };
+  const out = {
+    url: "https://example.com",
+    runs: 1,
+    output: null,
+    corpus: null,
+    provider: "forgekit",
+  };
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === "--url") out.url = argv[++i];
     else if (argv[i] === "--runs") out.runs = Number(argv[++i]);
     else if (argv[i] === "--output") out.output = argv[++i];
     else if (argv[i] === "--corpus") out.corpus = argv[++i];
+    else if (argv[i] === "--provider") out.provider = argv[++i];
   }
   return out;
 }
 
-async function runCorpus(corpusPath, runs, outputPath) {
+function requiredEnvForProvider(provider) {
+  if (provider === "screenshotone") return "SCREENSHOTONE_ACCESS_KEY";
+  return "FORGEKIT_API_KEY";
+}
+
+async function runCorpus(corpusPath, runs, outputPath, provider) {
   const corpus = JSON.parse(readFileSync(corpusPath, "utf8"));
   const runsPerUrl = runs ?? corpus.defaults?.runsPerUrl ?? 1;
   const results = [];
@@ -98,7 +185,7 @@ async function runCorpus(corpusPath, runs, outputPath) {
   for (const entry of corpus.urls) {
     const urlRuns = [];
     for (let i = 0; i < runsPerUrl; i++) {
-      const result = await runOnce(entry.url);
+      const result = await runOnce(entry.url, { provider });
       urlRuns.push(result);
       if (result.ok) {
         console.log(`${entry.id} run ${i + 1}: ${result.totalMs}ms total`);
@@ -110,7 +197,7 @@ async function runCorpus(corpusPath, runs, outputPath) {
   }
 
   const summary = {
-    provider: "forgekit",
+    provider,
     corpus: corpusPath,
     runsPerUrl,
     measuredAt: new Date().toISOString(),
@@ -123,20 +210,22 @@ async function runCorpus(corpusPath, runs, outputPath) {
 
 async function main() {
   const args = parseArgs(process.argv);
+  const provider = args.provider;
 
   if (args.corpus) {
-    await runCorpus(args.corpus, args.runs, args.output);
+    await runCorpus(args.corpus, args.runs, args.output, provider);
     return;
   }
 
-  if (!process.env.FORGEKIT_API_KEY) {
-    console.error("Set FORGEKIT_API_KEY");
+  const envName = requiredEnvForProvider(provider);
+  if (!process.env[envName]) {
+    console.error(`Set ${envName}`);
     process.exit(1);
   }
 
   const results = [];
   for (let i = 0; i < args.runs; i++) {
-    const result = await runOnce(args.url);
+    const result = await runOnce(args.url, { provider });
     results.push(result);
     if (result.ok) {
       console.log(`run ${i + 1}: ${result.totalMs}ms total`);
@@ -147,7 +236,7 @@ async function main() {
 
   const okResults = results.filter((r) => r.ok);
   const summary = {
-    provider: "forgekit",
+    provider,
     url: args.url,
     runs: args.runs,
     success: okResults.length,
@@ -163,9 +252,6 @@ async function main() {
 
   if (okResults.length === 0) process.exit(1);
 }
-
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
 
 const isMain =
   process.argv[1] &&
