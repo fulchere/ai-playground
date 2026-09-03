@@ -231,7 +231,8 @@
       "mcp_support": false,
       "free_tier": true,
       "rate_limit_per_min": 60,
-      "sdk_languages": "REST"
+      "sdk_languages": "REST",
+      "api_response_ms": 3472
     },
     "strengths": [
       "Fast screenshot API",
@@ -243,12 +244,23 @@
       "No PDF/QR/OG bundle",
       "Limited agent integrations"
     ],
-    "lastVerified": "2026-09-01",
+    "lastVerified": "2026-09-03",
     "verdict": "ScreenshotOne is a focused screenshot vendor. ForgeKit adds PDF, OG, QR, link preview, and MCP in one platform.",
     "faqs": [],
     "benchmarkSnapshot": {
-      "status": "pending",
-      "provider": "screenshotone"
+      "status": "measured",
+      "provider": "screenshotone",
+      "corpusVersion": "v1",
+      "measuredAt": "2026-09-03",
+      "p50Ms": 3472,
+      "p95Ms": 3889,
+      "successRate": 1,
+      "sampleRuns": 30,
+      "sampleUrls": 10,
+      "runIds": [
+        "2026-W36"
+      ],
+      "methodologyUrl": "/benchmarks/methodology"
     }
   },
   {
