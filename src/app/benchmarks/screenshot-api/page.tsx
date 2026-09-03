@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPseoMetadata({
     title: "Screenshot API Latency Benchmark",
     description:
-      "ForgeKit CI-measured screenshot API P50/P95 latency on a frozen public URL corpus. Open-source harness, weekly promote, no synthetic jitter.",
+      "ForgeKit CI-measured screenshot API P50/P95 latency on a frozen 10-URL public corpus. Open-source harness, weekly promote, no synthetic jitter.",
     path: "/benchmarks/screenshot-api",
   });
 }
@@ -90,7 +90,7 @@ export default function ScreenshotApiBenchmarkHubPage() {
         { name: "Screenshot API", path: "/benchmarks/screenshot-api" },
       ]}
       title="Screenshot API latency benchmark"
-      tldr="ForgeKit publishes CI-measured P50 latency on a frozen public URL corpus. Cross-vendor rows stay pending until provider adapters ship — never synthetic jitter."
+      tldr="ForgeKit publishes CI-measured P50 latency on a frozen 10-URL public corpus. Cross-vendor rows stay pending until provider adapters ship — never synthetic jitter."
       schemaScript={jsonLdScript(schema)}
     >
       <section>

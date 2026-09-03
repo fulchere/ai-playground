@@ -27,5 +27,4 @@ npm run pseo:orphan-check
 ## Deferred
 
 - Competitor provider adapters → two-sided hub table
-- Corpus expansion to 10 URLs
 - Show HN / Dev.to distribution (ops)

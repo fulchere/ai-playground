@@ -35,9 +35,11 @@ export default function BenchmarkMethodologyPage() {
         <h2>Corpus</h2>
         <p>
           Measurements run against a versioned URL list in{" "}
-          <code className="font-mono text-sm">data/benchmark/urls-v1.json</code> — a mix of static,
-          text-heavy, and SPA pages. The corpus is rights-cleared public URLs only; we do not scrape
-          arbitrary customer sites for published benchmarks.
+          <code className="font-mono text-sm">data/benchmark/urls-v1.json</code> —{" "}
+          <strong>10</strong> rights-cleared public URLs mixing static, docs, marketing, and SPA
+          pages. The v1 corpus is frozen at this size; further URL changes require{" "}
+          <code className="font-mono text-sm">urls-v2.json</code>. We do not scrape arbitrary
+          customer sites for published benchmarks.
         </p>
       </section>
 

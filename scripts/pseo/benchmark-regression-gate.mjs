@@ -65,6 +65,27 @@ function checkRegression(currentP95, previousP95, threshold) {
   return { ok: true, currentP95, previousP95, delta, threshold };
 }
 
+function evaluateWeeklyRegression(current, previous, threshold) {
+  const currentUrlCount = current.corpus?.urlCount;
+  const previousUrlCount = previous.corpus?.urlCount;
+  if (
+    currentUrlCount != null &&
+    previousUrlCount != null &&
+    currentUrlCount !== previousUrlCount
+  ) {
+    return {
+      ok: true,
+      skipped: "corpus_changed",
+      currentUrlCount,
+      previousUrlCount,
+    };
+  }
+
+  const currentP95 = current.providers?.forgekit?.aggregate?.p95Ms;
+  const previousP95 = previous.providers?.forgekit?.aggregate?.p95Ms;
+  return checkRegression(currentP95, previousP95, threshold);
+}
+
 function main() {
   const args = parseArgs(process.argv);
 
@@ -92,7 +113,6 @@ function main() {
 
   const currentPath = resolve(ROOT, args.run);
   const current = JSON.parse(readFileSync(currentPath, "utf8"));
-  const currentP95 = current.providers?.forgekit?.aggregate?.p95Ms;
 
   const previousPath = findPreviousRunFile(args.run);
   if (!previousPath || !existsSync(previousPath)) {
@@ -101,8 +121,7 @@ function main() {
   }
 
   const previous = JSON.parse(readFileSync(previousPath, "utf8"));
-  const previousP95 = previous.providers?.forgekit?.aggregate?.p95Ms;
-  const result = checkRegression(currentP95, previousP95, args.threshold);
+  const result = evaluateWeeklyRegression(current, previous, args.threshold);
   console.log(JSON.stringify({ ...result, previousRun: previousPath }, null, 2));
   if (!result.ok) process.exit(1);
 }
@@ -115,4 +134,4 @@ if (isMain) {
   main();
 }
 
-export { checkRegression };
+export { checkRegression, evaluateWeeklyRegression };

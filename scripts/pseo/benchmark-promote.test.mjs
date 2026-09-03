@@ -8,7 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { execSync } from "node:child_process";
-import { checkRegression } from "./benchmark-regression-gate.mjs";
+import { checkRegression, evaluateWeeklyRegression } from "./benchmark-regression-gate.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "../..");
@@ -35,5 +35,19 @@ assert.equal(skip.skipped, "insufficient_history");
 
 const breach = checkRegression(5000, 3818, 0.15);
 assert.equal(breach.ok, false);
+
+const corpusSkip = evaluateWeeklyRegression(
+  {
+    corpus: { urlCount: 10 },
+    providers: { forgekit: { aggregate: { p95Ms: 5000 } } },
+  },
+  {
+    corpus: { urlCount: 3 },
+    providers: { forgekit: { aggregate: { p95Ms: 3818 } } },
+  },
+  0.15,
+);
+assert.equal(corpusSkip.skipped, "corpus_changed");
+assert.equal(corpusSkip.ok, true);
 
 console.log("benchmark-promote: OK");

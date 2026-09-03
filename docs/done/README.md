@@ -32,6 +32,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO benchmark zero-touch](./pseo-benchmark-zero-touch.md) | Auto-promote, weekly log GHA, sitemap resubmit, failure alerts (Sep 2026) |
 | [pSEO BenchmarkTable + JSON-LD](./pseo-benchmark-table-jsonld.md) | Live benchmark section + ForgeKit Dataset schema on comparisons (Sep 2026) |
 | [pSEO screenshot API benchmark hub](./pseo-benchmark-hub.md) | `/benchmarks/screenshot-api` authority page + methodology refresh (Sep 2026) |
+| [pSEO benchmark corpus v1](./pseo-benchmark-corpus-v1.md) | Expand frozen corpus 3 → 10 URLs; gate corpus_changed skip (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |

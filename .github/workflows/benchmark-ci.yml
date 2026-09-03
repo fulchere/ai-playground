@@ -44,6 +44,9 @@ jobs:
             const fs = require('fs');
             const c = JSON.parse(fs.readFileSync(process.env.CORPUS, 'utf8'));
             if (!c.urls?.length) throw new Error('empty corpus');
+            if (c.version === 'v1' && c.urls.length !== 10) {
+              throw new Error('urls-v1 corpus must have exactly 10 URLs, got ' + c.urls.length);
+            }
             for (const u of c.urls) {
               if (!u.id || !u.url) throw new Error('missing id/url: ' + JSON.stringify(u));
             }

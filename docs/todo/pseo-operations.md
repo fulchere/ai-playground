@@ -32,7 +32,7 @@
 - [x] `buildIncomingLinkMap()` counts footer + `CommercialDiscoveryLinks` paths
 - [x] `pickSiblings()` Jaccard + corpus-order ring (PDF/integration tail orphans)
 - [x] URL Inspection priority: `best_api`, `pdf`, `integration` in `PRIORITY_TEMPLATES`
-- [x] Benchmark jitter halted — **Phase 0** [pseo-benchmark-phase0.md](../done/pseo-benchmark-phase0.md); **Phase 1 CI** [pseo-benchmark-ci-phase1.md](../done/pseo-benchmark-ci-phase1.md); **zero-touch promote** [pseo-benchmark-zero-touch.md](../done/pseo-benchmark-zero-touch.md); **BenchmarkTable + Dataset JSON-LD** [pseo-benchmark-table-jsonld.md](../done/pseo-benchmark-table-jsonld.md)
+- [x] Benchmark jitter halted — **Phase 0** [pseo-benchmark-phase0.md](../done/pseo-benchmark-phase0.md); **Phase 1 CI** [pseo-benchmark-ci-phase1.md](../done/pseo-benchmark-ci-phase1.md); **zero-touch promote** [pseo-benchmark-zero-touch.md](../done/pseo-benchmark-zero-touch.md); **BenchmarkTable + Dataset JSON-LD** [pseo-benchmark-table-jsonld.md](../done/pseo-benchmark-table-jsonld.md); **corpus v1 (10 URLs)** [pseo-benchmark-corpus-v1.md](../done/pseo-benchmark-corpus-v1.md)
 - [x] Commercial discovery expansion — 10 comparisons + 10 best-api + 6 integrations on `/` + `/docs`
 - [x] Link density pass — cross-links, `EDITORIAL_LINKS.best_api`, integration sibling bumps
 - [x] `sameAs` scaffold — `organization-same-as.ts` wired to `JsonLd` (uncomment URLs when directories live)

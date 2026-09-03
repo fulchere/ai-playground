@@ -1,7 +1,7 @@
 {
   "version": "v1",
-  "frozenAt": "2026-09-02",
-  "description": "Rights-cleared public URLs for screenshot API latency benchmarking. SPA, static, and heavy-JS mix.",
+  "frozenAt": "2026-09-03",
+  "description": "Rights-cleared public URLs for screenshot API latency benchmarking. 10 URLs — static, docs, marketing, and SPA mix.",
   "defaults": {
     "viewport": { "width": 1280, "height": 720 },
     "waitMs": 2000,
@@ -26,6 +26,48 @@
       "id": "spa-github",
       "url": "https://github.com",
       "tags": ["spa", "heavy-js"],
+      "weight": 1.0
+    },
+    {
+      "id": "marketing-vercel",
+      "url": "https://vercel.com",
+      "tags": ["marketing", "nextjs"],
+      "weight": 1.0
+    },
+    {
+      "id": "docs-mdn",
+      "url": "https://developer.mozilla.org/en-US/",
+      "tags": ["docs", "text-heavy"],
+      "weight": 1.0
+    },
+    {
+      "id": "text-wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Web_browser",
+      "tags": ["text-heavy", "encyclopedia"],
+      "weight": 1.0
+    },
+    {
+      "id": "docs-nodejs",
+      "url": "https://nodejs.org/en",
+      "tags": ["docs", "static"],
+      "weight": 1.0
+    },
+    {
+      "id": "spa-react",
+      "url": "https://react.dev",
+      "tags": ["spa", "docs"],
+      "weight": 1.0
+    },
+    {
+      "id": "static-w3",
+      "url": "https://www.w3.org/",
+      "tags": ["static", "standards"],
+      "weight": 1.0
+    },
+    {
+      "id": "marketing-stripe",
+      "url": "https://stripe.com",
+      "tags": ["marketing", "heavy-js"],
       "weight": 1.0
     }
   ],
