@@ -214,6 +214,14 @@ async function callTool(
       });
       return JSON.stringify(await res.json(), null, 2);
     }
+    case "forgekit_evidence_pack": {
+      const res = await fetch(`${APP_URL}/api/v1/evidence-packs`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args),
+      });
+      return JSON.stringify(await res.json(), null, 2);
+    }
     case "forgekit_ship_pack": {
       const res = await fetch(`${APP_URL}/api/v1/ship-pack`, {
         method: "POST",

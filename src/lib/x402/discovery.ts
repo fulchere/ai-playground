@@ -152,6 +152,36 @@ const DISCOVERY: Partial<
       },
     },
   },
+  evidencePack: {
+    POST: {
+      bodyType: "json",
+      input: {
+        url: "https://example.com",
+        pack_type: "standard",
+        retention_days: 30,
+      },
+      inputSchema: {
+        type: "object",
+        properties: {
+          url: { type: "string" },
+          pack_type: { type: "string" },
+          retention_days: { type: "number" },
+          full_page: { type: "boolean" },
+        },
+        required: ["url"],
+      },
+      output: {
+        example: {
+          id: "aep_01H",
+          status: "pending",
+          poll: "/api/v1/evidence-packs/aep_01H",
+          credits_charged: 10,
+          disclaimer:
+            "Tamper-evident capture package. Not a legal opinion, affidavit, or guarantee of admissibility.",
+        },
+      },
+    },
+  },
   shipPack: {
     POST: {
       bodyType: "json",

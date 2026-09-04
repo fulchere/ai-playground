@@ -11,7 +11,8 @@ export type OperationType =
   | "shipBundlePremium"
   | "moneyAllocate"
   | "businessDays"
-  | "qrDecode";
+  | "qrDecode"
+  | "evidencePack";
 
 export type AccountType = "free" | "paid";
 
@@ -32,6 +33,7 @@ export const CREDIT_WEIGHTS: Record<OperationType, number> = {
   shipBundlePremium: 2.5,
   screenshot: 1.0,
   pdf: 2.5,
+  evidencePack: 10,
 };
 
 export const SIGNUP_CREDITS = 1_000;

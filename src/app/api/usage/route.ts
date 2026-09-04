@@ -20,6 +20,7 @@ const VALID_OPERATIONS: OperationType[] = [
   "moneyAllocate",
   "businessDays",
   "qrDecode",
+  "evidencePack",
 ];
 
 /**

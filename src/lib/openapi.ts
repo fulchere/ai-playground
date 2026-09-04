@@ -129,6 +129,37 @@ export const OPENAPI_SPEC = {
         },
       },
     },
+    "/evidence-packs": {
+      post: {
+        summary: "Create tamper-evident Evidence Pack (async)",
+        description: `Tamper-evident URL capture with hashes + RFC 3161 timestamp. Not an affidavit. x402 ${X402_PRICES.evidencePack} or 10 API credits.`,
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["url"],
+                properties: {
+                  url: { type: "string", format: "uri" },
+                  pack_type: { type: "string", enum: ["standard", "map"] },
+                  retention_days: {
+                    type: "integer",
+                    enum: [7, 30, 90, 365, 2555],
+                  },
+                  full_page: { type: "boolean" },
+                  webhook_url: { type: "string", format: "uri" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          "202": { description: "Pack accepted" },
+          "402": { description: "Payment required (x402)" },
+          "429": { description: "Quota exceeded" },
+        },
+      },
+    },
     "/og": {
       get: {
         summary: "Generate OG image",

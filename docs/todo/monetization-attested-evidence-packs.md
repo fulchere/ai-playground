@@ -1,7 +1,8 @@
 # Monetization — Attested Evidence Packs (Priority #1 / 10)
 
 **Priority:** **#1 / 10** (new revenue portfolio, Sep 2026) — Top 3 build-first  
-**Status:** **Implementation-ready** (reviewed 2026-09-04) — research + codebase map + business/tech stress-test complete  
+**Status:** **Days 0–30 foundations shipped** (2026-09-04) — see [pseo-attested-evidence-packs-mvp.md](../done/pseo-attested-evidence-packs-mvp.md).  
+**Ops:** Migration `20260904120000_evidence_packs.sql` **applied** to remote DB (2026-09-04). Next: generate Ed25519 keys (§ Keys below), live smoke, then Days 31–60.  
 **Product working name:** Attested Evidence Packs (AEP)  
 **One-liner:** API that returns tamper-evident capture packages (screenshot + PDF + HTML + signed/timestamped manifest) for MAP OEM backends, ForgeKit upsell, and brand-ops tooling — **not** a court-admissibility product.  
 **Related:** [passive-income-runner-ups-playbook.md](../playbooks/passive-income-runner-ups-playbook.md) §6 · [monetization-agent-ship-verification.md](./monetization-agent-ship-verification.md) · [MAP + Listing Sentry (#5)](./monetization-map-listing-sentry.md) · [Attested Agent Receipt (#10)](./monetization-attested-agent-receipt.md)
@@ -43,9 +44,10 @@ Stress-tested against online best practices + ForgeKit codebase. Decisions:
 6. [GTM & design partners (revised)](#6-gtm--design-partners-revised)
 7. [Risks & ToS](#7-risks--tos)
 8. [30 / 60 / 90 day implementation plan](#8-30--60--90-day-implementation-plan)
-9. [Kill criteria](#9-kill-criteria)
-10. [Competitor anchors (condensed)](#10-competitor-anchors-condensed)
-11. [Source index](#11-source-index)
+9. [Keys — how to acquire](#keys--how-to-acquire)
+10. [Kill criteria](#9-kill-criteria)
+11. [Competitor anchors (condensed)](#10-competitor-anchors-condensed)
+12. [Source index](#11-source-index)
 
 ---
 
@@ -296,16 +298,16 @@ Async: `202` + `{ id, status, poll }` matching existing job pattern, or sync wai
 
 ### 5.1 MVP (ship)
 
-- [ ] Pack schema v1 + ZIP layout above
-- [ ] Capture reuse + HTML + headers (+ TLS best-effort)
-- [ ] Full SHA-256 per artifact + `pack_root_sha256`
-- [ ] Ed25519 sign + JWKS publish
-- [ ] RFC 3161 primary + OTS secondary; fail closed on RFC 3161
-- [ ] Certificate PDF (disclaimer-heavy) + QR
-- [ ] Public `/verify/{id}` + VERIFY.md offline path
-- [ ] Credits `evidencePack` = 10 + OpenAPI/catalog/docs
-- [ ] SSRF, timeouts, size caps, robots-respect mode
-- [ ] Banned-phrase check for "court-admissible" / "affidavit" in AEP UI
+- [x] Pack schema v1 + ZIP layout above
+- [x] Capture reuse + HTML + headers (+ TLS best-effort)
+- [x] Full SHA-256 per artifact + `pack_root_sha256`
+- [x] Ed25519 sign + JWKS publish
+- [x] RFC 3161 primary + OTS secondary; fail closed on RFC 3161
+- [x] Certificate PDF (disclaimer-heavy) + QR path via verify URL
+- [x] Public `/verify/{id}` + VERIFY.md offline path
+- [x] Credits `evidencePack` = 10 + OpenAPI/catalog/docs
+- [x] SSRF, timeouts, size caps, robots-respect mode (via Browserless flags)
+- [x] Banned-phrase check for "court-admissible" / "affidavit" in AEP copy helper
 
 ### 5.2 Explicit non-goals (MVP)
 
@@ -399,36 +401,46 @@ Async: `202` + `{ id, status, poll }` matching existing job pattern, or sync wai
 
 **Engineering**
 
-- [ ] Spike: HTML + headers (+ TLS) from Browserless/CDP; document fallback
-- [ ] Migration: `evidence_packs`, `evidence_artifacts`, `evidence_custody_events`
-- [ ] Module: hash → JCS manifest → Ed25519 → RFC 3161 → OTS
-- [ ] JWKS at `/.well-known/forgekit-evidence-keys.json`
-- [ ] `POST/GET /api/v1/evidence-packs` + archive.zip + certificate.pdf
-- [ ] Public `/verify/{id}`
-- [ ] Wire `evidencePack` = 10 credits across pricing, x402, catalog, OpenAPI, docs playground
-- [ ] Private R2 prefix + retention_days 30/90
-- [ ] Hardening: SSRF, timeouts, size caps
-- [ ] Copy lint: ban "court-admissible", "affidavit", "court-ready" on AEP routes/pages
+- [x] Spike: HTML + headers (+ TLS) from Browserless/CDP; document fallback
+- [x] Migration: `evidence_packs`, `evidence_artifacts`, `evidence_custody_events`
+- [x] Module: hash → JCS manifest → Ed25519 → RFC 3161 → OTS
+- [x] JWKS at `/.well-known/forgekit-evidence-keys.json`
+- [x] `POST/GET /api/v1/evidence-packs` + archive.zip + certificate.pdf
+- [x] Public `/verify/{id}`
+- [x] Wire `evidencePack` = 10 credits across pricing, x402, catalog, OpenAPI, docs playground
+- [x] Private R2 prefix + retention_days 30/90 (memory fallback when R2 unset)
+- [x] Hardening: SSRF, timeouts, size caps
+- [x] Copy lint: ban phrases via `assertAepCopySafe`
 
 **Acceptance**
 
-- Public URL → pack P50 &lt; 60s on simple static pages
-- Full SHA-256 recompute matches manifest; `pack_root` verifies
-- `openssl ts -verify` (or documented) succeeds
-- Signature verifies with published key
-- Verify page FAILs if any artifact byte flipped
-- Failed TSA ⇒ failed pack (no silent unattested success)
-- Zero banned phrases in AEP UI
+- [x] Unit tests for hash / JCS / sign / TSA DER / ZIP / banned copy (`npm run evidence:test`)
+- [ ] Public URL → pack P50 &lt; 60s on simple pages (needs Browserless + keys + live smoke)
+- [ ] Full SHA-256 recompute matches manifest; `pack_root` verifies (live)
+- [ ] `openssl ts -verify` (or documented) succeeds against DigiCert response (live)
+- [ ] Signature verifies with published JWKS (live)
+- [ ] Verify page FAILs if any artifact byte flipped (live)
+- [x] Failed TSA ⇒ failed pack (no silent unattested success) — enforced in `process.ts`
+- [x] Zero banned phrases in AEP UI helper
+
+### Keys & env (required before prod smoke)
+
+See **[§ Keys — how to acquire](#keys--how-to-acquire)** below, or the standalone ops doc: [`docs/ops/evidence-keys.md`](../ops/evidence-keys.md). Short version:
+
+1. Generate Ed25519 yourself (not purchased): `node scripts/evidence/generate-ed25519-keys.mjs`
+2. Set `EVIDENCE_ED25519_KEY_ID` + `EVIDENCE_ED25519_PRIVATE_KEY` in `.env.local` and Vercel
+3. RFC 3161 DigiCert TSA is **free / no signup**: `http://timestamp.digicert.com`
 
 ### Days 31–60 — Partners & packaging
 
-- [ ] Certificate PDF polish (QR, MAP fields when `pack_type=map`)
-- [ ] Retention 365 + tombstone policy
+- [ ] Certificate PDF polish (embedded QR image, MAP fields when `pack_type=map`)
+- [ ] Retention 365 + tombstone rows on expiry
 - [ ] Dashboard: list / download ZIP / open verify
-- [ ] MCP `forgekit_evidence_pack` (+ optional x402)
-- [ ] Docs + Postman + VERIFY.md offline path
+- [x] MCP `forgekit_evidence_pack` (shipped in Days 0–30; optional x402-on-MCP still open)
+- [ ] Docs playground entry + Postman collection
 - [ ] Recruit ≥3 design partners from revised list; weekly feedback
 - [ ] In-app upsell experiment on screenshot success UI
+- [ ] Live smoke pack on `https://example.com` after keys in prod
 
 **Acceptance**
 
@@ -454,6 +466,93 @@ Async: `202` + `{ id, status, poll }` matching existing job pattern, or sync wai
 - Third party verifies a ZIP offline successfully
 - Decision memo: WACZ Q4 vs defer; QTSP defer
 - Move GA checklist items to `docs/done/` when shipped
+
+---
+
+## Keys — how to acquire
+
+> **Standalone copy:** [`docs/ops/evidence-keys.md`](../ops/evidence-keys.md)
+
+Evidence packs use **two different crypto layers**. Only one requires you to create secrets.
+
+### A. Ed25519 signing keys (ForgeKit-owned — you generate these)
+
+These are **not** bought from DigiCert/Let’s Encrypt. You generate a keypair once and keep the private key secret. The public key is published at `/.well-known/forgekit-evidence-keys.json`.
+
+| Env var | Purpose |
+|---------|---------|
+| `EVIDENCE_ED25519_KEY_ID` | Stable key id in manifests (e.g. `fk-evidence-2026-09`) |
+| `EVIDENCE_ED25519_PRIVATE_KEY` | PKCS#8 PEM private key (JSON-stringified or multiline secret) |
+
+**Generate (recommended):**
+
+```bash
+node scripts/evidence/generate-ed25519-keys.mjs
+```
+
+**Or with OpenSSL:**
+
+```bash
+# Private key (PKCS#8 PEM)
+openssl genpkey -algorithm Ed25519 -out evidence-ed25519-private.pem
+
+# Public key (optional backup; runtime derives JWKS from private)
+openssl pkey -in evidence-ed25519-private.pem -pubout -out evidence-ed25519-public.pem
+```
+
+Then in `.env.local` / Vercel:
+
+```bash
+EVIDENCE_ED25519_KEY_ID=fk-evidence-2026-09
+# Use the generator's JSON.stringify output, or paste PEM with literal \n in Vercel
+EVIDENCE_ED25519_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+**References**
+
+- Node `crypto.generateKeyPairSync('ed25519')` — [Node.js crypto docs](https://nodejs.org/api/crypto.html#cryptogeneratekeypairsynctype-options)
+- OpenSSL Ed25519 — [OpenSSL genpkey](https://docs.openssl.org/master/man1/openssl-genpkey/)
+- Ed25519 overview — [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032)
+
+**Rotation:** Generate a new key id, deploy, keep old public keys in JWKS history (Phase 2). Never reuse ephemeral/dev keys in prod.
+
+### B. RFC 3161 timestamp authority (DigiCert — free, no API key)
+
+ForgeKit timestamps `pack_root_sha256` at DigiCert’s **public** TSA. No account, no API key, no purchase for the free code-signing endpoint.
+
+| Env var | Default | Notes |
+|---------|---------|-------|
+| *(none required)* | `http://timestamp.digicert.com` | Built into `src/lib/evidence/tsa.ts` |
+| `EVIDENCE_TSA_URL` | optional override | Primary TSA URL |
+| `EVIDENCE_TSA_FAILOVER_URL` | optional | Second TSA if primary fails |
+| `EVIDENCE_TSA_MOCK` | tests only | Never set in prod |
+
+**Links**
+
+- DigiCert RFC 3161 TSA overview: https://knowledge.digicert.com/general-information/rfc3161-compliant-time-stamp-authority-server  
+- Endpoint used: `http://timestamp.digicert.com`  
+- Troubleshooting: https://knowledge.digicert.com/solution/troubleshooting-timestamping-problems  
+
+**Caveat (from plan review):** This is DigiCert’s **code-signing** TSA (rate-limited, no evidence SLA). Fine for MVP; paid/QTSP TSAs are Enterprise-later.
+
+Optional free failover examples (eval only): [FreeTSA](https://www.freetsa.org/) · Sectigo/Certum public TSAs (see DigiCert alternatives roundups).
+
+### C. OpenTimestamps (secondary — optional)
+
+No key. Best-effort pending envelope today. Optional calendar:
+
+- `EVIDENCE_OTS_CALENDAR_URL` — POST digest to a calendar  
+- `EVIDENCE_OTS_DISABLE=1` — skip OTS entirely  
+- Protocol background: https://opentimestamps.org/
+
+### Checklist after keys
+
+1. [x] DB migration applied (`evidence_packs` tables)
+2. [ ] Generate Ed25519 → set local + Vercel env
+3. [ ] Redeploy / restart `next dev`
+4. [ ] Confirm `GET /.well-known/forgekit-evidence-keys.json` returns `kid` matching `EVIDENCE_ED25519_KEY_ID`
+5. [ ] `POST /api/v1/evidence-packs` with `{ "url": "https://example.com" }`
+6. [ ] Open `/verify/{id}` when status is `completed`
 
 ---
 
@@ -510,14 +609,16 @@ Full historical matrix retained in git history of this file's first revision (20
 
 ## Implementation start checklist (Day 0)
 
-1. Confirm Browserless prod credentials + R2 private prefix strategy  
-2. Choose ZIP lib (`fflate` preferred for edge size)  
-3. Spike HTML/headers capture path (≤2 days)  
-4. Spike DigiCert TSA round-trip + `openssl ts -verify`  
-5. Draft migration SQL for evidence tables  
-6. Add `evidencePack: 10` to `CREDIT_WEIGHTS` behind feature flag  
-7. Legal: counsel reviews disclaimer + banned phrases before public `/evidence`
+1. [x] Confirm Browserless + R2 available for captures  
+2. [x] Choose ZIP lib (`fflate`)  
+3. [x] HTML/headers/TLS capture path  
+4. [x] DigiCert TSA client (live verify still pending smoke)  
+5. [x] Migration SQL + **applied** remote (`npm run db:push` 2026-09-04)  
+6. [x] `evidencePack: 10` in `CREDIT_WEIGHTS` + x402/catalog/OpenAPI/MCP  
+7. [ ] Generate Ed25519 keys → `.env.local` + Vercel (`npm run evidence:gen-keys`)  
+8. [ ] Live smoke pack + JWKS check  
+9. [ ] Legal: counsel reviews disclaimer before public `/evidence` SEO page  
 
 ---
 
-*Reviewed 2026-09-04 against codebase + online best practices + business stress-test. Ready to implement MVP per §8 Days 0–30.*
+*Days 0–30 foundations shipped 2026-09-04. Keys + live smoke are the next human/ops steps; then Days 31–60.*

@@ -34,6 +34,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO screenshot API benchmark hub](./pseo-benchmark-hub.md) | `/benchmarks/screenshot-api` authority page + methodology refresh (Sep 2026) |
 | [pSEO benchmark corpus v1](./pseo-benchmark-corpus-v1.md) | Expand frozen corpus 3 → 10 URLs; gate corpus_changed skip (Sep 2026) |
 | [pSEO ScreenshotOne benchmark adapter](./pseo-benchmark-screenshotone-adapter.md) | Live ScreenshotOne latency + promote to competitors.json (Sep 2026) |
+| [Attested Evidence Packs MVP](./pseo-attested-evidence-packs-mvp.md) | Days 0–30: evidence API, RFC 3161, verify page, MCP (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |

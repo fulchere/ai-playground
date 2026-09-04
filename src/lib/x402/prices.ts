@@ -22,4 +22,5 @@ export const X402_PRICES = {
   moneyAllocate: priceFor("moneyAllocate"),
   businessDays: priceFor("businessDays"),
   qrDecode: priceFor("qrDecode"),
+  evidencePack: priceFor("evidencePack"),
 } as const;

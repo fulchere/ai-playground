@@ -146,6 +146,33 @@ export const MCP_TOOLS: McpTool[] = [
     },
   },
   {
+    name: "forgekit_evidence_pack",
+    aliases: ["evidence_pack", "capture_evidence"],
+    description:
+      "Create a tamper-evident Evidence Pack for a public URL (screenshot + PDF + HTML + " +
+      "signed/timestamped manifest). NOT an affidavit or court filing. " +
+      "Output: { id, status, poll, verify path }. Costs 10 credits.",
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: { type: "string", format: "uri", description: "Public HTTPS URL to capture" },
+        pack_type: {
+          type: "string",
+          enum: ["standard", "map"],
+          default: "standard",
+        },
+        retention_days: {
+          type: "number",
+          enum: [7, 30, 90, 365],
+          default: 30,
+        },
+        full_page: { type: "boolean", default: true },
+      },
+      required: ["url"],
+    },
+  },
+  {
     name: "forgekit_ship_pack",
     aliases: ["ship_pack"],
     description:
