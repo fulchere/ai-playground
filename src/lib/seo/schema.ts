@@ -206,6 +206,11 @@ export function apiReferenceSchema() {
   };
 }
 
+/** Google Dataset Search requires description between 50 and 5000 characters. */
+export function benchmarkDatasetDescription(corpusVersion: string): string {
+  return `Screenshot API latency benchmark measuring P50 and P95 end-to-end response times on frozen corpus ${corpusVersion}.`;
+}
+
 export function benchmarkDatasetSchema(input: {
   name: string;
   description: string;
@@ -224,11 +229,18 @@ export function benchmarkDatasetSchema(input: {
     unitText: string;
   }>;
 }) {
+  const { description } = input;
+  if (description.length < 50 || description.length > 5000) {
+    throw new Error(
+      `Dataset description must be 50–5000 characters (got ${description.length})`,
+    );
+  }
+
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: input.name,
-    description: input.description,
+    description,
     url: `${APP_URL}${input.path}`,
     dateModified: input.dateModified,
     creator: { "@type": "Organization", name: "ForgeKit" },

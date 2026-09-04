@@ -7,6 +7,7 @@ import {
   webPage,
   jsonLdScript,
   benchmarkDatasetSchema,
+  benchmarkDatasetDescription,
 } from "@/lib/seo/schema";
 import { getForgekitBenchmarkSnapshot } from "@/lib/pseo/templates";
 
@@ -61,7 +62,7 @@ export default function ScreenshotApiBenchmarkHubPage() {
     schema.push(
       benchmarkDatasetSchema({
         name: "ForgeKit Screenshot API Latency Benchmark",
-        description: `P50/P95 latency on frozen corpus ${snap.corpusVersion ?? "v1"}`,
+        description: benchmarkDatasetDescription(snap.corpusVersion ?? "v1"),
         path: "/benchmarks/screenshot-api",
         dateModified: snap.measuredAt!,
         corpusVersion: snap.corpusVersion ?? "v1",

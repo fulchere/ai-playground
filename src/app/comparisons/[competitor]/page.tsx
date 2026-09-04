@@ -6,7 +6,13 @@ import { LiveApiDemoLazy as LiveApiDemo } from "@/components/seo/LiveApiDemoLazy
 import { ComparisonCta } from "@/components/pseo/ComparisonCta";
 import { BenchmarkTable } from "@/components/pseo/BenchmarkTable";
 import { buildPseoMetadata } from "@/lib/pseo/metadata";
-import { comparisonPage, faqPage, jsonLdScript, benchmarkDatasetSchema } from "@/lib/seo/schema";
+import {
+  comparisonPage,
+  faqPage,
+  jsonLdScript,
+  benchmarkDatasetSchema,
+  benchmarkDatasetDescription,
+} from "@/lib/seo/schema";
 import { getCompetitor, getCompetitors, THREE_WAY_COMPARISONS } from "@/lib/pseo/data";
 import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getComparisonLinks } from "@/lib/pseo/links";
@@ -294,7 +300,7 @@ export default async function ComparisonPage({ params }: Props) {
     schema.push(
       benchmarkDatasetSchema({
         name: `${competitor.name} vs ForgeKit Screenshot API Benchmark`,
-        description: `P50/P95 latency on frozen corpus ${fkSnap.corpusVersion ?? "v1"}`,
+        description: benchmarkDatasetDescription(fkSnap.corpusVersion ?? "v1"),
         path: `/comparisons/${param}`,
         dateModified: competitorMeasured
           ? (competitorSnap?.measuredAt ?? fkSnap.measuredAt)
