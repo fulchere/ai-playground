@@ -3,7 +3,8 @@ import { getEvidencePack } from "@/lib/evidence/store";
 import { verifyPackRootSignature } from "@/lib/evidence/keys";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+/** Runtime DB lookup — incompatible with cacheComponents + `dynamic = "force-dynamic"`. */
+export const instant = false;
 
 type Props = { params: Promise<{ id: string }> };
 
