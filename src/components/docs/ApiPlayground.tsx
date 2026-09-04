@@ -188,7 +188,7 @@ export function ApiPlayground({
   };
 
   return (
-    <div className="tool-workspace p-6">
+    <div className="tool-workspace min-h-[28rem] p-6">
       {title ? <h3 className="font-semibold">{title}</h3> : null}
       <div className="mt-4 space-y-4">
         {!allowAnonymous && (
