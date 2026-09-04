@@ -55,19 +55,25 @@ else
   FAIL=$((FAIL + 1))
 fi
 
-INDEXED=$(echo "$VALIDATE" | jq -r '.bazaarExtension.index // empty' 2>/dev/null || true)
-if [[ -n "$INDEXED" && "$INDEXED" != "null" ]]; then
-  echo "  bazaar index … OK ($INDEXED)"
+# CDP validate often leaves bazaarExtension.index null even when listed in discovery.
+# Prefer merchant catalog + search as the real indexing signal.
+PAY_TO_ADDR="${X402_PAY_TO_ADDRESS:-0xE0E1a153f1A6196c101e286975E2a00E67E6ad0f}"
+
+MERCHANT=$(curl -sf "https://api.cdp.coinbase.com/platform/v2/x402/discovery/merchant?payTo=${PAY_TO_ADDR}&limit=20" 2>/dev/null || echo '{}')
+MERCHANT_COUNT=$(echo "$MERCHANT" | jq -r '.pagination.total // (.resources|length) // 0' 2>/dev/null || echo 0)
+if [[ "$MERCHANT_COUNT" =~ ^[1-9][0-9]*$ ]]; then
+  echo "  bazaar merchant catalog … OK ($MERCHANT_COUNT resources)"
+  echo "$MERCHANT" | jq -r '.resources[].resource' 2>/dev/null | sed 's/^/    - /'
   PASS=$((PASS + 1))
 else
-  echo "  bazaar index … pending (run npm run discovery:settle-bazaar after CDP keys in prod)"
+  echo "  bazaar merchant catalog … pending (settle via CDP: npm run discovery:settle-bazaar)"
   FAIL=$((FAIL + 1))
 fi
 
 echo ""
 echo "Discovery search"
 check "CDP discovery lists ForgeKit" \
-  "curl -sf 'https://api.cdp.coinbase.com/platform/v2/x402/discovery/search?query=forgekit&limit=3' | jq '.resources | length'" \
+  "curl -sf 'https://api.cdp.coinbase.com/platform/v2/x402/discovery/search?query=ForgeKit&limit=5' | jq '.resources | length'" \
   "^[1-9]"
 
 echo ""

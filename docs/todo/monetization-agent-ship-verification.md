@@ -78,12 +78,12 @@ Code is merged locally; these steps are **on you** before the Day 30/60/90 clock
 
 ### P0 — Unblock discovery (do first)
 
-- [ ] Add `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` to **Vercel prod** (local `.env.local` has keys; prod CDP validate works but `index` still null)
-- [ ] Confirm `X402_FACILITATOR_URL` is **unset** in prod (CDP facilitator auto-selected when CDP keys present)
+- [x] Add `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` to **Vercel prod** (present; `X402_FACILITATOR_URL` unset)
+- [x] Confirm `X402_FACILITATOR_URL` is **unset** in prod (CDP facilitator auto-selected when CDP keys present)
 - [x] Add `CDP_WALLET_SECRET` to local `.env.local` (present)
-- [ ] Fund CDP payer wallet with ~$0.50 USDC on Base — **`0x0dE60910cc9c2f0C30dbC45307ea88aBD999b871`** (settlement script failed at first route with 402)
-- [ ] Run prod settlements: `FORGEKIT_URL=https://useforgekit.dev npm run discovery:settle-bazaar` — attempted 2026-09-02, blocked on unfunded wallet
-- [ ] Verify Bazaar indexing: `npm run discovery:verify-bazaar` — 402 challenges OK; `bazaarExtension` metadata OK; **`index: null`**, CDP discovery search returns 0 listings (needs settlement)
+- [x] Fund CDP payer wallet with ~$0.50 USDC on Base — **`0x0dE60910cc9c2f0C30dbC45307ea88aBD999b871`** (funded 2026-09-04)
+- [x] Run prod settlements: `FORGEKIT_URL=https://useforgekit.dev npm run discovery:settle-bazaar` — all 11 routes paid 2026-09-04
+- [x] Verify Bazaar indexing: `npm run discovery:verify-bazaar` — **pass** (QR active in merchant catalog + discovery search; `index.active`)
 - [x] MCP Registry — **already live** since 2026-08-27 (`registry.modelcontextprotocol.io` returns `dev.useforgekit/forgekit`). Republish after deploy to bump version/icons to 1.2.0.
 - [ ] Smoke-test x402 MCP paid tools (`forgekit_ship_pack` / `forgekit_ship_verify`) with `_meta["x402/payment"]` — blocked until prod deploy (new MCP/x402 code not live)
 - [x] Re-scan ForgeKit on [isitagentready.com](https://isitagentready.com/useforgekit.dev) — **Level 5 Agent-Native (80/100)** on 2026-09-02. Only gap: DNS-AID records (3/4 Discoverability).
@@ -97,7 +97,7 @@ Code is merged locally; these steps are **on you** before the Day 30/60/90 clock
 
 ### P1 — Start the metrics clock
 
-- [ ] Record **Day 0** date when Bazaar + MCP Registry are both live — Registry live since 2026-08-27; Bazaar index still pending
+- [ ] Record **Day 0** date when Bazaar + MCP Registry are both live — Registry live since 2026-08-27; **Bazaar QR indexed 2026-09-04** (additional routes may still lag)
 - [ ] Day 30 ops gate — [ship-verify-implementation-plan.md](../ops/ship-verify-implementation-plan.md)
 - [ ] Enable Vercel **AI Bots** managed ruleset (one-click; complements server-side crawler logging)
 
@@ -124,8 +124,8 @@ Code is merged locally; these steps are **on you** before the Day 30/60/90 clock
 
 - [x] Bazaar `inputSchema` / `outputSchema` enriched in `src/lib/x402/discovery.ts`
 - [x] Settle script extended to all 11 routes (`scripts/discovery/settle-cdp-bazaar.mts`)
-- [ ] CDP facilitator keys in Vercel prod — **you**
-- [ ] CDP settlements + `bazaarExtension.found` — **you**
+- [x] CDP facilitator keys in Vercel prod — confirmed 2026-09-04
+- [x] CDP settlements + `bazaarExtension` / merchant catalog — QR live 2026-09-04; settle script covers 11 routes
 - [ ] MCP Registry DNS TXT + publish — **you**
 
 ### P1 — Positioning & packaging

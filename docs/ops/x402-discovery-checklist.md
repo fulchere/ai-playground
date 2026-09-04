@@ -2,7 +2,7 @@
 
 Verified Aug 2026 via [x402 Bazaar research](615b8f54-b38a-4d35-bafa-ddb883ae1784).
 
-**Live status:** ForgeKit returns valid x402 402s with Bazaar metadata. **Not yet indexed** (`index: null` on CDP validate) until CDP facilitator settlements run.
+**Live status:** ForgeKit returns valid x402 402s with Bazaar metadata. **QR indexed on CDP Bazaar** (2026-09-04: `index.active`, merchant catalog + discovery search). Other settled routes may still lag in the catalog.
 
 **Code fix (2026-08-29):** `withPaidRoute` now registers the real path (not `*`) so CDP validate passes `bazaar.routeTemplate.matches_resource`.
 
@@ -13,9 +13,9 @@ Verified Aug 2026 via [x402 Bazaar research](615b8f54-b38a-4d35-bafa-ddb883ae178
 | Item | Status |
 |------|--------|
 | `npm i @x402/extensions@^2.23.0` (match `@x402/core` version) | [x] |
-| `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` in Vercel prod | [ ] |
-| `CDP_WALLET_SECRET` in local `.env.local` (buyer script only) | [ ] |
-| `X402_FACILITATOR_URL` **unset** in prod (PayAI does NOT index to CDP Bazaar) | [ ] verify |
+| `CDP_API_KEY_ID` + `CDP_API_KEY_SECRET` in Vercel prod | [x] |
+| `CDP_WALLET_SECRET` in local `.env.local` (buyer script only) | [x] |
+| `X402_FACILITATOR_URL` **unset** in prod (PayAI does NOT index to CDP Bazaar) | [x] verified 2026-09-04 |
 | `X402_PAY_TO_ADDRESS` + `X402_NETWORK=eip155:8453` | ✅ set |
 
 ---

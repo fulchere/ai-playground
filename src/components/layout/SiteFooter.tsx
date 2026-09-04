@@ -45,7 +45,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="mx-auto mt-8 max-w-6xl px-4 text-xs text-muted sm:px-6">
-        © 2026 ForgeKit. All rights reserved.
+        <p>© 2026 ForgeKit. All rights reserved.</p>
+        <p className="mt-1">San Francisco, CA</p>
       </div>
     </footer>
   );

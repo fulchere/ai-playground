@@ -9,7 +9,7 @@ Phase 1 engineering and directory cascade are **done**. Only ops blockers below 
 
 | Item | Runbook | Status |
 |------|---------|--------|
-| CDP Bazaar settlements (QR + OG) | [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) | [ ] |
+| CDP Bazaar settlements (QR + OG) | [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) | [x] QR indexed 2026-09-04; verify-bazaar green |
 | Vercel Web Analytics enabled | Project settings | [ ] |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` on prod (markdown L4 gate) | [markdown-for-agents.md](../done/markdown-for-agents.md) | [ ] |
 

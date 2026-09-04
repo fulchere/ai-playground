@@ -7,6 +7,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 });
 
 const nextConfig: NextConfig = {
+  // @x402/next dynamically imports @x402/extensions/bazaar with webpackIgnore;
+  // keep it external so Vercel serverless can resolve it at runtime.
+  serverExternalPackages: ["@x402/extensions"],
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75],
