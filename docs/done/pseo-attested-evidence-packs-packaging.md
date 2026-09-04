@@ -19,7 +19,7 @@
 
 - `npm run evidence:test`
 - Prod JWKS live (`kid=fk-evidence-2026-09`)
-- Full live pack smoke: re-run after deploy of NTP + packaging (`npm run evidence:smoke`)
+- Full live pack smoke: **PASS** on useforgekit.dev (2026-09-04) after hosted Browserless + Ed25519 keys
 
 ## Still open (GTM / Days 61–90)
 

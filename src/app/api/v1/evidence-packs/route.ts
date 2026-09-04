@@ -2,11 +2,20 @@ import { errors } from "@/lib/api/errors";
 import { withApiAuth } from "@/lib/api/middleware";
 import { recordUsage } from "@/lib/api/usage";
 import { AEP_CREDIT_WEIGHT, AEP_DISCLAIMER } from "@/lib/evidence/constants";
+import {
+  getEvidenceEntitlement,
+  isEntitlementBillable,
+  tryConsumeEvidenceAllowance,
+} from "@/lib/evidence/entitlements";
 import { createEvidencePackJob } from "@/lib/evidence/process";
 import { evidencePackCreateSchema } from "@/lib/evidence/schema";
 import { listEvidencePacksForUser } from "@/lib/evidence/store";
 import type { EvidencePackStatus } from "@/lib/evidence/types";
 import { assertSafeUrl } from "@/lib/ssrf";
+import {
+  createServiceClient,
+  isSupabaseServiceConfigured,
+} from "@/lib/supabase/service";
 import { watermarkMeta } from "@/lib/watermark";
 import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
@@ -107,7 +116,35 @@ export const POST = withPaidRoute(
       return errors.badRequest(e instanceof Error ? e.message : "Invalid URL");
     }
 
-    if (!x402Paid) {
+    let creditsCharged = AEP_CREDIT_WEIGHT;
+    let included = false;
+    let retentionDays = parsed.data.retention_days;
+
+    if (!x402Paid && auth.userId) {
+      const consumed = await tryConsumeEvidenceAllowance(auth.userId);
+      if (consumed.included) {
+        included = true;
+        creditsCharged = 0;
+        if (retentionDays === undefined) {
+          retentionDays = consumed.entitlement.defaultRetentionDays;
+        }
+      } else {
+        const usage = await recordUsage(
+          auth,
+          "evidencePack",
+          1,
+          request.headers.get("idempotency-key") ?? undefined,
+        );
+        if (!usage.ok) return errors.usageDenied(usage);
+
+        if (retentionDays === undefined) {
+          const ent = await getEvidenceEntitlement(auth.userId);
+          if (isEntitlementBillable(ent)) {
+            retentionDays = ent.defaultRetentionDays;
+          }
+        }
+      }
+    } else if (!x402Paid) {
       const usage = await recordUsage(
         auth,
         "evidencePack",
@@ -115,6 +152,32 @@ export const POST = withPaidRoute(
         request.headers.get("idempotency-key") ?? undefined,
       );
       if (!usage.ok) return errors.usageDenied(usage);
+    }
+
+    // Still emit a zero-credit usage row for allowance packs (growth catalog).
+    if (included && auth.userId) {
+      await recordUsage(
+        auth,
+        "evidencePack",
+        0,
+        request.headers.get("idempotency-key")
+          ? `${request.headers.get("idempotency-key")}-included`
+          : undefined,
+      ).catch(() => undefined);
+    }
+
+    // Log allowance packs in usage_events at 0 credits for growth metrics.
+    if (included && auth.userId && isSupabaseServiceConfigured()) {
+      const supabase = createServiceClient();
+      await supabase.from("usage_events").insert({
+        user_id: auth.userId,
+        api_key_id: auth.apiKeyId,
+        operation: "evidencePack",
+        credits: 0,
+        idempotency_key: request.headers.get("idempotency-key")
+          ? `${request.headers.get("idempotency-key")}-included`
+          : null,
+      });
     }
 
     const pack = await createEvidencePackJob(
@@ -128,11 +191,11 @@ export const POST = withPaidRoute(
             }
           : undefined,
         full_page: parsed.data.full_page,
-        retention_days: parsed.data.retention_days,
+        retention_days: retentionDays,
         metadata: parsed.data.metadata,
         webhook_url: parsed.data.webhook_url,
       },
-      { userId: auth.userId },
+      { userId: auth.userId, creditsCharged },
     );
 
     const headers: Record<string, string> = {
@@ -145,7 +208,8 @@ export const POST = withPaidRoute(
       JSON.stringify({
         id: pack.id,
         status: pack.status,
-        credits_charged: AEP_CREDIT_WEIGHT,
+        credits_charged: creditsCharged,
+        included,
         poll: `/api/v1/evidence-packs/${pack.id}`,
         disclaimer: AEP_DISCLAIMER,
       }),

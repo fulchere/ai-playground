@@ -7,6 +7,7 @@ import { useEffect } from "react";
 const ADMIN_NAV = [
   { href: "/dashboard/growth", label: "Usage metrics" },
   { href: "/dashboard/admin", label: "Users", exact: true },
+  { href: "/dashboard/admin/evidence", label: "Evidence" },
   { href: "/dashboard/admin/fraud", label: "Fraud log" },
   { href: "/dashboard/pseo", label: "pSEO ops" },
 ] as const;

@@ -19,6 +19,17 @@ Set in `.env.local` and Vercel:
 
 RFC 3161 DigiCert TSA needs **no API key** (`http://timestamp.digicert.com`). Optional: `EVIDENCE_TSA_URL`, `EVIDENCE_TSA_FAILOVER_URL`. Never set `EVIDENCE_TSA_MOCK=1` in production.
 
+## Browserless (capture)
+
+Evidence packs need Chromium capture via Browserless. Hosted production (free plan as of 2026-09):
+
+| Env | Value / notes |
+|-----|----------------|
+| `BROWSERLESS_URL` | `https://production-sfo.browserless.io` (or your regional host) |
+| `BROWSERLESS_TOKEN` | Token from Browserless dashboard |
+
+Do **not** append `blockAds` / `blockConsentModals` query params on hosted Browserless — they are rejected. Free-plan concurrency is low (~2); pack creation serializes Browserless calls where needed. Set the same vars in Vercel Production and Preview.
+
 ## Smoke
 
 ```bash
@@ -27,6 +38,8 @@ FK_API_KEY=fk_live_... npm run evidence:smoke
 ```
 
 Checks JWKS → create pack → poll → verify page PASS.
+
+**Live (2026-09-04):** smoke green on `https://useforgekit.dev` after Ed25519 keys + hosted Browserless were configured.
 
 ## openssl ts -verify (optional)
 

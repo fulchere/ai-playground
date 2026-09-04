@@ -410,7 +410,7 @@ async function processEvidencePack(packId: string): Promise<void> {
 
 export async function createEvidencePackJob(
   input: EvidenceCreateInput,
-  opts: { userId: string | null },
+  opts: { userId: string | null; creditsCharged?: number },
 ): Promise<EvidencePackRecord> {
   const id = newPackId();
   const retention =
@@ -418,6 +418,10 @@ export async function createEvidencePackJob(
     AEP_DEFAULT_RETENTION;
   const packType: EvidencePackType = input.pack_type ?? "standard";
   const now = new Date().toISOString();
+  const creditsCharged =
+    opts.creditsCharged !== undefined
+      ? opts.creditsCharged
+      : AEP_CREDIT_WEIGHT;
 
   const record: EvidencePackRecord = {
     id,
@@ -428,7 +432,7 @@ export async function createEvidencePackJob(
     finalUrl: null,
     retentionDays: retention,
     retainedUntil: null,
-    creditsCharged: AEP_CREDIT_WEIGHT,
+    creditsCharged,
     packRootSha256: null,
     manifest: null,
     metadata: {
@@ -436,6 +440,7 @@ export async function createEvidencePackJob(
       _viewport_w: input.viewport?.width ?? 1440,
       _viewport_h: input.viewport?.height ?? 900,
       _full_page: input.full_page !== false,
+      ...(creditsCharged === 0 ? { _billing: "allowance" } : {}),
     },
     error: null,
     webhookUrl: input.webhook_url ?? null,

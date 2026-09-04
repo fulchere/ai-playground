@@ -23,6 +23,24 @@ type AdminUser = {
   signup_ip: string | null;
 };
 
+type EvidenceDetail = {
+  evidence: {
+    plan: string;
+    status: string;
+    packsUsedPeriod: number;
+    packsPerMonth: number;
+    packsRemaining: number;
+    periodEnd: string | null;
+  } | null;
+  packs: Array<{
+    id: string;
+    status: string;
+    url: string;
+    createdAt: string;
+    creditsCharged: number;
+  }>;
+};
+
 function trustBadge(status: string): string {
   if (status === "trusted") return "Trusted";
   if (status === "blocked") return "Blocked";
@@ -49,6 +67,11 @@ export function AdminUserPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [evidenceUserId, setEvidenceUserId] = useState<string | null>(null);
+  const [evidenceDetail, setEvidenceDetail] = useState<EvidenceDetail | null>(
+    null,
+  );
+  const [evidenceLoading, setEvidenceLoading] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setError(null);
@@ -135,6 +158,26 @@ export function AdminUserPanel() {
       setError("Unblock failed");
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  async function loadEvidence(user: AdminUser) {
+    setEvidenceUserId(user.id);
+    setEvidenceLoading(true);
+    setEvidenceDetail(null);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/evidence`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to load Evidence detail");
+        return;
+      }
+      setEvidenceDetail(data as EvidenceDetail);
+    } catch {
+      setError("Failed to load Evidence detail");
+    } finally {
+      setEvidenceLoading(false);
     }
   }
 
@@ -279,6 +322,14 @@ export function AdminUserPanel() {
                             Unblock
                           </Button>
                         ) : null}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={evidenceLoading && evidenceUserId === user.id}
+                          onClick={() => void loadEvidence(user)}
+                        >
+                          Evidence
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -287,6 +338,51 @@ export function AdminUserPanel() {
             </table>
           </div>
         )}
+
+        {evidenceUserId ? (
+          <div className="mt-6 border border-border bg-background p-4">
+            <h3 className="font-medium">
+              Evidence —{" "}
+              <span className="font-mono text-xs text-muted">{evidenceUserId}</span>
+            </h3>
+            {evidenceLoading ? (
+              <p className="mt-2 text-sm text-muted">Loading…</p>
+            ) : evidenceDetail ? (
+              <div className="mt-3 space-y-3 text-sm">
+                {evidenceDetail.evidence ? (
+                  <p>
+                    Plan{" "}
+                    <span className="capitalize font-medium">
+                      {evidenceDetail.evidence.plan}
+                    </span>{" "}
+                    ({evidenceDetail.evidence.status}) ·{" "}
+                    {evidenceDetail.evidence.packsUsedPeriod}/
+                    {evidenceDetail.evidence.packsPerMonth} packs ·{" "}
+                    {evidenceDetail.evidence.packsRemaining} remaining
+                  </p>
+                ) : (
+                  <p className="text-muted">No Evidence subscription (PAYG).</p>
+                )}
+                {evidenceDetail.packs.length === 0 ? (
+                  <p className="text-muted">No packs yet.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {evidenceDetail.packs.map((p) => (
+                      <li key={p.id} className="font-mono text-xs">
+                        {p.id} · {p.status} ·{" "}
+                        {p.creditsCharged === 0
+                          ? "included"
+                          : `${p.creditsCharged}cr`}{" "}
+                        · {p.url.slice(0, 48)}
+                        {p.url.length > 48 ? "…" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </section>
     </div>
   );

@@ -78,7 +78,19 @@ export function withApiAuth(
       return res;
     }
 
-    const rl = checkRateLimit(auth.userId, auth.accountType);
+    let limitOverride: number | undefined;
+    if (operation === "evidencePack" && auth.userId) {
+      const { getEvidenceEntitlement, isEntitlementBillable } = await import(
+        "@/lib/evidence/entitlements"
+      );
+      const { getEvidencePlan } = await import("@/lib/evidence/plans");
+      const ent = await getEvidenceEntitlement(auth.userId);
+      if (isEntitlementBillable(ent)) {
+        limitOverride = getEvidencePlan(ent.plan).rateLimitPerMin;
+      }
+    }
+
+    const rl = checkRateLimit(auth.userId, auth.accountType, limitOverride);
     if (!rl.allowed) {
       const res = errors.rateLimited(rl.retryAfter ?? 60);
       Object.entries(corsHeaders).forEach(([k, v]) => res.headers.set(k, v));

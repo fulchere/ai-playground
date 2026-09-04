@@ -256,3 +256,14 @@ describe("list + expiry memory", () => {
     assert.equal(store.memoryGetFile(`evidence/${userId}/${id}/archive.zip`), undefined);
   });
 });
+
+describe("wacz spike flag", () => {
+  it("blocks when flag off", async () => {
+    const prev = process.env.EVIDENCE_WACZ;
+    delete process.env.EVIDENCE_WACZ;
+    const { tryBuildMinimalWacz } = await import("./wacz");
+    const r = await tryBuildMinimalWacz({ url: "https://example.com", html: "<p>x</p>" });
+    assert.equal(r.ok, false);
+    if (prev !== undefined) process.env.EVIDENCE_WACZ = prev;
+  });
+});

@@ -7,8 +7,10 @@ const buckets = new Map<string, Bucket>();
 export function checkRateLimit(
   key: string,
   accountType: AccountType,
+  limitOverride?: number,
 ): { allowed: boolean; retryAfter?: number } {
-  const limit = ACCOUNT_ENTITLEMENTS[accountType].rateLimitPerMin;
+  const limit =
+    limitOverride ?? ACCOUNT_ENTITLEMENTS[accountType].rateLimitPerMin;
   const now = Date.now();
   const windowMs = 60_000;
 

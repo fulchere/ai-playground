@@ -36,6 +36,7 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [pSEO ScreenshotOne benchmark adapter](./pseo-benchmark-screenshotone-adapter.md) | Live ScreenshotOne latency + promote to competitors.json (Sep 2026) |
 | [Attested Evidence Packs MVP](./pseo-attested-evidence-packs-mvp.md) | Days 0–30: evidence API, RFC 3161, verify page, MCP (Sep 2026) |
 | [Attested Evidence Packs packaging](./pseo-attested-evidence-packs-packaging.md) | Days 31–60: dashboard, cert QR, expiry tombstones, docs playground (Sep 2026) |
+| [Attested Evidence Packs monetize](./pseo-attested-evidence-packs-monetize.md) | Days 61–90 eng: Stripe add-ons, `/evidence`, admin ops, WACZ defer (Sep 2026) |
 | [IndexNow deploy integration](./indexnow-deploy-integration.md) | Deploy-time hub pings, GHA trigger, Bing WMT ops runbook (Sep 2026) |
 | [Visual taste restyle](./visual-taste.md) | Quiet dark developer-tool UI: IBM Plex, ink tokens, product hero, shared shells |
 | [Markdown for Agents](./markdown-for-agents.md) | `Accept: text/markdown` content negotiation on public pages |

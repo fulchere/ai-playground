@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { type CreditPackId } from "@/lib/pricing";
+import {
+  markEvidenceSubscriptionCanceled,
+  resolveEvidencePlanFromMetadata,
+  resolveEvidencePlanFromPriceId,
+  upsertEvidenceSubscription,
+  type EvidenceSubscriptionStatus,
+} from "@/lib/evidence/entitlements";
+import { isEvidencePlanId } from "@/lib/evidence/plans";
 import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
-import { getPackIdFromPriceId } from "@/lib/stripe/config";
 import { grantPackCredits } from "@/lib/stripe/auto-refill";
 import { clearUsageAlertsForUser } from "@/lib/alerts/usage-alerts";
 
@@ -21,6 +28,93 @@ async function resolveUserId(
     .eq("stripe_customer_id", customerId)
     .maybeSingle();
   return data?.id ?? null;
+}
+
+function mapStripeSubStatus(
+  status: Stripe.Subscription.Status,
+): EvidenceSubscriptionStatus {
+  switch (status) {
+    case "active":
+      return "active";
+    case "past_due":
+      return "past_due";
+    case "canceled":
+    case "unpaid":
+      return "canceled";
+    case "trialing":
+      return "trialing";
+    default:
+      return "incomplete";
+  }
+}
+
+function periodBounds(subscription: Stripe.Subscription): {
+  start: string | null;
+  end: string | null;
+} {
+  const item = subscription.items.data[0];
+  const start =
+    item && "current_period_start" in item
+      ? Number((item as { current_period_start?: number }).current_period_start)
+      : "current_period_start" in subscription
+        ? Number(
+            (subscription as { current_period_start?: number })
+              .current_period_start,
+          )
+        : NaN;
+  const end =
+    item && "current_period_end" in item
+      ? Number((item as { current_period_end?: number }).current_period_end)
+      : "current_period_end" in subscription
+        ? Number(
+            (subscription as { current_period_end?: number }).current_period_end,
+          )
+        : NaN;
+  return {
+    start: Number.isFinite(start)
+      ? new Date(start * 1000).toISOString()
+      : null,
+    end: Number.isFinite(end) ? new Date(end * 1000).toISOString() : null,
+  };
+}
+
+async function syncEvidenceSubscription(
+  subscription: Stripe.Subscription,
+): Promise<void> {
+  const customerId =
+    typeof subscription.customer === "string"
+      ? subscription.customer
+      : subscription.customer.id;
+
+  const userId = await resolveUserId(subscription.metadata, customerId);
+  if (!userId) return;
+
+  const priceId = subscription.items.data[0]?.price?.id ?? "";
+  const planFromMeta = resolveEvidencePlanFromMetadata(subscription.metadata);
+  const planFromPrice = priceId
+    ? resolveEvidencePlanFromPriceId(priceId)
+    : null;
+  const plan = planFromMeta ?? planFromPrice;
+
+  const isEvidence =
+    subscription.metadata?.type === "evidence_addon" ||
+    Boolean(plan) ||
+    Boolean(subscription.metadata?.evidence_plan);
+
+  if (!isEvidence || !plan || !isEvidencePlanId(plan)) {
+    return;
+  }
+
+  const { start, end } = periodBounds(subscription);
+  await upsertEvidenceSubscription({
+    userId,
+    plan,
+    stripeSubscriptionId: subscription.id,
+    stripePriceId: priceId,
+    status: mapStripeSubStatus(subscription.status),
+    periodStart: start,
+    periodEnd: end,
+  });
 }
 
 export async function POST(request: Request) {
@@ -49,6 +143,22 @@ export async function POST(request: Request) {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
+      if (session.mode === "subscription") {
+        if (
+          session.metadata?.type === "evidence_addon" ||
+          session.metadata?.evidence_plan
+        ) {
+          const subId =
+            typeof session.subscription === "string"
+              ? session.subscription
+              : session.subscription?.id;
+          if (subId) {
+            const subscription = await stripe.subscriptions.retrieve(subId);
+            await syncEvidenceSubscription(subscription);
+          }
+        }
+        break;
+      }
       if (session.mode !== "payment") break;
 
       const userId = await resolveUserId(
@@ -72,6 +182,52 @@ export async function POST(request: Request) {
         amountUsdCents: session.amount_total ?? 0,
       });
       await clearUsageAlertsForUser(userId);
+      break;
+    }
+    case "customer.subscription.created":
+    case "customer.subscription.updated": {
+      const subscription = event.data.object as Stripe.Subscription;
+      await syncEvidenceSubscription(subscription);
+      break;
+    }
+    case "invoice.paid": {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subRef =
+        "subscription" in invoice
+          ? (invoice as { subscription?: string | { id: string } | null })
+              .subscription
+          : null;
+      const subId =
+        typeof subRef === "string" ? subRef : subRef?.id ?? null;
+      if (!subId) break;
+      const subscription = await stripe.subscriptions.retrieve(subId);
+      if (
+        subscription.metadata?.type === "evidence_addon" ||
+        subscription.metadata?.evidence_plan
+      ) {
+        const { start, end } = periodBounds(subscription);
+        const customerId =
+          typeof subscription.customer === "string"
+            ? subscription.customer
+            : subscription.customer.id;
+        const userId = await resolveUserId(subscription.metadata, customerId);
+        const priceId = subscription.items.data[0]?.price?.id ?? "";
+        const plan =
+          resolveEvidencePlanFromMetadata(subscription.metadata) ??
+          (priceId ? resolveEvidencePlanFromPriceId(priceId) : null);
+        if (userId && plan) {
+          await upsertEvidenceSubscription({
+            userId,
+            plan,
+            stripeSubscriptionId: subscription.id,
+            stripePriceId: priceId,
+            status: mapStripeSubStatus(subscription.status),
+            periodStart: start,
+            periodEnd: end,
+            resetUsage: true,
+          });
+        }
+      }
       break;
     }
     case "payment_intent.succeeded": {
@@ -121,6 +277,20 @@ export async function POST(request: Request) {
         .eq("stripe_customer_id", customerId)
         .maybeSingle();
       if (!profile) break;
+
+      const isEvidence =
+        subscription.metadata?.type === "evidence_addon" ||
+        Boolean(subscription.metadata?.evidence_plan) ||
+        Boolean(
+          resolveEvidencePlanFromPriceId(
+            subscription.items.data[0]?.price?.id ?? "",
+          ),
+        );
+
+      if (isEvidence) {
+        await markEvidenceSubscriptionCanceled(profile.id);
+        break;
+      }
 
       const remaining = Math.max(
         0,

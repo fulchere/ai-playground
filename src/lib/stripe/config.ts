@@ -1,4 +1,9 @@
 import { CREDIT_PACKS, getPackById, type CreditPackId } from "@/lib/pricing";
+import {
+  getEvidencePlanIdFromPriceId,
+  getStripeEvidencePriceId,
+  STRIPE_EVIDENCE_CATALOG,
+} from "@/lib/stripe/evidence-config";
 
 const PACK_PRICE_ENV: Record<CreditPackId, string | undefined> = {
   small: process.env.STRIPE_PRICE_PACK_SMALL,
@@ -24,8 +29,11 @@ export const STRIPE_CATALOG = {
     credits: pack.credits,
     priceUsd: pack.priceUsd,
   })),
+  evidence: STRIPE_EVIDENCE_CATALOG,
 } as const;
 
 export function getPackCredits(packId: CreditPackId): number {
   return getPackById(packId).credits;
 }
+
+export { getStripeEvidencePriceId, getEvidencePlanIdFromPriceId };
