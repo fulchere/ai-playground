@@ -23,7 +23,7 @@ Thorough product plans from niche research (weird side hustles, AI agents, ecomm
 
 | Priority | Track | File | Notes |
 |---------|-------|------|-------|
-| **#1 / 10** | **Attested Evidence Packs** | [monetization-attested-evidence-packs.md](./monetization-attested-evidence-packs.md) | **Top 3** — Days 0–30 MVP shipped ([done](../done/pseo-attested-evidence-packs-mvp.md)); 31–90 open |
+| **#1 / 10** | **Attested Evidence Packs** | [monetization-attested-evidence-packs.md](./monetization-attested-evidence-packs.md) | **Top 3** — Days 0–30 MVP + 31–60 packaging shipped ([mvp](../done/pseo-attested-evidence-packs-mvp.md), [packaging](../done/pseo-attested-evidence-packs-packaging.md)); 61–90 + partners open |
 | **#2 / 10** | **Agent Eyes Pack** | [agent-eyes-pack.md](./agent-eyes-pack.md) | **Top 3** — CU-ready MCP/REST/x402 |
 | **#3 / 10** | **Agency white-label visual monitor** | [agency-white-label-visual-monitor.md](./agency-white-label-visual-monitor.md) | **Top 3** — share scheduler with #5/#8 |
 | **#4 / 10** | Visual Diff API | [monetization-visual-diff-api.md](./monetization-visual-diff-api.md) | After Top 3 / CI demand |

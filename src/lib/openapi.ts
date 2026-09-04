@@ -130,6 +130,36 @@ export const OPENAPI_SPEC = {
       },
     },
     "/evidence-packs": {
+      get: {
+        summary: "List Evidence Packs for the API key owner",
+        description:
+          "Free listing (no credit charge). Returns recent packs with verify and download links.",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 20 },
+          },
+          {
+            name: "before",
+            in: "query",
+            description: "created_at cursor (exclusive) for pagination",
+            schema: { type: "string", format: "date-time" },
+          },
+          {
+            name: "status",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["pending", "processing", "completed", "failed"],
+            },
+          },
+        ],
+        responses: {
+          "200": { description: "Pack list" },
+          "401": { description: "Unauthorized" },
+        },
+      },
       post: {
         summary: "Create tamper-evident Evidence Pack (async)",
         description: `Tamper-evident URL capture with hashes + RFC 3161 timestamp. Not an affidavit. x402 ${X402_PRICES.evidencePack} or 10 API credits.`,

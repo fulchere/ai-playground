@@ -83,6 +83,25 @@ const PLAYGROUND_ENTRIES = [
     allowAnonymous: true,
   },
   {
+    id: "evidence",
+    label: "Evidence Pack",
+    title: "Try Evidence Pack",
+    endpoint: "/api/v1/evidence-packs",
+    method: "POST" as const,
+    responseType: "async" as const,
+    allowAnonymous: false,
+    fields: [
+      { name: "url", label: "URL", defaultValue: "https://example.com" },
+      {
+        name: "retention_days",
+        label: "Retention days",
+        type: "number",
+        defaultValue: "30",
+      },
+    ],
+    defaultBody: { pack_type: "standard" },
+  },
+  {
     id: "link-preview",
     label: "Link preview",
     title: "Try link preview",

@@ -26,7 +26,8 @@ export type GrowthEvent =
   | "utility_cta_view"
   | "utility_cta_click"
   | "screenshot_cta_view"
-  | "screenshot_cta_click";
+  | "screenshot_cta_click"
+  | "aep_upsell_click";
 
 export function trackGrowthEvent(
   name: GrowthEvent,

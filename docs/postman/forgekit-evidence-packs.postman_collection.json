@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "ForgeKit Evidence Packs",
+    "description": "Create, poll, download, and verify Attested Evidence Packs. Not an affidavit.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://useforgekit.dev" },
+    { "key": "apiKey", "value": "fk_live_..." },
+    { "key": "packId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "JWKS",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/.well-known/forgekit-evidence-keys.json"
+      }
+    },
+    {
+      "name": "Create Evidence Pack",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 202) {",
+              "  const j = pm.response.json();",
+              "  if (j.id) pm.collectionVariables.set('packId', j.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://example.com\",\n  \"retention_days\": 30,\n  \"pack_type\": \"standard\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/evidence-packs"
+      }
+    },
+    {
+      "name": "Get Evidence Pack",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/evidence-packs/{{packId}}"
+      }
+    },
+    {
+      "name": "List Evidence Packs",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/evidence-packs?limit=20"
+      }
+    },
+    {
+      "name": "Download Certificate",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/evidence-packs/{{packId}}/certificate"
+      }
+    },
+    {
+      "name": "Download Archive ZIP",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{apiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/evidence-packs/{{packId}}/archive"
+      }
+    },
+    {
+      "name": "Public Verify (browser)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/verify/{{packId}}",
+        "description": "Open in browser — no API key. Expect PASS when pack completed."
+      }
+    }
+  ]
+}

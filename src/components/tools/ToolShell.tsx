@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -237,6 +238,23 @@ export function ToolShell({
               {JSON.stringify(result, null, 2)}
             </pre>
           )}
+          {endpoint.includes("screenshot") ? (
+            <p className="mt-4 text-sm text-muted">
+              Need a tamper-evident capture pack?{" "}
+              <Link
+                href="/docs?playground=evidence"
+                className="text-accent hover:underline"
+                onClick={() =>
+                  trackGrowthEvent("aep_upsell_click", {
+                    source: "tool_screenshot",
+                  })
+                }
+              >
+                Create an Evidence Pack
+              </Link>{" "}
+              (10 credits) — hashes + timestamp, not an affidavit.
+            </p>
+          ) : null}
         </div>
       )}
 

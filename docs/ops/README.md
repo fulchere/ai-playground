@@ -35,6 +35,14 @@ See [P0 Indexation Ops §1](../todo/monetization-pseo-compounding-implementation
 
 See [r2-cdn-monitoring.md](./r2-cdn-monitoring.md) for free-tier Cloudflare CDN setup (no paid add-ons).
 
+## Evidence Packs
+
+- [evidence-keys.md](./evidence-keys.md) — Ed25519 + TSA + smoke
+- [evidence-retention.md](./evidence-retention.md) — purge cron + tombstones
+- [evidence-support-macro.md](./evidence-support-macro.md) — support canned reply
+- [evidence-margin-estimate.md](./evidence-margin-estimate.md) — COGS sketch
+- Postman: [../postman/forgekit-evidence-packs.postman_collection.json](../postman/forgekit-evidence-packs.postman_collection.json)
+
 ## Gate thresholds
 
 | Metric | Threshold | Action |

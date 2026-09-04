@@ -4,6 +4,8 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
+  ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -178,4 +180,49 @@ export function contentHashFromBuffer(buf: Buffer): string {
 
 export function pdfR2Key(tenant: string, contentHash: string): string {
   return `pdfs/${tenant}/${contentHash}.pdf`;
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  if (!isR2Configured()) return;
+  const client = getClient();
+  await client.send(
+    new DeleteObjectCommand({
+      Bucket: process.env.R2_BUCKET!.trim(),
+      Key: normalizeKey(key),
+    }),
+  );
+}
+
+/** Delete all objects under a prefix. Idempotent; paginates ListObjectsV2. */
+export async function deletePrefix(prefix: string): Promise<number> {
+  if (!isR2Configured()) return 0;
+  const client = getClient();
+  const bucket = process.env.R2_BUCKET!.trim();
+  const normalized = normalizeKey(prefix).replace(/\/$/, "");
+  let deleted = 0;
+  let token: string | undefined;
+
+  do {
+    const listed = await client.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: `${normalized}/`,
+        ContinuationToken: token,
+        MaxKeys: 1000,
+      }),
+    );
+    const keys = (listed.Contents ?? [])
+      .map((o) => o.Key)
+      .filter((k): k is string => Boolean(k));
+
+    for (const key of keys) {
+      await client.send(
+        new DeleteObjectCommand({ Bucket: bucket, Key: key }),
+      );
+      deleted++;
+    }
+    token = listed.IsTruncated ? listed.NextContinuationToken : undefined;
+  } while (token);
+
+  return deleted;
 }

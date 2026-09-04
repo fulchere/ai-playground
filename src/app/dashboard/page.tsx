@@ -9,6 +9,7 @@ import { AttributionSurvey } from "@/components/dashboard/AttributionSurvey";
 import { WelcomePanel } from "@/components/dashboard/WelcomePanel";
 import { AutoRefillSettings } from "@/components/dashboard/AutoRefillSettings";
 import { PurchaseHistory } from "@/components/dashboard/PurchaseHistory";
+import { EvidencePacksPanel } from "@/components/dashboard/EvidencePacksPanel";
 import { CreditPackGrid } from "@/components/pricing/CreditPackGrid";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -298,6 +299,8 @@ export default function DashboardPage() {
           ) : null}
         </div>
       )}
+
+      <EvidencePacksPanel />
 
       <div className="mt-8 border border-border bg-card p-6">
         <h2 className="font-semibold">API Keys</h2>

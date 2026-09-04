@@ -36,6 +36,7 @@ type PackRow = {
   error: string | null;
   webhook_url: string | null;
   r2_prefix: string | null;
+  binaries_purged_at: string | null;
   created_at: string;
   updated_at: string;
   completed_at: string | null;
@@ -58,6 +59,7 @@ function rowToRecord(row: PackRow): EvidencePackRecord {
     error: row.error,
     webhookUrl: row.webhook_url,
     r2Prefix: row.r2_prefix,
+    binariesPurgedAt: row.binaries_purged_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     completedAt: row.completed_at,
@@ -99,6 +101,7 @@ export async function upsertEvidencePack(
     error: record.error,
     webhook_url: record.webhookUrl,
     r2_prefix: record.r2Prefix,
+    binaries_purged_at: record.binariesPurgedAt,
     created_at: record.createdAt,
     updated_at: record.updatedAt,
     completed_at: record.completedAt,
@@ -118,6 +121,7 @@ export async function updateEvidencePack(
     error: string | null;
     r2Prefix: string | null;
     retainedUntil: string | null;
+    binariesPurgedAt: string | null;
     completedAt: string | null;
   }>,
 ): Promise<void> {
@@ -138,6 +142,10 @@ export async function updateEvidencePack(
         patch.retainedUntil !== undefined
           ? patch.retainedUntil
           : existing.retainedUntil,
+      binariesPurgedAt:
+        patch.binariesPurgedAt !== undefined
+          ? patch.binariesPurgedAt
+          : existing.binariesPurgedAt,
       completedAt:
         patch.completedAt !== undefined ? patch.completedAt : existing.completedAt,
       updatedAt: new Date().toISOString(),
@@ -159,6 +167,9 @@ export async function updateEvidencePack(
   if (patch.error !== undefined) row.error = patch.error;
   if (patch.r2Prefix !== undefined) row.r2_prefix = patch.r2Prefix;
   if (patch.retainedUntil !== undefined) row.retained_until = patch.retainedUntil;
+  if (patch.binariesPurgedAt !== undefined) {
+    row.binaries_purged_at = patch.binariesPurgedAt;
+  }
   if (patch.completedAt !== undefined) row.completed_at = patch.completedAt;
 
   const { error } = await supabase.from("evidence_packs").update(row).eq("id", id);
@@ -181,6 +192,132 @@ export async function getEvidencePack(
   const record = rowToRecord(data as PackRow);
   memoryPacks.set(id, record);
   return record;
+}
+
+const LIST_SELECT =
+  "id, user_id, status, pack_type, url, final_url, retention_days, retained_until, credits_charged, pack_root_sha256, metadata, error, webhook_url, r2_prefix, binaries_purged_at, created_at, updated_at, completed_at";
+
+export async function listEvidencePacksForUser(
+  userId: string,
+  opts: {
+    limit?: number;
+    status?: EvidencePackStatus;
+    before?: string;
+  } = {},
+): Promise<EvidencePackRecord[]> {
+  const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
+
+  const fromMemory = (): EvidencePackRecord[] => {
+    let rows = [...memoryPacks.values()].filter((p) => p.userId === userId);
+    if (opts.status) rows = rows.filter((p) => p.status === opts.status);
+    if (opts.before) {
+      rows = rows.filter((p) => p.createdAt < opts.before!);
+    }
+    rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    return rows.slice(0, limit).map((p) => ({ ...p, manifest: null }));
+  };
+
+  if (!isSupabaseServiceConfigured()) {
+    return fromMemory();
+  }
+
+  const supabase = createServiceClient();
+  let query = supabase
+    .from("evidence_packs")
+    .select(LIST_SELECT)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (opts.status) query = query.eq("status", opts.status);
+  if (opts.before) query = query.lt("created_at", opts.before);
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("[evidence] list failed", error.message);
+    return fromMemory();
+  }
+
+  const fromDb = (data as PackRow[]).map((row) =>
+    rowToRecord({ ...row, manifest: null }),
+  );
+  if (fromDb.length > 0) return fromDb;
+  return fromMemory();
+}
+
+export async function listPacksDueForPurge(
+  limit = 50,
+): Promise<EvidencePackRecord[]> {
+  const now = new Date().toISOString();
+  const fromMemory = [...memoryPacks.values()].filter(
+    (p) =>
+      p.status === "completed" &&
+      !p.binariesPurgedAt &&
+      p.retainedUntil != null &&
+      p.retainedUntil < now,
+  );
+
+  if (!isSupabaseServiceConfigured()) {
+    return fromMemory.slice(0, limit);
+  }
+
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from("evidence_packs")
+    .select("*")
+    .eq("status", "completed")
+    .is("binaries_purged_at", null)
+    .lt("retained_until", now)
+    .order("retained_until", { ascending: true })
+    .limit(limit);
+
+  if (error) {
+    console.error("[evidence] list due purge failed", error.message);
+    return fromMemory.slice(0, limit);
+  }
+
+  const byId = new Map<string, EvidencePackRecord>();
+  for (const p of fromMemory) byId.set(p.id, p);
+  for (const row of data as PackRow[]) {
+    const rec = rowToRecord(row);
+    if (!byId.has(rec.id)) byId.set(rec.id, rec);
+  }
+  return [...byId.values()].slice(0, limit);
+}
+
+export async function upsertEvidenceTombstone(row: {
+  packId: string;
+  packRootSha256: string;
+  artifactHashes: Record<string, string>;
+  rfc3161TsrB64: string | null;
+  otsB64: string | null;
+  keyId: string | null;
+  retainedUntil: string | null;
+}): Promise<void> {
+  if (!isSupabaseServiceConfigured()) return;
+  const supabase = createServiceClient();
+  const { error } = await supabase.from("evidence_tombstones").upsert({
+    pack_id: row.packId,
+    pack_root_sha256: row.packRootSha256,
+    artifact_hashes: row.artifactHashes,
+    rfc3161_tsr_b64: row.rfc3161TsrB64,
+    ots_b64: row.otsB64,
+    key_id: row.keyId,
+    retained_until: row.retainedUntil,
+  });
+  if (error) console.error("[evidence] tombstone upsert failed", error.message);
+}
+
+export function memoryDeletePrefix(prefix: string): number {
+  const normalized = prefix.replace(/\/$/, "");
+  let n = 0;
+  for (const key of [...memoryFiles.keys()]) {
+    if (key === normalized || key.startsWith(`${normalized}/`)) {
+      memoryFiles.delete(key);
+      n++;
+    }
+  }
+  return n;
 }
 
 export async function persistArtifactRow(opts: {

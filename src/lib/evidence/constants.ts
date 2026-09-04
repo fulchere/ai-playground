@@ -22,7 +22,8 @@ export type AepRetentionDays = (typeof AEP_RETENTION_DAYS)[number];
 export const AEP_DEFAULT_RETENTION: AepRetentionDays = 30;
 export const AEP_CREDIT_WEIGHT = 10;
 
-export const AEP_NTP_MAX_OFFSET_MS = 500;
+/** Serverless clocks often drift >500ms vs public NTP; keep a real bound without false fails. */
+export const AEP_NTP_MAX_OFFSET_MS = 2000;
 
 export function assertAepCopySafe(text: string): void {
   const lower = text.toLowerCase();

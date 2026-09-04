@@ -97,6 +97,14 @@ export const errors = {
       detail,
       code: "NOT_FOUND",
     }),
+  gone: (detail: string) =>
+    problemResponse({
+      type: "https://useforgekit.dev/errors/gone",
+      title: "Gone",
+      status: 410,
+      detail,
+      code: "GONE",
+    }),
   paymentRequired: (detail: string) =>
     problemResponse({
       type: "https://useforgekit.dev/errors/payment-required",

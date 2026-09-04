@@ -67,6 +67,17 @@ export default async function VerifyEvidencePage({ params }: Props) {
       </h1>
       <p className={`mt-4 text-lg font-medium ${statusColor}`}>{statusLabel}</p>
 
+      {pack.binariesPurgedAt ? (
+        <p
+          role="status"
+          className="mt-4 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          Binaries expired; hashes and timestamps retained. The ZIP archive is
+          no longer available. Signature verification still uses the sealed
+          manifest.
+        </p>
+      ) : null}
+
       <dl className="mt-8 space-y-3 text-sm">
         <div>
           <dt className="text-neutral-500">Pack ID</dt>

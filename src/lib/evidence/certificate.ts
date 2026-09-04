@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import QRCode from "qrcode";
 import {
   AEP_DISCLAIMER,
   assertAepCopySafe,
@@ -22,6 +23,10 @@ function wrapText(text: string, maxChars: number): string[] {
   return lines;
 }
 
+function formatCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
 /**
  * Human-readable certificate PDF. Not the evidentiary object — ZIP is.
  */
@@ -33,13 +38,31 @@ export async function buildCertificatePdf(opts: {
   assertAepCopySafe(opts.verifyUrl);
 
   const doc = await PDFDocument.create();
-  const page = doc.addPage([612, 792]);
+  let page = doc.addPage([612, 792]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+  const qrPng = await QRCode.toBuffer(opts.verifyUrl, {
+    type: "png",
+    width: 128,
+    margin: 1,
+    errorCorrectionLevel: "M",
+  });
+  const qrImage = await doc.embedPng(qrPng);
+  page.drawImage(qrImage, {
+    x: 612 - 48 - 96,
+    y: 792 - 48 - 96,
+    width: 96,
+    height: 96,
+  });
 
   let y = 740;
   const left = 48;
   const draw = (text: string, size = 11, useBold = false) => {
+    if (y < 72) {
+      page = doc.addPage([612, 792]);
+      y = 740;
+    }
     page.drawText(text, {
       x: left,
       y,
@@ -86,9 +109,13 @@ export async function buildCertificatePdf(opts: {
     y -= 4;
     draw("MAP metadata", 12, true);
     const m = opts.manifest.metadata.map;
-    if (m.map_price_cents != null) draw(`MAP floor (cents): ${m.map_price_cents}`);
+    if (m.map_price_cents != null) {
+      draw(`MAP floor: ${formatCents(m.map_price_cents)} (${m.map_price_cents} cents)`);
+    }
     if (m.observed_price_cents != null) {
-      draw(`Observed (cents): ${m.observed_price_cents}`);
+      draw(
+        `Observed price: ${formatCents(m.observed_price_cents)} (${m.observed_price_cents} cents)`,
+      );
     }
     if (m.sku) draw(`SKU: ${m.sku}`);
   }
@@ -96,12 +123,12 @@ export async function buildCertificatePdf(opts: {
   y -= 4;
   draw("Verify", 12, true);
   draw(`Public verify: ${opts.verifyUrl}`, 9);
+  draw(`Scan QR (top right) or open the URL above.`, 9);
   draw(`Signature: Ed25519 key ${opts.manifest.signing.key_id}`, 9);
 
   y -= 10;
   draw("Disclaimer", 12, true);
   for (const line of wrapText(AEP_DISCLAIMER, 86)) {
-    if (y < 48) break;
     draw(line, 8);
   }
 

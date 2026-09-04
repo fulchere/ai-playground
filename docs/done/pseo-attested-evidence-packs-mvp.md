@@ -25,12 +25,12 @@
 ## Ops to finish locally
 
 1. [x] Apply migration: `npm run db:push` — applied `20260904120000_evidence_packs.sql` on 2026-09-04
-2. [ ] Set `EVIDENCE_ED25519_PRIVATE_KEY` + `EVIDENCE_ED25519_KEY_ID` in local + Vercel — generate via `node scripts/evidence/generate-ed25519-keys.mjs`
+2. [x] Set `EVIDENCE_ED25519_PRIVATE_KEY` + `EVIDENCE_ED25519_KEY_ID` in local + Vercel — generate via `node scripts/evidence/generate-ed25519-keys.mjs`
 3. Optional: `EVIDENCE_TSA_URL` / `EVIDENCE_TSA_FAILOVER_URL` (default DigiCert needs no key)
-4. Live smoke: create pack against `https://example.com` with Browserless + R2 configured
+4. Live smoke: `npm run evidence:smoke` after packaging deploy (NTP threshold 2000ms)
 
-## Still open (Days 31–90)
+## Still open (Days 61–90)
 
-- Dashboard UI, Stripe Evidence add-ons, design partners, WACZ forensic spike
+- Stripe Evidence add-ons, design partners, WACZ forensic spike
 - Counsel review of public `/evidence` marketing page before SEO launch
-- Live acceptance criteria (P50 latency, openssl ts -verify on real DigiCert token)
+- Live acceptance criteria (P50 latency, openssl ts -verify on real DigiCert token) after smoke green

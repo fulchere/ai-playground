@@ -121,6 +121,7 @@ export type EvidencePackRecord = {
   error: string | null;
   webhookUrl: string | null;
   r2Prefix: string | null;
+  binariesPurgedAt: string | null;
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;

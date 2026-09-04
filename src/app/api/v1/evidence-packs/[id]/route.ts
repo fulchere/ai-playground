@@ -40,6 +40,7 @@ export async function GET(
         credits_charged: pack.creditsCharged,
         retention_days: pack.retentionDays,
         retained_until: pack.retainedUntil,
+        binaries_purged_at: pack.binariesPurgedAt,
         pack_root_sha256: pack.packRootSha256,
         hashes: pack.manifest
           ? {
@@ -51,11 +52,15 @@ export async function GET(
           : null,
         timestamp: pack.manifest?.timestamps.rfc3161 ?? null,
         verify_url: `${origin}/verify/${pack.id}`,
+        archive_available:
+          pack.status === "completed" && !pack.binariesPurgedAt,
         artifacts:
           pack.status === "completed"
             ? {
                 certificate_url: `/api/v1/evidence-packs/${pack.id}/certificate`,
-                archive_url: `/api/v1/evidence-packs/${pack.id}/archive`,
+                archive_url: pack.binariesPurgedAt
+                  ? null
+                  : `/api/v1/evidence-packs/${pack.id}/archive`,
               }
             : null,
         error: pack.error,

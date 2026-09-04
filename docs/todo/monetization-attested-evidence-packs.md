@@ -1,8 +1,8 @@
 # Monetization — Attested Evidence Packs (Priority #1 / 10)
 
 **Priority:** **#1 / 10** (new revenue portfolio, Sep 2026) — Top 3 build-first  
-**Status:** **Days 0–30 foundations shipped** (2026-09-04) — see [pseo-attested-evidence-packs-mvp.md](../done/pseo-attested-evidence-packs-mvp.md).  
-**Ops:** Migration `20260904120000_evidence_packs.sql` **applied** to remote DB (2026-09-04). Next: generate Ed25519 keys (§ Keys below), live smoke, then Days 31–60.  
+**Status:** **Days 0–30 foundations + Days 31–60 packaging shipped** (2026-09-04) — see [pseo-attested-evidence-packs-mvp.md](../done/pseo-attested-evidence-packs-mvp.md) · [pseo-attested-evidence-packs-packaging.md](../done/pseo-attested-evidence-packs-packaging.md).
+**Ops:** Migration `20260904120000_evidence_packs.sql` + `20260905120000_evidence_binaries_purged.sql`. Next: deploy NTP/packaging, `npm run evidence:smoke`, design partners, Days 61–90.
 **Product working name:** Attested Evidence Packs (AEP)  
 **One-liner:** API that returns tamper-evident capture packages (screenshot + PDF + HTML + signed/timestamped manifest) for MAP OEM backends, ForgeKit upsell, and brand-ops tooling — **not** a court-admissibility product.  
 **Related:** [passive-income-runner-ups-playbook.md](../playbooks/passive-income-runner-ups-playbook.md) §6 · [monetization-agent-ship-verification.md](./monetization-agent-ship-verification.md) · [MAP + Listing Sentry (#5)](./monetization-map-listing-sentry.md) · [Attested Agent Receipt (#10)](./monetization-attested-agent-receipt.md)
@@ -415,10 +415,10 @@ Async: `202` + `{ id, status, poll }` matching existing job pattern, or sync wai
 **Acceptance**
 
 - [x] Unit tests for hash / JCS / sign / TSA DER / ZIP / banned copy (`npm run evidence:test`)
-- [ ] Public URL → pack P50 &lt; 60s on simple pages (needs Browserless + keys + live smoke)
+- [ ] Public URL → pack P50 &lt; 60s on simple pages (needs Browserless + keys + live smoke after NTP threshold deploy)
 - [ ] Full SHA-256 recompute matches manifest; `pack_root` verifies (live)
-- [ ] `openssl ts -verify` (or documented) succeeds against DigiCert response (live)
-- [ ] Signature verifies with published JWKS (live)
+- [ ] `openssl ts -verify` (or documented) succeeds against DigiCert response (live) — steps in [evidence-keys.md](../ops/evidence-keys.md)
+- [x] Signature verifies with published JWKS (live JWKS + unit verify)
 - [ ] Verify page FAILs if any artifact byte flipped (live)
 - [x] Failed TSA ⇒ failed pack (no silent unattested success) — enforced in `process.ts`
 - [x] Zero banned phrases in AEP UI helper
@@ -433,22 +433,22 @@ See **[§ Keys — how to acquire](#keys--how-to-acquire)** below, or the standa
 
 ### Days 31–60 — Partners & packaging
 
-- [ ] Certificate PDF polish (embedded QR image, MAP fields when `pack_type=map`)
-- [ ] Retention 365 + tombstone rows on expiry
-- [ ] Dashboard: list / download ZIP / open verify
+- [x] Certificate PDF polish (embedded QR image, MAP fields when `pack_type=map`)
+- [x] Retention 365 + tombstone rows on expiry
+- [x] Dashboard: list / download ZIP / open verify
 - [x] MCP `forgekit_evidence_pack` (shipped in Days 0–30; optional x402-on-MCP still open)
-- [ ] Docs playground entry + Postman collection
+- [x] Docs playground entry + Postman collection
 - [ ] Recruit ≥3 design partners from revised list; weekly feedback
-- [ ] In-app upsell experiment on screenshot success UI
-- [ ] Live smoke pack on `https://example.com` after keys in prod
+- [x] In-app upsell experiment on screenshot success UI
+- [ ] Live smoke pack on `https://example.com` after keys in prod (JWKS live; full pack blocked on NTP skew until deploy of 2000ms threshold)
 
 **Acceptance**
 
 - ≥3 partners create ≥30 packs total
 - ≥2 confirm verify URL usable with a counterparty/email
 - ≥1 OEM partner calls API from non-demo environment
-- Gross margin estimate documented (Chromium + TSA + storage)
-- Support macro for "will this hold up in court?" live
+- Gross margin estimate documented (Chromium + TSA + storage) — [evidence-margin-estimate.md](../ops/evidence-margin-estimate.md)
+- Support macro for "will this hold up in court?" live — [evidence-support-macro.md](../ops/evidence-support-macro.md)
 
 ### Days 61–90 — Monetize & decide
 
@@ -548,10 +548,10 @@ No key. Best-effort pending envelope today. Optional calendar:
 ### Checklist after keys
 
 1. [x] DB migration applied (`evidence_packs` tables)
-2. [ ] Generate Ed25519 → set local + Vercel env
-3. [ ] Redeploy / restart `next dev`
-4. [ ] Confirm `GET /.well-known/forgekit-evidence-keys.json` returns `kid` matching `EVIDENCE_ED25519_KEY_ID`
-5. [ ] `POST /api/v1/evidence-packs` with `{ "url": "https://example.com" }`
+2. [x] Generate Ed25519 → set local + Vercel env
+3. [ ] Redeploy / restart `next dev` (include NTP threshold + Days 31–60 packaging)
+4. [x] Confirm `GET /.well-known/forgekit-evidence-keys.json` returns `kid` matching `EVIDENCE_ED25519_KEY_ID`
+5. [ ] `POST /api/v1/evidence-packs` with `{ "url": "https://example.com" }` → completed (re-run `npm run evidence:smoke` after deploy)
 6. [ ] Open `/verify/{id}` when status is `completed`
 
 ---
@@ -615,10 +615,10 @@ Full historical matrix retained in git history of this file's first revision (20
 4. [x] DigiCert TSA client (live verify still pending smoke)  
 5. [x] Migration SQL + **applied** remote (`npm run db:push` 2026-09-04)  
 6. [x] `evidencePack: 10` in `CREDIT_WEIGHTS` + x402/catalog/OpenAPI/MCP  
-7. [ ] Generate Ed25519 keys → `.env.local` + Vercel (`npm run evidence:gen-keys`)  
-8. [ ] Live smoke pack + JWKS check  
+7. [x] Generate Ed25519 keys → `.env.local` + Vercel (`npm run evidence:gen-keys`)  
+8. [ ] Live smoke pack + JWKS check (JWKS live; full pack after NTP fix deploy — `npm run evidence:smoke`)  
 9. [ ] Legal: counsel reviews disclaimer before public `/evidence` SEO page  
 
 ---
 
-*Days 0–30 foundations shipped 2026-09-04. Keys + live smoke are the next human/ops steps; then Days 31–60.*
+*Days 0–30 foundations + Days 31–60 packaging shipped 2026-09-04. Deploy packaging + re-run `npm run evidence:smoke`; then design partners and Days 61–90.*

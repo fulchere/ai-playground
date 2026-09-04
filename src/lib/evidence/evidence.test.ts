@@ -93,3 +93,166 @@ describe("copy safety", () => {
     }
   });
 });
+
+describe("certificate PDF", () => {
+  it("embeds QR and builds non-empty PDF", async () => {
+    const { buildCertificatePdf } = await import("./certificate");
+    const { signPackRoot } = await import("./keys");
+    const root = sha256Hex("cert-test-root");
+    const { signatureBase64, keyId } = signPackRoot(root);
+    const manifest = {
+      pack_id: "aep_test",
+      schema_version: "1.0",
+      pack_root_sha256: root,
+      created_at: new Date().toISOString(),
+      tool: { name: "forgekit-aep", version: "1.0.0", git_sha: null },
+      request: {
+        url: "https://example.com",
+        final_url: "https://example.com",
+        redirect_chain: [],
+        viewport: { width: 1440, height: 900 },
+        user_agent: "test",
+        proxy_region: null,
+      },
+      environment: {
+        chromium_version: null,
+        ntp: { ok: true, offset_ms: 0 },
+        egress_ip: null,
+      },
+      artifacts: [
+        {
+          name: "screenshot.png",
+          role: "screenshot" as const,
+          sha256: sha256Hex("png"),
+          bytes: 3,
+          media_type: "image/png",
+        },
+      ],
+      metadata: {
+        case_id: null,
+        pack_type: "standard" as const,
+        map: null,
+      },
+      signing: {
+        alg: "Ed25519" as const,
+        key_id: keyId,
+        signature: signatureBase64,
+      },
+      timestamps: {
+        capture_started_at: new Date().toISOString(),
+        capture_completed_at: new Date().toISOString(),
+        rfc3161: {
+          tsa: "digicert",
+          tsa_url: "http://timestamp.digicert.com",
+          token_file: "manifest.tsr",
+          gen_time: null,
+        },
+        opentimestamps: { file: "manifest.ots", status: "pending" as const },
+      },
+      custody: [],
+      disclaimer: AEP_DISCLAIMER,
+    };
+    const pdf = await buildCertificatePdf({
+      manifest,
+      verifyUrl: "https://useforgekit.dev/verify/aep_test",
+    });
+    assert.ok(pdf.length > 500);
+    assert.equal(pdf[0], 0x25); // %PDF
+  });
+});
+
+describe("list + expiry memory", () => {
+  it("lists packs for a user and purges expired binaries", async () => {
+    const store = await import("./store");
+    const { purgeExpiredEvidencePacks } = await import("./expiry");
+    const now = new Date();
+    const past = new Date(now.getTime() - 60_000).toISOString();
+    const id = `aep_mem_${Date.now()}`;
+    const userId = "00000000-0000-4000-8000-000000000001";
+
+    await store.upsertEvidencePack({
+      id,
+      userId,
+      status: "completed",
+      packType: "standard",
+      url: "https://example.com",
+      finalUrl: "https://example.com",
+      retentionDays: 7,
+      retainedUntil: past,
+      creditsCharged: 10,
+      packRootSha256: sha256Hex("root"),
+      manifest: {
+        pack_id: id,
+        schema_version: "1.0",
+        pack_root_sha256: sha256Hex("root"),
+        created_at: past,
+        tool: { name: "forgekit-aep", version: "1.0.0", git_sha: null },
+        request: {
+          url: "https://example.com",
+          final_url: "https://example.com",
+          redirect_chain: [],
+          viewport: { width: 1, height: 1 },
+          user_agent: "t",
+          proxy_region: null,
+        },
+        environment: {
+          chromium_version: null,
+          ntp: { ok: true, offset_ms: 0 },
+          egress_ip: null,
+        },
+        artifacts: [
+          {
+            name: "screenshot.png",
+            role: "screenshot",
+            sha256: sha256Hex("x"),
+            bytes: 1,
+            media_type: "image/png",
+          },
+        ],
+        metadata: { case_id: null, pack_type: "standard", map: null },
+        signing: {
+          alg: "Ed25519",
+          key_id: "fk",
+          signature: "x",
+        },
+        timestamps: {
+          capture_started_at: past,
+          capture_completed_at: past,
+          rfc3161: {
+            tsa: "digicert",
+            tsa_url: "http://timestamp.digicert.com",
+            token_file: "manifest.tsr",
+            gen_time: null,
+          },
+          opentimestamps: { file: "manifest.ots", status: "skipped" },
+        },
+        custody: [],
+        disclaimer: AEP_DISCLAIMER,
+      },
+      metadata: {},
+      error: null,
+      webhookUrl: null,
+      r2Prefix: `evidence/${userId}/${id}`,
+      binariesPurgedAt: null,
+      createdAt: past,
+      updatedAt: past,
+      completedAt: past,
+    });
+
+    store.memorySetFile(`evidence/${userId}/${id}/archive.zip`, Buffer.from("zip"));
+    store.memorySetFile(
+      `evidence/${userId}/${id}/manifest.tsr`,
+      Buffer.from("tsr"),
+    );
+
+    const listed = await store.listEvidencePacksForUser(userId, { limit: 10 });
+    assert.ok(listed.some((p) => p.id === id));
+
+    const result = await purgeExpiredEvidencePacks({ limit: 20 });
+    assert.ok(result.purged >= 1);
+
+    const after = await store.getEvidencePack(id);
+    assert.ok(after?.binariesPurgedAt);
+    assert.equal(store.memoryGetFile(`evidence/${userId}/${id}/archive.zip`), undefined);
+  });
+});

@@ -41,6 +41,36 @@ async function pollJob(jobId: string, apiKey?: string): Promise<unknown> {
   throw new Error("Job timed out");
 }
 
+async function pollEvidencePack(
+  packId: string,
+  apiKey?: string,
+): Promise<unknown> {
+  const headers: Record<string, string> = {};
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const res = await fetch(`/api/v1/evidence-packs/${packId}`, { headers });
+    const data = await res.json();
+    if (data.status === "completed") return data;
+    if (data.status === "failed") {
+      throw new Error(data.error ?? "Evidence pack failed");
+    }
+  }
+  throw new Error("Evidence pack timed out");
+}
+
+function isEvidencePackResponse(json: {
+  id?: string;
+  poll?: string;
+  jobId?: string;
+}): boolean {
+  if (typeof json.id === "string" && json.id.startsWith("aep_")) return true;
+  if (typeof json.poll === "string" && json.poll.includes("evidence-packs")) {
+    return true;
+  }
+  return false;
+}
+
 export function ApiPlayground({
   endpoint,
   method = "POST",
@@ -102,6 +132,11 @@ export function ApiPlayground({
 
       if (res.status === 202 || responseType === "async") {
         const json = await res.json();
+        if (isEvidencePackResponse(json) && json.id) {
+          const pack = await pollEvidencePack(json.id, apiKey || undefined);
+          setResult(pack);
+          return;
+        }
         if (json.jobId) {
           const jobResult = await pollJob(json.jobId, apiKey || undefined);
           setResult(jobResult);

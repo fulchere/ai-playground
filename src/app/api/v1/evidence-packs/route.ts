@@ -1,14 +1,95 @@
 import { errors } from "@/lib/api/errors";
+import { withApiAuth } from "@/lib/api/middleware";
 import { recordUsage } from "@/lib/api/usage";
 import { AEP_CREDIT_WEIGHT, AEP_DISCLAIMER } from "@/lib/evidence/constants";
 import { createEvidencePackJob } from "@/lib/evidence/process";
 import { evidencePackCreateSchema } from "@/lib/evidence/schema";
+import { listEvidencePacksForUser } from "@/lib/evidence/store";
+import type { EvidencePackStatus } from "@/lib/evidence/types";
 import { assertSafeUrl } from "@/lib/ssrf";
 import { watermarkMeta } from "@/lib/watermark";
 import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
 
 export const maxDuration = 300;
+
+function siteOrigin(): string {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+    "https://useforgekit.dev"
+  );
+}
+
+function packListItem(
+  pack: Awaited<ReturnType<typeof listEvidencePacksForUser>>[number],
+  origin: string,
+) {
+  const purged = Boolean(pack.binariesPurgedAt);
+  const ready = pack.status === "completed";
+  return {
+    id: pack.id,
+    status: pack.status,
+    pack_type: pack.packType,
+    url: pack.url,
+    final_url: pack.finalUrl,
+    retention_days: pack.retentionDays,
+    retained_until: pack.retainedUntil,
+    binaries_purged_at: pack.binariesPurgedAt,
+    pack_root_sha256: pack.packRootSha256,
+    credits_charged: pack.creditsCharged,
+    created_at: pack.createdAt,
+    completed_at: pack.completedAt,
+    verify_url: `${origin}/verify/${pack.id}`,
+    archive_available: ready && !purged,
+    artifacts: ready
+      ? {
+          certificate_url: `/api/v1/evidence-packs/${pack.id}/certificate`,
+          archive_url:
+            ready && !purged
+              ? `/api/v1/evidence-packs/${pack.id}/archive`
+              : null,
+        }
+      : null,
+  };
+}
+
+/** List packs for the authenticated API key owner (free — no credit charge). */
+export const GET = withApiAuth("evidencePack", async ({ auth, request }) => {
+  if (!auth.userId) {
+    return errors.badRequest("API key is not linked to a user account");
+  }
+
+  const url = new URL(request.url);
+  const limit = Number(url.searchParams.get("limit") ?? "20");
+  const before = url.searchParams.get("before") ?? undefined;
+  const statusParam = url.searchParams.get("status") ?? undefined;
+  const status = statusParam as EvidencePackStatus | undefined;
+  if (
+    status &&
+    !["pending", "processing", "completed", "failed"].includes(status)
+  ) {
+    return errors.badRequest("Invalid status filter");
+  }
+
+  const packs = await listEvidencePacksForUser(auth.userId, {
+    limit,
+    before,
+    status,
+  });
+  const origin = siteOrigin();
+  const nextBefore =
+    packs.length > 0 ? packs[packs.length - 1]!.createdAt : null;
+
+  return Response.json(
+    {
+      packs: packs.map((p) => packListItem(p, origin)),
+      next_before: packs.length >= Math.min(Math.max(limit || 20, 1), 50)
+        ? nextBefore
+        : null,
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+});
 
 export const POST = withPaidRoute(
   "evidencePack",

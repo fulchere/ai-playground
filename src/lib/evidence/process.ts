@@ -427,6 +427,7 @@ export async function createEvidencePackJob(
     error: null,
     webhookUrl: input.webhook_url ?? null,
     r2Prefix: null,
+    binariesPurgedAt: null,
     createdAt: now,
     updatedAt: now,
     completedAt: null,

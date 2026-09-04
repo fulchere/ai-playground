@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ApiPlaygroundLazy } from "@/components/docs/ApiPlaygroundLazy";
 import type { ApiPlaygroundProps } from "@/components/docs/ApiPlayground";
 
@@ -12,6 +12,14 @@ export type DocsPlaygroundEntry = ApiPlaygroundProps & {
 export function DocsPlaygroundTabs({ entries }: { entries: DocsPlaygroundEntry[] }) {
   const baseId = useId();
   const [activeId, setActiveId] = useState(entries[0]?.id ?? "");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("playground");
+    if (fromQuery && entries.some((e) => e.id === fromQuery)) {
+      setActiveId(fromQuery);
+    }
+  }, [entries]);
 
   const active = entries.find((e) => e.id === activeId) ?? entries[0];
   if (!active) return null;
@@ -54,6 +62,7 @@ export function DocsPlaygroundTabs({ entries }: { entries: DocsPlaygroundEntry[]
           endpoint={active.endpoint}
           method={active.method}
           fields={active.fields}
+          defaultBody={active.defaultBody}
           responseType={active.responseType}
           allowAnonymous={active.allowAnonymous}
         />
