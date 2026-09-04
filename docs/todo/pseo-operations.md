@@ -49,8 +49,8 @@
 
 ### Ops (ongoing)
 
-- [ ] Weekly GSC review + [indexation-week-4.md](../ops/indexation-week-4.md) log
-- [ ] Manual hub indexing (15 URLs, GSC UI ~10/day) — checklist in week-3
+- [x] Weekly GSC review + [indexation-week-4.md](../ops/indexation-week-4.md) mid-week fill (2026-09-04 / W36) — decision still due 2026-09-15
+- [ ] Manual hub indexing (15 URLs, GSC UI ~10/day) — next batch recorded in week-4 (hubs + `/integrations/nextjs`)
 - [ ] Re-submit `sitemap.xml` in GSC after deploy
 - [ ] Directory authority: Postman, APIs.guru, StackShare, Crunchbase — [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md)
 - [ ] Week 4 decision: [indexation-week-4-decision.md](../ops/indexation-week-4-decision.md)

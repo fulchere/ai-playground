@@ -3,7 +3,7 @@
 Day-by-day checklist for the Agent Discovery Blitz. **Do not start until Week 0 exit gates pass.**
 
 **Strategy:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)  
-**Active checklist:** [discoverability-phase1.md](../todo/discoverability-phase1.md)  
+**Active checklist:** [discoverability-phase1-ops-closeout.md](../done/discoverability-phase1-ops-closeout.md) · deferred items in [discoverability-backlog.md](../todo/discoverability-backlog.md)
 **Exit audit:** [phase1-exit-audit.md](./phase1-exit-audit.md)
 
 **Listing headline (use everywhere):**

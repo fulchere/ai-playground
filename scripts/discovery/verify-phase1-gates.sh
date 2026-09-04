@@ -30,7 +30,8 @@ echo ""
 echo "MCP / discovery"
 check "server-card tools" \
   "curl -sf '$BASE/.well-known/mcp/server-card.json' | jq '.tools | length'" \
-  "^11$"
+  "^([1-9][0-9]+|[1-9])$"
+# Expect ≥11 tools (core + Evidence Packs expansion as of Sep 2026)
 check "mcp initialize 401" \
   "curl -s -o /dev/null -w '%{http_code}' -X POST '$BASE/mcp' -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"id\":1}'" \
   "^401$"

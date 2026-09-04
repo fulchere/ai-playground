@@ -39,8 +39,8 @@
 
 ## Manual ops (not automated)
 
-- [ ] CDP API keys in Vercel prod (`CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`)
-- [ ] `npm run discovery:settle-bazaar` on prod
+- [x] CDP API keys in Vercel prod (`CDP_API_KEY_ID`, `CDP_API_KEY_SECRET`) — [cdp-bazaar-indexing.md](./cdp-bazaar-indexing.md)
+- [x] `npm run discovery:settle-bazaar` on prod — 11/11 indexed 2026-09-04
 - [ ] MCP Registry DNS TXT + `mcp-publisher publish`
 - [ ] Directory fan-out (Smithery, Glama, mcp.so, Cline)
 

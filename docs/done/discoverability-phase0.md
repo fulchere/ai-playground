@@ -50,8 +50,8 @@
 |------|---------|-------|
 | Deploy to production | Vercel | Eng |
 | Cloudflare email routing `ops@` → AgentMail | [email-routing.md](../ops/email-routing.md) | Ops |
-| CDP keys in Vercel prod | [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) | Ops |
-| CDP validate + QR/OG settlements | x402 checklist | Ops |
+| CDP keys in Vercel prod | [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) | ✅ Ops |
+| CDP validate + settlements (11 routes) | [cdp-bazaar-indexing.md](./cdp-bazaar-indexing.md) | ✅ 2026-09-04 |
 | MCP Registry DNS + publish | [well-known-uris-checklist.md](../ops/well-known-uris-checklist.md) | Ops |
 | isitagentready re-scan ≥ Level 4 | [discoverability-playbook.md](../playbooks/discoverability-playbook.md) | Ops |
 | Entity profile batch submit | [entity-profiles-checklist.md](../ops/entity-profiles-checklist.md) | Ops |

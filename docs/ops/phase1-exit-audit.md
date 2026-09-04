@@ -38,7 +38,7 @@ Run before Show HN planning (Phase 4). All items must pass.
 | 11 | `/docs` MCP install snippets (Cursor, Claude, VS Code) | [x] |
 | 12 | `/.well-known/glama.json` 200 | [x] |
 | 13 | isitagentready ≥ Level 4 | [x] |
-| 14 | CDP Bazaar indexed (QR + OG) | [ ] |
+| 14 | CDP Bazaar indexed (QR + OG) | [x] all 11 routes 2026-09-04 — [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md) |
 
 ---
 
@@ -79,4 +79,4 @@ Target: `level >= 4`, `markdownNegotiation.status == "pass"`
 
 When all P0 + engineering items pass → see [discoverability-phase1.md](../done/discoverability-phase1.md).
 
-**P0 listings are live (3/3 with 11 tools).** Remaining Show HN blockers: CDP Bazaar settlements and any open ops items in the list above.
+**P0 listings are live (3/3 with 11 tools).** CDP Bazaar indexed (11/11). Phase 1 ops leftovers closed 2026-09-04: Web Analytics live; `VERCEL_AUTOMATION_BYPASS_SECRET` on Production; markdown L4 + `./scripts/discovery/verify-phase1-gates.sh` green. Show HN: [show-hn-draft.md](./show-hn-draft.md).

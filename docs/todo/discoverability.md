@@ -1,11 +1,11 @@
 # Discoverability - Phase 0 (Ops tracker)
 
 **Backlog (Phases 1–7):** [discoverability-backlog.md](./discoverability-backlog.md)  
-**Phase 1 (shipped):** [discoverability-phase1.md](../done/discoverability-phase1.md) — ops remainder in [discoverability-phase1.md](./discoverability-phase1.md)  
+**Phase 1 (shipped):** [discoverability-phase1.md](../done/discoverability-phase1.md) · [ops closeout](../done/discoverability-phase1-ops-closeout.md)  
 **Engineering shipped Aug 27, 2026:** [discoverability-phase0.md](../done/discoverability-phase0.md)  
 **Indexation engineering shipped Sep 1, 2026:** [pseo-indexation-engineering.md](../done/pseo-indexation-engineering.md)
 
-Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, CDP Bazaar, entity profiles, Otterly) plus Phase 1 directory gates.
+Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, entity profiles, Otterly) plus Phase 1 directory gates. **CDP Bazaar indexing shipped** 2026-09-04 — [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md).
 
 ---
 
@@ -64,18 +64,18 @@ Phase 0 **engineering is shipped**. Remaining work is **ops** (indexation, CDP B
 
 ---
 
-## Phase 0C - x402 Bazaar (eng ✅ · ops open)
+## Phase 0C - x402 Bazaar (eng ✅ · ops ✅)
 
-**Runbook:** [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md)
+**Runbook:** [x402-discovery-checklist.md](../ops/x402-discovery-checklist.md) · **Done:** [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md)
 
 | Task | Eng | Ops |
 |------|-----|-----|
 | `@x402/extensions` + Bazaar extension code | ✅ | — |
-| CDP keys in Vercel prod | — | [ ] |
-| QR + OG settlements (~$0.50 USDC) | — | [ ] |
-| CDP validate → `bazaarExtension.found` | — | [ ] |
+| CDP keys in Vercel prod | — | ✅ |
+| Settlements (11 routes) | — | ✅ 2026-09-04 |
+| Merchant catalog + `npm run discovery:verify-bazaar` | — | ✅ |
 
-Show HN does **not** require full 11-route Bazaar indexing.
+Show HN does **not** require re-settling; keep payer funded for 30-day inactivity.
 
 ---
 
@@ -130,13 +130,13 @@ Show HN does **not** require full 11-route Bazaar indexing.
 | 2 | Well-known URIs live | ✅ eng |
 | 3 | MCP Registry published | [ ] ops |
 | 4 | isitagentready ≥ Level 4 | [ ] ops |
-| 5 | CDP Bazaar settlements | [ ] ops |
+| 5 | CDP Bazaar settlements | ✅ [done](../done/cdp-bazaar-indexing.md) |
 | 6 | G2 + AlternativeTo + SaaSHub submitted | ✅ partial (3/3 submitted; reviews pending) |
 | 7 | Privacy live | ✅ |
 | 8 | Email routed to AgentMail | ✅ |
 | 9 | AI crawlers in robots.ts | ✅ |
 
-**Blockers to Phase 1 full blitz:** MCP Registry DNS, CDP Bazaar, isitagentready L4, markdown bypass secret on prod.
+**Blockers to Phase 1 full blitz:** MCP Registry DNS (if still open), isitagentready L4 (✅ Level 5), markdown bypass secret on prod.
 
 ---
 

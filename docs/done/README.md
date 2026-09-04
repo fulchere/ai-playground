@@ -49,6 +49,8 @@ Initiatives that are implemented and verified in the repo. Update this folder wh
 | [Agent Ship Verification](./agent-ship-verification.md) | SSRF hardening, ship-bundle, verify v2, x402 MCP transport, analytics, legal (Sep 2026) |
 | [Discoverability Phase 0](./discoverability-phase0.md) | Well-known URIs, MCP server-card, x402 Bazaar extension, privacy, robots, agent-skills |
 | [Discoverability Phase 1](./discoverability-phase1.md) | P0 MCP listings, homepage honesty, signup hygiene, x402 playground gate |
+| [Discoverability Phase 1 ops closeout](./discoverability-phase1-ops-closeout.md) | Web Analytics + markdown L4 bypass verified; Show HN draft ready (Sep 2026) |
+| [CDP Bazaar indexing](./cdp-bazaar-indexing.md) | Prod CDP settlements; all 11 routes in merchant catalog (Sep 2026) |
 | [App-wide perf roadmap](./app-wide-perf-roadmap.md) | Proxy scoping, deferred shell, streaming pSEO, hub prefetch, CWV tooling |
 | [GTM messaging pivot](./gtm-messaging-pivot.md) | API-first homepage, pricing honesty, Show HN draft |
 | [Integration starters](./integration-starters.md) | Next.js, Express, FastAPI copy-paste examples |

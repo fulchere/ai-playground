@@ -1,18 +1,27 @@
 # Discoverability Backlog (Phases 2–7)
 
-**Active work:** [discoverability-phase1.md](./discoverability-phase1.md) (ops remainder) · **Shipped:** [discoverability-phase1.md](../done/discoverability-phase1.md)  
-**Indexation ops:** [indexation-week-3.md](../ops/indexation-week-3.md) (137 indexed, 3.8% impression rate)  
+**Phase 1 shipped:** [discoverability-phase1.md](../done/discoverability-phase1.md) · [ops closeout](../done/discoverability-phase1-ops-closeout.md) · [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md)  
+**Indexation ops:** [indexation-week-4.md](../ops/indexation-week-4.md) (6.1% impression index — gate &lt;50%)  
 **Strategy source:** [discoverability-playbook.md](../playbooks/discoverability-playbook.md)
 
-Phase 1 engineering + runbooks are shipped. Directory submissions are ops-tracked in [phase1-mcp-directory-runbook.md](../ops/phase1-mcp-directory-runbook.md).
+Phase 1 engineering + ops leftovers are shipped. Show HN: [show-hn-draft.md](../ops/show-hn-draft.md). Directory deferred items below.
 
-Phases 2–7 are deferred until Phase 1 exit criteria pass. **Paid acquisition (Phase 5) and paid G2 tiers (Phase 7) remain gated at ≥50% / ≥70% impression indexation** — see [indexation-gates.md](../ops/indexation-gates.md).
+Phases 2–7 remain deferred until you choose to start them. **Paid acquisition (Phase 5) and paid G2 tiers (Phase 7) remain gated at ≥50% / ≥70% impression indexation** — see [indexation-gates.md](../ops/indexation-gates.md).
+
+### Phase 1 deferred / optional (carry-forward)
+
+- mcp.so ($39 paid)
+- PulseMCP — verify listing by Day 7 after Registry (email if missing)
+- awesome-mcp-servers PR — after Glama badge stable
+- Anthropic Connectors Directory — OAuth 2.1 DCR; Phase 3
+- x402-list manual submit — optional; auto-import after Bazaar
+- Entity batch: G2 + AlternativeTo + SaaSHub + `ops@` routing
 
 ---
 
 ## Phase 1 - Agent discovery blitz (Weeks 1–2)
 
-**Moved to:** [discoverability-phase1.md](./discoverability-phase1.md)
+**Moved to done:** [discoverability-phase1.md](../done/discoverability-phase1.md) · [ops closeout](../done/discoverability-phase1-ops-closeout.md)
 
 Research corrections (Aug 2026):
 

@@ -17,7 +17,7 @@
 | AgentNDX | ⏳ | Submitted 2026-08-29, ≤48h review |
 | x402-list | ⏳ | Submitted, 7-day review; 1 result in API |
 | Entity batch (G2 + AT + SaaSHub) | ⏳ | G2 approved; AT/SaaSHub pending |
-| CDP Bazaar indexed | ❌ | Blocked: Coinbase USDC hold → fund payer wallet |
+| CDP Bazaar indexed | ✅ | All 11 routes 2026-09-04 — [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md) |
 | Show HN | 🔜 | Ready to post; Bazaar optional for honest launch |
 
 **Only hard blocker for Show HN:** none — Bazaar is P1 discovery, not launch honesty.

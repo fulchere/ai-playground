@@ -37,7 +37,9 @@ When Deployment Protection is enabled, the inner HTML fetch can receive SSO redi
 2. Add env var `VERCEL_AUTOMATION_BYPASS_SECRET` to Production
 3. Redeploy - converter sends `x-vercel-protection-bypass` on upstream fetch
 
-See [discoverability-phase1.md](../todo/discoverability-phase1.md) Week 0 gate #1.
+**Status (2026-09-04):** Secret present on Production; `Accept: text/markdown` returns `text/markdown` on `useforgekit.dev`. Optional: mirror secret to Preview.
+
+See [discoverability-phase1-ops-closeout.md](./discoverability-phase1-ops-closeout.md).
 
 ## Verification
 

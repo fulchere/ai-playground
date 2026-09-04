@@ -5,8 +5,7 @@ Work derived from playbooks that is **not yet done** or only partially implement
 | Track | File | Priority |
 |-------|------|----------|
 | **Discoverability Phase 0** (ops) | [discoverability.md](./discoverability.md) | **P0** - indexation ramp + remaining Phase 0 ops |
-| **Discoverability Phase 1** (ops remainder) | [discoverability-phase1.md](./discoverability-phase1.md) | **P0** - CDP Bazaar + Show HN blockers |
-| **Discoverability Phases 2–7** (backlog) | [discoverability-backlog.md](./discoverability-backlog.md) | P1+ after Phase 1 exit |
+| **Discoverability Phases 2–7** (backlog) | [discoverability-backlog.md](./discoverability-backlog.md) | P1+ after Phase 1 exit ([ops closeout](../done/discoverability-phase1-ops-closeout.md)) |
 | pSEO operations & phase 2 | [pseo-operations.md](./pseo-operations.md) | P0 ops; **P0 engineering shipped** Sep 2026 ([done](../done/pseo-indexation-p0-sprint.md)) |
 | Growth & conversion (remainder) | [growth-and-conversion.md](./growth-and-conversion.md) | P3 scale only |
 | **Monetization — agent ship verification** (#1) | [monetization-agent-ship-verification.md](./monetization-agent-ship-verification.md) | P1 after Phase 0 ops |
@@ -38,28 +37,28 @@ Thorough product plans from niche research (weird side hustles, AI agents, ecomm
 
 ---
 
-## Indexation snapshot (2026-09-02)
+## Indexation snapshot (2026-09-04)
 
 | Metric | Value | Gate |
 |--------|-------|------|
-| Page Indexing: indexed | **137** (~13%) | — |
-| Discovered — not indexed | **928** | Decreasing = healthy |
-| Impression index rate (28d) | **2.7–3.8%** | Pause publish / paid at **<50%** |
-| Pages with impressions | **38** | Pilot gate metric |
-| T0 link density (local CI) | **0 below 3 inbound** | `npm run pseo:link-density` |
+| Page Indexing: indexed | **137** (W3 UI; refresh before W4 decision) | — |
+| Discovered — not indexed | **928** (W3) | Decreasing = healthy |
+| Impression index rate (28d) | **6.1%** | Pause publish / paid at **&lt;50%** |
+| Pages with impressions | **61** | Pilot gate metric |
+| T0 link density (local CI) | **109 below 3 inbound** | `npm run pseo:link-density` |
 
-**Ops:** [indexation-week-4.md](../ops/indexation-week-4.md) · [indexation-gates.md](../ops/indexation-gates.md) · [directory-submissions-indexation.md](../ops/directory-submissions-indexation.md)
+**Ops:** [indexation-week-4.md](../ops/indexation-week-4.md) · [indexation-log/2026-W36.md](../ops/indexation-log/2026-W36.md) · [indexation-gates.md](../ops/indexation-gates.md)
 
 **Engineering shipped:** [pseo-indexation-p0-sprint.md](../done/pseo-indexation-p0-sprint.md) (2026-09-02)
 
-**Manual this week:** GSC hub indexing (15 URLs, ~10/day) — [week-4 log](../ops/indexation-week-4.md)
+**Manual next:** GSC hub indexing batch — homepage → hubs → `/integrations/nextjs` (~10/day) — [week-4 hub table](../ops/indexation-week-4.md)
 
 ## Suggested order
 
-1. **Indexation ops** — weekly [ops/README.md](../ops/README.md); hub manual indexing; `npm run pseo:weekly-log` + `npm run pseo:url-triage` + `npm run pseo:link-density`; directory submissions (Postman, GitHub org, APIs.guru, StackShare, Crunchbase)
-2. **Discoverability Phase 1 Week 0 gates** — markdown L4, MCP Registry DNS, CDP Bazaar settlements — [discoverability-phase1.md](./discoverability-phase1.md)
+1. **Indexation ops** — weekly [ops/README.md](../ops/README.md); hub manual indexing ([week-4](../ops/indexation-week-4.md)); `npm run pseo:weekly-log` + triage + link-density
+2. **Show HN** — post from [show-hn-draft.md](../ops/show-hn-draft.md) (Tue–Thu 8–10 AM PT); Phase 1 ops closed ([done](../done/discoverability-phase1-ops-closeout.md))
 3. **Hold until ≥50% impression index** — paid ads, corpus expansion, prune execute ([indexation-gates.md](../ops/indexation-gates.md))
-4. **New revenue Top 3 (parallel, not indexation-gated)** — Evidence Packs + Agent Eyes + Agency Monitor
+4. **New revenue Top 3 (parallel, not indexation-gated)** — Evidence Packs (eng shipped) + Agent Eyes + Agency Monitor
 5. **CWV pass on tool hubs** — shipped [done/cwv-tool-hubs-pass.md](../done/cwv-tool-hubs-pass.md); full track [done/performance-and-assets.md](../done/performance-and-assets.md)
 6. **pSEO P2 remainder** — quarterly prune execute (≥70%), i18n eval, hub backlink campaign
 7. **Growth P3** — expansion emails shipped; G2 paid tiers after ≥70% + 20 reviews

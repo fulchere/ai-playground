@@ -28,3 +28,4 @@ First-party visit tracking (`pseo_path_visits`) continues via `ToolsAwareVisitTr
 
 - [x] `<Analytics />` in `src/app/layout.tsx`
 - [x] Web Analytics enabled in Vercel dashboard (`useforgekit.dev` - verified 2026-08-29, production traffic recording)
+- [x] Re-confirmed 2026-09-04 via MCP: 68 visitors / 364 pageviews (2026-08-26 → 2026-09-05)

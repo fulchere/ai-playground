@@ -24,7 +24,7 @@
 | `/docs` MCP install snippets | Cursor, Claude, VS Code |
 | `/.well-known/glama.json` | 200 |
 | isitagentready | Level 5 |
-| CDP Bazaar | Code shipped; settlements required for `bazaarExtension.found` |
+| CDP Bazaar | Indexed (11/11) 2026-09-04 — [cdp-bazaar-indexing.md](./cdp-bazaar-indexing.md) |
 
 ---
 
@@ -56,10 +56,23 @@
 ## Remaining before Show HN
 
 1. ~~Glama connector **Healthy**~~ - verified 2026-08-29
-2. CDP Bazaar: run QR + OG settlements with CDP facilitator (`./scripts/discovery/verify-cdp-bazaar.sh`)
-3. Enable Vercel Web Analytics in project settings
-4. Entity batch: G2 + AlternativeTo + SaaSHub + `ops@` email routing
+2. ~~CDP Bazaar settlements~~ - [cdp-bazaar-indexing.md](./cdp-bazaar-indexing.md) (2026-09-04)
+3. ~~Enable Vercel Web Analytics~~ - live; re-confirmed 2026-09-04 (68 visitors / 364 pageviews) — [vercel-analytics.md](../ops/vercel-analytics.md)
+4. Entity batch: G2 + AlternativeTo + SaaSHub + `ops@` email routing — deferred to [discoverability-backlog.md](../todo/discoverability-backlog.md)
 5. ~~AgentNDX submit~~ done 2026-08-29
+6. ~~`VERCEL_AUTOMATION_BYPASS_SECRET` on prod~~ - Production secret present; markdown L4 verified 2026-09-04 — [markdown-for-agents.md](./markdown-for-agents.md)
+
+### Ops closeout (2026-09-04)
+
+| Item | Result |
+|------|--------|
+| Phase 1 todo blockers | Closed — todo file removed; deferred optionals in backlog |
+| `verify-phase1-gates.sh` | 6/6 pass (tool count ≥11) |
+| `discovery:verify-bazaar` | 5/5 pass |
+| isitagentready | Level 5; markdown negotiation pass |
+| Show HN | Copy-ready — [show-hn-draft.md](../ops/show-hn-draft.md) (human posts Tue–Thu 8–10 AM PT) |
+
+**Still human / ongoing (not Phase 1 eng):** GSC hub indexing batch — [indexation-week-4.md](../ops/indexation-week-4.md); Show HN publish; weekly indexation under &lt;50% gate.
 
 See [show-hn-draft.md](../ops/show-hn-draft.md).
 

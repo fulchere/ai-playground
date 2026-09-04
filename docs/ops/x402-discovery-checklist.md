@@ -2,7 +2,7 @@
 
 Verified Aug 2026 via [x402 Bazaar research](615b8f54-b38a-4d35-bafa-ddb883ae1784).
 
-**Live status:** ForgeKit returns valid x402 402s with Bazaar metadata. **QR indexed on CDP Bazaar** (2026-09-04: `index.active`, merchant catalog + discovery search). Other settled routes may still lag in the catalog.
+**Live status:** ForgeKit returns valid x402 402s with Bazaar metadata. **All 11 routes indexed on CDP Bazaar** (2026-09-04) — [cdp-bazaar-indexing.md](../done/cdp-bazaar-indexing.md). Re-settle periodically (30-day inactivity removes listings).
 
 **Code fix (2026-08-29):** `withPaidRoute` now registers the real path (not `*`) so CDP validate passes `bazaar.routeTemplate.matches_resource`.
 
