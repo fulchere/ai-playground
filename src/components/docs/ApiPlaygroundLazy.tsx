@@ -9,7 +9,17 @@ const ApiPlaygroundImpl = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mt-4 min-h-[200px] animate-pulse rounded-lg border border-border bg-card/50" />
+      <div
+        className="tool-workspace mt-4 min-h-[28rem] animate-pulse border border-border bg-card p-6"
+        aria-busy="true"
+        aria-label="Loading API playground"
+      >
+        <div className="h-4 w-1/3 rounded bg-border" />
+        <div className="mt-6 h-10 w-full rounded bg-border" />
+        <div className="mt-4 h-10 w-full rounded bg-border" />
+        <div className="mt-4 h-10 w-full rounded bg-border" />
+        <div className="mt-6 h-10 w-32 rounded bg-border" />
+      </div>
     ),
   },
 );
