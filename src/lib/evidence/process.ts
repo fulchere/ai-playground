@@ -375,10 +375,23 @@ async function processEvidencePack(packId: string): Promise<void> {
       }
     }
   } catch (e) {
-    const message = e instanceof Error ? e.message : "evidence pack failed";
+    const message =
+      e instanceof Error
+        ? [
+            e.message,
+            e.cause instanceof Error
+              ? e.cause.message
+              : e.cause
+                ? String(e.cause)
+                : null,
+          ]
+            .filter(Boolean)
+            .join(": ")
+        : "evidence pack failed";
+    console.error("[evidence] pack failed", packId, message);
     await updateEvidencePack(packId, {
       status: "failed",
-      error: message,
+      error: message.slice(0, 500),
     });
     if (pack.webhookUrl) {
       try {

@@ -22,13 +22,13 @@ export function buildBrowserlessUrl(
   base: string,
   kind: "screenshot" | "pdf",
   token: string,
-  opts: { blockCookieBanners?: boolean; blockAds?: boolean },
+  _opts?: { blockCookieBanners?: boolean; blockAds?: boolean },
 ): string {
   const path = kind === "screenshot" ? "/screenshot" : "/pdf";
   const params = new URLSearchParams();
   if (token) params.set("token", token);
-  if (opts.blockCookieBanners) params.set("blockConsentModals", "true");
-  if (opts.blockAds) params.set("blockAds", "true");
+  // Hosted Browserless v2 rejects unknown query params (blockAds / blockConsentModals).
+  // Stealth/consent options belong in launch/body when supported — token-only URL for REST.
   const qs = params.toString();
   return `${base.replace(/\/$/, "")}${path}${qs ? `?${qs}` : ""}`;
 }

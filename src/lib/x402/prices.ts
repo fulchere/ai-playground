@@ -1,8 +1,13 @@
 import { CREDIT_WEIGHTS, PAYG_USD_PER_CREDIT, type OperationType } from "@/lib/pricing";
 
+/** CDP facilitator rejects settlements below $0.001 (amount_too_low). */
+const CDP_X402_MIN_USD = 0.001;
+
 function priceFor(op: OperationType): string {
-  const usd = CREDIT_WEIGHTS[op] * PAYG_USD_PER_CREDIT;
-  if (usd < 0.001) return `$${usd.toFixed(4)}`;
+  const usd = Math.max(
+    CREDIT_WEIGHTS[op] * PAYG_USD_PER_CREDIT,
+    CDP_X402_MIN_USD,
+  );
   if (usd < 0.01) return `$${usd.toFixed(3)}`;
   return `$${usd.toFixed(2)}`;
 }

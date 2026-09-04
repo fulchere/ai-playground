@@ -80,6 +80,15 @@ export async function fetchBrowserlessCapture(
     if (err instanceof Error && err.name === "AbortError") {
       throw new Error("Browserless timeout");
     }
+    if (err instanceof Error && err.message === "fetch failed") {
+      const cause =
+        err.cause instanceof Error
+          ? err.cause.message
+          : err.cause
+            ? String(err.cause)
+            : "unknown network error";
+      throw new Error(`Browserless fetch failed (${kind}): ${cause}`);
+    }
     throw err;
   } finally {
     clearTimeout(timer);

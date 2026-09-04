@@ -33,7 +33,6 @@ async function fetchBrowserlessHtml(
   const token = process.env.BROWSERLESS_TOKEN ?? "";
   const params = new URLSearchParams();
   if (token) params.set("token", token);
-  params.set("blockConsentModals", "true");
   const qs = params.toString();
   const endpoint = `${browserlessUrl.replace(/\/$/, "")}/content${qs ? `?${qs}` : ""}`;
 
@@ -60,6 +59,20 @@ async function fetchBrowserlessHtml(
       throw new Error(`Browserless /content error: ${res.status}`);
     }
     return Buffer.from(await res.arrayBuffer());
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("Browserless /content timeout");
+    }
+    if (err instanceof Error && err.message === "fetch failed") {
+      const cause =
+        err.cause instanceof Error
+          ? err.cause.message
+          : err.cause
+            ? String(err.cause)
+            : "unknown network error";
+      throw new Error(`Browserless /content fetch failed: ${cause}`);
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -175,22 +188,23 @@ export async function captureEvidenceUrl(opts: {
     paperFormat: "Letter",
   };
 
-  const [httpMeta, tlsSummary, shot, pdf, htmlBuf] = await Promise.all([
+  // Free Browserless plans allow ~2 concurrent browsers — avoid parallel open.
+  const shot = await fetchBrowserlessCapture("screenshot", payload, {
+    blockCookieBanners: true,
+    blockAds: true,
+    watermark: false,
+    timeoutMs: 90_000,
+  });
+  const pdf = await fetchBrowserlessCapture("pdf", payload, {
+    blockCookieBanners: true,
+    blockAds: true,
+    watermark: false,
+    timeoutMs: 90_000,
+  });
+  const htmlBuf = await fetchBrowserlessHtml(payload, 90_000);
+  const [httpMeta, tlsSummary] = await Promise.all([
     collectHttpMeta(opts.url),
     collectTlsSummary(opts.url),
-    fetchBrowserlessCapture("screenshot", payload, {
-      blockCookieBanners: true,
-      blockAds: true,
-      watermark: false,
-      timeoutMs: 90_000,
-    }),
-    fetchBrowserlessCapture("pdf", payload, {
-      blockCookieBanners: true,
-      blockAds: true,
-      watermark: false,
-      timeoutMs: 90_000,
-    }),
-    fetchBrowserlessHtml(payload, 90_000),
   ]);
 
   const captureCompletedAt = new Date().toISOString();

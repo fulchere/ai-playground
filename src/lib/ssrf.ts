@@ -107,7 +107,20 @@ function pinDispatcher(hostname: string, pinAddress: string): Agent {
   const family = ipaddr.parse(pinAddress).kind() === "ipv6" ? 6 : 4;
   return new Agent({
     connect: {
-      lookup: (_host, _opts, callback) => {
+      // Undici may call lookup with either the one-address or all-addresses callback shape.
+      lookup: (_host, opts, callback) => {
+        const all = Boolean(
+          opts && typeof opts === "object" && "all" in opts && (opts as { all?: boolean }).all,
+        );
+        if (all) {
+          (
+            callback as unknown as (
+              err: Error | null,
+              addresses: Array<{ address: string; family: number }>,
+            ) => void
+          )(null, [{ address: pinAddress, family }]);
+          return;
+        }
         callback(null, pinAddress, family);
       },
     },
