@@ -1,7 +1,8 @@
 # Passive Income Runner-Ups Playbook
 
 > Strategy reference for monetization ideas ranked **#4–#10** in the Sep 2026 passive-income research.  
-> **Top 3 leads** (active backlog): [monetization-agent-ship-verification.md](../todo/monetization-agent-ship-verification.md) · [monetization-pseo-compounding.md](../todo/monetization-pseo-compounding.md) · [monetization-benchmark-data.md](../todo/monetization-benchmark-data.md)
+> **Top 3 leads** (active backlog): [monetization-agent-ship-verification.md](../todo/monetization-agent-ship-verification.md) · [monetization-pseo-compounding.md](../todo/monetization-pseo-compounding.md) · [monetization-benchmark-data.md](../todo/monetization-benchmark-data.md)  
+> **New revenue portfolio (Sep 2026 niche research):** [todo/README.md — New revenue portfolio](../todo/README.md#new-revenue-portfolio-sep-2026-research) (Evidence Packs, Agent Eyes, Agency Monitor + 7 more)
 
 These plays are **worth doing in parallel** with the top 3, but are either optimizations on existing revenue, distribution-dependent, or require upfront investment before they become passive.
 
@@ -55,7 +56,7 @@ Free tier → Credit packs ($5/$10/$25) → Monthly commit ($19/$49/$149) → An
 - Auto-refill already built — change default to **on** after first pack purchase
 - Do not raise per-credit prices to match Urlbox; compete on bundle + agent-native stack
 
-**Related:** [growth-loops-playbook.md](./growth-loops-playbook.md) §4 · [stripe-billing-production.md](../done/stripe-billing-production.md)
+**Related:** [growth-loops-playbook.md](./growth-loops-playbook.md) §4 · [stripe-billing-production.md](../done/stripe-billing-production.md) · productized dual-packaging plan: [monetization-enterprise-media-kit-sla.md](../todo/monetization-enterprise-media-kit-sla.md)
 
 ---
 
@@ -132,6 +133,8 @@ Document APIs with PII exposure command **3–35×** premium for compliance feat
 - Feature clicks: SSO docs, audit log API, EU endpoint
 
 **Defer:** HITRUST, FedRAMP until revenue justifies.
+
+**Commercial door (EMK):** Sell published **99.9% SLA + invoice + DPA + Slack** Media Kit from ~$1,500/mo before SOC 2 — full plan in [monetization-enterprise-media-kit-sla.md](../todo/monetization-enterprise-media-kit-sla.md).
 
 ---
 

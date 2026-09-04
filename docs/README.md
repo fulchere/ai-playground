@@ -19,6 +19,7 @@ Strategy playbooks, implementation status, and remaining work for ForgeKit.
 | [Asset Pipeline](./playbooks/asset-pipeline-playbook.md) | Images, fonts, API binary delivery, caching |
 | [Growth Loops](./playbooks/growth-loops-playbook.md) | Viral badges, email, upsell, docs-as-growth |
 | [Passive Income Runner-Ups](./playbooks/passive-income-runner-ups-playbook.md) | Monetization ideas #4–#10 (strategy; top 3 in `todo/`) |
+| [New revenue portfolio (Sep 2026)](./todo/README.md#new-revenue-portfolio-sep-2026-research) | 10 researched streams; Top 3 = Evidence Packs, Agent Eyes, Agency Monitor |
 
 ## Status at a glance
 
