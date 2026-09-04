@@ -32,14 +32,22 @@ function execCmd(cmd) {
 const runPath = resolve(ROOT, "data/benchmark/runs/2026-W36.json");
 const runArtifact = JSON.parse(readFileSync(runPath, "utf8"));
 
-assert.equal(runArtifact.providers.forgekit.aggregate.p50Ms, 3001);
+const forgekitP50 = runArtifact.providers.forgekit.aggregate.p50Ms;
+assert.equal(typeof forgekitP50, "number");
+assert.ok(forgekitP50 > 0);
+
+const hasScreenshotone =
+  runArtifact.providers.screenshotone?.aggregate?.sampleRuns > 0;
+const expectedCompetitorsPromoted = hasScreenshotone ? 1 : 0;
 
 const dry = execCmd(
   "node scripts/pseo/promote-benchmarks.mjs --runs-dir data/benchmark/runs --weeks 1 --min-runs 1 --corpus data/benchmark/urls-v1.json --dry-run",
 );
-assert.match(dry, /"p50Ms": 3001/);
-assert.match(dry, /"competitorsPromoted": 0/);
-
+assert.match(dry, new RegExp(`"p50Ms": ${forgekitP50}`));
+assert.match(
+  dry,
+  new RegExp(`"competitorsPromoted": ${expectedCompetitorsPromoted}`),
+);
 const skip = JSON.parse(
   execCmd("node scripts/pseo/benchmark-regression-gate.mjs --run data/benchmark/runs/2026-W36.json"),
 );
