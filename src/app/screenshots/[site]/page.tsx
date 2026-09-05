@@ -14,6 +14,7 @@ import { RelatedLinksSection } from "@/components/pseo/RelatedLinksSection";
 import { getScreenshotLinks } from "@/lib/pseo/links";
 import { captureNotesForCategory, screenshotCodeExamples, screenshotPageDataPoints } from "@/lib/pseo/templates";
 import { hasRealShotAsset } from "@/lib/pseo/shot-assets";
+import { isSyntheticPseoDomain } from "@/lib/pseo/synthetic-targets";
 
 const CodeExamplesTabs = dynamic(
   () => import("@/components/tools/CodeExamplesTabs").then((m) => m.CodeExamplesTabs),
@@ -139,7 +140,12 @@ export default async function ScreenshotSitePage({ params }: Props) {
           {target.name} ({target.domain}) is a {target.category} site. ForgeKit returns PNG or WebP
           screenshots with configurable viewports, wait conditions, and ad blocking.
         </p>
-        <ScreenshotPreviewLazy domain={target.domain} alt={`Live screenshot of ${target.domain}`} />
+        {!isSyntheticPseoDomain(target.domain) ? (
+          <ScreenshotPreviewLazy
+            domain={target.domain}
+            alt={`Live screenshot of ${target.domain}`}
+          />
+        ) : null}
       </section>
 
       <section className="mt-8">

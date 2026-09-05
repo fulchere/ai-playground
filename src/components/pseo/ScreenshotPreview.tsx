@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchDemoScreenshot } from "@/lib/demo-screenshot";
+import { isSyntheticPseoDomain } from "@/lib/pseo/synthetic-targets";
 
 type ScreenshotPreviewProps = {
   domain: string;
@@ -11,11 +12,15 @@ type ScreenshotPreviewProps = {
 /**
  * Progressive enhancement: refreshes a live capture below the fold.
  * LCP is owned by ScreenshotLcpImage (server poster / CDN).
+ * Skips synthetic pSEO padding domains (NXDOMAIN) that only create dashboard noise.
  */
 export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
   const [src, setSrc] = useState<string | null>(null);
+  const skipLive = isSyntheticPseoDomain(domain);
 
   useEffect(() => {
+    if (skipLive) return;
+
     const controller = new AbortController();
 
     const timer = window.setTimeout(async () => {
@@ -37,9 +42,9 @@ export function ScreenshotPreview({ domain, alt }: ScreenshotPreviewProps) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [domain]);
+  }, [domain, skipLive]);
 
-  if (!src) return null;
+  if (skipLive || !src) return null;
 
   return (
     <div className="mt-4">

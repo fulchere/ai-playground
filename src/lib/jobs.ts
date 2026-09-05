@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { injectHtmlFooter } from "@/lib/badge";
 import {
   fetchBrowserlessCapture,
+  isTransientBrowserlessError,
   type BrowserlessFetchResult,
 } from "@/lib/capture/fetch-browserless";
 import {
@@ -251,6 +252,33 @@ async function fireJobWebhook(job: RenderJob): Promise<void> {
   }
 }
 
+const RENDER_JOB_CAPTURE_ATTEMPTS = 3;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchBrowserlessCaptureWithRetry(
+  ...args: Parameters<typeof fetchBrowserlessCapture>
+): Promise<BrowserlessFetchResult> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= RENDER_JOB_CAPTURE_ATTEMPTS; attempt++) {
+    try {
+      return await fetchBrowserlessCapture(...args);
+    } catch (err) {
+      lastErr = err;
+      if (
+        !isTransientBrowserlessError(err) ||
+        attempt === RENDER_JOB_CAPTURE_ATTEMPTS
+      ) {
+        throw err;
+      }
+      await sleep(500 * 2 ** (attempt - 1));
+    }
+  }
+  throw lastErr;
+}
+
 async function processJob(job: RenderJob) {
   job.status = "processing";
   await persistJob(job);
@@ -270,7 +298,7 @@ async function processJob(job: RenderJob) {
       let capture: BrowserlessFetchResult;
 
       if (job.type === "pdf") {
-        capture = await fetchBrowserlessCapture(
+        capture = await fetchBrowserlessCaptureWithRetry(
           "pdf",
           {
             url: payload.url as string | undefined,
@@ -282,7 +310,7 @@ async function processJob(job: RenderJob) {
           { watermark },
         );
       } else {
-        capture = await fetchBrowserlessCapture("screenshot", {
+        capture = await fetchBrowserlessCaptureWithRetry("screenshot", {
           url: payload.url as string | undefined,
           html: renderHtml,
           width: (payload.width as number) ?? 1280,

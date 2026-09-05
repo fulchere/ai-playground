@@ -41,6 +41,7 @@ Tracks:
 | `src/lib/x402/with-x402-only.ts` | Logs discovery challenges |
 | `supabase/migrations/20260829000000_x402_commerce_metrics.sql` | `x402_events` + growth RPCs |
 | `supabase/migrations/20260831200000_render_jobs_failures.sql` | Failed render job RPCs |
+| `supabase/migrations/20260905140000_render_jobs_exclude_synthetic_failures.sql` | Failure RPCs exclude `example-saas.io` padding noise |
 | `src/app/api/admin/growth/route.ts` | Extended admin API response |
 | `src/components/dashboard/GrowthCommerceOverview.tsx` | Commerce KPI row |
 | `src/components/dashboard/GrowthApiCatalogTable.tsx` | Full 11-operation catalog table |
