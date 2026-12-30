@@ -13,7 +13,8 @@ jobs:
     runs-on: [self-hosted, studio]
     timeout-minutes: 15
     env:
-      APP_URL: ${{ secrets.APP_URL }}
+      # Studio-runner only: hit the local Caddy preview port, no public DNS needed.
+      APP_URL: http://127.0.0.1:8083
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
       - name: Run shot seed worker
