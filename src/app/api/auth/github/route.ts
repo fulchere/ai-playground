@@ -27,7 +27,6 @@ export async function GET(request: Request) {
   const verifier = newPkceVerifier();
   const authorizeUrl = buildAuthorizeUrl({
     clientId: process.env.GITHUB_CLIENT_ID!.trim(),
-    redirectUri: `${origin}/api/auth/github/callback`,
     state,
     challenge: pkceChallenge(verifier),
   });

@@ -42,13 +42,15 @@ export function getRequestOrigin(request: Request): string {
 
 export function buildAuthorizeUrl(opts: {
   clientId: string;
-  redirectUri: string;
   state: string;
   challenge: string;
 }): string {
+  // redirect_uri is intentionally omitted: GitHub then uses the first
+  // callback URL registered on the OAuth app. Sending it explicitly was
+  // rejected with a 404 on this app despite an identical-looking
+  // registration, so let GitHub use its own stored value.
   const params = new URLSearchParams({
     client_id: opts.clientId,
-    redirect_uri: opts.redirectUri,
     scope: "user:email",
     state: opts.state,
     code_challenge: opts.challenge,
@@ -74,7 +76,6 @@ async function githubFetch<T>(path: string, accessToken: string): Promise<T> {
 
 export async function exchangeCodeForToken(opts: {
   code: string;
-  redirectUri: string;
   verifier: string;
 }): Promise<string | null> {
   const clientId = process.env.GITHUB_CLIENT_ID?.trim();
@@ -90,7 +91,6 @@ export async function exchangeCodeForToken(opts: {
       client_id: clientId,
       client_secret: clientSecret,
       code: opts.code,
-      redirect_uri: opts.redirectUri,
       code_verifier: opts.verifier,
     }),
   });

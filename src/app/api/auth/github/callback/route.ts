@@ -44,8 +44,7 @@ export async function GET(request: Request) {
   }
 
   const origin = getRequestOrigin(request);
-  const redirectUri = `${origin}/api/auth/github/callback`;
-  const accessToken = await exchangeCodeForToken({ code, redirectUri, verifier });
+  const accessToken = await exchangeCodeForToken({ code, verifier });
   if (!accessToken) return errorRedirect(request, "auth");
 
   let user: Awaited<ReturnType<typeof fetchGitHubProfile>>;
