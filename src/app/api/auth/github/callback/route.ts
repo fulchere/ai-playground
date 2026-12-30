@@ -16,7 +16,9 @@ import { NEW_KEY_FLASH_COOKIE } from "@/lib/api-keys/constants";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 
 function errorRedirect(request: Request, code: string) {
-  return NextResponse.redirect(new URL(`/login?error=${code}`, request.url));
+  return NextResponse.redirect(
+    new URL(`/login?error=${code}`, getRequestOrigin(request)),
+  );
 }
 
 export async function GET(request: Request) {
