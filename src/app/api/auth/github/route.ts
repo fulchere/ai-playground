@@ -17,7 +17,9 @@ export async function GET(request: Request) {
   const next = safeInternalPath(searchParams.get("next"));
 
   if (!isGitHubConfigured()) {
-    return NextResponse.redirect(new URL("/login?error=config", request.url));
+    return NextResponse.redirect(
+      new URL("/login?error=config", getRequestOrigin(request)),
+    );
   }
 
   const origin = getRequestOrigin(request);
