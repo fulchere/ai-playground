@@ -67,10 +67,12 @@ household stack and `assistant/studio/bin/` for the deploy scripts.
    `:8083` (Tailscale) and via hosts-file for `useforgekit.dev`.
 5. Add the Cloudflare Tunnel ingress for `useforgekit.dev` + `www`
    (Dashboard → Networks → Tunnels → `studio-sites` → Public Hostname,
-   service `http://localhost:3400`... use the Caddy preview? No — the
-   tunnel points at Caddy's public handling on the preview port? Follow
-   the existing sites: tunnel → Caddy, same as the other three zones).
+   service `http://localhost:8083` — the Caddy listener that serves both
+   the preview and public host handles, same as the other three zones).
    Confirm `https://useforgekit.dev/api/health` returns `{"ok":true}`.
+   Until this is added, the public domain still serves the paused Vercel
+   deployment (503) and Studio-runner crons use the loopback preview port
+   instead of `APP_URL`.
 6. GitHub OAuth App: set the callback to
    `https://useforgekit.dev/api/auth/github/callback` and put
    `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` in `shared/.env`.
