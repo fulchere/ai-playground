@@ -52,8 +52,8 @@ export async function POST(request: Request) {
 
   if (!customerId) {
     const customer = await stripe.customers.create({
-      email: user.email,
-      metadata: { supabase_user_id: user.id },
+      email: user.email ?? undefined,
+      metadata: { user_id: user.id },
     });
     customerId = customer.id;
     await supabase
@@ -73,14 +73,14 @@ export async function POST(request: Request) {
       type: "evidence_addon",
       evidence_plan: plan.id,
       packs_per_month: String(plan.packsPerMonth),
-      supabase_user_id: user.id,
+      user_id: user.id,
     },
     subscription_data: {
       metadata: {
         type: "evidence_addon",
         evidence_plan: plan.id,
         packs_per_month: String(plan.packsPerMonth),
-        supabase_user_id: user.id,
+        user_id: user.id,
       },
     },
   });

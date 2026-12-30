@@ -14,7 +14,7 @@ import {
 import { getGscSiteUrl } from "../../src/lib/gsc/config";
 import { getPseoDbStats } from "../../src/lib/pseo/db-stats";
 import { loadInspectionSummary } from "../../src/lib/pseo/gsc-persistence";
-import { createServiceClient, isSupabaseServiceConfigured } from "../../src/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "../../src/lib/db/service";
 
 function loadEnvLocal() {
   const path = resolve(process.cwd(), ".env.local");
@@ -84,7 +84,7 @@ async function main() {
   }
 
   let snapshotRows = 0;
-  if (isSupabaseServiceConfigured()) {
+  if (isDbConfigured()) {
     const supabase = createServiceClient();
     const { count } = await supabase
       .from("gsc_daily_snapshots")

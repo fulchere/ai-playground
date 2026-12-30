@@ -1,9 +1,20 @@
 #!/usr/bin/env node
 /**
- * Prints GitHub OAuth + Supabase auth setup checklist for ForgeKit.
- * Usage: node scripts/setup-github-oauth.mjs
+ * Prints GitHub OAuth App setup checklist for ForgeKit (direct OAuth,
+ * no Supabase Auth). Usage: node scripts/setup-github-oauth.mjs
+ *
+ * 1. Create the OAuth App at https://github.com/settings/applications/new
+ *    Homepage URL:               https://useforgekit.dev
+ *    Authorization callback URL: https://useforgekit.dev/api/auth/github/callback
+ *    (add http://localhost:3000/api/auth/github/callback for local dev)
+ * 2. Copy the Client ID and generate a Client Secret.
+ * 3. Set GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET in the Studio
+ *    srv/ai-playground/shared/.env (and .env.local for laptop dev), then
+ *    redeploy: push to main, or dispatch .github/workflows/deploy.yml.
+ * 4. Verify: npm run auth:test (scripted checks) and a manual
+ *    https://useforgekit.dev/login -> Continue with GitHub sign-in.
  */
-import { readFileSync, existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -23,72 +34,37 @@ function readEnv(key) {
   return "";
 }
 
-const supabaseUrl = readEnv("NEXT_PUBLIC_SUPABASE_URL") || "https://YOUR_PROJECT.supabase.co";
-const projectRef = supabaseUrl.match(/https:\/\/([^.]+)\.supabase\.co/)?.[1] ?? "YOUR_PROJECT";
 const appUrl = readEnv("NEXT_PUBLIC_APP_URL") || "https://useforgekit.dev";
-const callbackUrl = `https://${projectRef}.supabase.co/auth/v1/callback`;
 
 console.log(`
-# Auth setup for ForgeKit (email magic link + GitHub OAuth)
+# Auth setup for ForgeKit (email magic link + GitHub OAuth, direct)
 
 ## 1. GitHub OAuth App
 https://github.com/settings/applications/new
 
-  Application name:     ForgeKit
-  Homepage URL:         ${appUrl}
+  Application name:          ForgeKit
+  Homepage URL:              ${appUrl}
   Authorization callback URL:
-                        ${callbackUrl}
+    ${appUrl}/api/auth/github/callback
+    http://localhost:3000/api/auth/github/callback
 
 Copy Client ID and generate Client Secret.
 
-## 2. Supabase - enable GitHub provider
-https://supabase.com/dashboard/project/${projectRef}/auth/providers
+## 2. Studio shared env (production) + .env.local (laptop)
+  GITHUB_CLIENT_ID=<client id>
+  GITHUB_CLIENT_SECRET=<client secret>
+  SESSION_SECRET=$(openssl rand -hex 32)
+  DATABASE_URL=postgres://fulcherollie@127.0.0.1:5432/ai_playground   # Studio
+  DATABASE_URL=postgres://fulcherollie@127.0.0.1:15432/ai_playground  # laptop tunnel
 
-  Enable GitHub → paste Client ID + Client Secret
+Then redeploy (push to main or workflow_dispatch on Deploy to Studio).
 
-## 3. Supabase - enable Email provider + SMTP
-https://supabase.com/dashboard/project/${projectRef}/auth/providers
+## 3. Email magic links
+Sent via Resend (RESEND_API_KEY / EMAIL_FROM in the same env files).
+No SMTP setup needed; links point at /auth/callback?token=...
 
-  Enable Email provider (magic link, no password required for v1)
-
-  Configure custom SMTP (recommended: Resend):
-    Host: smtp.resend.com
-    Port: 465 (SSL) or 587 (TLS)
-    Username: resend
-    Password: <RESEND_API_KEY>
-    Sender: ForgeKit <noreply@useforgekit.dev>
-
-  Magic link email template:
-    Subject: Sign in to ForgeKit
-    Confirm link uses {{ .ConfirmationURL }}
-
-## 4. Supabase - URL configuration
-https://supabase.com/dashboard/project/${projectRef}/auth/url-configuration
-
-  Site URL:
-    ${appUrl}
-
-  Redirect URLs (add each):
-    ${appUrl}/auth/callback
-    ${appUrl}/auth/callback?next=/dashboard
-    http://localhost:3000/auth/callback
-    http://localhost:3000/auth/callback?next=/dashboard
-
-## 5. Vercel env vars (then redeploy)
-npm run pseo:setup-vercel-env
-npx vercel --prod
-
-Required:
-  NEXT_PUBLIC_SUPABASE_URL=${supabaseUrl}
-  NEXT_PUBLIC_SUPABASE_ANON_KEY (or PUBLISHABLE_KEY alias)
-  SUPABASE_SERVICE_ROLE_KEY
-  NEXT_PUBLIC_APP_URL=${appUrl}
-  UPSTASH_REDIS_REST_URL (rate limits for magic-link API)
-  UPSTASH_REDIS_REST_TOKEN
-
-## 6. Verify
-npm run auth:test
-npx tsx --test src/lib/trust/signup-trust.test.ts
-# Manual: ${appUrl}/signup → email magic link → /dashboard?welcome=1
-# Manual: ${appUrl}/login → Continue with GitHub → /dashboard
+## 4. Verify
+  npm run auth:test
+  Manual: ${appUrl}/signup -> email magic link -> /dashboard?welcome=1
+  Manual: ${appUrl}/login -> Continue with GitHub -> /dashboard
 `);

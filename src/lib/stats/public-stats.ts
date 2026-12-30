@@ -1,7 +1,7 @@
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export type PublicStats = {
   totalCalls: number;
@@ -20,7 +20,7 @@ export async function getPublicStats(): Promise<PublicStats> {
     updatedAt: "",
   };
 
-  if (!isSupabaseServiceConfigured()) return fallback;
+  if (!isDbConfigured()) return fallback;
 
   const supabase = createServiceClient();
   const { data: row } = await supabase
@@ -54,7 +54,7 @@ export async function getPublicStats(): Promise<PublicStats> {
 }
 
 export async function incrementBadgeImpressions(count = 1): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   const { data: row } = await supabase
     .from("public_stats")

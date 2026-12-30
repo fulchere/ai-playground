@@ -6,7 +6,7 @@ import {
   getAvailableCredits,
   type AccountType,
 } from "@/lib/pricing";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createServiceClient } from "@/lib/db/service";
 import { isStripeConfigured } from "@/lib/stripe/client";
 import { alertKeyFromBalance } from "@/lib/alerts/usage-alerts";
 

@@ -1,11 +1,18 @@
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { isUserTrusted } from "@/lib/trust/signup-trust";
 
-export const REFERRAL_SIGNUP_CREDITS = 500;
-export const REFERRER_ACTIVATION_CREDITS = 1000;
+import {
+  REFERRAL_SIGNUP_CREDITS,
+  REFERRER_ACTIVATION_CREDITS,
+} from "@/lib/referral-constants";
+
+export {
+  REFERRAL_SIGNUP_CREDITS,
+  REFERRER_ACTIVATION_CREDITS,
+} from "@/lib/referral-constants";
 
 async function grantReferralCredits(
   userId: string,
@@ -23,7 +30,7 @@ async function grantReferralCredits(
 }
 
 export async function applyReferralSignupBonus(refereeId: string): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
 
   if (!(await isUserTrusted(supabase, refereeId))) return;
@@ -55,7 +62,7 @@ export async function applyReferralSignupBonus(refereeId: string): Promise<void>
 }
 
 export async function handleReferralActivation(refereeId: string): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
 
   if (!(await isUserTrusted(supabase, refereeId))) return;
@@ -100,7 +107,7 @@ export async function handleReferralActivation(refereeId: string): Promise<void>
 }
 
 export async function grantEscrowedReferrals(): Promise<number> {
-  if (!isSupabaseServiceConfigured()) return 0;
+  if (!isDbConfigured()) return 0;
   const supabase = createServiceClient();
   const escrowCutoff = new Date(
     Date.now() - 7 * 24 * 60 * 60 * 1000,

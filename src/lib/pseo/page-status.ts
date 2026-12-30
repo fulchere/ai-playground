@@ -1,12 +1,12 @@
 import { unstable_cache } from "next/cache";
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 import type { PageStatus } from "./types";
 import type { InternalLink } from "./types";
 
 const CACHE_TAG = "pseo-page-status";
 
 async function loadStatusByPath(): Promise<Record<string, PageStatus>> {
-  if (!isSupabaseServiceConfigured()) return {};
+  if (!isDbConfigured()) return {};
 
   try {
     const supabase = createServiceClient();

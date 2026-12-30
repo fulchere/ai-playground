@@ -1,21 +1,22 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createHash, randomBytes } from "node:crypto";
+import { isDbConfigured } from "@/lib/db/service";
+import { getSql } from "@/lib/db";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import { isDisposableEmailDomain } from "@/lib/trust/disposable-domains";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
+import { sendMagicLinkEmail } from "@/lib/email/magic-link";
+import { getRequestOrigin } from "@/lib/auth/github";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAGIC_LINK_TTL_SEC = 30 * 60;
 
-function getRequestOrigin(request: Request): string {
-  const forwardedHost = request.headers.get("x-forwarded-host");
-  const forwardedProto = request.headers.get("x-forwarded-proto") ?? "https";
-  if (forwardedHost) return `${forwardedProto}://${forwardedHost}`;
-  return new URL(request.url).origin;
+export function hashMagicToken(raw: string): string {
+  return createHash("sha256").update(raw).digest("hex");
 }
 
 export async function POST(request: Request) {
-  if (!isSupabaseConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json({ error: "Auth not configured" }, { status: 503 });
   }
 
@@ -55,25 +56,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
+  const sql = getSql();
+  const existing = await sql<{ id: string }[]>`
+    select id from users where lower(email) = lower(${email}) limit 1
+  `;
+
+  // Anti-enumeration: login for an unknown address looks identical to success.
+  if (intent === "login" && existing.length === 0) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const rawToken = randomBytes(32).toString("base64url");
+  await sql`
+    insert into magic_link_tokens (token_hash, email, intent, next_path, expires_at)
+    values (
+      ${hashMagicToken(rawToken)},
+      ${email},
+      ${intent},
+      ${nextPath},
+      now() + make_interval(secs => ${MAGIC_LINK_TTL_SEC})
+    )
+  `;
+
   const origin = getRequestOrigin(request);
-  const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      shouldCreateUser: intent === "signup",
-      emailRedirectTo,
-    },
-  });
-
-  if (error) {
-    if (error.message?.toLowerCase().includes("rate limit")) {
-      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-    }
-    if (intent === "login") {
-      return NextResponse.json({ ok: true });
-    }
+  const url = `${origin}/auth/callback?token=${encodeURIComponent(rawToken)}&next=${encodeURIComponent(nextPath)}`;
+  const sent = await sendMagicLinkEmail({ to: email, url });
+  if (!sent.sent) {
     return NextResponse.json({ error: "Failed to send link" }, { status: 500 });
   }
 

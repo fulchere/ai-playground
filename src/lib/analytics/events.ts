@@ -1,5 +1,3 @@
-import { track } from "@vercel/analytics";
-
 export type GrowthEvent =
   | "badge_impression"
   | "badge_click"
@@ -29,10 +27,29 @@ export type GrowthEvent =
   | "screenshot_cta_click"
   | "aep_upsell_click";
 
+/** First-party growth events -> POST /api/analytics/event (app_events table).
+ * Replaces @vercel/analytics track(). */
 export function trackGrowthEvent(
   name: GrowthEvent,
   properties?: Record<string, string | number | boolean>,
 ) {
   if (typeof window === "undefined") return;
-  track(name, properties);
+  try {
+    const payload = JSON.stringify({ name, properties: properties ?? {} });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(
+        "/api/analytics/event",
+        new Blob([payload], { type: "application/json" }),
+      );
+      return;
+    }
+    void fetch("/api/analytics/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // Analytics must never break the UI.
+  }
 }

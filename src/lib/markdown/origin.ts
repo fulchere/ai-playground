@@ -1,13 +1,14 @@
 /**
  * Base URL for same-origin HTML re-fetch during markdown conversion.
- * Prefer VERCEL_URL so the request stays on the deployment and does not
- * bounce through Cloudflare's edge (which could re-trigger negotiation).
- * In local/dev (no VERCEL_URL), use loopback - not NEXT_PUBLIC_APP_URL  - 
- * so we never hit the production Cloudflare zone from the converter.
+ * On the Studio, FORGEKIT_INTERNAL_PORT (set by deploy-site.sh) points at
+ * this instance's loopback port so the converter never bounces through
+ * Cloudflare. Otherwise use the request host, or loopback in dev.
+ * The x-forgekit-markdown-skip header prevents nested conversion.
  */
 export function markdownOriginBase(requestHost?: string | null): string {
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`;
+  const internalPort = process.env.FORGEKIT_INTERNAL_PORT?.trim();
+  if (internalPort) {
+    return `http://127.0.0.1:${internalPort}`;
   }
   if (requestHost && !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(requestHost)) {
     const proto = process.env.NODE_ENV === "production" ? "https" : "http";

@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { isDbConfigured } from "@/lib/db/service";
+import { createServiceClient } from "@/lib/db/service";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth/session";
 import { fetchIsAdmin } from "@/lib/auth/admin";
 
-export async function requireSessionUser() {
-  if (!isSupabaseConfigured()) {
+export async function requireSessionUser(): Promise<
+  | { error: NextResponse }
+  | { supabase: ReturnType<typeof createServiceClient>; user: CurrentUser }
+> {
+  if (!isDbConfigured() || !process.env.SESSION_SECRET?.trim()) {
     return {
       error: NextResponse.json(
         { error: "Auth not configured" },
@@ -13,18 +17,14 @@ export async function requireSessionUser() {
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     return {
       error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
 
-  return { supabase, user };
+  return { supabase: createServiceClient(), user };
 }
 
 export async function requireSessionAdmin() {

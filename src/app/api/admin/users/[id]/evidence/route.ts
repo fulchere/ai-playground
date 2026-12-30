@@ -4,8 +4,8 @@ import { getEvidenceEntitlement } from "@/lib/evidence/entitlements";
 import { listEvidencePacksForUser } from "@/lib/evidence/store";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export async function GET(
   _request: Request,
@@ -14,7 +14,7 @@ export async function GET(
   const session = await requireSessionAdmin();
   if ("error" in session) return session.error;
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Database not configured" },
       { status: 503 },

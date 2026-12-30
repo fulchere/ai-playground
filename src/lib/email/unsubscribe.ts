@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://useforgekit.dev";
 
@@ -48,7 +48,7 @@ export async function recordMarketingOptOut(
   userId: string,
   source: "unsubscribe_link" | "one_click_post" | "admin",
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
 
   const supabase = createServiceClient();
   await supabase.from("marketing_opt_out").upsert(
@@ -61,7 +61,7 @@ export async function isMarketingSuppressed(
   userId: string,
   email: string,
 ): Promise<boolean> {
-  if (!isSupabaseServiceConfigured()) return false;
+  if (!isDbConfigured()) return false;
 
   const supabase = createServiceClient();
 

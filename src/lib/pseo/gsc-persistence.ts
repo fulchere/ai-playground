@@ -1,4 +1,4 @@
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 import { getGscSiteUrl } from "@/lib/gsc/config";
 import type { GscReport } from "@/lib/gsc/search-analytics";
 import type { UrlInspectionResult } from "@/lib/gsc/url-inspection";
@@ -33,7 +33,7 @@ export async function saveGscDailySnapshot(
   report: GscReport,
   trueIndexRate: number | null,
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
 
   const supabase = createServiceClient();
   const snapshotDate = report.endDate;
@@ -60,7 +60,7 @@ export async function saveGscDailySnapshot(
 export async function loadGscSnapshotHistory(
   limit = 90,
 ): Promise<GscSnapshotHistoryRow[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
 
   const supabase = createServiceClient();
   const { data } = await supabase
@@ -88,7 +88,7 @@ export async function loadGscSnapshotHistory(
 export async function upsertUrlInspections(
   results: UrlInspectionResult[],
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured() || results.length === 0) return;
+  if (!isDbConfigured() || results.length === 0) return;
 
   const supabase = createServiceClient();
   const rows = results.map((r) => ({
@@ -129,7 +129,7 @@ export async function loadInspectionSummary(
     byTemplate: [],
   };
 
-  if (!isSupabaseServiceConfigured()) return empty;
+  if (!isDbConfigured()) return empty;
 
   const supabase = createServiceClient();
   const { data } = await supabase
@@ -226,7 +226,7 @@ export async function getUrlsForInspection(
   const cappedPriority = priorityUrls.slice(0, priorityCap);
   const nonPriority = publishedPaths.filter((p) => !p.priority);
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return [...new Set([...cappedPriority, ...nonPriority.map((p) => p.url)])].slice(
       0,
       dailyLimit,

@@ -3,8 +3,8 @@ import type { OperationType } from "@/lib/pricing";
 import { creditsForOperation } from "@/lib/billing/credits";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { alertKeyFromBalance } from "@/lib/alerts/usage-alerts";
 import { getAvailableCredits } from "@/lib/pricing";
 
@@ -27,7 +27,7 @@ const VALID_OPERATIONS: OperationType[] = [
  * Legacy usage recording endpoint. Prefer recordUsage() from @/lib/api/usage in middleware.
  */
 export async function POST(request: Request) {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Database not configured" },
       { status: 503 },

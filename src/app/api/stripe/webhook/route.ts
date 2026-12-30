@@ -9,7 +9,7 @@ import {
   type EvidenceSubscriptionStatus,
 } from "@/lib/evidence/entitlements";
 import { isEvidencePlanId } from "@/lib/evidence/plans";
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { grantPackCredits } from "@/lib/stripe/auto-refill";
 import { clearUsageAlertsForUser } from "@/lib/alerts/usage-alerts";
@@ -18,9 +18,10 @@ async function resolveUserId(
   metadata: Stripe.Metadata | null,
   customerId: string | null,
 ): Promise<string | null> {
-  if (metadata?.supabase_user_id) return metadata.supabase_user_id;
+  if (metadata?.user_id) return metadata.user_id;
+  if (metadata?.supabase_user_id) return metadata.supabase_user_id; // legacy sessions
 
-  if (!isSupabaseServiceConfigured() || !customerId) return null;
+  if (!isDbConfigured() || !customerId) return null;
   const supabase = createServiceClient();
   const { data } = await supabase
     .from("profiles")
@@ -254,8 +255,8 @@ export async function POST(request: Request) {
     case "payment_intent.payment_failed": {
       const pi = event.data.object as Stripe.PaymentIntent;
       if (pi.metadata?.type !== "auto_refill") break;
-      const userId = pi.metadata.supabase_user_id;
-      if (!userId || !isSupabaseServiceConfigured()) break;
+      const userId = pi.metadata.user_id ?? pi.metadata.supabase_user_id;
+      if (!userId || !isDbConfigured()) break;
       const supabase = createServiceClient();
       await supabase
         .from("profiles")
@@ -269,7 +270,7 @@ export async function POST(request: Request) {
         typeof subscription.customer === "string"
           ? subscription.customer
           : subscription.customer.id;
-      if (!isSupabaseServiceConfigured()) break;
+      if (!isDbConfigured()) break;
       const supabase = createServiceClient();
       const { data: profile } = await supabase
         .from("profiles")

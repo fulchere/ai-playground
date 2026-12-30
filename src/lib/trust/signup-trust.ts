@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DbClient } from "@/lib/db/client";
 import { isDisposableEmailDomain, isGithubNoreplyEmail } from "@/lib/trust/disposable-domains";
 import type { GitHubPublicProfile } from "@/lib/trust/github-profile";
 
@@ -260,7 +260,7 @@ export function mergeGitHubProfile(
 }
 
 export async function loadTrustContext(
-  service: SupabaseClient,
+  service: DbClient,
   params: {
     userId: string;
     email: string | null;
@@ -324,7 +324,7 @@ export async function loadTrustContext(
 }
 
 export async function persistTrustCheck(
-  service: SupabaseClient,
+  service: DbClient,
   evaluation: TrustEvaluation,
 ): Promise<void> {
   const { signals, trusted, reason } = evaluation;
@@ -354,7 +354,7 @@ export async function persistTrustCheck(
 }
 
 export async function grantBaseCredits(
-  service: SupabaseClient,
+  service: DbClient,
   userId: string,
   credits = BASE_SIGNUP_CREDITS,
 ): Promise<void> {
@@ -390,7 +390,7 @@ export async function grantBaseCredits(
 }
 
 export async function unblockUser(
-  service: SupabaseClient,
+  service: DbClient,
   userId: string,
   note?: string,
 ): Promise<void> {
@@ -416,7 +416,7 @@ export async function unblockUser(
 }
 
 export async function isUserTrusted(
-  service: SupabaseClient,
+  service: DbClient,
   userId: string,
 ): Promise<boolean> {
   const { data } = await service

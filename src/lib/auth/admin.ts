@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DbClient } from "@/lib/db/client";
 
 export const ADMIN_ROUTE_PREFIXES = [
   "/dashboard/admin",
@@ -43,7 +43,7 @@ export function isProfileAdmin(profile: { is_admin?: boolean | null } | null): b
 
 /** Grant is_admin when email or user id matches server allowlist (service role only). */
 export async function grantAdminIfEligible(
-  service: SupabaseClient,
+  service: DbClient,
   userId: string,
   email: string | null | undefined,
 ): Promise<boolean> {
@@ -60,7 +60,7 @@ export async function grantAdminIfEligible(
 }
 
 export async function fetchIsAdmin(
-  supabase: SupabaseClient,
+  supabase: DbClient,
   userId: string,
 ): Promise<boolean> {
   const { data } = await supabase

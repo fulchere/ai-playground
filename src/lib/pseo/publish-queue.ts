@@ -1,4 +1,4 @@
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 
 export type PublishQueueBatch = {
   batch_id: string;
@@ -30,7 +30,7 @@ export type PublishedPageRow = {
 };
 
 export async function getPublishQueueStats(): Promise<PublishQueueStats | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
 
   try {
     const supabase = createServiceClient();
@@ -47,7 +47,7 @@ export async function publishDueBatch(
   workerId: string,
   excludedTemplates: string[] = [],
 ): Promise<PublishedPageRow[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
 
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_publish_due_batch", {
@@ -61,7 +61,7 @@ export async function publishDueBatch(
 }
 
 export async function recoverStalePublishLocks(): Promise<number> {
-  if (!isSupabaseServiceConfigured()) return 0;
+  if (!isDbConfigured()) return 0;
 
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_recover_stale_publish_locks");

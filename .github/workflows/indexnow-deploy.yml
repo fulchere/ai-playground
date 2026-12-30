@@ -1,13 +1,15 @@
-name: IndexNow on production deploy
+name: IndexNow on Studio deploy
 
 on:
-  repository_dispatch:
-    types:
-      - vercel.deployment.success
+  workflow_run:
+    workflows: ["Deploy to Studio"]
+    types: [completed]
 
 jobs:
   indexnow:
-    if: github.event.client_payload.environment == 'production'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,12 +18,12 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - name: Ping IndexNow via Vercel cron
+      - name: Ping IndexNow via Studio cron
         continue-on-error: true
         run: |
           curl -fsS -X GET \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            "https://useforgekit.dev/api/cron/pseo-indexnow"
+            "${{ secrets.APP_URL }}/api/cron/pseo-indexnow"
       - name: Resubmit sitemap to GSC
         continue-on-error: true
         run: npm run pseo:submit-sitemap

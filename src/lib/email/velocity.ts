@@ -1,7 +1,7 @@
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export type VelocityCandidate = {
   userId: string;
@@ -38,7 +38,7 @@ function mapRow(row: VelocityRow): VelocityCandidate {
 export async function getVelocityCandidates(
   limit = 100,
 ): Promise<VelocityCandidate[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
 
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("growth_velocity_candidates", {
@@ -52,7 +52,7 @@ export async function getVelocityCandidates(
 export async function getFollowupCandidates(
   limit = 100,
 ): Promise<VelocityCandidate[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
 
   const supabase = createServiceClient();
   const threeDaysAgo = new Date(

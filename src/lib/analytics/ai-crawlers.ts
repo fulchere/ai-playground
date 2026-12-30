@@ -1,13 +1,13 @@
 import { after } from "next/server";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { sanitizeVisitPath } from "@/lib/analytics/visits";
 
 /** Server-side AI crawler visit log (client beacon never runs for bots). */
 export function logAiCrawlerVisit(request: Request, pathname: string): void {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
 
   const path = sanitizeVisitPath(pathname);
   if (!path) return;

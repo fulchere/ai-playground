@@ -5,7 +5,7 @@
  * Usage:
  *   node scripts/evidence/generate-ed25519-keys.mjs
  *
- * Then set in .env.local / Vercel:
+ * Then set in .env.local / Studio shared/.env:
  *   EVIDENCE_ED25519_KEY_ID=fk-evidence-2026-09
  *   EVIDENCE_ED25519_PRIVATE_KEY="<pem with \n escaped or multiline secret>"
  *
@@ -20,7 +20,7 @@ const privPem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 const pubPem = publicKey.export({ type: "spki", format: "pem" }).toString();
 const keyId = `fk-evidence-${new Date().toISOString().slice(0, 7)}`;
 
-console.log("# --- copy into .env.local / Vercel (PRIVATE — never commit) ---");
+console.log("# --- copy into .env.local / Studio shared/.env (PRIVATE — never commit) ---");
 console.log(`EVIDENCE_ED25519_KEY_ID=${keyId}`);
 console.log(
   `EVIDENCE_ED25519_PRIVATE_KEY=${JSON.stringify(privPem)}`,

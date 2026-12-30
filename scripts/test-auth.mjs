@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Auth configuration smoke test.
+ * Auth configuration smoke test (Studio Postgres + direct GitHub OAuth).
  * Usage: npm run auth:test
  */
 import { readFileSync, existsSync } from "fs";
@@ -30,11 +30,11 @@ function loadEnvLocal() {
 
 loadEnvLocal();
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const anonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+const dbUrl = process.env.DATABASE_URL?.trim();
+const sessionSecret = process.env.SESSION_SECRET?.trim();
+const githubId = process.env.GITHUB_CLIENT_ID?.trim();
+const githubSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
+const resendKey = process.env.RESEND_API_KEY?.trim();
 const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
 
 const checks = [];
@@ -44,39 +44,22 @@ function record(name, ok, detail) {
   console.log(`${ok ? "✓" : "✗"} ${name}${detail ? ` - ${detail}` : ""}`);
 }
 
-record("NEXT_PUBLIC_SUPABASE_URL", Boolean(url), url ?? "missing");
-record("NEXT_PUBLIC_SUPABASE_ANON_KEY", Boolean(anonKey), anonKey ? "set" : "missing");
-record("SUPABASE_SERVICE_ROLE_KEY", Boolean(serviceKey), serviceKey ? "set" : "missing");
+record("DATABASE_URL", Boolean(dbUrl), dbUrl ?? "missing");
+record("SESSION_SECRET", Boolean(sessionSecret), sessionSecret ? "set" : "missing");
+record("GITHUB_CLIENT_ID", Boolean(githubId), githubId ? "set" : "missing");
+record("GITHUB_CLIENT_SECRET", Boolean(githubSecret), githubSecret ? "set" : "missing");
+record("RESEND_API_KEY (magic links)", Boolean(resendKey), resendKey ? "set" : "missing");
 record("NEXT_PUBLIC_APP_URL", Boolean(appUrl), appUrl);
 
-if (url && anonKey) {
+if (dbUrl) {
   try {
-    const res = await fetch(`${url}/auth/v1/settings`, {
-      headers: {
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
-      },
-    });
-    record("Supabase auth reachable", res.ok, `HTTP ${res.status}`);
-    if (res.ok) {
-      const settings = await res.json();
-      const githubEnabled = settings?.external?.github === true;
-      const emailEnabled = settings?.external?.email === true;
-      record(
-        "GitHub provider enabled",
-        githubEnabled,
-        githubEnabled ? "enabled in Supabase" : "enable in Supabase Dashboard → Auth → Providers",
-      );
-      record(
-        "Email provider enabled",
-        emailEnabled,
-        emailEnabled
-          ? "enabled in Supabase"
-          : "enable Email provider + SMTP (see node scripts/setup-github-oauth.mjs)",
-      );
-    }
+    const { default: postgres } = await import("postgres");
+    const sql = postgres(dbUrl, { max: 1, connect_timeout: 5 });
+    const [row] = await sql`select 1 as ok from public.users limit 1`;
+    record("Postgres reachable (users table)", Boolean(row), row ? "connected" : "empty");
+    await sql.end();
   } catch (err) {
-    record("Supabase auth reachable", false, err instanceof Error ? err.message : "fetch failed");
+    record("Postgres reachable (users table)", false, err instanceof Error ? err.message : "connection failed");
   }
 }
 
@@ -84,12 +67,12 @@ try {
   const statusRes = await fetch(`${appUrl}/api/auth/status`);
   if (statusRes.ok) {
     const status = await statusRes.json();
-    record("Production /api/auth/status", status.configured === true, JSON.stringify(status));
+    record("/api/auth/status", status.configured === true, JSON.stringify(status));
   } else {
-    record("Production /api/auth/status", false, `HTTP ${statusRes.status} (is dev server running?)`);
+    record("/api/auth/status", false, `HTTP ${statusRes.status} (is dev server running?)`);
   }
 } catch {
-  record("Production /api/auth/status", false, "skipped (app not reachable)");
+  record("/api/auth/status", false, "skipped (app not reachable)");
 }
 
 try {
@@ -108,12 +91,12 @@ try {
 }
 
 console.log("\nManual E2E checklist:");
-console.log(`  1. ${appUrl}/signup → Continue with email → magic link → /dashboard?welcome=1`);
-console.log(`  2. ${appUrl}/login → Continue with GitHub → /dashboard`);
+console.log(`  1. ${appUrl}/signup -> Continue with email -> magic link -> /dashboard?welcome=1`);
+console.log(`  2. ${appUrl}/login -> Continue with GitHub -> /dashboard`);
 console.log("  3. Welcome panel: copy cURL + API key");
 console.log("  4. POST /api/v1/qr with copied key");
 console.log("  5. While logged in: /login and /signup redirect to /dashboard");
-console.log("  6. POST /auth/signout → /dashboard redirects to /login");
+console.log("  6. POST /auth/signout -> /dashboard redirects to /login");
 console.log("\nSetup guide: node scripts/setup-github-oauth.mjs");
 console.log("Trust unit tests: npx tsx --test src/lib/trust/signup-trust.test.ts");
 

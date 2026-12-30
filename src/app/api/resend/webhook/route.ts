@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 type ResendWebhookEvent = {
   type: string;
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ignored: event.type });
   }
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json({ ok: true, skipped: "no_db" });
   }
 

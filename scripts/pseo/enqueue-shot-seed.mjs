@@ -5,29 +5,9 @@
  *   npm run pseo:enqueue-shot-seed -- --tier T0
  *   npm run pseo:enqueue-shot-seed -- --slug github-com
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createClient } from "@supabase/supabase-js";
-
-function loadEnvLocal() {
-  const path = resolve(process.cwd(), ".env.local");
-  if (!existsSync(path)) return;
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let val = trimmed.slice(eq + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
-    }
-    if (process.env[key] === undefined) process.env[key] = val;
-  }
-}
+import { loadEnvLocal, getSql, enqueueShotSeed } from "../pg.mjs";
 
 loadEnvLocal();
 
@@ -82,49 +62,46 @@ function targetUrl(domain) {
 }
 
 async function main() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) {
-    console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
-    process.exit(1);
-  }
+  const sql = getSql();
+  try {
+    const { tier, slug, limit } = parseArgs();
+    const targetsPath = resolve(process.cwd(), "data/pseo/screenshot-targets.json");
+    const targets = JSON.parse(readFileSync(targetsPath, "utf8"));
 
-  const supabase = createClient(url, key);
-  const { tier, slug, limit } = parseArgs();
-  const targetsPath = resolve(process.cwd(), "data/pseo/screenshot-targets.json");
-  const targets = JSON.parse(readFileSync(targetsPath, "utf8"));
+    const bySlug = new Map(targets.map((t) => [t.slug, t]));
+    let slugs = [];
 
-  const bySlug = new Map(targets.map((t) => [t.slug, t]));
-  let slugs = [];
-
-  if (slug) {
-    slugs = [slug];
-  } else if (tier === "T0") {
-    slugs = T0_SLUGS.filter((s) => bySlug.has(s));
-  } else {
-    slugs = targets.map((t) => t.slug);
-    if (limit) slugs = slugs.slice(0, limit);
-  }
-
-  let enqueued = 0;
-  for (const s of slugs) {
-    const t = bySlug.get(s);
-    if (!t) continue;
-    const priority = tier === "T0" ? 1000 : 100;
-    const { error } = await supabase.rpc("pseo_shot_seed_enqueue", {
-      p_slug: s,
-      p_target_url: targetUrl(t.domain),
-      p_priority_score: priority,
-      p_tier: tier,
-    });
-    if (error) {
-      console.error(s, error.message);
+    if (slug) {
+      slugs = [slug];
+    } else if (tier === "T0") {
+      slugs = T0_SLUGS.filter((s) => bySlug.has(s));
     } else {
-      enqueued++;
+      slugs = targets.map((t) => t.slug);
+      if (limit) slugs = slugs.slice(0, limit);
     }
-  }
 
-  console.log(JSON.stringify({ ok: true, tier, enqueued, slugs: slugs.length }));
+    let enqueued = 0;
+    for (const s of slugs) {
+      const t = bySlug.get(s);
+      if (!t) continue;
+      const priority = tier === "T0" ? 1000 : 100;
+      try {
+        await enqueueShotSeed(sql, {
+          slug: s,
+          targetUrl: targetUrl(t.domain),
+          priorityScore: priority,
+          tier,
+        });
+        enqueued++;
+      } catch (err) {
+        console.error(s, err.message);
+      }
+    }
+
+    console.log(JSON.stringify({ ok: true, tier, enqueued, slugs: slugs.length }));
+  } finally {
+    await sql.end();
+  }
 }
 
 main();

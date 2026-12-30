@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { trackGrowthEvent } from "@/lib/analytics/events";
-import { REFERRAL_SIGNUP_CREDITS, REFERRER_ACTIVATION_CREDITS } from "@/lib/referral";
+import { REFERRAL_SIGNUP_CREDITS, REFERRER_ACTIVATION_CREDITS } from "@/lib/referral-constants";
 
 export function ReferralWidget() {
   const [code, setCode] = useState<string | null>(null);

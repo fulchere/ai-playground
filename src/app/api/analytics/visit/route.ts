@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
+import { getCurrentUser } from "@/lib/auth/session";
 import { checkIpRateLimit, getClientIp } from "@/lib/rate-limit/redis";
 import {
   getRequestGeo,
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     return noContent();
   }
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return noContent();
   }
 
@@ -74,9 +74,7 @@ export async function POST(request: Request) {
 
   let userId: string | null = null;
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    userId = data.user?.id ?? null;
+    userId = (await getCurrentUser())?.id ?? null;
   } catch {
     userId = null;
   }

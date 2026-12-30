@@ -29,7 +29,7 @@ import {
 } from "@/lib/pseo/gsc-persistence";
 import { getPublishedPagePaths } from "@/lib/pseo/page-paths";
 import type { PseoDbStats } from "@/lib/pseo/db-stats";
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 
 export type PseoPathEngagement = {
   pathPrefix: string;
@@ -58,7 +58,7 @@ export type PseoGscDashboard =
     });
 
 async function loadPathEngagement(): Promise<PseoPathEngagement[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
 
   try {
     const supabase = createServiceClient();

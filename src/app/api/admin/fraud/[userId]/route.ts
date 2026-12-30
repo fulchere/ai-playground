@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { requireSessionAdmin } from "@/lib/auth/session-api";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { unblockUser } from "@/lib/trust/signup-trust";
 
 type RouteContext = { params: Promise<{ userId: string }> };
@@ -12,7 +12,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   const session = await requireSessionAdmin();
   if ("error" in session) return session.error;
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Database not configured" },
       { status: 503 },

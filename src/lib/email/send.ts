@@ -1,8 +1,8 @@
 import { render } from "@react-email/components";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { emailFrom, getResendClient, isEmailConfigured } from "./client";
 import {
   buildUnsubscribeUrl,
@@ -199,7 +199,7 @@ export async function sendEmail(options: {
   data?: Record<string, unknown>;
   skipDedup?: boolean;
 }): Promise<{ sent: boolean; skipReason?: string }> {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return { sent: false, skipReason: "no_db" };
   }
 

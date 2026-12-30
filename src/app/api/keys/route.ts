@@ -3,11 +3,11 @@ import { generateApiKey } from "@/lib/api-keys";
 import { requireSessionUser } from "@/lib/auth/session-api";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 async function isAccountBlocked(userId: string): Promise<boolean> {
-  if (!isSupabaseServiceConfigured()) return false;
+  if (!isDbConfigured()) return false;
   const service = createServiceClient();
   const { data } = await service
     .from("profiles")

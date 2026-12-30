@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isAuthConfigured } from "@/lib/auth/config";
 
 type AuthState = {
   signedIn: boolean | null;
@@ -23,49 +22,29 @@ function useHeaderAuthState(): AuthState {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
+    if (!isAuthConfigured()) {
       setSignedIn(false);
       return;
     }
 
-    const supabase = createClient();
-
-    void supabase.auth.getUser().then(({ data }) => {
-      setSignedIn(Boolean(data.user));
-      setEmail(data.user?.email ?? null);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedIn(Boolean(session?.user));
-      setEmail(session?.user?.email ?? null);
-      if (!session?.user) setIsAdmin(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (signedIn !== true) {
-      setIsAdmin(false);
-      return;
-    }
-
     let cancelled = false;
-    fetch("/api/dashboard/admin")
+    fetch("/api/auth/status")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!cancelled) setIsAdmin(data?.isAdmin === true);
+        if (cancelled) return;
+        const user = data?.user ?? null;
+        setSignedIn(Boolean(user));
+        setEmail(user?.email ?? null);
+        setIsAdmin(user?.isAdmin === true);
       })
       .catch(() => {
-        if (!cancelled) setIsAdmin(false);
+        if (!cancelled) setSignedIn(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [signedIn]);
+  }, []);
 
   return { signedIn, email, isAdmin };
 }

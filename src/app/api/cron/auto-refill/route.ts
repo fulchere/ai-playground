@@ -3,15 +3,15 @@ import { isCronAuthorized } from "@/lib/cron/auth";
 import { maybeTriggerAutoRefill } from "@/lib/stripe/auto-refill";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!isSupabaseServiceConfigured()) {
-    return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
+  if (!isDbConfigured()) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
 
   const supabase = createServiceClient();

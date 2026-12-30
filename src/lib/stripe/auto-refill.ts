@@ -1,12 +1,12 @@
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { getPackById, type CreditPackId } from "@/lib/pricing";
 
 export async function maybeTriggerAutoRefill(userId: string): Promise<void> {
-  if (!isStripeConfigured() || !isSupabaseServiceConfigured()) return;
+  if (!isStripeConfigured() || !isDbConfigured()) return;
 
   const supabase = createServiceClient();
   const { data: profile } = await supabase
@@ -45,7 +45,7 @@ export async function maybeTriggerAutoRefill(userId: string): Promise<void> {
           type: "auto_refill",
           pack_id: pack.id,
           credits: String(pack.credits),
-          supabase_user_id: userId,
+          user_id: userId,
         },
       },
       { idempotencyKey: `refill-${userId}-${hourKey}` },
@@ -66,7 +66,7 @@ export async function grantPackCredits(opts: {
   checkoutSessionId?: string;
   amountUsdCents: number;
 }): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   const pack = getPackById(opts.packId);
 

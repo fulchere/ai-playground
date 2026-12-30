@@ -1,4 +1,4 @@
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 import { APP_URL } from "@/lib/seo/constants";
 import { getAllPublishedSlugs, HUB_PATHS } from "@/lib/pseo/data";
 
@@ -13,7 +13,7 @@ export type PublishedPagePath = {
 const PRIORITY_TEMPLATES = new Set(["hub", "comparison", "alternative", "best_api", "pdf", "integration"]);
 
 export async function getPublishedPagePaths(): Promise<PublishedPagePath[]> {
-  if (isSupabaseServiceConfigured()) {
+  if (isDbConfigured()) {
     try {
       const supabase = createServiceClient();
       const { data, error } = await supabase

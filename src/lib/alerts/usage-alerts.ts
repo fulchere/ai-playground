@@ -1,7 +1,7 @@
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { sendEmail } from "@/lib/email/send";
 
 export type BalanceThreshold = 500 | 200 | 50 | 0;
@@ -13,7 +13,7 @@ export async function alreadySentAlert(
   threshold: BalanceThreshold,
   channel: "email" | "in_app",
 ): Promise<boolean> {
-  if (!isSupabaseServiceConfigured()) return false;
+  if (!isDbConfigured()) return false;
   const supabase = createServiceClient();
   const { data } = await supabase
     .from("usage_alert_log")
@@ -31,7 +31,7 @@ export async function logUsageAlert(
   threshold: BalanceThreshold,
   channel: "email" | "in_app",
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.from("usage_alert_log").insert({
     user_id: userId,
@@ -79,7 +79,7 @@ export async function dispatchBalanceAlert(
 }
 
 export async function clearUsageAlertsForUser(userId: string): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.from("usage_alert_log").delete().eq("user_id", userId);
 }

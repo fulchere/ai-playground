@@ -193,7 +193,7 @@ async function main() {
     console.log("\nAdd to .env.local, or re-run with --write-env");
   }
 
-  console.log("\nDone. Next: npm run stripe:verify-env && node scripts/setup-vercel-env.mjs");
+  console.log("\nDone. Next: npm run stripe:verify-env, then copy the new env vars into the Studio shared/.env and redeploy.");
 }
 
 main().catch((err) => {

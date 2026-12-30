@@ -42,8 +42,8 @@ export function parseDeviceType(userAgent: string | null): DeviceType {
 
 export function getRequestGeo(request: Request): RequestGeo {
   return {
-    country: trimHeader(request.headers.get("x-vercel-ip-country"), 8),
-    region: trimHeader(request.headers.get("x-vercel-ip-country-region"), 64),
-    city: trimHeader(request.headers.get("x-vercel-ip-city"), 128),
+    country: trimHeader(request.headers.get("cf-ipcountry"), 8),
+    region: trimHeader(request.headers.get("cf-region-code"), 64),
+    city: trimHeader(request.headers.get("cf-ipcity"), 128),
   };
 }

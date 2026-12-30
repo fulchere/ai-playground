@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AUTH_ERROR_MESSAGES } from "@/lib/auth/auth-errors";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
-import { isAuthConfigured } from "@/lib/supabase/public-config";
+import { isAuthConfigured } from "@/lib/auth/config";
 import { AuthDivider, AuthShell } from "@/components/auth/AuthShell";
 import { EmailAuthForm } from "@/components/auth/EmailAuthForm";
 import { GitHubAuthButton } from "@/components/auth/GitHubAuthButton";

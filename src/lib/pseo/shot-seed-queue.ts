@@ -1,4 +1,4 @@
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 
 export type ShotSeedQueueStats = {
   pending: number;
@@ -30,7 +30,7 @@ export type ShotAssetRow = {
 };
 
 export async function getShotSeedQueueStats(): Promise<ShotSeedQueueStats | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_shot_seed_queue_stats");
   if (error || !data) return null;
@@ -41,7 +41,7 @@ export async function claimShotSeedBatch(
   limit: number,
   workerId: string,
 ): Promise<ShotSeedBatchRow[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_shot_seed_due_batch", {
     p_limit: limit,
@@ -52,7 +52,7 @@ export async function claimShotSeedBatch(
 }
 
 export async function tryShotSeedLock(): Promise<boolean> {
-  if (!isSupabaseServiceConfigured()) return true;
+  if (!isDbConfigured()) return true;
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_shot_seed_try_lock");
   if (error) return false;
@@ -60,7 +60,7 @@ export async function tryShotSeedLock(): Promise<boolean> {
 }
 
 export async function releaseShotSeedLock(): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.rpc("pseo_shot_seed_release_lock");
 }
@@ -69,7 +69,7 @@ export async function markShotSeedCompleted(
   queueId: string,
   contentHash: string,
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.rpc("pseo_shot_seed_mark_completed", {
     p_queue_id: queueId,
@@ -82,7 +82,7 @@ export async function markShotSeedFailed(
   error: string,
   permanent = false,
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.rpc("pseo_shot_seed_mark_failed", {
     p_queue_id: queueId,
@@ -97,7 +97,7 @@ export async function enqueueShotSeed(opts: {
   priorityScore?: number;
   tier?: string;
 }): Promise<string | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
   const supabase = createServiceClient();
   const { data, error } = await supabase.rpc("pseo_shot_seed_enqueue", {
     p_slug: opts.slug,
@@ -118,7 +118,7 @@ export async function upsertShotAsset(row: {
   r2Prefix: string;
   sourceUrl: string;
 }): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   const { error } = await supabase.from("shot_assets").upsert({
     slug: row.slug,
@@ -137,7 +137,7 @@ export async function upsertShotAsset(row: {
 export async function getShotAssetFromDb(
   slug: string,
 ): Promise<ShotAssetRow | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("shot_assets")
@@ -149,7 +149,7 @@ export async function getShotAssetFromDb(
 }
 
 export async function listShotAssets(): Promise<ShotAssetRow[]> {
-  if (!isSupabaseServiceConfigured()) return [];
+  if (!isDbConfigured()) return [];
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("shot_assets")

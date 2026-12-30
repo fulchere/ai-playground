@@ -52,8 +52,9 @@ export default function PrivacyPage() {
 
         <h2>Third-party services</h2>
         <p>
-          We use Supabase (database/auth), Stripe (payments), Resend (email),
-          Vercel (hosting), Cloudflare (CDN/DNS), and optional analytics providers.
+          Stripe (payments), Resend (email), and first-party analytics. The site is
+          self-hosted on a private server behind Cloudflare (CDN/DNS), and the
+          database and authentication run on that server.
           Each has its own privacy policy.
         </p>
 

@@ -50,8 +50,8 @@ export async function POST(request: Request) {
 
   if (!customerId) {
     const customer = await stripe.customers.create({
-      email: user.email,
-      metadata: { supabase_user_id: user.id },
+      email: user.email ?? undefined,
+      metadata: { user_id: user.id },
     });
     customerId = customer.id;
     await supabase
@@ -69,14 +69,14 @@ export async function POST(request: Request) {
     metadata: {
       pack_id: packId,
       credits: String(pack.credits),
-      supabase_user_id: user.id,
+      user_id: user.id,
     },
     payment_intent_data: {
       setup_future_usage: "off_session",
       metadata: {
         pack_id: packId,
         credits: String(pack.credits),
-        supabase_user_id: user.id,
+        user_id: user.id,
         type: "purchase",
       },
     },

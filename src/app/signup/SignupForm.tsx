@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AUTH_ERROR_MESSAGES } from "@/lib/auth/auth-errors";
 import { SIGNUP_CREDITS } from "@/lib/pricing";
-import { isAuthConfigured } from "@/lib/supabase/public-config";
+import { isAuthConfigured } from "@/lib/auth/config";
 import {
   AuthDivider,
   AuthLegalFooter,

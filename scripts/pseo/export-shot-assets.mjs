@@ -3,29 +3,9 @@
  * Export shot_assets table → src/lib/pseo/shot-assets.ts (+ optional manifest).
  * Usage: npm run pseo:export-shot-assets
  */
-import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createClient } from "@supabase/supabase-js";
-
-function loadEnvLocal() {
-  const path = resolve(process.cwd(), ".env.local");
-  if (!existsSync(path)) return;
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq === -1) continue;
-    const key = trimmed.slice(0, eq).trim();
-    let val = trimmed.slice(eq + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
-    }
-    if (process.env[key] === undefined) process.env[key] = val;
-  }
-}
+import { loadEnvLocal, getSql } from "../pg.mjs";
 
 loadEnvLocal();
 
@@ -78,22 +58,15 @@ export function listSeededShotSlugs(): string[] {
 }
 
 async function main() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-
+  const sql = getSql();
   let assets = [];
-
-  if (url && key) {
-    const supabase = createClient(url, key);
-    const { data, error } = await supabase
-      .from("shot_assets")
-      .select("slug, display_url, thumb_url, lqip, content_hash, captured_at")
-      .order("slug");
-    if (error) {
-      console.error(error.message);
-      process.exit(1);
-    }
-    assets = data ?? [];
+  try {
+    assets = await sql`
+      select slug, display_url, thumb_url, lqip, content_hash, captured_at
+      from shot_assets order by slug
+    `;
+  } finally {
+    await sql.end();
   }
 
   writeFileSync(OUT_PATH, renderTs(assets), "utf8");

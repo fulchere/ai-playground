@@ -94,7 +94,7 @@ async function main() {
     console.log(`STRIPE_PRICE_EVIDENCE_${plan.id.toUpperCase()}=${price.id}`);
   }
 
-  console.log("\nDone. Add the env vars above to .env.local and Vercel.");
+  console.log("\nDone. Add the env vars above to .env.local and the Studio shared/.env, then redeploy.");
   console.log(
     "In Stripe Customer Portal, allow customers to cancel/switch these Evidence products.",
   );

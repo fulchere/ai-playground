@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export async function POST(request: Request) {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json({ error: "Not configured" }, { status: 503 });
   }
 

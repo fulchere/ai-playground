@@ -44,7 +44,7 @@ async function PseoStatsSection() {
       <p className="mt-1 text-xs text-muted">
         Data source:{" "}
         {stats.source === "database"
-          ? "Supabase (live)"
+          ? "Studio Postgres (live)"
           : "JSON fallback; run npm run pseo:seed"}
         {stats.lastUpdated && (
           <>
@@ -99,7 +99,7 @@ async function PseoGscSection() {
               </li>
               <li>
                 Set <code className="font-mono">GOOGLE_SERVICE_ACCOUNT_JSON</code> in
-                Vercel (full JSON or path)
+                the Studio shared/.env (full JSON)
               </li>
             </ol>
           </div>

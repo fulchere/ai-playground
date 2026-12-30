@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export const instant = false;
 
@@ -25,7 +25,7 @@ export default async function ResultPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  if (!isSupabaseServiceConfigured()) notFound();
+  if (!isDbConfigured()) notFound();
   const { slug } = await params;
   const supabase = createServiceClient();
   const { data: row } = await supabase

@@ -1,7 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/env";
-import { fetchIsAdmin, isAdminRoute } from "@/lib/auth/admin";
+import { SESSION_COOKIE, readSessionValue } from "@/lib/auth/session-cookie";
 import {
   isMarkdownEligiblePath,
   prefersMarkdown,
@@ -111,16 +109,6 @@ export async function proxy(request: NextRequest) {
     return withHomepageLink(withVaryAccept(rewriteResponse), pathname);
   }
 
-  if (!isSupabaseConfigured()) {
-    return withVisitorCookie(
-      request,
-      withHomepageLink(
-        withVaryAccept(NextResponse.next({ request })),
-        pathname,
-      ),
-    );
-  }
-
   if (!needsSessionCheck(pathname)) {
     return withVisitorCookie(
       request,
@@ -131,32 +119,13 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  let supabaseResponse = NextResponse.next({ request });
-
-  const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) =>
-          request.cookies.set(name, value),
-        );
-        supabaseResponse = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options),
-        );
-      },
-    },
-  });
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Stateless HMAC session cookie only. Admin authorization is enforced
+  // server-side by requireSessionAdmin() in API route handlers.
+  const session = readSessionValue(request.cookies.get(SESSION_COOKIE)?.value);
 
   const isProtected = pathname.startsWith("/dashboard");
 
-  if (isProtected && !user) {
+  if (isProtected && !session) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
@@ -165,7 +134,7 @@ export async function proxy(request: NextRequest) {
   const isLoginPage = pathname === "/login";
   const isSignupPage = pathname === "/signup";
 
-  if (user && (isLoginPage || isSignupPage)) {
+  if (session && (isLoginPage || isSignupPage)) {
     const destination = isLoginPage
       ? safeInternalPath(request.nextUrl.searchParams.get("next"))
       : "/dashboard";
@@ -173,25 +142,15 @@ export async function proxy(request: NextRequest) {
     const redirectResponse = NextResponse.redirect(
       new URL(destination, request.url),
     );
-    for (const { name, value } of supabaseResponse.cookies.getAll()) {
-      redirectResponse.cookies.set(name, value);
-    }
     return withVisitorCookie(
       request,
       withHomepageLink(withVaryAccept(redirectResponse), pathname),
     );
   }
 
-  if (user && isAdminRoute(pathname)) {
-    const isAdmin = await fetchIsAdmin(supabase, user.id);
-    if (!isAdmin) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
-  }
-
   return withVisitorCookie(
     request,
-    withHomepageLink(withVaryAccept(supabaseResponse), pathname),
+    withHomepageLink(withVaryAccept(NextResponse.next({ request })), pathname),
   );
 }
 

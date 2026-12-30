@@ -1,0 +1,19 @@
+name: Deploy to Studio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: studio-ai-playground
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, studio]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy release
+        run: /Users/fulcherollie/srv/bin/deploy-site.sh ai-playground "$GITHUB_SHA" "$GITHUB_WORKSPACE"

@@ -8,11 +8,6 @@ const AppToaster = dynamic(
   { ssr: false },
 );
 
-const SpeedInsights = dynamic(
-  () => import("@vercel/speed-insights/next").then((m) => m.SpeedInsights),
-  { ssr: false },
-);
-
 function onIdle(callback: () => void): () => void {
   if (typeof window.requestIdleCallback === "function") {
     const id = window.requestIdleCallback(callback, { timeout: 3000 });
@@ -32,7 +27,6 @@ export function DeferredClientShell() {
   return (
     <>
       <AppToaster />
-      <SpeedInsights />
     </>
   );
 }

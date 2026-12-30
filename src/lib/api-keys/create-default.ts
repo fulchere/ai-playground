@@ -1,8 +1,8 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DbClient } from "@/lib/db/client";
 import { generateApiKey } from "@/lib/api-keys";
 
 export async function createDefaultApiKeyForUser(
-  supabase: SupabaseClient,
+  supabase: DbClient,
   userId: string,
 ): Promise<string | null> {
   const { count } = await supabase

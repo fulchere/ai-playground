@@ -15,9 +15,10 @@ Developer utility API platform for humans and AI agents: screenshots, PDFs, OG i
 ## Stack
 
 - Next.js 16.3 + React 19.2 + Tailwind v4
-- Supabase (GitHub OAuth, profiles, API keys, usage tracking)
+- Local Postgres 18 on a Mac Studio (profiles, API keys, usage tracking, credit ledger)
+- Direct GitHub OAuth (PKCE) + email magic links (Resend), HMAC session cookies
 - Stripe Checkout (credit packs) + optional auto-refill
-- Vercel Analytics + Speed Insights
+- First-party analytics (`/api/analytics/visit` + `app_events` table)
 
 ## Getting started
 
@@ -31,34 +32,29 @@ npm run dev
 
 See [`.env.example`](.env.example). Required for full functionality:
 
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `DATABASE_URL` (Studio Postgres; laptop dev uses the pg tunnel on `127.0.0.1:15432`)
+- `SESSION_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs from setup script
 - `BROWSERLESS_URL` + `BROWSERLESS_TOKEN` (optional, for screenshot/PDF in production)
 
-### Supabase + GitHub OAuth setup
+### GitHub OAuth + database setup
 
 ```bash
-# 1. Apply migrations (profiles, triggers, RLS)
-npm run db:push
+# 1. Apply migrations to Postgres (laptop: via the Studio pg tunnel)
+DATABASE_URL=postgres://fulcherollie@127.0.0.1:15432/ai_playground npm run db:apply
 
-# 2. Print GitHub OAuth + Supabase dashboard checklist
+# 2. Print GitHub OAuth App checklist (callback: /api/auth/github/callback)
 npm run auth:setup
 
-# 3. Sync env vars to Vercel and redeploy
-npm run pseo:setup-vercel-env
-npx vercel --prod
-
-# 4. Verify auth configuration
+# 3. Verify auth configuration
 npm run auth:test
 ```
 
-**GitHub OAuth App callback URL** (not your app domain):
+**GitHub OAuth App callback URL** (your app domain, not a Supabase host):
 
-`https://<project-ref>.supabase.co/auth/v1/callback`
+`https://useforgekit.dev/api/auth/github/callback` (plus `http://localhost:3000/api/auth/github/callback` for local dev).
 
-Enable GitHub in **Supabase Dashboard → Authentication → Providers**. Set **Site URL** to `https://useforgekit.dev` and add redirect URLs for `/auth/callback`.
-
-Full checklist: [docs/done/github-oauth-auth.md](docs/done/github-oauth-auth.md)
+Full migration runbook: [`docs/MIGRATION-STUDIO.md`](docs/MIGRATION-STUDIO.md).
 
 ### Stripe setup
 
@@ -68,8 +64,7 @@ Production checklist: [docs/done/stripe-billing-production.md](docs/done/stripe-
 npm run stripe:setup-catalog   # products, prices, meter
 npm run stripe:setup-billing   # webhook + Customer Portal via API
 npm run stripe:verify-env
-node scripts/setup-vercel-env.mjs
-npx vercel --prod
+# Then copy new env vars into the Studio shared/.env and redeploy (push to main).
 ```
 
 ## API endpoints
@@ -85,13 +80,14 @@ npx vercel --prod
 
 Auth: `Authorization: Bearer fk_live_...`
 
-## Deploy to Vercel
+## Deploy (Mac Studio)
 
-```bash
-vercel
-```
-
-Set all env vars from `.env.example` in the Vercel dashboard. `vercel.json` includes CORS headers for API routes.
+Push to `main` (or dispatch `.github/workflows/deploy.yml`). A self-hosted
+runner on the Studio builds the new release on an idle port, health-checks
+`GET /api/health`, then switches Caddy. Production secrets live in
+`/Users/fulcherollie/srv/ai-playground/shared/.env` (mode 600), never in git.
+CORS headers for API routes are set in `src/proxy.ts`. See
+[`docs/MIGRATION-STUDIO.md`](docs/MIGRATION-STUDIO.md).
 
 ## Project structure
 
@@ -110,9 +106,9 @@ src/
     pricing/         # Calculator + tier cards
   lib/
     api/             # Auth, middleware, rate limits, usage
+    db/              # Postgres client + Supabase-shaped query layer
     pricing.ts       # Tier definitions
     stripe/          # Billing + meters
-    supabase/        # SSR clients
-supabase/migrations/
+db/migrations/      # Sanitized Postgres migrations (from supabase/migrations/)
 scripts/setup-stripe-catalog.ts
 ```

@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await runShotSeedWorker({ workerId: "vercel-cron" });
+    const result = await runShotSeedWorker({ workerId: "studio-cron" });
     return NextResponse.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Shot seed cron failed";

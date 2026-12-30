@@ -7,8 +7,8 @@ import {
 } from "@/lib/pricing";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export type ApiAuthContext = {
   userId: string;
@@ -30,7 +30,7 @@ export async function authenticateApiKey(
   options?: { origin?: string | null; operation?: OperationType },
 ): Promise<ApiAuthContext | null> {
   if (!apiKey || !isValidKeyFormat(apiKey)) return null;
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
 
   const hash = hashApiKey(apiKey);
   const supabase = createServiceClient();

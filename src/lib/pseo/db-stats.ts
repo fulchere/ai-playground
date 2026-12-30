@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 import { getAllPublishedSlugs, HUB_PATHS, STATIC_PATHS } from "@/lib/pseo/data";
 
 export type PseoDbStats = {
@@ -15,7 +15,7 @@ export type PseoDbStats = {
 };
 
 async function fetchPseoDbStats(): Promise<PseoDbStats> {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return jsonFallbackStats();
   }
 

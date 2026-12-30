@@ -1,0 +1,2 @@
+-- Sanitized for Studio Postgres by scripts/db/sanitize-migrations.mjs
+-- Source: supabase/migrations/20260828100000_growth_rpc_revoke_anon.sql (Supabase original kept for provenance).

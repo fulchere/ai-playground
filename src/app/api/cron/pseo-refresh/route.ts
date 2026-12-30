@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
-import { isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { isDbConfigured } from "@/lib/db/service";
 
 export const maxDuration = 60;
 
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json({ ok: true, skipped: "no_db" });
   }
 

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { sendEmail } from "@/lib/email/send";
 import {
   getFollowupCandidates,
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json({ ok: true, skipped: "no_db" });
   }
 

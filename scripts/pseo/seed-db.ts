@@ -1,6 +1,6 @@
 #!/usr/bin/env npx tsx
 /**
- * Seed Supabase pSEO tables from data/pseo/*.json
+ * Seed Postgres pSEO tables from data/pseo/*.json
  * Usage:
  *   npx tsx scripts/pseo/seed-db.ts
  *   npx tsx scripts/pseo/seed-db.ts --dry-run
@@ -10,7 +10,7 @@
  */
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
-import { createClient } from "@supabase/supabase-js";
+import { createDbClient } from "../../src/lib/db/client";
 import competitorsJson from "../../data/pseo/competitors.json";
 import pdfFormatsJson from "../../data/pseo/pdf-formats.json";
 import qrUseCasesJson from "../../data/pseo/qr-use-cases.json";
@@ -180,8 +180,7 @@ function emitSqlBatches(
 
 async function main() {
   loadEnv();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.DATABASE_URL;
 
   let bundle = buildSeedBundle({
     competitors: competitorsJson as Competitor[],
@@ -251,12 +250,12 @@ async function main() {
     return;
   }
 
-  if (!url || !key) {
-    console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local");
+  if (!url) {
+    console.error("Missing DATABASE_URL in .env.local (Studio Postgres via 127.0.0.1:15432 tunnel)");
     process.exit(1);
   }
 
-  const supabase = createClient(url, key, { auth: { persistSession: false } });
+  const supabase = createDbClient();
 
   if (truncate) {
     console.log("Truncating pSEO tables...");

@@ -17,8 +17,8 @@ import { isR2Configured, presignedGetUrl } from "@/lib/storage/r2";
 import { incrementBadgeImpressions } from "@/lib/stats/public-stats";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 type JobStatus = "pending" | "processing" | "completed" | "failed";
 
@@ -83,7 +83,7 @@ function rowToJob(row: JobRow): RenderJob {
 }
 
 async function persistJob(job: RenderJob): Promise<void> {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     memoryJobs.set(job.id, job);
     return;
   }
@@ -129,7 +129,7 @@ export function createJob(
 
   memoryJobs.set(id, job);
 
-  if (isSupabaseServiceConfigured()) {
+  if (isDbConfigured()) {
     const supabase = createServiceClient();
     void supabase.from("render_jobs").insert({
       id: job.id,
@@ -150,7 +150,7 @@ export async function getJob(id: string): Promise<RenderJob | undefined> {
     return cached;
   }
 
-  if (isSupabaseServiceConfigured()) {
+  if (isDbConfigured()) {
     const supabase = createServiceClient();
     const { data } = await supabase
       .from("render_jobs")

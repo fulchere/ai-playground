@@ -9,8 +9,8 @@ import type {
 import type { AepRetentionDays } from "@/lib/evidence/constants";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { isR2Configured } from "@/lib/storage/r2";
@@ -82,7 +82,7 @@ export async function upsertEvidencePack(
   record: EvidencePackRecord,
 ): Promise<void> {
   memoryPacks.set(record.id, record);
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
 
   const supabase = createServiceClient();
   const { error } = await supabase.from("evidence_packs").upsert({
@@ -153,7 +153,7 @@ export async function updateEvidencePack(
     memoryPacks.set(id, next);
   }
 
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   const row: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
@@ -180,7 +180,7 @@ export async function getEvidencePack(
   id: string,
 ): Promise<EvidencePackRecord | null> {
   if (memoryPacks.has(id)) return memoryPacks.get(id)!;
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
 
   const supabase = createServiceClient();
   const { data, error } = await supabase
@@ -217,7 +217,7 @@ export async function listEvidencePacksForUser(
     return rows.slice(0, limit).map((p) => ({ ...p, manifest: null }));
   };
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return fromMemory();
   }
 
@@ -257,7 +257,7 @@ export async function listPacksDueForPurge(
       p.retainedUntil < now,
   );
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return fromMemory.slice(0, limit);
   }
 
@@ -294,7 +294,7 @@ export async function upsertEvidenceTombstone(row: {
   keyId: string | null;
   retainedUntil: string | null;
 }): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   const { error } = await supabase.from("evidence_tombstones").upsert({
     pack_id: row.packId,
@@ -340,7 +340,7 @@ export async function persistArtifactRow(opts: {
   list.push(meta);
   memoryArtifacts.set(opts.packId, list);
 
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.from("evidence_artifacts").upsert(
     {
@@ -364,7 +364,7 @@ export async function persistCustody(
   list.push(entry);
   memoryCustody.set(packId, list);
 
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase.from("evidence_custody_events").insert({
     pack_id: packId,

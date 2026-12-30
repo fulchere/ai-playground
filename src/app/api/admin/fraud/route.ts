@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import { requireSessionAdmin } from "@/lib/auth/session-api";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { fetchFraudLogs, fetchFraudSummary } from "@/lib/auth/admin-fraud";
 
 export async function GET(request: Request) {
   const session = await requireSessionAdmin();
   if ("error" in session) return session.error;
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Database not configured" },
       { status: 503 },

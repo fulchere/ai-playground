@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DbClient } from "@/lib/db/client";
 
 export type AdminUserRow = {
   id: string;
@@ -27,7 +27,7 @@ function escapeIlike(value: string): string {
 }
 
 export async function searchProfilesForAdmin(
-  service: SupabaseClient,
+  service: DbClient,
   query: string,
   limit = 25,
 ): Promise<AdminUserRow[]> {
@@ -57,7 +57,7 @@ export async function searchProfilesForAdmin(
 }
 
 export async function setProfileAdmin(
-  service: SupabaseClient,
+  service: DbClient,
   userId: string,
   isAdmin: boolean,
 ): Promise<AdminUserRow | null> {
@@ -73,7 +73,7 @@ export async function setProfileAdmin(
 }
 
 export async function listAdminProfiles(
-  service: SupabaseClient,
+  service: DbClient,
   limit = 50,
 ): Promise<AdminUserRow[]> {
   const { data, error } = await service
@@ -89,7 +89,7 @@ export async function listAdminProfiles(
 
 /** Recent profiles for the default Users table (admins + everyone else). */
 export async function listRecentProfiles(
-  service: SupabaseClient,
+  service: DbClient,
   limit = 100,
 ): Promise<AdminUserRow[]> {
   const { data, error } = await service

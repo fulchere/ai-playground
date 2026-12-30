@@ -14,8 +14,8 @@ import type { EvidencePackStatus } from "@/lib/evidence/types";
 import { assertSafeUrl } from "@/lib/ssrf";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import { watermarkMeta } from "@/lib/watermark";
 import { X402_PRICES } from "@/lib/x402/prices";
 import { withPaidRoute } from "@/lib/x402/with-paid-route";
@@ -167,7 +167,7 @@ export const POST = withPaidRoute(
     }
 
     // Log allowance packs in usage_events at 0 credits for growth metrics.
-    if (included && auth.userId && isSupabaseServiceConfigured()) {
+    if (included && auth.userId && isDbConfigured()) {
       const supabase = createServiceClient();
       await supabase.from("usage_events").insert({
         user_id: auth.userId,

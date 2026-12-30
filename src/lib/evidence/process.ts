@@ -80,7 +80,7 @@ function unsignedManifestCore(input: {
     tool: {
       name: AEP_TOOL_NAME,
       version: toolVersion(),
-      git_sha: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
+      git_sha: process.env.FORGEKIT_GIT_SHA ?? null,
     },
     request: {
       url: input.url,

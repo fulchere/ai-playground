@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       ok: true,
       skipped: "gsc_not_configured",
-      hint: "Set GOOGLE_SERVICE_ACCOUNT_JSON on Vercel Production",
+      hint: "Set GOOGLE_SERVICE_ACCOUNT_JSON in the Studio shared/.env",
     });
   }
 

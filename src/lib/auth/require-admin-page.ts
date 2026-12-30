@@ -1,23 +1,19 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
+import { getCurrentUser } from "@/lib/auth/session";
 import { fetchIsAdmin } from "@/lib/auth/admin";
 
 export async function requireAdminPage(returnPath: string): Promise<void> {
-  if (!isSupabaseConfigured()) {
+  if (!isDbConfigured() || !process.env.SESSION_SECRET?.trim()) {
     redirect("/login?error=config");
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const user = await getCurrentUser();
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(returnPath)}`);
   }
 
-  const isAdmin = await fetchIsAdmin(supabase, user.id);
+  const isAdmin = await fetchIsAdmin(createServiceClient(), user.id);
   if (!isAdmin) {
     redirect("/dashboard");
   }

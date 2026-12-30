@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ImageResponse } from "@vercel/og";
+import { ImageResponse } from "next/og";
 
 type OgImageProps = {
   title: string;

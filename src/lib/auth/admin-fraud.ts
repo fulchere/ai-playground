@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DbClient } from "@/lib/db/client";
 import {
   BASE_SIGNUP_CREDITS,
   TRUST_BLOCK_LABELS,
@@ -46,7 +46,7 @@ type ProfileSnippet = {
 };
 
 export async function fetchFraudLogs(
-  service: SupabaseClient,
+  service: DbClient,
   params: {
     status?: string;
     reason?: string;
@@ -161,7 +161,7 @@ export async function fetchFraudLogs(
 }
 
 export async function fetchFraudSummary(
-  service: SupabaseClient,
+  service: DbClient,
 ): Promise<FraudSummary> {
   const now = Date.now();
   const dayAgo = new Date(now - 24 * 60 * 60 * 1000).toISOString();

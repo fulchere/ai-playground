@@ -6,8 +6,8 @@ import {
 } from "@/lib/commerce/x402-payment-response";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export type X402EventType = "challenge" | "settled" | "failed";
 
@@ -24,7 +24,7 @@ export type LogX402EventInput = {
 };
 
 export function logX402Event(input: LogX402EventInput): void {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
 
   after(async () => {
     try {

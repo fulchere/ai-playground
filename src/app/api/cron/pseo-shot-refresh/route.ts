@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isCronAuthorized } from "@/lib/cron/auth";
-import { createServiceClient, isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { createServiceClient, isDbConfigured } from "@/lib/db/service";
 
 export const maxDuration = 120;
 
@@ -10,8 +10,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isSupabaseServiceConfigured()) {
-    return NextResponse.json({ ok: false, error: "Supabase not configured" }, { status: 500 });
+  if (!isDbConfigured()) {
+    return NextResponse.json({ ok: false, error: "Database not configured" }, { status: 500 });
   }
 
   const days = Number(new URL(request.url).searchParams.get("days") ?? "90");

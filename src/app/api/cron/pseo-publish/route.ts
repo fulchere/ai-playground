@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await runPublishWorker({ workerId: "vercel-cron" });
+    const result = await runPublishWorker({ workerId: "studio-cron" });
     return NextResponse.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Publish cron failed";

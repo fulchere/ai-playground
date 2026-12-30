@@ -7,8 +7,8 @@ import {
 } from "@/lib/evidence/plans";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 export type EvidenceSubscriptionStatus =
   | "active"
@@ -74,7 +74,7 @@ export function isEntitlementBillable(
 export async function getEvidenceEntitlement(
   userId: string,
 ): Promise<EvidenceEntitlement | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("evidence_subscriptions")
@@ -102,7 +102,7 @@ export type UpsertEvidenceSubscriptionInput = {
 export async function upsertEvidenceSubscription(
   input: UpsertEvidenceSubscriptionInput,
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const plan = getEvidencePlan(input.plan);
   const supabase = createServiceClient();
   const now = new Date().toISOString();
@@ -139,7 +139,7 @@ export async function upsertEvidenceSubscription(
 export async function markEvidenceSubscriptionCanceled(
   userId: string,
 ): Promise<void> {
-  if (!isSupabaseServiceConfigured()) return;
+  if (!isDbConfigured()) return;
   const supabase = createServiceClient();
   await supabase
     .from("evidence_subscriptions")
@@ -161,7 +161,7 @@ export async function tryConsumeEvidenceAllowance(
   if (!isEntitlementBillable(ent)) return { included: false };
   if (ent.packsUsedPeriod >= ent.packsPerMonth) return { included: false };
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return { included: true, entitlement: ent };
   }
 

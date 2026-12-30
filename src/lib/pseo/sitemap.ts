@@ -12,7 +12,7 @@ import {
   SCREENSHOT_HEAD_LIMIT,
 } from "@/lib/pseo/template-priority";
 import { WORKFLOW_TEMPLATES } from "@/lib/pseo/templates";
-import { isSupabaseServiceConfigured } from "@/lib/supabase/service";
+import { isDbConfigured } from "@/lib/db/service";
 import {
   APP_URL,
   MAX_URLS_PER_SITEMAP,
@@ -142,7 +142,7 @@ const SEGMENT_TEMPLATES: Partial<Record<SitemapSegment, string>> = {
 };
 
 async function dbSegmentEntries(segment: SitemapSegment): Promise<SitemapEntry[] | null> {
-  if (!isSupabaseServiceConfigured()) return null;
+  if (!isDbConfigured()) return null;
 
   if (segment === "commercial") return getCommercialSitemapEntries();
   if (segment === "static") return getStaticSitemapEntries();

@@ -3,8 +3,8 @@ import { requireSessionAdmin } from "@/lib/auth/session-api";
 import { EVIDENCE_PLANS } from "@/lib/evidence/plans";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 
 function percentile(sorted: number[], p: number): number | null {
   if (sorted.length === 0) return null;
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const session = await requireSessionAdmin();
   if ("error" in session) return session.error;
 
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Database not configured" },
       { status: 503 },

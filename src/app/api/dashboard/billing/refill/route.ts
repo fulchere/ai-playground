@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSessionUser } from "@/lib/auth/session-api";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createServiceClient } from "@/lib/db/service";
 import {
   AUTO_REFILL_DEFAULT_PACK_ID,
   AUTO_REFILL_DEFAULT_THRESHOLD,

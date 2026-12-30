@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { Source_Code_Pro, Source_Sans_3 } from "next/font/google";
 import { SiteMotionChrome } from "@/components/layout/SiteMotionChrome";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -75,7 +74,6 @@ export default function RootLayout({
         <DeferredClientShell />
         <WebVitalsReporter />
         <ToolsAwareVisitTracker />
-        <Analytics />
       </body>
     </html>
   );

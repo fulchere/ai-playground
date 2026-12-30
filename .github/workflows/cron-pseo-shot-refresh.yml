@@ -1,0 +1,23 @@
+name: Cron pseo-shot-refresh
+
+on:
+  schedule:
+    - cron: "0 4 1 * *" # was Vercel cron in vercel.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: [self-hosted, studio]
+    timeout-minutes: 10
+    env:
+      APP_URL: ${{ secrets.APP_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Enqueue stale shot refresh
+        # No `|| true`: a failed run must turn the workflow red.
+        run: |
+          curl -fsS "${APP_URL}/api/cron/pseo-shot-refresh" \
+            -H "Authorization: Bearer ${CRON_SECRET}"

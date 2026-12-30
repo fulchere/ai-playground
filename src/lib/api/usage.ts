@@ -2,8 +2,8 @@ import type { OperationType } from "@/lib/pricing";
 import { creditsForOperation } from "@/lib/billing/credits";
 import {
   createServiceClient,
-  isSupabaseServiceConfigured,
-} from "@/lib/supabase/service";
+  isDbConfigured,
+} from "@/lib/db/service";
 import type { ApiAuthContext } from "@/lib/api/auth";
 import {
   alertKeyFromBalance,
@@ -26,7 +26,7 @@ export async function recordUsage(
   creditsRemaining?: number;
   alert?: string | null;
 }> {
-  if (!isSupabaseServiceConfigured()) {
+  if (!isDbConfigured()) {
     return { ok: true };
   }
 
